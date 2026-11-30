@@ -1,0 +1,48 @@
+Definition_Form:
+  definition*: Definition
+  form*: Text
+
+Range_Form:
+  reading: Ranges
+  definition: Definition
+    given definition is reading.definition
+
+  form: Definition_Form(definition: definition, form: "range")
+
+Choice_Form:
+  reading: Choice_Definition
+  definition: Definition
+    given definition is reading.definition
+
+  form: Definition_Form(definition: definition, form: "choice")
+
+Calculation_Form:
+  reading: Calculation_Definition
+  definition: Definition
+    given definition is reading.definition
+
+  form: Definition_Form(definition: definition, form: "calculation")
+
+Call_Form:
+  reading: Call_Definition
+  definition: Definition
+    given definition is reading.definition
+
+  form: Definition_Form(definition: definition, form: "call")
+
+Declared_List_Form:
+  reading: List_Definition
+  definition: Definition
+    given definition is reading.definition
+
+  form: Definition_Form(definition: definition, form: "declared list")
+
+Term_Form:
+  reading: Term_Definition
+  term: Term
+    given term is reading.term
+    given term.kind in Value_Terms | Made_Terms
+  definition: Definition
+    given definition is reading.definition
+
+  form: Definition_Form(definition: definition, form: term.kind)

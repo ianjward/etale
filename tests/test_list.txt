@@ -57,6 +57,13 @@ tests/forms_steps_without_colon.etale refused at 81
 tests/forms_loop_without_next.etale refused at 45
 tests/forms_position_number.etale refused at 36
 tests/forms_mixed_type.etale refused at 18
+tests/forms_given_under_a_list.etale refused at 53
+tests/forms_given_beside_cases.etale refused at 8
+tests/forms_where_under_a_count.etale refused at 79
+tests/forms_loop_under_a_type.etale refused at 44
+tests/forms_cases_under_one_value.etale refused at 55
+tests/forms_unique_under_a_type.etale refused at 32
+tests/forms_order_under_a_type.etale refused at 28
 tests/paragraphs_starred_after.etale refused at 3
 tests/paragraphs_cases_not_alone.etale refused at 54
 tests/paragraphs_two_kinds.etale refused at 25

@@ -1,0 +1,61 @@
+Built_In_Choices: "Digit" | "Letter"
+Built_In_Values: "False" | "Newline" | "True"
+
+Field_Name_Form:
+  reading: Term_Definition
+  term: Term
+    given term is reading.term
+    given term.kind is "name"
+  use: Field_Use
+    given use.word is term.first
+  definition: Definition
+    given definition is reading.definition
+
+  form: Definition_Form(definition: definition, form: "field")
+
+Type_Name_Form:
+  reading: Term_Definition
+  term: Term
+    given term is reading.term
+    given term.kind is "name"
+  use: Type_Use
+    given use.word is term.first
+  definition: Definition
+    given definition is reading.definition
+
+  form: Definition_Form(definition: definition, form: "type")
+
+Constant_Name_Form:
+  reading: Term_Definition
+  term: Term
+    given term is reading.term
+    given term.kind is "name"
+  use: Constant_Use
+    given use.word is term.first
+  constant: Definition_Line
+    given constant is use.definition_line
+  named: Definition_Form
+    given named.definition is constant.definition
+  definition: Definition
+    given definition is reading.definition
+
+  form: Definition_Form(definition: definition, form: named.form)
+
+Built_In_Form:
+  reading: Term_Definition
+  term: Term
+    given term is reading.term
+    given term.kind is "name"
+  word: Word
+    given word is term.first
+    given word.text in Built_In_Choices | Built_In_Values
+  definition: Definition
+    given definition is reading.definition
+
+  built_in: "choice" | "value"
+    "choice":
+      word.text in Built_In_Choices
+    "value":
+      word.text in Built_In_Values
+
+  form: Definition_Form(definition: definition, form: built_in)

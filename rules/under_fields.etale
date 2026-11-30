@@ -1,0 +1,86 @@
+Given_Outside_A_Part:
+  keyword: Word
+    given keyword.text is "given"
+    given keyword.place is First_Place
+  line: Line
+    given line is keyword.line
+  rank: Item_Rank
+    given rank.line is line.holder
+    given rank.kind is Worked
+
+  impossible:
+    rank.kind is Worked
+
+Given_Beside_Cases:
+  keyword: Word
+    given keyword.text is "given"
+    given keyword.place is First_Place
+  line: Line
+    given line is keyword.line
+  field: Field
+    given field.line is line.holder
+  case: Case
+    given case.field is field
+
+  impossible:
+    case.field is field
+
+Where_Outside_A_List:
+  keyword: Word
+    given keyword.text is "where"
+    given keyword.place is First_Place
+  line: Line
+    given line is keyword.line
+  field: Field
+    given field.line is line.holder
+  form: Definition_Form
+    given form.definition is field.definition
+
+  impossible:
+    form.form < "list"
+  impossible:
+    form.form > "list"
+
+Setting_Outside_A_List:
+  setting: Unique_Line | Order_Line
+  line: Line
+    given line is setting.line
+  field: Field
+    given field.line is line.holder
+  form: Definition_Form
+    given form.definition is field.definition
+
+  impossible:
+    form.form < "declared list"
+  impossible:
+    form.form > "declared list"
+    form.form < "list"
+  impossible:
+    form.form > "list"
+
+Loop_Outside_A_List:
+  field: Field
+  loop: Loop_Line
+    given loop.field is field
+  form: Definition_Form
+    given form.definition is field.definition
+
+  impossible:
+    form.form < "declared list"
+  impossible:
+    form.form > "declared list"
+
+Cases_Outside_A_Choice:
+  field: Field
+  case: Case
+    given case.field is field
+  form: Definition_Form
+    given form.definition is field.definition
+
+  impossible:
+    form.form < "choice"
+  impossible:
+    form.form > "choice"
+    form.form < "range"
+  impossible:
+    form.form > "range"

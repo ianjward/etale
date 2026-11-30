@@ -2536,7 +2536,8 @@
     "rules/right_ways.etale" "rules/contexts.etale" "rules/moves.etale"
     "rules/line_shapes.etale" "rules/numbering.etale" "rules/text_types.etale"
     "rules/item_ranks.etale" "rules/field_ranks.etale" "rules/list_ranks.etale"
-    "rules/paragraphs.etale" "rules/code_checks.etale"))
+    "rules/paragraphs.etale" "rules/code_checks.etale" "rules/definition_forms.etale"
+    "rules/name_forms.etale" "rules/under_fields.etale"))
 
 (define default-budget 10000000)
 

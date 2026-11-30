@@ -5,7 +5,7 @@ This is the one plan for Etale. It replaces every earlier plan, decisions doc an
 Decisions go into this file in the same commit as the work they belong to, not into a new
 dated doc.
 
-Last changed: 26 November 2026 (phase 2: the forms).
+Last changed: 30 November 2026 (phase 2: the forms, which lines may sit under which fields).
 
 ## 1. What Etale is for
 
@@ -37,10 +37,10 @@ The project's aims, and where each one stands:
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
   it reads every example and runs rule files written in the core's part of Etale.
 - Started: Etale's own rule files (phase 2, from 26 November, 5.7). They refuse a line that
-  reads as no form, a type whose paragraphs are out of order and a calculation with a raw
-  number, check that names are defined above where they are used, and check that a field
-  worked out by cases gives one answer. Claims, texts and values are still to come, so 26
-  of the corpus's verdicts wait.
+  reads as no form, a line under a field whose definition does not allow it, a type whose
+  paragraphs are out of order and a calculation with a raw number, check that names are
+  defined above where they are used, and check that a field worked out by cases gives one
+  answer. Claims, texts and values are still to come, so 26 of the corpus's verdicts wait.
 - Retired: the Gleam host (to 16 November), and the JavaScript engine with every file in the
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10).
@@ -97,6 +97,11 @@ Under a field:
   `given` that ties two parts together goes under the later one. `where` makes a smaller list
   inside each value; `given` narrows the type itself; neither refuses anything, only
   `impossible:` does. In version 1 files only claim types use it; rule files use it too.
+- Which field each may sit under, as the examples use them (checked from 30 November, 5.7):
+  cases only under a choice or a range, or a name of a one-line choice or range, as
+  `out: Bit`; `where` only under a list used; `unique` and `ordered by` only under a list,
+  declared or used; a loop only under a declared list; and `given` only under a part, never
+  under a value worked out, and so never beside cases.
 
 Definitions:
 
@@ -285,6 +290,9 @@ change at review):
   for what it gives: the step's line. The steps below it and the claim rest on it, so they
   are not checked.
 - A claim with no steps that fails: its `claim` line.
+- A line under a field whose definition does not allow it (3.3): a `given`, `where`, `unique`
+  or `ordered by` line names itself. Cases or a loop name the field's line, since they are
+  several lines and it is the field's definition they do not fit (30 November).
 - A refused text names two lines: the line of the Etale file that refused it (a part's range,
   a `places`, `unique` or `ordered by` line, or an `impossible:` line), and the line of the
   text where the refused value starts. For `unique` and `ordered by`, that value is the item
@@ -589,7 +597,7 @@ small_scheme.sld names the part of Scheme in 5.4. The engine runs with only thos
 a name outside them stops it before anything runs. `-h 1G` gives Chibi-Scheme a large heap
 from the start; without it the engine runs about half as fast.
 
-The engine's tests (test_engine/tests/test_list.txt, 110 tests, all passing) cover each part:
+The engine's tests (test_engine/tests/test_list.txt, 113 tests, all passing) cover each part:
 the reader's refusals, and its tree of dates.etale; the limits of 3.4 as a rule file
 (rules/limits.etale, moved there on 26 November), which accepts the eight examples and every
 rule file, and refuses a file that breaks each limit at the right line; a walk up the lines
@@ -780,10 +788,25 @@ The files so far:
     calculation, and at most three starred fields, which come first, so a fourth stands at
     place 4. And a name a file defines may not be a built-in name: Letter, Digit, Newline,
     Alphabetical or `previous` (True and False are already refused by the reading).
+21. definition_forms.etale, name_forms.etale and under_fields.etale: which lines may sit
+    under which fields (3.3). Each definition gets one form, a text: "range" (an open range
+    too), "choice", "calculation", "call", "declared list", and for a term its kind:
+    "number", "quoted", "path", "list" (a list used) or "list use". A name takes the form of
+    what it names: "field" for a field, "type" for a type, and for a one-line constant the
+    form of the constant's own definition, so `out: Bit` is a choice and `x: Day_Starts` a
+    calculation. Of the built-in names, Letter and Digit are a choice, and True, False and
+    Newline a "value" (Claude's choice). A name that names nothing has no form, and is
+    refused by the name search instead. Then under_fields.etale refuses a line under a field
+    whose form does not allow it, by the order of the forms' characters as the reading
+    tables do (item 15): `where` under any form but "list"; `unique` and `ordered by` under
+    any but "declared list" and "list"; a `1.` or `2...` line under any but "declared list";
+    a case under any but "choice" and "range"; and `given` under a field ranked a value
+    worked out (item 19), or under a field with a case under it, whichever line comes
+    first. On the eight examples every field gets exactly one form, checked with `made`.
 
 Claude wrote the tables from one list of each state's classes and where they lead, so that
 every state lists its classes in the order of their characters. The states, their names, and
-every choice in items 14 to 20 are Claude's, to change at review; the person has not
+every choice in items 14 to 21 are Claude's, to change at review; the person has not
 reviewed them.
 
 What they give now: every line of the eight examples reads as its form, and every definition
@@ -805,22 +828,26 @@ worked out by cases sharing a paragraph (paragraphs_cases_not_alone), parts and 
 values in one paragraph (paragraphs_two_kinds), a raw number in a calculation
 (code_raw_number), and a field named `previous` (code_built_in_name). No example has a type
 with three starred fields, so no mistake made with one change can test the limit of three; it
-was tried on a file of its own. The corpus gives 30 passed and 26 waiting (the four claim
-mistakes, and every text). It takes about 360 seconds; dates.etale and timetable.etale take
-about 9 seconds each.
+was tried on a file of its own. Seven more were added on 30 November for which lines may sit
+under which fields (item 21), each refused at its line by the rule meant for it: `given` in
+place of `where` under a list used (forms_given_under_a_list), a `given` above a field's
+cases (forms_given_beside_cases), a `where` under a count (forms_where_under_a_count), a loop
+under a type, `legs: Leg` (forms_loop_under_a_type), cases under one value, `refund: True`
+(forms_cases_under_one_value), `unique` under a field that is not a list
+(forms_unique_under_a_type), and `ordered by` under one (forms_order_under_a_type). The
+corpus gives 37 passed and 26 waiting (the four claim mistakes, and every text). It takes
+about 430 seconds; dates.etale and timetable.etale take about 9 seconds each.
 
 Still to come, in this order:
 
-- Forms, what is left: which lines may sit under which fields. Each line under a field reads
-  as a form, but nothing yet refuses `given` under a value worked out, `where` under
-  anything but a list used, a loop under anything but a declared list, cases under anything
-  but a choice or a range, or `unique` and `ordered by` under anything but a list.
 - Names: a path's second name is a field of the first one's type, `unique` and `ordered by`
   name fields of the list's item, and a call gives every starred field of the type it
   calls, by name, and nothing else. Then the checks of 3.9 on how code is written that need
   to know what a value is: arithmetic and `<`, `<=`, `>`, `>=` only on numbers, a calculation
   giving a number, two texts compared with `<` in one order, and a wrapping value compared
-  only with a fixed one. They wait for the names, since each needs what a path names.
+  only with a fixed one. They wait for the names, since each needs what a path names. With
+  them go the last lines under a field: `places` and `wrap_at` only under a value that is a
+  number, which for a path or a copy of a field also needs what it names.
 - Case tables: no answer over every combination of two or more inputs (a walk over the
   type's fields building each combination, with one more value for a field the table does
   not read), and the other case checks of 3.9: a case's value outside its field's range, an
@@ -1069,6 +1096,16 @@ Each needed an answer by phase 2. Three were answered on 26 November with Claude
   whose place is the length.
 - Answered: the type a text is read as. Input_Text gives its type, and the text it is
   printed with.
+
+### 7.5 Found in phase 2 (30 November)
+
+- Open: whether a field worked out by cases may have other lines under it, such as
+  `places 2` for cases whose values have a point, and if so whether its cases come first. No
+  example has one, and 3.3 does not say. It matters because a field's rank in the paragraph
+  order (5.7 item 19) is read from the first line under it: a field whose first line is
+  `places` and whose cases come below is ranked as a part, so the paragraph order may refuse
+  it in the wrong place, and the rule that it is a paragraph of its own does not apply. A
+  `given` there is refused either way (5.7 item 21). This blocks nothing in the examples.
 
 ## 8. Later
 
