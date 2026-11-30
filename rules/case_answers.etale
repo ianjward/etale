@@ -1,37 +1,3 @@
-Fail_First:
-  failure: Case_Failure
-  case: Case
-    given case is failure.case
-    given case.place is One
-
-  field: case.field
-  rep: failure.rep
-  through: Fail_Through(field: field, rep: rep, place: One)
-
-Fail_Next:
-  through: Fail_Through
-  failure: Case_Failure
-    given failure.rep is through.rep
-  case: Case
-    given case is failure.case
-    given case.field is through.field
-    given case.place is through.next_place
-
-  field: through.field
-  rep: through.rep
-  next: Fail_Through(field: field, rep: rep, place: case.place)
-
-No_Answer:
-  through: Fail_Through
-  field: Field
-    given field is through.field
-  line: Line
-    given line is field.line
-    given line.under_count is through.place
-
-  impossible:
-    line.under_count is through.place
-
 Joint:
   upper*: Case
   lower*: Case

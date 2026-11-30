@@ -56,6 +56,8 @@ tests/names_call_not_starred.etale refused at 45
 tests/cases_gap.etale refused at 30
 tests/cases_overlap.etale refused at 30
 tests/cases_boundary.etale refused at 53
+tests/cases_gap_in_two_inputs.etale refused at 18
+tests/cases_gap_in_a_count.etale refused at 55
 tests/forms_fact_without_word.etale refused at 31
 tests/forms_words_past_the_end.etale refused at 35
 tests/forms_not_a_form.etale refused at 53

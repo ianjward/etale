@@ -63,6 +63,8 @@ rules/choice_tests.etale accepted
 rules/case_walks.etale accepted
 rules/case_answers.etale accepted
 rules/case_overlaps.etale accepted
+rules/case_combinations.etale accepted
+rules/case_gaps.etale accepted
 rules/classes.etale accepted
 rules/name_gaps.etale accepted
 rules/states.etale accepted

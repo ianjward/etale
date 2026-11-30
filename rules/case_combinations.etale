@@ -1,0 +1,64 @@
+Combination:
+  field*: Field
+  key*: Number
+  failed*: Number
+
+Combination_Start:
+  case: Case
+    given case.place is One
+
+  field: case.field
+  combination: Combination(field: field, key: Zero, failed: Zero)
+
+Combination_Step:
+  before*: Combination
+  value*: Representative
+
+Step_Maker:
+  combination: Combination
+  representative: Representative
+    given representative.field is combination.field
+    given representative.key > combination.key
+
+  step: Combination_Step(before: combination, value: representative)
+
+Gap_Walk:
+  step*: Combination_Step
+  place*: 0..
+  bit*: Number
+  failed*: Number
+
+  combination: step.before
+  representative: step.value
+  field: combination.field
+  field_line: field.line
+  next_place: place + One
+  next_bit: bit * Two
+  earlier: combination.failed
+    wrap_at next_bit
+
+  had_failed: True | False
+    True:
+      earlier >= bit
+    False:
+      earlier < bit
+
+Failed_Start:
+  step: Combination_Step
+
+  combination: step.before
+  failed: combination.failed
+  start: Gap_Walk(step: step, place: Zero, bit: One, failed: failed)
+
+Failed_Before:
+  through: Gap_Walk
+    given through.had_failed is True
+  case: Case
+    given case.field is through.field
+    given case.place is through.next_place
+
+  step: through.step
+  place: through.next_place
+  bit: through.next_bit
+  failed: through.failed
+  next: Gap_Walk(step: step, place: place, bit: bit, failed: failed)

@@ -7,7 +7,8 @@ dated doc.
 
 Last changed: 30 November 2026 (phase 2: the names; a path's second name, the names in
 `unique` and `ordered by`, and the inputs a call gives; then what a value holds, and the
-checks on how code is written that need it).
+checks on how code is written that need it; then a field worked out by cases with no answer
+for some combination of its inputs).
 
 ## 1. What Etale is for
 
@@ -771,8 +772,8 @@ The files so far:
     and of each one-line constant, worked out from numbers and constants above it
     (Day_Starts is 360).
 14. The case tables, in case_facts, case_ranges, boundaries, starts, multiples,
-    representatives, case_tests, choice_tests, case_walks, case_answers and case_overlaps
-    (all .etale). Each field a case reads is an input of the field worked out by cases: a
+    representatives, case_tests, choice_tests, case_walks, case_answers, case_overlaps,
+    case_combinations and case_gaps (all .etale). Each field a case reads is an input of the field worked out by cases: a
     field of the same type, or a list's count. Each input gets representative values: the
     members of its choice (or of a one-line choice it names, as Bit); for a range, its low
     end and each place inside it where a case's fact begins or ends, and from each of these
@@ -784,10 +785,17 @@ The files so far:
     number has a known opposite; a fact about another input holds there. A case holds on a
     value when all its facts do, and two cases above and below each other overlap when, for
     every input either reads, some value lets both hold: the field's line is refused, with
-    two answers. If on some value of one input every case has a fact that fails, the field's
-    line is refused, with no answer. This is exact for a field whose cases read one input;
-    with two or more it finds only the gaps one input shows on its own, and checking every
-    combination of inputs is still to come.
+    two answers. A field with no answer is found over combinations of its inputs' values
+    (30 November): a walk takes the inputs in the order of their lines, a list's count after
+    the list's own value, and picks one value for each input it takes, keeping the set of
+    cases that have a fact that fails on a value picked so far. If that set holds every
+    case, the field's line is refused, with no answer. The set is kept as a whole number,
+    one bit for each case in the order of the cases, so the walk's steps are values that
+    hold only numbers, which a type calling itself needs. A walk may skip an input, and
+    then that input is left free; a gap found with an input left free is a gap for every
+    value of it, so a skip never refuses wrongly, and the walk that skips nothing finds
+    every gap. This replaces the check of one input at a time, and is exact for any number
+    of inputs, since each fact reads one input.
 15. classes.etale and name_gaps.etale: each word's class, which the reading of a line (16)
     goes by. A mark's class is its text, a number's is "number" and a quoted text's
     "quoted". A reserved word's class is the word itself, except that `divisible_by` and
@@ -926,16 +934,19 @@ varies (code_wrap_compared), a station compared with a list of stations
 (code_places_on_a_list), and `wrap_at` under the list of stops, refused there both as a
 list and as records (code_wrap_under_a_list). On the eight examples every field holds what
 it should, checked with `made`: the timetable's stations are alphabetical and the train's
-are not, `arrives` and `remainder` wrap, and `is_leap` and `refund` are truths. The corpus
-gives 59 passed and 26 waiting (the four claim mistakes, and the 22 text tests). It takes
+are not, `arrives` and `remainder` wrap, and `is_leap` and `refund` are truths. Two more
+came with the combinations of inputs (item 14), each refused at the field's line, where the
+check of one input at a time had accepted them: dates.etale without its 29 case, so
+February in a leap year has no answer, though month 2 has one with is_leap left free and
+True has one with month left free (cases_gap_in_two_inputs), and train.etale without the
+case for a fast train with no late stop (cases_gap_in_a_count). The corpus
+gives 61 passed and 26 waiting (the four claim mistakes, and the 22 text tests). It takes
 about 700 seconds, so run it in the background; dates.etale takes about 10 seconds, and
 timetable.etale about 12.
 
 Still to come, in this order:
 
-- Case tables: no answer over every combination of two or more inputs (a walk over the
-  type's fields building each combination, with one more value for a field the table does
-  not read), and the other case checks of 3.9: a case's value outside its field's range, an
+- Case tables: the other case checks of 3.9: a case's value outside its field's range, an
   output no input produces, and a case that can never be reached. A refusal names the
   field's line, but not yet the value with no answer or two, as 5.3 asks: the engine
   reports only a rule and its lines.

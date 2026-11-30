@@ -51,10 +51,3 @@ Hold_Next:
   case: through.case
   rep: through.rep
   next: Hold_Through(case: case, rep: rep, place: fact.place)
-
-Fail_Through:
-  field*: Field
-  rep*: Representative
-  place*: 1..
-
-  next_place: place + One
