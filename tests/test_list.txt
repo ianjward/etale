@@ -78,3 +78,16 @@ tests/paragraphs_cases_not_alone.etale refused at 54
 tests/paragraphs_two_kinds.etale refused at 25
 tests/code_raw_number.etale refused at 5
 tests/code_built_in_name.etale refused at 80
+tests/code_path_through_a_number.etale refused at 19
+tests/code_calculation_of_a_text.etale refused at 11
+tests/code_sum_of_texts.etale refused at 79
+tests/code_compared_with_truth.etale refused at 31
+tests/code_text_without_order.etale refused at 53
+tests/code_text_and_number.etale refused at 77
+tests/code_wrap_compared.etale refused at 77
+tests/code_list_compared.etale refused at 103
+tests/code_order_without_order.etale refused at 72
+tests/code_order_wraps.etale refused at 72
+tests/code_places_on_a_text.etale refused at 7
+tests/code_wrap_under_a_list.etale refused at 71
+tests/code_places_on_a_list.etale refused at 19

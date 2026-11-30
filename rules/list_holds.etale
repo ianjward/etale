@@ -1,0 +1,48 @@
+Count_Holds:
+  use_term: List_Use_Term
+  use: Word
+    given use is use_term.use
+    given use.text in "count" | "sum"
+
+  made: Term_Holds(term: use_term.term, holds: "number")
+
+Item_Use_Holds:
+  held: Term_Holds
+  use_term: List_Use_Term
+    given use_term.list is held.term
+  use: Word
+    given use is use_term.use
+    given use.text in "first" | "last" | "max" | "min"
+
+  made: Term_Holds(term: use_term.term, holds: held.holds)
+
+Key_Holds:
+  key: Setting_Key
+  word: Word
+    given word is key.word
+  term: Term
+    given term.first is word
+    given term.kind is "name"
+  field: Field
+    given field.type_line is key.item_type
+    given field.text is word.text
+  held: Definition_Holds
+    given held.definition is field.definition
+
+  made: Term_Holds(term: term, holds: held.holds)
+
+Definition_Is_List:
+  definition*: Definition
+
+Term_Is_List:
+  term*: Term
+
+Declared_Is_List:
+  list: List_Definition
+
+  made: Definition_Is_List(definition: list.definition)
+
+List_Term_Is_List:
+  list: List_Term
+
+  made: Term_Is_List(term: list.term)

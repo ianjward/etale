@@ -1,0 +1,41 @@
+Term_Definition_Is_List:
+  listed: Term_Is_List
+  reading: Term_Definition
+    given reading.term is listed.term
+
+  made: Definition_Is_List(definition: reading.definition)
+
+Field_Name_Is_List:
+  listed: Definition_Is_List
+  field: Field
+    given field.definition is listed.definition
+  use: Field_Use
+    given use.field is field
+  name: Name_Use
+    given name.word is use.word
+  term: Term
+    given term.first is use.word
+    given term.kind is "name"
+
+  made: Term_Is_List(term: term)
+
+Head_Is_List:
+  listed: Term_Is_List
+  head: Term
+    given head is listed.term
+    given head.kind is "name"
+  path: Path_Term
+    given path.head is head.first
+
+  made: Term_Is_List(term: path.term)
+
+Field_Is_List:
+  link: Path_Field
+  field: Field
+    given field is link.field
+  listed: Definition_Is_List
+    given listed.definition is field.definition
+  path: Path_Term
+    given path is link.path
+
+  made: Term_Is_List(term: path.term)

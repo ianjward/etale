@@ -6,7 +6,8 @@ Decisions go into this file in the same commit as the work they belong to, not i
 dated doc.
 
 Last changed: 30 November 2026 (phase 2: the names; a path's second name, the names in
-`unique` and `ordered by`, and the inputs a call gives).
+`unique` and `ordered by`, and the inputs a call gives; then what a value holds, and the
+checks on how code is written that need it).
 
 ## 1. What Etale is for
 
@@ -42,9 +43,11 @@ The project's aims, and where each one stands:
   paragraphs are out of order and a calculation with a raw number, check that names are
   defined above where they are used, that a path's second name is a field of the first
   name's type, that `unique` and `ordered by` name fields of the list's items, and that a
-  call gives every starred field by name and nothing else, and check that a field worked out
-  by cases gives one answer. Claims, texts and values are still to come, so 26 of the
-  corpus's verdicts wait.
+  call gives every starred field by name and nothing else, check that arithmetic and
+  comparisons use numbers, or texts in one order, that a wrapping value is compared only
+  with a fixed one, and that `places` and `wrap_at` are only on numbers, and check that a
+  field worked out by cases gives one answer. Claims, texts and values are still to come, so
+  26 of the corpus's verdicts wait.
 - Retired: the Gleam host (to 16 November), and the JavaScript engine with every file in the
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10).
@@ -246,6 +249,16 @@ How the code is written (the forms rule files, 5.7):
 - `<` and the like between two values are refused when either one wraps, unless the other
   is a fixed value: a constant cannot wrap, so the timetable's `arrives < Day_Starts` is
   allowed (chosen 25 November).
+- What these cover (Claude's reading, 30 November, to change at review). Arithmetic is a
+  calculation, `.sum`, `divisible_by` and `not_divisible_by`, `in` a range, and the divisor
+  after `wrap_at`. A comparison is `<`, `<=`, `>` or `>=`, and `.min`, `.max` and
+  `ordered by`, which compare a list's items with each other, so their values must not wrap.
+  A text is in an order when its type is ordered, as the timetable's Station_Name is by
+  Alphabetical, the one order version 1 has. A quoted text may be compared with such a
+  text, but not with another quoted text, and a choice of quoted texts, such as a stop's
+  status, is in no order. A fixed value is a number, a quoted text or a constant; a field, a
+  path and a list vary. A list is never one value: it is not added or compared, and has no
+  `places` and no `wrap_at`.
 - No raw numbers in calculations: a number in a calculation is a named constant.
 - At most three starred fields in a type.
 - A list item cannot be the empty text.
@@ -304,6 +317,10 @@ change at review):
   `ordered by` line whose name is not a field of the list's items: the line the name is on.
   A call that leaves out a starred field of the type it calls, or gives a name that is not
   one: the call's line, a field's or a loop's (30 November).
+- A value that arithmetic or a comparison cannot use, and a path whose first name is not a
+  record: the line it is used on, a calculation's, a fact's, a list use's or an
+  `ordered by` line. `places` or `wrap_at` on a value that is not a number, or on a list:
+  the field's line for `places`, and the `wrap_at` line (30 November).
 - A refused text names two lines: the line of the Etale file that refused it (a part's line,
   for its range or its places; a `unique` or `ordered by` line; or an `impossible:` line),
   and the line of the text where the refused value starts. For `unique` and `ordered by`, that value is the item
@@ -608,7 +625,7 @@ small_scheme.sld names the part of Scheme in 5.4. The engine runs with only thos
 a name outside them stops it before anything runs. `-h 1G` gives Chibi-Scheme a large heap
 from the start; without it the engine runs about half as fast.
 
-The engine's tests (test_engine/tests/test_list.txt, 120 tests, all passing) cover each part:
+The engine's tests (test_engine/tests/test_list.txt, 129 tests, all passing) cover each part:
 the reader's refusals, and its tree of dates.etale; the limits of 3.4 as a rule file
 (rules/limits.etale, moved there on 26 November), which accepts the eight examples and every
 rule file, and refuses a file that breaks each limit at the right line; a walk up the lines
@@ -836,6 +853,23 @@ The files so far:
     worked out (item 20). Under a field with a case under it, any line that is not a case
     is refused, whichever line comes first (Line_Beside_Cases, 30 November). On the eight
     examples every field gets exactly one form, checked with `made`.
+23. value_holds.etale, term_holds.etale, list_holds.etale, list_values.etale,
+    value_wraps.etale, value_uses.etale, value_marks.etale, comparisons.etale and
+    value_checks.etale: what a value holds, and the checks of 3.9 that need it
+    (30 November). Each definition and each term holds a number, a text, an alphabetical
+    text (one in Alphabetical order), a quoted text, a truth (True or False), or a record. A
+    range, a calculation, a count and a sum hold a number; a call, and a type with fields, a
+    record; a type that is only a text, a text, or an alphabetical one if it is
+    `ordered by Alphabetical`; a choice what its members hold, a quoted member counting as a
+    text; and a name, a path, a list used, `first`, `last`, `min` and `max` hold what they
+    name. A list holds what its items hold, and is marked as a list: a list declared or
+    used, a name or a path for one, and a path through one. A field with `wrap_at` under it
+    wraps, and so does a copy of it, a path to it and a list of it. The checks: a path's
+    first name holds a record; what arithmetic uses holds a number; a comparison's sides are
+    two numbers, two alphabetical texts, or an alphabetical text and a quoted one; what
+    `min`, `max` or `ordered by` compares is a number or an alphabetical text, and does not
+    wrap; a side that wraps is compared only with a fixed value; no list is used as one
+    value; and a field with `places` or `wrap_at` holds a number and is not a list.
 
 Claude wrote the tables from one list of each state's classes and where they lead, so that
 every state lists its classes in the order of their characters. The states, their names, and
@@ -879,17 +913,26 @@ not of its stops (names_unique_not_a_field), `ordered by due.hours`
 (names_call_missing_input), and one that gives a field that is not starred,
 `Leg(from: start, network: network, to: start)` (names_call_not_starred). On the eight
 examples every path, every `unique` and `ordered by` name and every input of a call is
-found on the right line, checked with `made`. The corpus gives 46 passed and 26 waiting
-(the four claim mistakes, and the 22 text tests). It takes about 540 seconds; dates.etale
-takes about 9 seconds, and timetable.etale about 11.
+found on the right line, checked with `made`. Thirteen more came with what a value holds
+(item 23), each refused at its line by the rule meant for it: a path through a number,
+`(number_to_convert.remainder)` (code_path_through_a_number), `sku * price`
+(code_calculation_of_a_text), `(stops.station).sum` (code_sum_of_texts), `day > is_leap`
+(code_compared_with_truth), `where Stop.status > "late"`, a text in no order
+(code_text_without_order), a station compared with a number (code_text_and_number),
+`where Stop.arrives > Train.max_delay_minutes`, a wrapping value compared with one that
+varies (code_wrap_compared), a station compared with a list of stations
+(code_list_compared), `ordered by status` (code_order_without_order), `ordered by arrives`
+(code_order_wraps), `places` on a text (code_places_on_a_text) and on a list
+(code_places_on_a_list), and `wrap_at` under the list of stops, refused there both as a
+list and as records (code_wrap_under_a_list). On the eight examples every field holds what
+it should, checked with `made`: the timetable's stations are alphabetical and the train's
+are not, `arrives` and `remainder` wrap, and `is_leap` and `refund` are truths. The corpus
+gives 59 passed and 26 waiting (the four claim mistakes, and the 22 text tests). It takes
+about 700 seconds, so run it in the background; dates.etale takes about 10 seconds, and
+timetable.etale about 12.
 
 Still to come, in this order:
 
-- The checks of 3.9 on how code is written that need to know what a value is: arithmetic
-  and `<`, `<=`, `>`, `>=` only on numbers, a calculation giving a number, two texts
-  compared with `<` in one order, and a wrapping value compared only with a fixed one. With
-  them go `places` only on, and `wrap_at` only under, a value that is a number, which for a
-  path or a copy of a field also needs what it names.
 - Case tables: no answer over every combination of two or more inputs (a walk over the
   type's fields building each combination, with one more value for a field the table does
   not read), and the other case checks of 3.9: a case's value outside its field's range, an
@@ -900,6 +943,11 @@ Still to come, in this order:
   3.9 on how code is written, that a list item cannot be the empty text, since it needs a
   type's texts. The claims also take the names a step's call gives: each part of the claim
   it cites, by name, and nothing else (3.8).
+- Smaller gaps in the names and values, found on 30 November: a `where` fact's type name,
+  as in `where Stop.status`, is checked to have the field, but not yet to be the list's
+  item or the type the line is in; `in` a range named by a constant, such as
+  `month in Months`, is not yet taken as arithmetic; and a call may give a starred field
+  twice.
 - Speed: a rule whose only new input is new elements of its first step's type now runs on
   those alone (5.6), but a walk still takes a pass for each step, since a type's call is a
   rule of its own, and a rule with more than one thing new matches every value again.

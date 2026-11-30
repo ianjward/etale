@@ -1,0 +1,68 @@
+Head_Not_A_Record:
+  path: Path_Term
+  head: Term
+    given head.first is path.head
+    given head.kind is "name"
+  held: Term_Holds
+    given held.term is head
+
+  impossible:
+    held.holds < "record"
+  impossible:
+    held.holds > "record"
+
+Not_A_Number:
+  use: Number_Use | Sum_Use
+  held: Term_Holds
+    given held.term is use.term
+
+  impossible:
+    held.holds < "number"
+  impossible:
+    held.holds > "number"
+
+List_As_One_Value:
+  listed: Term_Is_List
+  use: Number_Use | Compared_Side
+    given use.term is listed.term
+
+  impossible:
+    use.term is listed.term
+
+Not_In_Order:
+  use: Ordered_Use
+  held: Term_Holds
+    given held.term is use.term
+
+  impossible:
+    held.holds in "quoted" | "record" | "text" | "truth"
+
+Wrapped_Order:
+  use: Ordered_Use
+  wrapped: Term_Wraps
+    given wrapped.term is use.term
+
+  impossible:
+    wrapped.term is use.term
+
+Not_A_Number_Field:
+  setting: Field_Places | Wrap_Line
+  field: Field
+    given field is setting.field
+  held: Definition_Holds
+    given held.definition is field.definition
+
+  impossible:
+    held.holds < "number"
+  impossible:
+    held.holds > "number"
+
+A_List_Field:
+  setting: Field_Places | Wrap_Line
+  field: Field
+    given field is setting.field
+  listed: Definition_Is_List
+    given listed.definition is field.definition
+
+  impossible:
+    listed.definition is field.definition

@@ -2540,7 +2540,10 @@
     "rules/line_shapes.etale" "rules/numbering.etale" "rules/text_types.etale"
     "rules/item_ranks.etale" "rules/field_ranks.etale" "rules/list_ranks.etale"
     "rules/paragraphs.etale" "rules/code_checks.etale" "rules/definition_forms.etale"
-    "rules/name_forms.etale" "rules/under_fields.etale"))
+    "rules/name_forms.etale" "rules/under_fields.etale" "rules/value_holds.etale"
+    "rules/term_holds.etale" "rules/list_holds.etale" "rules/list_values.etale"
+    "rules/value_wraps.etale" "rules/value_uses.etale" "rules/value_marks.etale"
+    "rules/comparisons.etale" "rules/value_checks.etale"))
 
 (define default-budget 10000000)
 

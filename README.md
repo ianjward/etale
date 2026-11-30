@@ -8,9 +8,10 @@ The test engine runs (phase 1), and Etale's own rule files are under way (phase 
 refuse a line that reads as no form, a line under a field whose definition does not allow it,
 and a type whose paragraphs are out of order, check that names are defined above where they
 are used, that a path's second name is a field of its first name's type and that a call gives
-every starred field by name, and check that a field worked out by cases gives one answer,
-while claims, texts and values are still to come. Start with PLAN.md: what Etale is for, the forms of version 1, how
-Etale is checked, the build in phases, and what is still open.
+every starred field by name, check that arithmetic and comparisons use numbers or texts in
+one order, and check that a field worked out by cases gives one answer, while claims, texts
+and values are still to come. Start with PLAN.md: what Etale is for, the forms of version 1,
+how Etale is checked, the build in phases, and what is still open.
 
 - PLAN.md: the one plan.
 - examples/: the eight example files that define version 1.

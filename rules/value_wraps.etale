@@ -1,0 +1,47 @@
+Field_Wraps:
+  field*: Field
+
+Term_Wraps:
+  term*: Term
+
+Wrapped_Field:
+  wrap: Wrap_Line
+
+  made: Field_Wraps(field: wrap.field)
+
+Copied_Wrap:
+  wrapped: Term_Wraps
+  reading: Term_Definition
+    given reading.term is wrapped.term
+  field: Field
+    given field.definition is reading.definition
+
+  made: Field_Wraps(field: field)
+
+Name_Wraps:
+  wrapped: Field_Wraps
+  use: Field_Use
+    given use.field is wrapped.field
+  name: Name_Use
+    given name.word is use.word
+  term: Term
+    given term.first is use.word
+    given term.kind is "name"
+
+  made: Term_Wraps(term: term)
+
+Path_Wraps:
+  link: Path_Field
+  wrapped: Field_Wraps
+    given wrapped.field is link.field
+  path: Path_Term
+    given path is link.path
+
+  made: Term_Wraps(term: path.term)
+
+List_Wraps:
+  wrapped: Term_Wraps
+  list: List_Term
+    given list.inside is wrapped.term
+
+  made: Term_Wraps(term: list.term)
