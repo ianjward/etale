@@ -1,0 +1,50 @@
+Setting_Key:
+  word*: Word
+  item_type*: Type_Line
+
+Unique_Key:
+  setting: Unique_Line
+  field: Field
+    given field is setting.field
+  typed: Definition_Type
+    given typed.definition is field.definition
+
+  key: Setting_Key(word: setting.name, item_type: typed.type)
+
+Order_Key:
+  setting: Order_Line
+  line: Line
+    given line is setting.line
+  field: Field
+    given field.line is line.holder
+  typed: Definition_Type
+    given typed.definition is field.definition
+  order: Term
+    given order is setting.order
+
+  key: Setting_Key(word: order.first, item_type: typed.type)
+
+Key_Type:
+  key: Setting_Key
+  word: Word
+    given word is key.word
+  term: Term
+    given term.first is word
+    given term.kind is "name"
+  field: Field
+    given field.type_line is key.item_type
+    given field.text is word.text
+  typed: Definition_Type
+    given typed.definition is field.definition
+
+  term_type: Term_Type(term: term, type: typed.type)
+
+Key_Search_Start:
+  key: Setting_Key
+  type_line: Type_Line
+    given type_line is key.item_type
+  top: Line
+    given top.holder is type_line.line
+    given top.place is First_Place
+
+  search: Field_Search(name: key.word, line: top)

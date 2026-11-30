@@ -1,0 +1,43 @@
+Input_Search:
+  argument*: Call_Argument
+  field*: Field
+  name: Word
+    given name is argument.name
+
+  differs: True | False
+    True:
+      name.text < field.text
+    True:
+      name.text > field.text
+    False:
+      name.text is field.text
+
+Input_Start:
+  called: Called_Type
+  call: Call_Definition
+    given call is called.call
+  field: Field
+    given field.type_line is called.type_line
+    given field.starred is True
+
+  search: Input_Search(argument: call.first, field: field)
+
+Input_Step:
+  search: Input_Search
+    given search.differs is True
+  link: Next_Argument
+    given link.argument is search.argument
+
+  step: Input_Search(argument: link.next, field: search.field)
+
+Input_Missing:
+  search: Input_Search
+    given search.differs is True
+  argument: Call_Argument
+    given argument is search.argument
+  close: Word
+    given close is argument.after
+    given close.text is ")"
+
+  impossible:
+    search.differs is True

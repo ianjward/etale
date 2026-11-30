@@ -5,8 +5,8 @@ This is the one plan for Etale. It replaces every earlier plan, decisions doc an
 Decisions go into this file in the same commit as the work they belong to, not into a new
 dated doc.
 
-Last changed: 30 November 2026 (phase 2: the forms; `places` on its field's line, and nothing
-but cases under a field worked out by cases).
+Last changed: 30 November 2026 (phase 2: the names; a path's second name, the names in
+`unique` and `ordered by`, and the inputs a call gives).
 
 ## 1. What Etale is for
 
@@ -40,8 +40,11 @@ The project's aims, and where each one stands:
 - Started: Etale's own rule files (phase 2, from 26 November, 5.7). They refuse a line that
   reads as no form, a line under a field whose definition does not allow it, a type whose
   paragraphs are out of order and a calculation with a raw number, check that names are
-  defined above where they are used, and check that a field worked out by cases gives one
-  answer. Claims, texts and values are still to come, so 26 of the corpus's verdicts wait.
+  defined above where they are used, that a path's second name is a field of the first
+  name's type, that `unique` and `ordered by` name fields of the list's items, and that a
+  call gives every starred field by name and nothing else, and check that a field worked out
+  by cases gives one answer. Claims, texts and values are still to come, so 26 of the
+  corpus's verdicts wait.
 - Retired: the Gleam host (to 16 November), and the JavaScript engine with every file in the
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10).
@@ -297,6 +300,10 @@ change at review):
   or `ordered by` line names itself. Cases or a loop name the field's line, since they are
   several lines and it is the field's definition they do not fit. A line beside cases names
   itself, and so does any line but a field's that holds `places` (30 November).
+- A path whose second name is not a field of the first name's type, and a `unique` or
+  `ordered by` line whose name is not a field of the list's items: the line the name is on.
+  A call that leaves out a starred field of the type it calls, or gives a name that is not
+  one: the call's line, a field's or a loop's (30 November).
 - A refused text names two lines: the line of the Etale file that refused it (a part's line,
   for its range or its places; a `unique` or `ordered by` line; or an `impossible:` line),
   and the line of the text where the refused value starts. For `unique` and `ordered by`, that value is the item
@@ -601,7 +608,7 @@ small_scheme.sld names the part of Scheme in 5.4. The engine runs with only thos
 a name outside them stops it before anything runs. `-h 1G` gives Chibi-Scheme a large heap
 from the start; without it the engine runs about half as fast.
 
-The engine's tests (test_engine/tests/test_list.txt, 114 tests, all passing) cover each part:
+The engine's tests (test_engine/tests/test_list.txt, 120 tests, all passing) cover each part:
 the reader's refusals, and its tree of dates.etale; the limits of 3.4 as a rule file
 (rules/limits.etale, moved there on 26 November), which accepts the eight examples and every
 rule file, and refuses a file that breaks each limit at the right line; a walk up the lines
@@ -725,10 +732,28 @@ The files so far:
     searched. The search starts at the item the name is in, so a field that names itself
     inside its own cases is not refused yet. Field_Use, Type_Use and Constant_Use link a name
     to the field, type or constant it means.
-12. values.etale and operands.etale: the value of a number, a quoted text, True or False,
+12. name_types.etale, path_types.etale, field_search.etale, list_keys.etale, call_names.etale
+    and call_inputs.etale: what type a name means, and the names a path, a list's settings
+    and a call give (30 November). A definition, or a term, has the type whose fields its
+    values have: a type's name (`due: Time`), a call (`ab: Xor(...)`), the item of a declared
+    list (`(Stop... 1..)`), or the type of what a name, a path or a list used names, so
+    `all_stops: (trains.stops)` holds Stops. Inside a type, a name has the type of the field
+    it names; `previous` has the item of its loop's list; and a type's own name, as in
+    `where Stop.status`, is that type. A path's second name must be a field of that type: a
+    search walks down the type's items from the first, and refuses the path at the last one
+    if none has the name, or where the one that has it is a text such as `european:`. A path
+    through a list names a field of its items, so `(stops.delay_minutes)` is every stop's
+    delay. The first name on a `unique` or `ordered by` line is searched for among the fields
+    of the list's items the same way, and in `ordered by due.minutes`, `minutes` is then
+    searched for in `due`'s type. A call in a field's definition or in a loop is checked both
+    ways: each starred field of the type it calls is looked for among its inputs, walking
+    along the commas, and each input is searched for among the type's fields and must be a
+    starred one. A step's call cites a claim and gives the claim's parts, which are not
+    starred, so it waits for the claims (3.8).
+13. values.etale and operands.etale: the value of a number, a quoted text, True or False,
     and of each one-line constant, worked out from numbers and constants above it
     (Day_Starts is 360).
-13. The case tables, in case_facts, case_ranges, boundaries, starts, multiples,
+14. The case tables, in case_facts, case_ranges, boundaries, starts, multiples,
     representatives, case_tests, choice_tests, case_walks, case_answers and case_overlaps
     (all .etale). Each field a case reads is an input of the field worked out by cases: a
     field of the same type, or a list's count. Each input gets representative values: the
@@ -746,7 +771,7 @@ The files so far:
     line is refused, with no answer. This is exact for a field whose cases read one input;
     with two or more it finds only the gaps one input shows on its own, and checking every
     combination of inputs is still to come.
-14. classes.etale and name_gaps.etale: each word's class, which the reading of a line (15)
+15. classes.etale and name_gaps.etale: each word's class, which the reading of a line (16)
     goes by. A mark's class is its text, a number's is "number" and a quoted text's
     "quoted". A reserved word's class is the word itself, except that `divisible_by` and
     `not_divisible_by` are both "divides", and `count`, `sum`, `min`, `max`, `first` and
@@ -754,7 +779,7 @@ The files so far:
     is "name", `previous`, Letter, Digit, Newline and Alphabetical among them: name_gaps
     lists the 25 gaps between the reserved words in the order of their characters, and a
     name in a gap is a plain name.
-15. states.etale, reading.etale, contexts.etale, moves.etale, and eleven tables: line_ways,
+16. states.etale, reading.etale, contexts.etale, moves.etale, and eleven tables: line_ways,
     item_ways, under_ways, definition_ways, term_ways, list_ways, call_ways, content_ways,
     fact_ways, left_ways and right_ways (all .etale). A line is read word by word, and
     every word must fit. The reading is in one of 77 states, and the next word's class
@@ -771,16 +796,16 @@ The files so far:
     its own. In the same way `places` and its number may end any definition or fact, and
     are refused on any line but a field's (Places_Outside_A_Field), so a field needs no
     states of its own (30 November).
-16. line_shapes.etale: which lines must have lines under them (a type's name line,
+17. line_shapes.etale: which lines must have lines under them (a type's name line,
     `impossible:`, a text, a case, and a claim ending in a colon) and which may have none
     (a one-line definition, a position, `ordered by`, a claim with no colon, and every line
     under a field but a case and `2...`).
-17. numbering.etale: a numbered line's number is its place among the lines under the line it
+18. numbering.etale: a numbered line's number is its place among the lines under the line it
     sits under, or one less after `ordered by`; and a loop is a `1.` line first under its
     field, then a `2...` line.
-18. text_types.etale: a type that is only a text holds only numbered positions, after an
+19. text_types.etale: a type that is only a text holds only numbered positions, after an
     `ordered by` line if it has one, in one paragraph.
-19. item_ranks.etale, field_ranks.etale, list_ranks.etale and paragraphs.etale: the paragraph
+20. item_ranks.etale, field_ranks.etale, list_ranks.etale and paragraphs.etale: the paragraph
     order of 3.4. Each item of a type is ranked a starred part, a part read from the text, a
     value worked out, `impossible:`, the claim, or a text. A field's rank comes from its
     definition: a range, a choice, a type, a constant, a number, a quoted text or a declared
@@ -791,11 +816,11 @@ The files so far:
     after the other, the lower may not be of an earlier kind, a starred part may not follow
     a part that is not starred, and two kinds never share a paragraph. A field worked out by
     cases, and each text, is a paragraph of its own.
-20. code_checks.etale: the checks of 3.9 that need nothing but the lines: no raw number in a
+21. code_checks.etale: the checks of 3.9 that need nothing but the lines: no raw number in a
     calculation, and at most three starred fields, which come first, so a fourth stands at
     place 4. And a name a file defines may not be a built-in name: Letter, Digit, Newline,
     Alphabetical or `previous` (True and False are already refused by the reading).
-21. definition_forms.etale, name_forms.etale and under_fields.etale: which lines may sit
+22. definition_forms.etale, name_forms.etale and under_fields.etale: which lines may sit
     under which fields (3.3). Each definition gets one form, a text: "range" (an open range
     too), "choice", "calculation", "call", "declared list", and for a term its kind:
     "number", "quoted", "path", "list" (a list used) or "list use". A name takes the form of
@@ -805,16 +830,16 @@ The files so far:
     Newline a "value" (Claude's choice). A name that names nothing has no form, and is
     refused by the name search instead. Then under_fields.etale refuses a line under a field
     whose form does not allow it, by the order of the forms' characters as the reading
-    tables do (item 15): `where` under any form but "list"; `unique` and `ordered by` under
+    tables do (item 16): `where` under any form but "list"; `unique` and `ordered by` under
     any but "declared list" and "list"; a `1.` or `2...` line under any but "declared list";
     a case under any but "choice" and "range"; and `given` under a field ranked a value
-    worked out (item 19). Under a field with a case under it, any line that is not a case
+    worked out (item 20). Under a field with a case under it, any line that is not a case
     is refused, whichever line comes first (Line_Beside_Cases, 30 November). On the eight
     examples every field gets exactly one form, checked with `made`.
 
 Claude wrote the tables from one list of each state's classes and where they lead, so that
 every state lists its classes in the order of their characters. The states, their names, and
-every choice in items 14 to 21 are Claude's, to change at review; the person has not
+every choice in items 15 to 22 are Claude's, to change at review; the person has not
 reviewed them.
 
 What they give now: every line of the eight examples reads as its form, and every definition
@@ -837,7 +862,7 @@ values in one paragraph (paragraphs_two_kinds), a raw number in a calculation
 (code_raw_number), and a field named `previous` (code_built_in_name). No example has a type
 with three starred fields, so no mistake made with one change can test the limit of three; it
 was tried on a file of its own. Seven more were added on 30 November for which lines may sit
-under which fields (item 21), each refused at its line by the rule meant for it: `given` in
+under which fields (item 22), each refused at its line by the rule meant for it: `given` in
 place of `where` under a list used (forms_given_under_a_list), a `given` above a field's
 cases (forms_given_beside_cases), a `where` under a count (forms_where_under_a_count), a loop
 under a type, `legs: Leg` (forms_loop_under_a_type), cases under one value, `refund: True`
@@ -845,18 +870,24 @@ under a type, `legs: Leg` (forms_loop_under_a_type), cases under one value, `ref
 (forms_unique_under_a_type), and `ordered by` under one (forms_order_under_a_type). Two more
 came with `places` moving onto its field's line: `places` on a line of its own, the form
 before (forms_places_on_its_own_line), and `places` on a constant
-(forms_places_on_a_constant). The corpus gives 39 passed and 26 waiting (the four claim
-mistakes, and every text). It takes about 450 seconds; dates.etale and timetable.etale
-take about 9 seconds each.
+(forms_places_on_a_constant). Seven more came with the names (item 12), each refused at
+its line by the rule meant for it: a path to no field, `due.hours`
+(names_path_not_a_field), the same through `previous` (names_previous_not_a_field), a path
+to a text, `date.european` (names_path_to_a_text), `unique line`, a field of the train and
+not of its stops (names_unique_not_a_field), `ordered by due.hours`
+(names_order_not_a_field), a call that leaves out a starred field
+(names_call_missing_input), and one that gives a field that is not starred,
+`Leg(from: start, network: network, to: start)` (names_call_not_starred). On the eight
+examples every path, every `unique` and `ordered by` name and every input of a call is
+found on the right line, checked with `made`. The corpus gives 46 passed and 26 waiting
+(the four claim mistakes, and the 22 text tests). It takes about 540 seconds; dates.etale
+takes about 9 seconds, and timetable.etale about 11.
 
 Still to come, in this order:
 
-- Names: a path's second name is a field of the first one's type, `unique` and `ordered by`
-  name fields of the list's item, and a call gives every starred field of the type it
-  calls, by name, and nothing else. Then the checks of 3.9 on how code is written that need
-  to know what a value is: arithmetic and `<`, `<=`, `>`, `>=` only on numbers, a calculation
-  giving a number, two texts compared with `<` in one order, and a wrapping value compared
-  only with a fixed one. They wait for the names, since each needs what a path names. With
+- The checks of 3.9 on how code is written that need to know what a value is: arithmetic
+  and `<`, `<=`, `>`, `>=` only on numbers, a calculation giving a number, two texts
+  compared with `<` in one order, and a wrapping value compared only with a fixed one. With
   them go `places` only on, and `wrap_at` only under, a value that is a number, which for a
   path or a copy of a field also needs what it names.
 - Case tables: no answer over every combination of two or more inputs (a walk over the
@@ -865,9 +896,10 @@ Still to come, in this order:
   output no input produces, and a case that can never be reached. A refusal names the
   field's line, but not yet the value with no answer or two, as 5.3 asks: the engine
   reports only a rule and its lines.
-- Claims (4 of the corpus), texts (21), and values. The texts also take the last check of
+- Claims (4 of the corpus), texts (22), and values. The texts also take the last check of
   3.9 on how code is written, that a list item cannot be the empty text, since it needs a
-  type's texts.
+  type's texts. The claims also take the names a step's call gives: each part of the claim
+  it cites, by name, and nothing else (3.8).
 - Speed: a rule whose only new input is new elements of its first step's type now runs on
   those alone (5.6), but a walk still takes a pass for each step, since a type's call is a
   rule of its own, and a rule with more than one thing new matches every value again.

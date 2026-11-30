@@ -2525,6 +2525,8 @@
     "rules/blocks.etale"
     "rules/fact_lines.etale" "rules/settings.etale" "rules/positions.etale"
     "rules/uses.etale" "rules/name_search.etale" "rules/name_steps.etale"
+    "rules/name_types.etale" "rules/path_types.etale" "rules/field_search.etale"
+    "rules/list_keys.etale" "rules/call_names.etale" "rules/call_inputs.etale"
     "rules/values.etale" "rules/operands.etale" "rules/case_facts.etale"
     "rules/case_ranges.etale" "rules/boundaries.etale" "rules/starts.etale"
     "rules/multiples.etale" "rules/representatives.etale" "rules/case_tests.etale"

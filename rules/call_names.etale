@@ -1,0 +1,47 @@
+Called_Type:
+  call*: Call_Definition
+  type_line*: Type_Line
+
+Field_Call:
+  field: Field
+  call: Call_Definition
+    given call.definition is field.definition
+  use: Type_Use
+    given use.word is call.callee
+
+  called: Called_Type(call: call, type_line: use.type_line)
+
+Loop_Call:
+  loop: Loop_Line
+  call: Call_Definition
+    given call.definition is loop.call
+  use: Type_Use
+    given use.word is call.callee
+
+  called: Called_Type(call: call, type_line: use.type_line)
+
+Argument_Start:
+  called: Called_Type
+  call: Call_Definition
+    given call is called.call
+  argument: Call_Argument
+    given argument.open is call.open
+  type_line: Type_Line
+    given type_line is called.type_line
+  top: Line
+    given top.holder is type_line.line
+    given top.place is First_Place
+
+  search: Field_Search(name: argument.name, line: top)
+
+Not_A_Starred_Field:
+  search: Field_Search
+    given search.differs is False
+  argument: Call_Argument
+    given argument.name is search.name
+  field: Field
+    given field.line is search.line
+    given field.starred is False
+
+  impossible:
+    field.starred is False

@@ -46,6 +46,13 @@ tests/xor_wrong_case.etale refused at 31
 tests/names_undefined.etale refused at 31
 tests/names_used_above.etale refused at 4
 tests/names_two_dots.etale refused at 82
+tests/names_path_not_a_field.etale refused at 42
+tests/names_previous_not_a_field.etale refused at 18
+tests/names_path_to_a_text.etale refused at 53
+tests/names_unique_not_a_field.etale refused at 71
+tests/names_order_not_a_field.etale refused at 72
+tests/names_call_missing_input.etale refused at 46
+tests/names_call_not_starred.etale refused at 45
 tests/cases_gap.etale refused at 30
 tests/cases_overlap.etale refused at 30
 tests/cases_boundary.etale refused at 53

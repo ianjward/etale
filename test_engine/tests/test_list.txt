@@ -44,6 +44,12 @@ rules/positions.etale accepted
 rules/uses.etale accepted
 rules/name_search.etale accepted
 rules/name_steps.etale accepted
+rules/name_types.etale accepted
+rules/path_types.etale accepted
+rules/field_search.etale accepted
+rules/list_keys.etale accepted
+rules/call_names.etale accepted
+rules/call_inputs.etale accepted
 rules/values.etale accepted
 rules/operands.etale accepted
 rules/case_facts.etale accepted

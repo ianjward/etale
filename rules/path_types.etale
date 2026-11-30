@@ -1,0 +1,57 @@
+Previous_Type:
+  word: Word
+    given word.text is "previous"
+  term: Term
+    given term.first is word
+    given term.kind is "name"
+  line: Line
+    given line is word.line
+  loop: Loop_Line
+    given loop.line in line | line.holder
+  field: Field
+    given field is loop.field
+  typed: Definition_Type
+    given typed.definition is field.definition
+
+  term_type: Term_Type(term: term, type: typed.type)
+
+Path_Field:
+  head_type: Term_Type
+  head: Term
+    given head is head_type.term
+    given head.kind is "name"
+  path: Path_Term
+    given path.head is head.first
+  last: Word
+    given last is path.field
+  field: Field
+    given field.type_line is head_type.type
+    given field.text is last.text
+
+Path_Type:
+  link: Path_Field
+  path: Path_Term
+    given path is link.path
+  field: Field
+    given field is link.field
+  typed: Definition_Type
+    given typed.definition is field.definition
+
+  term_type: Term_Type(term: path.term, type: typed.type)
+
+List_Type:
+  inside_type: Term_Type
+  list: List_Term
+    given list.inside is inside_type.term
+
+  term_type: Term_Type(term: list.term, type: inside_type.type)
+
+List_Use_Type:
+  list_type: Term_Type
+  use_term: List_Use_Term
+    given use_term.list is list_type.term
+  use: Word
+    given use is use_term.use
+    given use.text in "first" | "last" | "max" | "min"
+
+  term_type: Term_Type(term: use_term.term, type: list_type.type)
