@@ -5,7 +5,8 @@ This is the one plan for Etale. It replaces every earlier plan, decisions doc an
 Decisions go into this file in the same commit as the work they belong to, not into a new
 dated doc.
 
-Last changed: 30 November 2026 (phase 2: the forms, which lines may sit under which fields).
+Last changed: 30 November 2026 (phase 2: the forms; `places` on its field's line, and nothing
+but cases under a field worked out by cases).
 
 ## 1. What Etale is for
 
@@ -75,10 +76,12 @@ what is checked.
 In a type:
 
 - A field, `name: definition`. A starred field, `name*: definition`, is given by whoever
-  makes the type with a call.
+  makes the type with a call. A field's line may end in `places` and a number, as in
+  `price: 0..9999.99 places 2`, the way a text position's line ends in `digits 4` (chosen
+  30 November).
 - A field worked out by cases: each case one step under it (`True:`, `"late":`, `30:`), and
   the case's facts one step under that, one fact a line. A case stands alone: none wins over
-  another.
+  another. Nothing but its cases sits under such a field (chosen 30 November).
 - `impossible:` with its facts under it: one case for each block.
 - `text:`, or another name such as `european:`, with numbered positions under it.
 - `claim` and a fact, alone or with a colon and numbered steps under it. A step is a fact,
@@ -89,7 +92,7 @@ In a type:
 
 Under a field:
 
-- `where` and a fact (a filter); `places 2`; `wrap_at Minutes_Per_Day`; `unique station`;
+- `where` and a fact (a filter); `wrap_at Minutes_Per_Day`; `unique station`;
   `ordered by due.minutes`.
 - `1.` and `2...`, each with a call, and `until` and a fact one step under `2...` (a loop).
 - `given` and a fact, one step under a part: only the values where it holds (chosen
@@ -101,7 +104,7 @@ Under a field:
   cases only under a choice or a range, or a name of a one-line choice or range, as
   `out: Bit`; `where` only under a list used; `unique` and `ordered by` only under a list,
   declared or used; a loop only under a declared list; and `given` only under a part, never
-  under a value worked out, and so never beside cases.
+  under a value worked out. Beside cases, nothing.
 
 Definitions:
 
@@ -247,7 +250,7 @@ How the code is written (the forms rule files, 5.7):
 Values (the values rule file, using induction for claims about whole lists):
 
 - A divisor that might be 0.
-- A quotient that might not be exact and has no `places` line.
+- A quotient that might not be exact and has no `places`.
 - A value that might not fit its range. Impossible blocks count as facts about every value
   of their type, so the bank account's `previous.balance_after`, which every Transaction keeps
   at 0 or more, fits `balance_before*: 0..` (chosen 25 November).
@@ -292,10 +295,11 @@ change at review):
 - A claim with no steps that fails: its `claim` line.
 - A line under a field whose definition does not allow it (3.3): a `given`, `where`, `unique`
   or `ordered by` line names itself. Cases or a loop name the field's line, since they are
-  several lines and it is the field's definition they do not fit (30 November).
-- A refused text names two lines: the line of the Etale file that refused it (a part's range,
-  a `places`, `unique` or `ordered by` line, or an `impossible:` line), and the line of the
-  text where the refused value starts. For `unique` and `ordered by`, that value is the item
+  several lines and it is the field's definition they do not fit. A line beside cases names
+  itself, and so does any line but a field's that holds `places` (30 November).
+- A refused text names two lines: the line of the Etale file that refused it (a part's line,
+  for its range or its places; a `unique` or `ordered by` line; or an `impossible:` line),
+  and the line of the text where the refused value starts. For `unique` and `ordered by`, that value is the item
   that breaks it: the second item with the same value, or the first item that comes before
   the one above it. A text that does not read names the position or range where reading
   stopped, and the line of the text where it stopped.
@@ -597,7 +601,7 @@ small_scheme.sld names the part of Scheme in 5.4. The engine runs with only thos
 a name outside them stops it before anything runs. `-h 1G` gives Chibi-Scheme a large heap
 from the start; without it the engine runs about half as fast.
 
-The engine's tests (test_engine/tests/test_list.txt, 113 tests, all passing) cover each part:
+The engine's tests (test_engine/tests/test_list.txt, 114 tests, all passing) cover each part:
 the reader's refusals, and its tree of dates.etale; the limits of 3.4 as a rule file
 (rules/limits.etale, moved there on 26 November), which accepts the eight examples and every
 rule file, and refuses a file that breaks each limit at the right line; a walk up the lines
@@ -702,13 +706,14 @@ The files so far:
    (`(Stop... 1..)`, its count a Definition of its own) and a call, with its inputs found by
    a walk along the commas.
 5. facts.etale: a fact as its left term, its fact word and a Definition for its right side.
-6. blocks.etale: a type's line, a one-line definition, the items of a type, a field (starred
-   or not, with its Definition), `impossible:` and texts such as `text:` and `european:`,
-   and a claim.
+6. definition_ends.etale and blocks.etale: a type's line, a one-line definition, the items of
+   a type, a field (starred or not, with its Definition), `impossible:` and texts such as
+   `text:` and `european:`, and a claim. A definition after a colon ends at its line's last
+   word, or just before `places` and its number (30 November).
 7. fact_lines.etale: where facts stand: under a case, under `impossible:`, after `given`,
    `where` and `until`, in a claim, with or without steps, and in a step.
-8. settings.etale: `places`, `wrap_at`, `unique`, `ordered by`, and the loop's `1.` and
-   `2...` lines.
+8. settings.etale: `places` at the end of a field's line, and the lines `wrap_at`, `unique`,
+   `ordered by`, and the loop's `1.` and `2...`.
 9. positions.etale: a text's numbered positions, with `digits` or without, and a step that is
    a call.
 10. uses.etale: which names a term uses (the name, a path's first name, a list's inside), and
@@ -763,7 +768,9 @@ The files so far:
     the lines under a field, under `impossible:`, under a text, under a claim, under a case,
     and under a `2...` line. A colon may follow a fact and end the line, and it is refused
     on a line that does not start with `claim`, so a claim with steps needs no states of
-    its own.
+    its own. In the same way `places` and its number may end any definition or fact, and
+    are refused on any line but a field's (Places_Outside_A_Field), so a field needs no
+    states of its own (30 November).
 16. line_shapes.etale: which lines must have lines under them (a type's name line,
     `impossible:`, a text, a case, and a claim ending in a colon) and which may have none
     (a one-line definition, a position, `ordered by`, a claim with no colon, and every line
@@ -801,8 +808,9 @@ The files so far:
     tables do (item 15): `where` under any form but "list"; `unique` and `ordered by` under
     any but "declared list" and "list"; a `1.` or `2...` line under any but "declared list";
     a case under any but "choice" and "range"; and `given` under a field ranked a value
-    worked out (item 19), or under a field with a case under it, whichever line comes
-    first. On the eight examples every field gets exactly one form, checked with `made`.
+    worked out (item 19). Under a field with a case under it, any line that is not a case
+    is refused, whichever line comes first (Line_Beside_Cases, 30 November). On the eight
+    examples every field gets exactly one form, checked with `made`.
 
 Claude wrote the tables from one list of each state's classes and where they lead, so that
 every state lists its classes in the order of their characters. The states, their names, and
@@ -834,9 +842,12 @@ place of `where` under a list used (forms_given_under_a_list), a `given` above a
 cases (forms_given_beside_cases), a `where` under a count (forms_where_under_a_count), a loop
 under a type, `legs: Leg` (forms_loop_under_a_type), cases under one value, `refund: True`
 (forms_cases_under_one_value), `unique` under a field that is not a list
-(forms_unique_under_a_type), and `ordered by` under one (forms_order_under_a_type). The
-corpus gives 37 passed and 26 waiting (the four claim mistakes, and every text). It takes
-about 430 seconds; dates.etale and timetable.etale take about 9 seconds each.
+(forms_unique_under_a_type), and `ordered by` under one (forms_order_under_a_type). Two more
+came with `places` moving onto its field's line: `places` on a line of its own, the form
+before (forms_places_on_its_own_line), and `places` on a constant
+(forms_places_on_a_constant). The corpus gives 39 passed and 26 waiting (the four claim
+mistakes, and every text). It takes about 450 seconds; dates.etale and timetable.etale
+take about 9 seconds each.
 
 Still to come, in this order:
 
@@ -846,8 +857,8 @@ Still to come, in this order:
   to know what a value is: arithmetic and `<`, `<=`, `>`, `>=` only on numbers, a calculation
   giving a number, two texts compared with `<` in one order, and a wrapping value compared
   only with a fixed one. They wait for the names, since each needs what a path names. With
-  them go the last lines under a field: `places` and `wrap_at` only under a value that is a
-  number, which for a path or a copy of a field also needs what it names.
+  them go `places` only on, and `wrap_at` only under, a value that is a number, which for a
+  path or a copy of a field also needs what it names.
 - Case tables: no answer over every combination of two or more inputs (a walk over the
   type's fields building each combination, with one more value for a field the table does
   not read), and the other case checks of 3.9: a case's value outside its field's range, an
@@ -1061,8 +1072,8 @@ Each was a place where two decided things disagree, or a form was missing. All a
 - Whether a second text, such as `european`, also reads, or only prints. Version 1 only prints
   it.
 - Rounding to a unit that is not a place, such as 0.05, is written in two fields for now: a
-  count of the unit with `places 0` (`twentieths: price / Five_Cents`), then the count times
-  the unit (`price_shown: twentieths * Five_Cents`). Whether it earns a word is open.
+  count of the unit (`twentieths: price / Five_Cents places 0`), then the count times the
+  unit (`price_shown: twentieths * Five_Cents`). Whether it earns a word is open.
 - The blank-line hint. When a file was refused with no count to name, the JavaScript engine
   named the first line that did not read, then tried a blank line above it and said whether
   the file then read (commit 535871c, 18 November). Whether the new engine gives such a hint
@@ -1099,13 +1110,14 @@ Each needed an answer by phase 2. Three were answered on 26 November with Claude
 
 ### 7.5 Found in phase 2 (30 November)
 
-- Open: whether a field worked out by cases may have other lines under it, such as
-  `places 2` for cases whose values have a point, and if so whether its cases come first. No
-  example has one, and 3.3 does not say. It matters because a field's rank in the paragraph
-  order (5.7 item 19) is read from the first line under it: a field whose first line is
-  `places` and whose cases come below is ranked as a part, so the paragraph order may refuse
-  it in the wrong place, and the rule that it is a paragraph of its own does not apply. A
-  `given` there is refused either way (5.7 item 21). This blocks nothing in the examples.
+- Settled: whether a field worked out by cases may have other lines under it, such as
+  `places 2` for cases whose values have a point. A field's rank in the paragraph order
+  (5.7 item 19) is read from the first line under it, so a `places` line above the cases
+  made the field read as a part and refused it in the wrong place. The person chose to put
+  `places` on the field's line, as `digits` sits on a text position's, so that case
+  matching stays clear: nothing but cases sits under a field worked out by cases, and
+  anything else there is refused (30 November; 3.3). It reads `discount: 0..0.10 places 2`
+  with the cases under it.
 
 ## 8. Later
 

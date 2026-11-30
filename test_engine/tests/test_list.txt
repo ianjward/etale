@@ -36,6 +36,7 @@ rules/terms.etale accepted
 rules/definitions.etale accepted
 rules/compounds.etale accepted
 rules/facts.etale accepted
+rules/definition_ends.etale accepted
 rules/blocks.etale accepted
 rules/fact_lines.etale accepted
 rules/settings.etale accepted

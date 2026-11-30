@@ -6,8 +6,7 @@ Sku:
 Line:
   sku: Sku
   units: 1..1000
-  price: 0..9999.99
-    places 2
+  price: 0..9999.99 places 2
 
   line_total: units * price
 

@@ -3,7 +3,8 @@ In_List_Close:
 
   dot: Way(at: at, after: "", class: ".", to: Use_Dot)
   colon: Way(at: at, after: ".", class: ":", to: Claim_Colon)
-  end: Last(at: at, after: ":", class: "end", to: Ended)
+  end: Way(at: at, after: ":", class: "end", to: Ended)
+  places: Last(at: at, after: "end", class: "places", to: Places)
 
 In_Use_Dot:
   at: Use_Dot

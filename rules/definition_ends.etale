@@ -1,0 +1,39 @@
+Definition_End:
+  line*: Line
+  word*: Word
+
+End_Below_Places:
+  line: Line
+  last: Word
+    given last.line is line
+    given last.place is line.word_count
+  before: Word
+    given before.next is last
+    given before.text < "places"
+
+  end: Definition_End(line: line, word: last)
+
+End_Above_Places:
+  line: Line
+  last: Word
+    given last.line is line
+    given last.place is line.word_count
+  before: Word
+    given before.next is last
+    given before.text > "places"
+
+  end: Definition_End(line: line, word: last)
+
+End_Before_Places:
+  line: Line
+  last: Word
+    given last.line is line
+    given last.place is line.word_count
+  keyword: Word
+    given keyword.next is last
+    given keyword.text is "places"
+    given keyword.kind is "name"
+  before: Word
+    given before.next is keyword
+
+  end: Definition_End(line: line, word: before)

@@ -3,7 +3,8 @@ In_Final_Name:
 
   dot: Way(at: at, after: "", class: ".", to: End_Name)
   colon: Way(at: at, after: ".", class: ":", to: Claim_Colon)
-  end: Last(at: at, after: ":", class: "end", to: Ended)
+  end: Way(at: at, after: ":", class: "end", to: Ended)
+  places: Last(at: at, after: "end", class: "places", to: Places)
 
 In_End_Name:
   at: End_Name
@@ -14,7 +15,8 @@ In_Done:
   at: Done
 
   colon: Way(at: at, after: "", class: ":", to: Claim_Colon)
-  end: Last(at: at, after: ":", class: "end", to: Ended)
+  end: Way(at: at, after: ":", class: "end", to: Ended)
+  places: Last(at: at, after: "end", class: "places", to: Places)
 
 In_List_Open:
   at: List_Open

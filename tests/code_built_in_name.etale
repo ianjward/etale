@@ -78,8 +78,7 @@ Train:
   stop_count: (stops).count
   total_delay: (stops.delay_minutes).sum
   previous: (stops.delay_minutes).max
-  average_delay: total_delay / stop_count
-    places 1
+  average_delay: total_delay / stop_count places 1
 
   impossible:
     (too_late_stops).count in 1..

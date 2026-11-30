@@ -1,7 +1,7 @@
 In_Places:
   at: Places
 
-  number: Last(at: at, after: "", class: "number", to: Done)
+  number: Last(at: at, after: "", class: "number", to: Line_End)
 
 In_Under_Text:
   at: Under_Text
@@ -44,4 +44,5 @@ In_After_Name:
   divided: Way(at: at, after: ".", class: "/", to: Operator)
   end: Way(at: at, after: "/", class: "end", to: Ended)
 
-  bar: Last(at: at, after: "end", class: "|", to: Bar)
+  places: Way(at: at, after: "end", class: "places", to: Places)
+  bar: Last(at: at, after: "places", class: "|", to: Bar)

@@ -37,8 +37,7 @@ In_Under_Field:
   given: Way(at: at, after: "True", class: "given", to: Fact)
   number: Way(at: at, after: "given", class: "number", to: Numeral)
   ordered: Way(at: at, after: "number", class: "ordered", to: Ordered)
-  places: Way(at: at, after: "ordered", class: "places", to: Places)
-  quoted: Way(at: at, after: "places", class: "quoted", to: Heading)
+  quoted: Way(at: at, after: "ordered", class: "quoted", to: Heading)
 
   unique: Way(at: at, after: "quoted", class: "unique", to: End_Name)
   where: Way(at: at, after: "unique", class: "where", to: Fact)

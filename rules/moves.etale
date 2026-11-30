@@ -59,3 +59,24 @@ Colon_Outside_A_Claim:
     head.class < "claim"
   impossible:
     head.class > "claim"
+
+Places_Outside_A_Field:
+  word: Word
+    given word.text is "places"
+    given word.kind is "name"
+  line: Line
+    given line is word.line
+  first: Word
+    given first.line is line
+    given first.place is First_Place
+  head: Word_Class
+    given head.word is first
+
+  impossible:
+    line.depth < Item_Depth
+  impossible:
+    line.depth > Item_Depth
+  impossible:
+    head.class < "name"
+  impossible:
+    head.class > "name"

@@ -2521,7 +2521,8 @@
   ;; the rule files every file is checked by, in order (PLAN.md 5.3); the
   ;; paths are from the top of the repo
   '("rules/limits.etale" "rules/terms.etale" "rules/definitions.etale"
-    "rules/compounds.etale" "rules/facts.etale" "rules/blocks.etale"
+    "rules/compounds.etale" "rules/facts.etale" "rules/definition_ends.etale"
+    "rules/blocks.etale"
     "rules/fact_lines.etale" "rules/settings.etale" "rules/positions.etale"
     "rules/uses.etale" "rules/name_search.etale" "rules/name_steps.etale"
     "rules/values.etale" "rules/operands.etale" "rules/case_facts.etale"

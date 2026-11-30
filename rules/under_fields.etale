@@ -11,19 +11,23 @@ Given_Outside_A_Part:
   impossible:
     rank.kind is Worked
 
-Given_Beside_Cases:
-  keyword: Word
-    given keyword.text is "given"
-    given keyword.place is First_Place
+Line_Beside_Cases:
   line: Line
-    given line is keyword.line
+    given line.depth is Under_Item_Depth
   field: Field
     given field.line is line.holder
   case: Case
     given case.field is field
+  second: Word
+    given second.line is line
+    given second.place is Second_Place
+  mark: Word_Class
+    given mark.word is second
 
   impossible:
-    case.field is field
+    mark.class < ":"
+  impossible:
+    mark.class > ":"
 
 Where_Outside_A_List:
   keyword: Word

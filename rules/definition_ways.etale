@@ -7,14 +7,17 @@ In_After_Number:
   range: Way(at: at, after: "-", class: "..", to: Range_Dots)
   divided: Way(at: at, after: "..", class: "/", to: Operator)
   end: Way(at: at, after: "/", class: "end", to: Ended)
-  bar: Last(at: at, after: "end", class: "|", to: Bar)
+
+  places: Way(at: at, after: "end", class: "places", to: Places)
+  bar: Last(at: at, after: "places", class: "|", to: Bar)
 
 In_Member:
   at: Member
 
   colon: Way(at: at, after: "", class: ":", to: Claim_Colon)
   end: Way(at: at, after: ":", class: "end", to: Ended)
-  bar: Last(at: at, after: "end", class: "|", to: Bar)
+  places: Way(at: at, after: "end", class: "places", to: Places)
+  bar: Last(at: at, after: "places", class: "|", to: Bar)
 
 In_Bar:
   at: Bar
@@ -30,7 +33,8 @@ In_Range_Dots:
 
   colon: Way(at: at, after: "", class: ":", to: Claim_Colon)
   end: Way(at: at, after: ":", class: "end", to: Ended)
-  number: Last(at: at, after: "end", class: "number", to: Done)
+  number: Way(at: at, after: "end", class: "number", to: Done)
+  places: Last(at: at, after: "number", class: "places", to: Places)
 
 In_Path_Dot:
   at: Path_Dot
@@ -44,7 +48,8 @@ In_After_Path:
   plus: Way(at: at, after: "*", class: "+", to: Operator)
   minus: Way(at: at, after: "+", class: "-", to: Operator)
   divided: Way(at: at, after: "-", class: "/", to: Operator)
-  end: Last(at: at, after: "/", class: "end", to: Ended)
+  end: Way(at: at, after: "/", class: "end", to: Ended)
+  places: Last(at: at, after: "end", class: "places", to: Places)
 
 In_Operator:
   at: Operator

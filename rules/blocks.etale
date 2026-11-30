@@ -24,12 +24,11 @@ Definition_Line:
   start: Word
     given start.line is line
     given start.place is Third_Place
-  last: Word
-    given last.line is line
-    given last.place is line.word_count
+  end: Definition_End
+    given end.line is line
 
   text: name.text
-  definition: Definition(start: start, last: last)
+  definition: Definition(start: start, last: end.word)
 
 Item:
   line: Line
@@ -58,13 +57,12 @@ Field:
     given start is colon.next
   second: Word
     given second is item.second
-  last: Word
-    given last.line is line
-    given last.place is line.word_count
+  end: Definition_End
+    given end.line is line
 
   text: name.text
   type_line: item.type_line
-  definition: Definition(start: start, last: last)
+  definition: Definition(start: start, last: end.word)
 
   starred: True | False
     True:

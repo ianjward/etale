@@ -19,12 +19,12 @@ tests/train_citation_not_allowed.etale refused at 95
 
 examples/timetable.etale accepted
   Timetable tests/timetable.txt accepted
-  Timetable tests/timetable_station_not_in_index.txt refused by 108 at 1
-  Timetable tests/timetable_entry_with_no_stop.txt refused by 110 at 1
-  Timetable tests/timetable_stop_too_late.txt refused by 84 at 1
+  Timetable tests/timetable_station_not_in_index.txt refused by 107 at 1
+  Timetable tests/timetable_entry_with_no_stop.txt refused by 109 at 1
+  Timetable tests/timetable_stop_too_late.txt refused by 83 at 1
   Timetable tests/timetable_stops_out_of_order.txt refused by 72 at 3
   Timetable tests/timetable_station_twice.txt refused by 71 at 4
-  Timetable tests/timetable_index_out_of_order.txt refused by 98 at 11
+  Timetable tests/timetable_index_out_of_order.txt refused by 97 at 11
 
 examples/trip.etale accepted
   Trip tests/trip.txt accepted
@@ -38,7 +38,7 @@ examples/binary_conversion.etale accepted
 
 examples/decimals.etale accepted
   Line tests/decimals.txt accepted
-  Line tests/decimals_price_one_place.txt refused by 10 at 1
+  Line tests/decimals_price_one_place.txt refused by 9 at 1
 
 examples/xor.etale accepted
 tests/xor_wrong_case.etale refused at 31
@@ -64,6 +64,8 @@ tests/forms_loop_under_a_type.etale refused at 44
 tests/forms_cases_under_one_value.etale refused at 55
 tests/forms_unique_under_a_type.etale refused at 32
 tests/forms_order_under_a_type.etale refused at 28
+tests/forms_places_on_its_own_line.etale refused at 10
+tests/forms_places_on_a_constant.etale refused at 1
 tests/paragraphs_starred_after.etale refused at 3
 tests/paragraphs_cases_not_alone.etale refused at 54
 tests/paragraphs_two_kinds.etale refused at 25

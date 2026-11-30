@@ -1,12 +1,9 @@
-Places_Line:
+Field_Places:
   keyword: Word
     given keyword.text is "places"
-    given keyword.place is First_Place
-  line: Line
-    given line is keyword.line
-    given line.word_count is Two_Words
+    given keyword.kind is "name"
   field: Field
-    given field.line is line.holder
+    given field.line is keyword.line
   places: Word
     given places is keyword.next
     given places.kind is "number"
