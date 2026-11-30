@@ -1192,7 +1192,7 @@ Each needed an answer by phase 2. Three were answered on 26 November with Claude
 
 - Settled: whether a field worked out by cases may have other lines under it, such as
   `places 2` for cases whose values have a point. A field's rank in the paragraph order
-  (5.7 item 19) is read from the first line under it, so a `places` line above the cases
+  (5.7 item 20) is read from the first line under it, so a `places` line above the cases
   made the field read as a part and refused it in the wrong place. The person chose to put
   `places` on the field's line, as `digits` sits on a text position's, so that case
   matching stays clear: nothing but cases sits under a field worked out by cases, and
