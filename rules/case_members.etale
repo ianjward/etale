@@ -1,0 +1,102 @@
+Member_Walk:
+  case*: Case
+  place*: 0..
+
+  next_place: place + One
+
+Output_Walk:
+  field*: Field
+  member*: Choice_Word
+  place*: 0..
+
+  next_place: place + One
+
+Member_Pair:
+  case*: Case
+  member*: Choice_Word
+  value: Word
+    given value is case.value
+  member_word: Word
+    given member_word is member.word
+
+  value_kind: "number" | "text" | "truth"
+    "number":
+      value.kind is "number"
+    "text":
+      value.kind is "quoted"
+    "truth":
+      value.kind is "name"
+      value.text in "True" | "False"
+
+  member_kind: "number" | "text" | "truth"
+    "number":
+      member_word.kind is "number"
+    "text":
+      member_word.kind is "quoted"
+    "truth":
+      member_word.kind is "name"
+      member_word.text in "True" | "False"
+
+  differs: True | False
+    True:
+      value_kind < member_kind
+    True:
+      value_kind > member_kind
+    True:
+      value_kind is member_kind
+      value_kind in "text" | "truth"
+      value.text < member_word.text
+    True:
+      value_kind is member_kind
+      value_kind in "text" | "truth"
+      value.text > member_word.text
+
+Pair_Maker:
+  case: Case
+  field_definition: Field_Definition
+    given field_definition.field is case.field
+  choice: Choice_Definition
+    given choice.definition is field_definition.definition
+  definition: Definition
+    given definition is choice.definition
+  member: Choice_Word
+    given member.start is definition.start
+
+  field: case.field
+  pair: Member_Pair(case: case, member: member)
+  cases_walk: Member_Walk(case: case, place: Zero)
+  outputs_walk: Output_Walk(field: field, member: member, place: Zero)
+
+Member_Miss:
+  case*: Case
+  member*: Choice_Word
+
+Pair_Miss:
+  pair: Member_Pair
+    given pair.differs is True
+
+  case: pair.case
+  member: pair.member
+  miss: Member_Miss(case: case, member: member)
+
+Number_Member:
+  pair: Member_Pair
+    given pair.value_kind is "number"
+    given pair.member_kind is "number"
+  value_word: Word
+    given value_word is pair.value
+  member_word: Word
+    given member_word is pair.member_word
+  value: Scaled_Word
+    given value.word is value_word
+  member: Scaled_Word
+    given member.word is member_word
+
+  value_scaled: value_word.number * member.scale
+  member_scaled: member_word.number * value.scale
+
+  differs: True | False
+    True:
+      value_scaled < member_scaled
+    True:
+      value_scaled > member_scaled

@@ -65,6 +65,9 @@ rules/case_answers.etale accepted
 rules/case_overlaps.etale accepted
 rules/case_combinations.etale accepted
 rules/case_gaps.etale accepted
+rules/case_values.etale accepted
+rules/case_members.etale accepted
+rules/case_outputs.etale accepted
 rules/classes.etale accepted
 rules/name_gaps.etale accepted
 rules/states.etale accepted

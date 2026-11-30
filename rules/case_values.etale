@@ -1,0 +1,107 @@
+Field_Definition:
+  field*: Field
+  definition*: Definition
+
+Own_Definition:
+  field: Field
+
+  definition: field.definition
+  own: Field_Definition(field: field, definition: definition)
+
+Named_Definition:
+  field: Field
+  term_definition: Term_Definition
+    given term_definition.definition is field.definition
+  term: Term
+    given term is term_definition.term
+    given term.kind is "name"
+  use: Constant_Use
+    given use.word is term.first
+  constant: Definition_Line
+    given constant is use.definition_line
+
+  definition: constant.definition
+  named: Field_Definition(field: field, definition: definition)
+
+Scaled_Word:
+  word: Word
+    given word.kind is "number"
+
+  scale: 1 | 10 | 100 | 1000 | 10000 | 100000 | 1000000
+    1:
+      word.places is 0
+    10:
+      word.places is 1
+    100:
+      word.places is 2
+    1000:
+      word.places is 3
+    10000:
+      word.places is 4
+    100000:
+      word.places is 5
+    1000000:
+      word.places is 6
+
+Below_Range:
+  case: Case
+  field_definition: Field_Definition
+    given field_definition.field is case.field
+  range: Range_Definition
+    given range.definition is field_definition.definition
+  value_word: Word
+    given value_word is case.value
+  value: Scaled_Word
+    given value.word is value_word
+  end_word: Word
+    given end_word is range.low
+  end: Scaled_Word
+    given end.word is end_word
+
+  value_scaled: value_word.number * end.scale
+  end_scaled: end_word.number * value.scale
+
+  impossible:
+    value_scaled < end_scaled
+
+Above_Range:
+  case: Case
+  field_definition: Field_Definition
+    given field_definition.field is case.field
+  range: Range_Definition
+    given range.definition is field_definition.definition
+  value_word: Word
+    given value_word is case.value
+  value: Scaled_Word
+    given value.word is value_word
+  end_word: Word
+    given end_word is range.high
+  end: Scaled_Word
+    given end.word is end_word
+
+  value_scaled: value_word.number * end.scale
+  end_scaled: end_word.number * value.scale
+
+  impossible:
+    value_scaled > end_scaled
+
+Below_Open_Range:
+  case: Case
+  field_definition: Field_Definition
+    given field_definition.field is case.field
+  range: Open_Range_Definition
+    given range.definition is field_definition.definition
+  value_word: Word
+    given value_word is case.value
+  value: Scaled_Word
+    given value.word is value_word
+  end_word: Word
+    given end_word is range.low
+  end: Scaled_Word
+    given end.word is end_word
+
+  value_scaled: value_word.number * end.scale
+  end_scaled: end_word.number * value.scale
+
+  impossible:
+    value_scaled < end_scaled

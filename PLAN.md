@@ -8,7 +8,8 @@ dated doc.
 Last changed: 30 November 2026 (phase 2: the names; a path's second name, the names in
 `unique` and `ordered by`, and the inputs a call gives; then what a value holds, and the
 checks on how code is written that need it; then a field worked out by cases with no answer
-for some combination of its inputs).
+for some combination of its inputs, a case's value its field does not allow, and a value of
+a choice that no case gives).
 
 ## 1. What Etale is for
 
@@ -47,8 +48,9 @@ The project's aims, and where each one stands:
   call gives every starred field by name and nothing else, check that arithmetic and
   comparisons use numbers, or texts in one order, that a wrapping value is compared only
   with a fixed one, and that `places` and `wrap_at` are only on numbers, and check that a
-  field worked out by cases gives one answer. Claims, texts and values are still to come, so
-  26 of the corpus's verdicts wait.
+  field worked out by cases gives one answer, that each case's value is one its field
+  allows, and that every value of a choice is given by some case. Claims, texts and values
+  are still to come, so 26 of the corpus's verdicts wait.
 - Retired: the Gleam host (to 16 November), and the JavaScript engine with every file in the
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10).
@@ -306,6 +308,9 @@ change at review):
 - A field worked out by cases that gives some value no answer, or two: the field's line. It
   is tried over the ranges of the fields it uses, so a field that uses a refused field is not
   refused as well.
+- A case whose value its field does not allow, a number outside its range, a text or a truth
+  under a range, or a value not in its choice: the case's line. A value of the field's
+  choice that no case gives: the field's line (30 November).
 - A claim step that does not follow, or that calls a claim whose `given` lines do not hold
   for what it gives: the step's line. The steps below it and the claim rest on it, so they
   are not checked.
@@ -796,6 +801,20 @@ The files so far:
     value of it, so a skip never refuses wrongly, and the walk that skips nothing finds
     every gap. This replaces the check of one input at a time, and is exact for any number
     of inputs, since each fact reads one input.
+    Then case_values, case_members and case_outputs (all .etale, 30 November): a case's
+    value must be one its field allows. The field's definition is its own, or that of the
+    one-line choice or range it names, as `out: Bit`. Under a range, a case's value is a
+    number from the range's low end to its high end, compared by value, so `0.1` is in
+    `0..0.10`: each number is scaled by ten for each place the other has, up to 6 places.
+    Under a choice, a walk along the members refuses the case when its value differs from
+    every one. Two values differ when they are of two kinds (a number, a text, a truth), or
+    when both are texts or truths with different characters, or both numbers with
+    different values. And a walk along the cases, for each member, refuses the field when
+    no case gives that member. Only a choice is checked so: a range need not have a case
+    for each of its values (Claude's reading of 3.9's output that no input produces). A member that is a type name, as
+    Letter in `" " | Letter`, is never said to differ, so a case under such a choice is
+    never refused by these walks (Claude's choice: a check that can only miss, never
+    refuse wrongly).
 15. classes.etale and name_gaps.etale: each word's class, which the reading of a line (16)
     goes by. A mark's class is its text, a number's is "number" and a quoted text's
     "quoted". A reserved word's class is the word itself, except that `divisible_by` and
@@ -939,17 +958,24 @@ came with the combinations of inputs (item 14), each refused at the field's line
 check of one input at a time had accepted them: dates.etale without its 29 case, so
 February in a leap year has no answer, though month 2 has one with is_leap left free and
 True has one with month left free (cases_gap_in_two_inputs), and train.etale without the
-case for a fast train with no late stop (cases_gap_in_a_count). The corpus
-gives 61 passed and 26 waiting (the four claim mistakes, and the 22 text tests). It takes
-about 700 seconds, so run it in the background; dates.etale takes about 10 seconds, and
+case for a fast train with no late stop (cases_gap_in_a_count). Four more came with the
+values cases may have (item 14), each refused at its line by the rule meant for it:
+days_in_month with a case `32:` (cases_value_outside_range) and a case `"30":`
+(cases_text_under_a_range), Xor with a case `2:` (cases_value_not_a_member), and a stop's
+status with "late" in place of "very late", so no case gives "very late"
+(cases_output_never_given). The corpus
+gives 65 passed and 26 waiting (the four claim mistakes, and the 22 text tests). It takes
+about 820 seconds, so run it in the background; dates.etale takes about 10 seconds, and
 timetable.etale about 12.
 
 Still to come, in this order:
 
-- Case tables: the other case checks of 3.9: a case's value outside its field's range, an
-  output no input produces, and a case that can never be reached. A refusal names the
-  field's line, but not yet the value with no answer or two, as 5.3 asks: the engine
-  reports only a rule and its lines.
+- Case tables: a case that can never be reached. It needs "on every value of one input,
+  the case has a fact that fails", and no match can say "every". The overlap and gap walks
+  get around this by walking along cases and members, which have places; an input's
+  representative values have none, so they would first need an order, each linked to the
+  next. And a refusal names the field's line, but not yet the value with no answer or two,
+  as 5.3 asks: the engine reports only a rule and its lines.
 - Claims (4 of the corpus), texts (22), and values. The texts also take the last check of
   3.9 on how code is written, that a list item cannot be the empty text, since it needs a
   type's texts. The claims also take the names a step's call gives: each part of the claim
