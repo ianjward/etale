@@ -37,3 +37,8 @@ Start_Representative:
   start: Start
 
   rep: Representative(input: start.input, value: start.value)
+
+Candidate:
+  input*: Case_Input
+  multiple*: Number
+  value*: Number

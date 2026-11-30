@@ -68,6 +68,10 @@ rules/case_gaps.etale accepted
 rules/case_values.etale accepted
 rules/case_members.etale accepted
 rules/case_outputs.etale accepted
+rules/case_divisors.etale accepted
+rules/case_climbs.etale accepted
+rules/case_climb_steps.etale accepted
+rules/case_member_walks.etale accepted
 rules/classes.etale accepted
 rules/name_gaps.etale accepted
 rules/states.etale accepted

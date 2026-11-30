@@ -8,9 +8,30 @@ Multiple_Step:
     wrap_at multiple.value
   gap: multiple.value - remainder
   value: start.value + gap
+  spacing: multiple.value
+  candidate: Candidate(input: input, multiple: spacing, value: value)
+
+Candidate_Next:
+  candidate: Candidate
+  link: Fact_Input
+    given link.input is candidate.input
+  fact: Case_Fact
+    given fact is link.fact
+  relation: Word
+    given relation is fact.relation
+    given relation.text in Division_Word
+  right: Right_Value
+    given right.fact is fact
+    given candidate.multiple not_divisible_by right.value
+    given candidate.value divisible_by right.value
+
+  input: candidate.input
+  multiple: candidate.multiple
+  value: candidate.value + multiple
+  next: Candidate(input: input, multiple: multiple, value: value)
 
 Closed_Step_Representative:
-  step: Multiple_Step
+  step: Candidate
   range: Input_Range
     given range.input is step.input
     given range.open is False
@@ -19,7 +40,7 @@ Closed_Step_Representative:
   rep: Representative(input: step.input, value: step.value)
 
 Open_Step_Representative:
-  step: Multiple_Step
+  step: Candidate
   range: Input_Range
     given range.input is step.input
     given range.open is True

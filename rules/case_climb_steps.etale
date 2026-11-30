@@ -1,0 +1,101 @@
+Climb_To_Value:
+  failure: Climb_Failure
+  relation: Word
+    given relation is failure.relation
+    given relation.text in "is" | ">="
+  right: Right_Value
+    given right.fact is failure.fact
+  climb: Climb
+    given climb is failure.climb
+    given climb.value < right.value
+
+  read: climb.read
+  next: Climb(read: read, value: right.value)
+
+Climb_Past_Value:
+  failure: Climb_Failure
+  relation: Word
+    given relation is failure.relation
+    given relation.text is ">"
+  right: Right_Value
+    given right.fact is failure.fact
+
+  read: failure.read
+  past: right.value + One
+  next: Climb(read: read, value: past)
+
+Climb_To_Range:
+  failure: Climb_Failure
+  fact: Case_Fact
+    given fact is failure.fact
+  range: Range_Definition | Open_Range_Definition
+    given range.definition is fact.right
+  low: Word
+    given low is range.low
+  climb: Climb
+    given climb is failure.climb
+    given climb.value < low.number
+
+  read: climb.read
+  next: Climb(read: read, value: low.number)
+
+Climb_To_Multiple:
+  failure: Climb_Failure
+  relation: Word
+    given relation is failure.relation
+    given relation.text is "divisible_by"
+  right: Right_Value
+    given right.fact is failure.fact
+  climb: Climb
+    given climb is failure.climb
+
+  remainder: climb.value
+    wrap_at right.value
+  short: right.value - remainder
+  multiple: climb.value + short
+  read: climb.read
+  next: Climb(read: read, value: multiple)
+
+Climb_By_One:
+  failure: Climb_Failure
+  relation: Word
+    given relation is failure.relation
+    given relation.text is "not_divisible_by"
+  right: Right_Value
+    given right.fact is failure.fact
+  climb: Climb
+    given climb is failure.climb
+  divisors: Case_Divisors
+    given divisors.read is climb.read
+    given divisors.multiple not_divisible_by right.value
+
+  above: climb.value + One
+  read: climb.read
+  next: Climb(read: read, value: above)
+
+Climbed_Past_A_Value:
+  failure: Climb_Failure
+  relation: Word
+    given relation is failure.relation
+    given relation.text in "is" | "<" | "<="
+  right: Right_Value
+    given right.fact is failure.fact
+  climb: Climb
+    given climb is failure.climb
+
+  impossible:
+    climb.value >= right.value
+
+Climbed_Past_A_Range:
+  failure: Climb_Failure
+  fact: Case_Fact
+    given fact is failure.fact
+  range: Range_Definition
+    given range.definition is fact.right
+  high: Word
+    given high is range.high
+  climb: Climb
+    given climb is failure.climb
+
+  impossible:
+    climb.value > high.number

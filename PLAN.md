@@ -9,7 +9,8 @@ Last changed: 30 November 2026 (phase 2: the names; a path's second name, the na
 `unique` and `ordered by`, and the inputs a call gives; then what a value holds, and the
 checks on how code is written that need it; then a field worked out by cases with no answer
 for some combination of its inputs, a case's value its field does not allow, and a value of
-a choice that no case gives).
+a choice that no case gives; then a case that can never be reached, and representative
+values that cannot miss a set of divisors).
 
 ## 1. What Etale is for
 
@@ -49,8 +50,8 @@ The project's aims, and where each one stands:
   comparisons use numbers, or texts in one order, that a wrapping value is compared only
   with a fixed one, and that `places` and `wrap_at` are only on numbers, and check that a
   field worked out by cases gives one answer, that each case's value is one its field
-  allows, and that every value of a choice is given by some case. Claims, texts and values
-  are still to come, so 26 of the corpus's verdicts wait.
+  allows, that every value of a choice is given by some case, and that every case can be
+  reached. Claims, texts and values are still to come, so 26 of the corpus's verdicts wait.
 - Retired: the Gleam host (to 16 November), and the JavaScript engine with every file in the
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10).
@@ -311,6 +312,8 @@ change at review):
 - A case whose value its field does not allow, a number outside its range, a text or a truth
   under a range, or a value not in its choice: the case's line. A value of the field's
   choice that no case gives: the field's line (30 November).
+- A case that can never be reached: the case's line, since its facts are what no value
+  meets (30 November).
 - A claim step that does not follow, or that calls a claim whose `given` lines do not hold
   for what it gives: the step's line. The steps below it and the claim rest on it, so they
   are not checked.
@@ -631,7 +634,7 @@ small_scheme.sld names the part of Scheme in 5.4. The engine runs with only thos
 a name outside them stops it before anything runs. `-h 1G` gives Chibi-Scheme a large heap
 from the start; without it the engine runs about half as fast.
 
-The engine's tests (test_engine/tests/test_list.txt, 129 tests, all passing) cover each part:
+The engine's tests (test_engine/tests/test_list.txt, 138 tests, all passing) cover each part:
 the reader's refusals, and its tree of dates.etale; the limits of 3.4 as a rule file
 (rules/limits.etale, moved there on 26 November), which accepts the eight examples and every
 rule file, and refuses a file that breaks each limit at the right line; a walk up the lines
@@ -781,8 +784,15 @@ The files so far:
     case_combinations and case_gaps (all .etale). Each field a case reads is an input of the field worked out by cases: a
     field of the same type, or a list's count. Each input gets representative values: the
     members of its choice (or of a one-line choice it names, as Bit); for a range, its low
-    end and each place inside it where a case's fact begins or ends, and from each of these
-    the next multiple of every least common multiple of the divisors its facts name. So
+    end and each place inside it where a case's fact begins or ends, and from each of these,
+    for every least common multiple of the divisors its facts name, the next value above it
+    that is divisible by exactly the divisors that divide that multiple. A walk finds it: it
+    starts at the next multiple, and goes up by the multiple while another of the divisors
+    divides the value (30 November). The next multiple alone could miss a set of divisors:
+    in `5..8` with the divisors 2 and 6, the next multiple of 2 above 5 is 6, which 6
+    divides too, so 8, divisible by 2 alone, was never tried, and a gap there was missed.
+    Between two places where a fact begins or ends, two values divisible by the same
+    divisors meet the same facts, so these values try every way the facts can go. So
     is_leap's year gets 0, 1, 4, 100 and 400, one value for each set of divisors a year can
     be divisible by, in place of the 400 parts 5.3 expected (Claude's choice, 26 November).
     The common multiples come from a walk of Euclid's algorithm. Each fact then holds or
@@ -815,6 +825,29 @@ The files so far:
     Letter in `" " | Letter`, is never said to differ, so a case under such a choice is
     never refused by these walks (Claude's choice: a check that can only miss, never
     refuse wrongly).
+    Then case_divisors, case_climbs, case_climb_steps and case_member_walks (all .etale,
+    30 November): a case that no value can reach is refused at its line. Since each fact
+    reads one input, a case can be reached when each input it reads has a value that meets
+    every fact the case has about that input. For an input that is a choice, a walk along
+    its members refuses the case when the case fails on each one; so does a walk along the
+    members of a fact's choice on a range, as in `month in 4 | 6 | 9 | 11`, where a member
+    outside the input's range fails too. For an input that is a range, a climb starts at
+    the range's low end. At each value, a fact of the case that fails there says where the
+    next value that could meet it is, and the climb goes there: to the fact's value for
+    `is` and `>=`, one past it for `>`, to a range's low end, to the next multiple for
+    `divisible_by`, and to the next value for `not_divisible_by`. Every value the climb
+    passes fails some fact, so when it reaches a value past the input's range, or one that
+    a fact meeting only smaller values fails (`is`, `<`, `<=`, or past a range's high end),
+    no value meets the case, and it is refused. Each value the climb stops at is made a
+    representative, so the facts are tried there. On an input with no top, such as a count,
+    a climb would never stop when the divisors cannot be met together, as with
+    `divisible_by 2` and `not_divisible_by 2`. So a walk along the case's facts first works
+    out the least common multiple of the divisors the input must be divisible by; a case
+    that must not be divisible by a divisor of that multiple is refused, and a climb goes
+    past a `not_divisible_by` only when its divisor does not divide that multiple. Then
+    every climb stops. A fact the walks cannot try, such as `month in Months`, stops them,
+    so such a case is not refused: the check can miss, but never refuses a case some value
+    reaches (Claude's design, to change at review).
 15. classes.etale and name_gaps.etale: each word's class, which the reading of a line (16)
     goes by. A mark's class is its text, a number's is "number" and a quoted text's
     "quoted". A reserved word's class is the word itself, except that `divisible_by` and
@@ -963,19 +996,30 @@ values cases may have (item 14), each refused at its line by the rule meant for 
 days_in_month with a case `32:` (cases_value_outside_range) and a case `"30":`
 (cases_text_under_a_range), Xor with a case `2:` (cases_value_not_a_member), and a stop's
 status with "late" in place of "very late", so no case gives "very late"
-(cases_output_never_given). The corpus
-gives 65 passed and 26 waiting (the four claim mistakes, and the 22 text tests). It takes
-about 820 seconds, so run it in the background; dates.etale takes about 10 seconds, and
-timetable.etale about 12.
+(cases_output_never_given). Eight more came with the cases that can never be reached
+(item 14), each refused at the case's line by the rule meant for it: a stop's status for a
+delay `in 121..200`, past the delay's range of `0..120` (cases_never_reached_range); a
+status both `in 2..9` and `>= 10` (cases_never_reached_past_a_range); a part of the day
+both from Day_Starts and below Day_Start_Hour, hours taken for minutes
+(cases_never_reached_two_facts); a refund for a kind `"express"` that no train has
+(cases_never_reached_choice); a 29 case for `month in 4 | 6` that is also `month is 2`
+(cases_never_reached_member); a leap year divisible by 400 but not by 100
+(cases_never_reached_divisors); a count both 0 and 1 or more (cases_never_reached_count);
+and a count divisible by 2 and not, where a climb up a count with no top must still stop
+(cases_never_reached_count_divisors). One more came with the representative values that try
+every set of divisors (item 14): dates.etale with the rule of 4 kept to years below 1599, so
+1604 has no answer, refused at the field's line, where before only 1600, the next multiple
+of 4 above 1599, was tried (cases_gap_past_a_multiple). The corpus gives 74 passed and 26
+waiting (the four claim mistakes, and the 22 text tests). It takes about 970 seconds, so
+run it in the background; dates.etale takes about 14 seconds, and timetable.etale about 12
+(measured on 30 November, where the same files took 13.6 and 12.1 seconds before these
+checks).
 
 Still to come, in this order:
 
-- Case tables: a case that can never be reached. It needs "on every value of one input,
-  the case has a fact that fails", and no match can say "every". The overlap and gap walks
-  get around this by walking along cases and members, which have places; an input's
-  representative values have none, so they would first need an order, each linked to the
-  next. And a refusal names the field's line, but not yet the value with no answer or two,
-  as 5.3 asks: the engine reports only a rule and its lines.
+- Case tables: a refusal names the field's line, or the case's, but not yet the value with
+  no answer or two, or the input on which no value meets a case, as 5.3 asks: the engine
+  reports only a rule and its lines.
 - Claims (4 of the corpus), texts (22), and values. The texts also take the last check of
   3.9 on how code is written, that a list item cannot be the empty text, since it needs a
   type's texts. The claims also take the names a step's call gives: each part of the claim
