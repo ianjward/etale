@@ -5,12 +5,10 @@ This is the one plan for Etale. It replaces every earlier plan, decisions doc an
 Decisions go into this file in the same commit as the work they belong to, not into a new
 dated doc.
 
-Last changed: 30 November 2026 (phase 2: the names; a path's second name, the names in
-`unique` and `ordered by`, and the inputs a call gives; then what a value holds, and the
-checks on how code is written that need it; then a field worked out by cases with no answer
-for some combination of its inputs, a case's value its field does not allow, and a value of
-a choice that no case gives; then a case that can never be reached, and representative
-values that cannot miss a set of divisors).
+Last changed: 1 December 2026 (how a claim's steps follow: a built-in fact is a step of its
+own, a proof ends in the case that gives its claim, and a claim that does not follow from
+its steps is refused at its claim line, with the three proofs in the examples rewritten so;
+before that, on 30 November, phase 2's names, values held, and case tables).
 
 ## 1. What Etale is for
 
@@ -28,7 +26,7 @@ The project's aims, and where each one stands:
 | Aim | Where it stands |
 |---|---|
 | A readable typed language for geometric sequents over character sequences | version 1's forms are decided (section 3) |
-| Proofs | claims with written steps, induction and citations, checked by the engine (section 3.8) |
+| Proofs | claims with written steps, or tried on every value, checked by the engine (section 3.8); induction and citations are open (7.6) |
 | Verify quickly | the engine (sections 4 and 5); no speed target yet |
 | Visual graphs | after the GUI (section 8) |
 | Compile | not decided (section 8) |
@@ -36,8 +34,9 @@ The project's aims, and where each one stands:
 ## 2. Where things stand
 
 - Decided: the forms of version 1 (the eight files in examples/), the five decisions of
-  25 November (characters, input and output, checks, self-reference, induction), the frozen
-  core, and the route: a small engine written by hand in assembly on the stage0-posix seed.
+  25 November (characters, input and output, checks, self-reference, induction), how a
+  claim's steps follow (1 December), the frozen core, and the route: a small engine written
+  by hand in assembly on the stage0-posix seed.
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
   it reads every example and runs rule files written in the core's part of Etale.
@@ -51,7 +50,7 @@ The project's aims, and where each one stands:
   with a fixed one, and that `places` and `wrap_at` are only on numbers, and check that a
   field worked out by cases gives one answer, that each case's value is one its field
   allows, that every value of a choice is given by some case, and that every case can be
-  reached. Claims, texts and values are still to come, so 26 of the corpus's verdicts wait.
+  reached. Claims, texts and values are still to come, so 28 of the corpus's verdicts wait.
 - Retired: the Gleam host (to 16 November), and the JavaScript engine with every file in the
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10).
@@ -217,29 +216,44 @@ proves exact needs no `places`.
   and a calculation's terms are only paths and numbers.
 - A list item cannot be the empty text.
 
-### 3.8 Claims and proofs (decided 24 and 25 November)
+### 3.8 Claims and proofs (decided 24 and 25 November, and 1 December)
 
 - A claim is its own type. Its fields name what it is about, `given` lines narrow them, and
   `claim` and a fact is what holds for every value left.
 - `claim` marks a fact proved once, for every value. Every other line is a requirement,
   tested on each text.
-- Numbered steps under the claim each follow from the givens and the steps above, by one case,
-  one built-in fact (2023 `not_divisible_by` 4) or one list rule (an item is in a filter when
-  it is in the list and the `where` fact holds; a list's first and last items are in it; a
-  list with an item in it has a count of 1 or more). The claim follows from the steps by one more case, so it is not repeated as a step.
+- Numbered steps under the claim each follow from the givens and the steps above by exactly
+  one of these:
+  - one case, each of whose facts is a given or a step above;
+  - one built-in fact about what a given or a step above says: `date.year not_divisible_by 4`
+    from `date.year is 2023`, `stop.delay_minutes in 10..120` from
+    `stop.delay_minutes is 30`, `stop.status in "late" | "very late"` from
+    `stop.status is "very late"`, and a range inside a range;
+  - one list rule: an item is in a filter when it is in the list and the `where` fact holds;
+    a list's first and last items are in it; a list with an item in it has a count of 1 or
+    more.
+- Nothing is worked out unwritten: a built-in fact that a case or a list rule needs is a step
+  of its own (chosen 1 December). So February_2023 writes `date.year not_divisible_by 4`
+  before `date.is_leap is False`.
+- The claim follows from the givens and the steps by one more case, so it is not repeated as
+  a step. A proof ends in that case: Late_Start_Refund writes out its own steps rather than
+  ending with a citation of Very_Late_Refund, which would give the claim with no case
+  (chosen 1 December).
 - A claim with no steps is tried on every value, as Xor_Associativity is.
 - Induction works only over lists built with `1.` and `2...`. The engine splits a claim about
   a whole list into two without the file saying anything: it holds for item `1.`, and if it
   holds for `previous`, it holds for the next item. Each part is tried on every value or shown
-  by written steps. No new word and no new form.
+  by written steps. No new word and no new form. No example has such a claim, and the forms
+  cannot yet write its proof, so whether induction stays in version 1 is open (7.6).
 - A step may cite another claim by its name, and so may the next-item case as its assumption.
   Only claims in the same file, and only proved ones, not claims tried on some values.
   Defining names before use rules out claims proving each other in a circle.
-- A step cites a claim by calling it, giving its parts by name, as in
-  `2. Very_Late_Refund(train: train, stop: stop)` in Late_Start_Refund (chosen 25 November).
-  The engine checks that the cited claim's `given` lines hold for those values, and its claim
-  then holds for them. The same call, given `previous`, cites a claim for the item before in
-  the next-item case of induction.
+- A step cites a claim by calling it, giving its parts by name, as
+  `2. Very_Late_Refund(train: train, stop: stop)` did in Late_Start_Refund until 1 December
+  (chosen 25 November). The engine checks that the cited claim's `given` lines hold for those
+  values, and its claim then holds for them. The same call, given `previous`, cites a claim
+  for the item before in the next-item case of induction. No example cites a claim now, so
+  whether citations stay in version 1 is open (7.6).
 - No proof search: someone writes the steps, or the engine tries every value.
 
 ### 3.9 Checks (decided 25 November)
@@ -318,6 +332,8 @@ change at review):
   for what it gives: the step's line. The steps below it and the claim rest on it, so they
   are not checked.
 - A claim with no steps that fails: its `claim` line.
+- A claim whose steps all follow, but which does not follow from them by one more case: its
+  `claim` line, since the claim is the fact that fails (chosen 1 December).
 - A line under a field whose definition does not allow it (3.3): a `given`, `where`, `unique`
   or `ordered by` line names itself. Cases or a loop name the field's line, since they are
   several lines and it is the field's definition they do not fit. A line beside cases names
@@ -497,7 +513,8 @@ into the core and checks them. Each form's rewrite should be short enough to che
    26 November with fewer: five values for year, 5.7). A refusal names a
    value with no answer or two ("month 4 in a leap year gets both 30 and 29"). Then the case
    checks of 3.9.
-4. Claims: each numbered step follows (3.8), with induction and citations.
+4. Claims: each numbered step follows (3.8), and so does the claim from its steps; with
+   induction and citations, if they stay (7.6).
 5. Texts: a text reads as its type in exactly one way; printing a value as a text, such as
    Date's `european`; and the text checks of 3.9.
 6. Values: the value checks of 3.9.
@@ -1009,8 +1026,11 @@ and a count divisible by 2 and not, where a climb up a count with no top must st
 (cases_never_reached_count_divisors). One more came with the representative values that try
 every set of divisors (item 14): dates.etale with the rule of 4 kept to years below 1599, so
 1604 has no answer, refused at the field's line, where before only 1600, the next multiple
-of 4 above 1599, was tried (cases_gap_past_a_multiple). The corpus gives 74 passed and 26
-waiting (the four claim mistakes, and the 22 text tests). It takes about 970 seconds, so
+of 4 above 1599, was tried (cases_gap_past_a_multiple). On 1 December the three proofs in
+the examples were rewritten (3.8), and every mistake copied from dates.etale or train.etale
+with them, so each stays its example with one change; the claim mistakes are in section 6.
+The corpus gives 74 passed and 28 waiting (the six claim mistakes, and the 22 text tests).
+It takes about 970 seconds, so
 run it in the background; dates.etale takes about 14 seconds, and timetable.etale about 12
 (measured on 30 November, where the same files took 13.6 and 12.1 seconds before these
 checks).
@@ -1020,10 +1040,10 @@ Still to come, in this order:
 - Case tables: a refusal names the field's line, or the case's, but not yet the value with
   no answer or two, or the input on which no value meets a case, as 5.3 asks: the engine
   reports only a rule and its lines.
-- Claims (4 of the corpus), texts (22), and values. The texts also take the last check of
+- Claims (6 of the corpus), texts (22), and values. The texts also take the last check of
   3.9 on how code is written, that a list item cannot be the empty text, since it needs a
-  type's texts. The claims also take the names a step's call gives: each part of the claim
-  it cites, by name, and nothing else (3.8).
+  type's texts. The claims also take the names a step's call gives, each part of the claim
+  it cites, by name, and nothing else (3.8), if citations stay (7.6).
 - Smaller gaps in the names and values, found on 30 November: a `where` fact's type name,
   as in `where Stop.status`, is checked to have the field, but not yet to be the list's
   item or the type the line is in; `in` a range named by a constant, such as
@@ -1073,8 +1093,10 @@ with, is open (7.3).
   2026-10-15 as european, 15.10.2026. February_2023 holds.
 - Mistakes it must refuse: the 29 case without `month is 2` (a value gets two answers: month 1
   in a leap year gets both 31 and 29); the 400 case dropped (no year divisible by 400 gets an
-  answer, the first being year 0); February_2023's step as `date.is_leap is True`, which does
-  not follow.
+  answer, the first being year 0); February_2023's second step as `date.is_leap is True`,
+  which does not follow; and February_2023 without its first step, so `date.is_leap is False`
+  would need the built-in fact 2023 `not_divisible_by` 4 and the case at once
+  (dates_unwritten_built_in_fact, 1 December).
 
 ### train.etale
 
@@ -1087,16 +1109,20 @@ with, is open (7.3).
   train gives a refund when any stop is late, and none when no stop is late. A slow train
   never gives a refund.
 - Very_Late_Refund: a very late stop on a fast train gives a refund.
-- Late_Start_Refund: a fast train whose first stop is 30 minutes late gives a refund, as
-  Very_Late_Refund shows.
+- Late_Start_Refund: a fast train whose first stop is 30 minutes late gives a refund, since
+  30 minutes is very late.
 - Accepts a fast train with a late stop ("R10 fast 60", a stop 4 minutes late: a refund), and
   a slow train ("R11 slow 30", a stop 12 minutes late: no refund). Refuses the fast train
   with a delay of 121. Very_Late_Refund and Late_Start_Refund hold.
 - Mistakes: a refund case that overlaps another (the second taking a count in 0..1, so a fast
   train with one late stop gets both answers); a step that does not follow (Very_Late_Refund
-  without its first step, so `stop in (train.late_stops)` would need the status case and the
-  list rule at once); citing Very_Late_Refund for a stop 5 minutes late, which its `given`
-  lines do not allow (Late_Start_Refund's first stop 5 minutes late).
+  without its first step, so `stop.status in "late" | "very late"` would need the status
+  case and a built-in fact at once); a built-in fact that does not hold (Late_Start_Refund's
+  first stop 5 minutes late, so its step `stop.delay_minutes in 10..120` does not follow:
+  train_built_in_fact_fails, in place of citing Very_Late_Refund for that stop,
+  1 December); and a claim one step short (Very_Late_Refund without its last step, so every
+  step follows but the claim would need the count's list rule and the refund case at once,
+  refused at its claim line: train_claim_one_step_short, 1 December).
 
 ### timetable.etale
 
@@ -1212,7 +1238,8 @@ Each was a place where two decided things disagree, or a form was missing. All a
    out as -1000 or more, to `balance_before*: 0..`. Impossible blocks count as facts about
    every value, so the check knows it is 0 or more (25 November; 3.9).
 5. Settled: citing a claim. A step calls the cited claim, giving its parts by name, and
-   train.etale's Late_Start_Refund uses it (25 November; 3.8).
+   train.etale's Late_Start_Refund used it (25 November; 3.8) until its proof became its own
+   steps on 1 December (7.6).
 6. Settled: facts in a `where`. The 24 November rule allowed only `in` a choice or a range,
    the comparisons and `divisible_by`, but the examples also use `is` (the trip's legs) and
    `in` a list (the timetable). Both have opposites the engine can work out, so `where` takes
@@ -1279,6 +1306,35 @@ Each needed an answer by phase 2. Three were answered on 26 November with Claude
   matching stays clear: nothing but cases sits under a field worked out by cases, and
   anything else there is refused (30 November; 3.3). It reads `discount: 0..0.10 places 2`
   with the cases under it.
+
+### 7.6 Found before the claims (1 December)
+
+Read word for word, the claim rules would have refused proofs the examples say hold. Three
+places are settled, two are open.
+
+- Settled: built-in facts inside a step. The rule named a built-in fact as a step of its own,
+  but every proof in the examples used one inside another step: February_2023's
+  `date.is_leap is False` needed 2023 `not_divisible_by` 4 for its case, Very_Late_Refund's
+  filter step needed "very late" to be one of "late" or "very late", and Late_Start_Refund's
+  citation needed 30 to be in 10..120. The person chose to make them explicit: each is a step
+  of its own, a range inside a range too, and the three proofs were rewritten so (3.8). A
+  case's fact is a given or a step when it says the same with the claim's names: the case
+  `"very late"`'s `delay_minutes in 10..120` is Very_Late_Refund's given
+  `stop.delay_minutes in 10..120`, and the filter's `Stop.status` is the step's `stop.status`
+  (Claude's reading, to change at review).
+- Settled: the claim's last move. The claim follows from its steps by one more case, but
+  Late_Start_Refund ended in a citation of Very_Late_Refund, which gave the claim itself with
+  no case. The person chose the proof written out as its own steps (3.8).
+- Settled: a claim whose steps all follow, but which does not follow from them, is refused at
+  its claim line (3.9).
+- Open: citations. No example cites a claim now, so by 3.1 a citation is not a version 1
+  form unless an example uses one again. The rule files still read a step that is a call.
+- Open: induction. No example has a claim about every item of a list built with `1.` and
+  `2...`, so nothing tests it, and the forms cannot write its proof. Its proof has two parts,
+  the first item and the next item, but a claim has one list of steps; and their steps need
+  facts from the `1.` and `2...` lines and from calculations such as
+  `quotient: multiple / divisor`, which no step kind gives. Whether induction stays in
+  version 1, and with it the next-item case's citation, waits for the person.
 
 ## 8. Later
 

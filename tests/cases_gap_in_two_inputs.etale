@@ -47,4 +47,5 @@ February_2023:
     given date.month is 2
 
   claim date.days_in_month is 28:
-    1. date.is_leap is False
+    1. date.year not_divisible_by 4
+    2. date.is_leap is False

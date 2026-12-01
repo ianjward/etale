@@ -7,7 +7,8 @@ examples/dates.etale accepted
   Date tests/dates_2026-10-15.txt printed as european tests/dates_2026-10-15_european.txt
 tests/dates_two_answers.etale refused at 18
 tests/dates_no_answer.etale refused at 6
-tests/dates_wrong_step.etale refused at 53
+tests/dates_wrong_step.etale refused at 54
+tests/dates_unwritten_built_in_fact.etale refused at 53
 
 examples/train.etale accepted
   Train tests/train_fast_late.txt accepted
@@ -15,7 +16,8 @@ examples/train.etale accepted
   Train tests/train_delay_121.txt refused by 28 at 3
 tests/train_refund_cases_overlap.etale refused at 55
 tests/train_step_does_not_follow.etale refused at 82
-tests/train_citation_not_allowed.etale refused at 95
+tests/train_built_in_fact_fails.etale refused at 96
+tests/train_claim_one_step_short.etale refused at 81
 
 examples/timetable.etale accepted
   Timetable tests/timetable.txt accepted
@@ -48,7 +50,7 @@ tests/names_used_above.etale refused at 4
 tests/names_two_dots.etale refused at 82
 tests/names_path_not_a_field.etale refused at 42
 tests/names_previous_not_a_field.etale refused at 18
-tests/names_path_to_a_text.etale refused at 53
+tests/names_path_to_a_text.etale refused at 54
 tests/names_unique_not_a_field.etale refused at 71
 tests/names_order_not_a_field.etale refused at 72
 tests/names_call_missing_input.etale refused at 46

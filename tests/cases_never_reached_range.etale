@@ -82,8 +82,9 @@ Very_Late_Refund:
 
   claim train.refund is True:
     1. stop.status is "very late"
-    2. stop in (train.late_stops)
-    3. (train.late_stops).count in 1..
+    2. stop.status in "late" | "very late"
+    3. stop in (train.late_stops)
+    4. (train.late_stops).count in 1..
 
 Late_Start_Refund:
   train: Train
@@ -94,4 +95,8 @@ Late_Start_Refund:
 
   claim train.refund is True:
     1. stop in (train.stops)
-    2. Very_Late_Refund(train: train, stop: stop)
+    2. stop.delay_minutes in 10..120
+    3. stop.status is "very late"
+    4. stop.status in "late" | "very late"
+    5. stop in (train.late_stops)
+    6. (train.late_stops).count in 1..
