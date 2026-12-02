@@ -1,0 +1,89 @@
+Chain_Way:
+  check: Fact_Check
+
+  applies: True | False
+    True:
+      check.word is "<="
+    False:
+      check.word < "<="
+    False:
+      check.word > "<="
+
+  shape: Way_Shape(check: check, way: By_Chain, applies: applies)
+
+Chain_Start:
+  shape: Way_Shape
+    given shape.way is By_Chain
+    given shape.applies is True
+  check: Fact_Check
+    given check is shape.check
+
+  start: check.start
+  search: Line_Search(check: check, way: By_Chain, line: start)
+
+Chain_Known:
+  search: Line_Search
+    given search.way is By_Chain
+  known: Known_Line
+    given known.line is search.line
+  statement: Statement
+    given statement is known.statement
+  value: Fact_Value
+    given value is statement.right
+  check: Fact_Check
+    given check is search.check
+
+  line: search.line
+  lefts: Value_Pair(one: statement.left, other: check.left)
+
+Chain_Use:
+  seen: Chain_Known
+  lefts: Value_Pair
+    given lefts is seen.lefts
+  statement: Statement
+    given statement is seen.statement
+
+  usable: True | False
+    True:
+      lefts.differs is False
+      statement.word is "<="
+    False:
+      lefts.differs is True
+    False:
+      statement.word < "<="
+    False:
+      statement.word > "<="
+
+Chain_Passed:
+  use: Chain_Use
+    given use.usable is False
+  seen: Chain_Known
+    given seen is use.seen
+
+  check: seen.check
+  line: seen.line
+  passed: Search_Passed(check: check, way: By_Chain, line: line)
+
+Chain_Asked:
+  use: Chain_Use
+    given use.usable is True
+  seen: Chain_Known
+    given seen is use.seen
+  check: Fact_Check
+    given check is seen.check
+
+  owner: check.owner
+  left: seen.value
+  right: check.right
+  asked: Statement(owner: owner, left: left, word: "<=", right: right)
+  start: check.start
+  look: Look(wanted: asked, start: start, line: start)
+
+Chain_Found:
+  asked: Chain_Asked
+  answer: Answer
+    given answer.wanted is asked.asked
+    given answer.start is asked.start
+    given answer.found is True
+
+  result: Way_Result(check: asked.check, way: By_Chain, holds: True)

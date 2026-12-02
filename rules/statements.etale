@@ -1,0 +1,59 @@
+Statement:
+  owner*: Type_Line
+  left*: Fact_Value
+  word*: Text
+  right*: Fact_Value
+
+Fact_Statement:
+  fact*: Fact_Start
+  statement*: Statement
+
+Fact_Owner:
+  fact: Fact_Start
+  line: Line
+    given line is fact.line
+  paragraph: Paragraph
+    given paragraph is line.paragraph
+  type_line: Type_Line
+    given type_line.line is paragraph.holder
+
+Shape_Statement:
+  shape: Fact_Shape
+  located: Fact_Owner
+    given located.fact is shape.fact
+  left_term: Term_Value
+    given left_term.term is shape.left
+  right_side: Definition_Value
+    given right_side.definition is shape.right_side
+  relation: Word
+    given relation is shape.relation
+
+  owner: located.type_line
+  left: left_term.value
+  word: relation.text
+  right: right_side.value
+  said: Statement(owner: owner, left: left, word: word, right: right)
+  link: Fact_Statement(fact: shape.fact, statement: said)
+
+Known_Line:
+  line*: Line
+  statement*: Statement
+
+Given_Known:
+  given_line: Keyword_Fact_Line
+  keyword: Word
+    given keyword is given_line.keyword
+    given keyword.text is "given"
+  said: Fact_Statement
+    given said.fact is given_line.fact
+
+  line: given_line.line
+  known: Known_Line(line: line, statement: said.statement)
+
+Step_Known:
+  step: Step_Fact_Line
+  said: Fact_Statement
+    given said.fact is step.fact
+
+  line: step.line
+  known: Known_Line(line: line, statement: said.statement)

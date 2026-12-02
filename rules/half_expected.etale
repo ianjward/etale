@@ -1,0 +1,121 @@
+Hypothesis:
+  before: Half_Before
+  test: Half_Test
+    given test is before.test
+  whole: Induction
+    given whole is test.whole
+  claim: Statement
+    given claim is whole.whole
+
+  item_name: whole.item_name
+  owner_name: whole.owner_name
+  name: before.name
+  item: Head_Name(head: name, type_name: item_name)
+  owner: Head_Name(head: owner_name, type_name: owner_name)
+  left: claim.left
+  right: claim.right
+
+  left_view: Where_View(value: left, item: item, owner: owner)
+  right_view: Where_View(value: right, item: item, owner: owner)
+
+Hypothesis_Said:
+  hypothesis: Hypothesis
+  left_seen: Viewed
+    given left_seen.view is hypothesis.left_view
+  right_seen: Viewed
+    given right_seen.view is hypothesis.right_view
+  claim: Statement
+    given claim is hypothesis.claim
+  test: Half_Test
+    given test is hypothesis.test
+
+  owner: test.type_line
+  left: left_seen.value
+  word: claim.word
+  right: right_seen.value
+  said: Statement(owner: owner, left: left, word: word, right: right)
+
+Until_Fact:
+  loop: Loop_Line_Call
+    given loop.half is Second_Half
+  line: Line
+    given line.holder is loop.line
+  until: Keyword_Fact_Line
+    given until.line is line
+  keyword: Word
+    given keyword is until.keyword
+    given keyword.text is "until"
+  said: Fact_Statement
+    given said.fact is until.fact
+  statement: Statement
+    given statement is said.statement
+
+  field: loop.field
+
+  opposite: Order_Word | Division_Word
+    ">":
+      statement.word is "is"
+    ">":
+      statement.word is "<="
+    ">=":
+      statement.word is "<"
+    "<=":
+      statement.word is ">"
+    "<":
+      statement.word is ">="
+    "not_divisible_by":
+      statement.word is "divisible_by"
+    "divisible_by":
+      statement.word is "not_divisible_by"
+
+Until_Expected:
+  before: Half_Before
+  test: Half_Test
+    given test is before.test
+  whole: Induction
+    given whole is test.whole
+  until: Until_Fact
+    given until.field is whole.list
+  statement: Statement
+    given statement is until.statement
+
+  owner_name: whole.owner_name
+  name: before.name
+  left: statement.left
+  right: statement.right
+  left_view: Loop_View(value: left, owner: owner_name, before: name)
+  right_view: Loop_View(value: right, owner: owner_name, before: name)
+
+Until_Said:
+  expected: Until_Expected
+  left_seen: Viewed
+    given left_seen.view is expected.left_view
+  right_seen: Viewed
+    given right_seen.view is expected.right_view
+  until: Until_Fact
+    given until is expected.until
+  test: Half_Test
+    given test is expected.test
+
+  owner: test.type_line
+  left: left_seen.value
+  word: until.opposite
+  right: right_seen.value
+  said: Statement(owner: owner, left: left, word: word, right: right)
+
+Half_Given_Seen:
+  walk: Half_Given_Walk
+  known: Known_Line
+    given known.line is walk.line
+
+  test: walk.test
+  line: walk.line
+  statement: known.statement
+
+Half_First_Given:
+  seen: Half_Given_Seen
+  test: Half_Test
+    given test is seen.test
+    given test.half is First_Half
+
+  piece: Half_Piece(test: test, piece: Given_Piece, ok: False)

@@ -1,0 +1,160 @@
+Chain_Missed:
+  asked: Chain_Asked
+  answer: Answer
+    given answer.wanted is asked.asked
+    given answer.start is asked.start
+    given answer.found is False
+  seen: Chain_Known
+    given seen is asked.seen
+
+  check: seen.check
+  line: seen.line
+  passed: Search_Passed(check: check, way: By_Chain, line: line)
+
+Check_Field:
+  check: Fact_Check
+  left: Fact_Value
+    given left is check.left
+    given left.kind is "path"
+  head: Record_Field
+    given head.owner is check.owner
+    given head.name is left.main
+  field: Field
+    given field.type_line is head.type
+    given field.text is left.detail
+  form: Definition_Form
+    given form.definition is field.definition
+
+  definition: field.definition
+  line: field.line
+  type_line: head.type
+
+At_Least:
+  check: Fact_Check
+  left: Fact_Value
+    given left is check.left
+  right: Fact_Value
+    given right is check.right
+
+  fits: True | False
+    True:
+      check.word is ">="
+      left.kind is "path"
+      left.detail > ""
+      right.kind is "number"
+    False:
+      check.word < ">="
+    False:
+      check.word > ">="
+    False:
+      left.kind < "path"
+    False:
+      left.kind > "path"
+    False:
+      left.detail is ""
+    False:
+      right.kind in "text" | "truth" | Made_Kinds | Use_Kinds
+  zero: True | False
+    True:
+      fits is True
+      right.main is 0
+    False:
+      fits is False
+    False:
+      right.main < 0
+    False:
+      right.main > 0
+
+  range: Way_Shape(check: check, way: By_Range, applies: fits)
+  remainder: Way_Shape(check: check, way: By_Remainder, applies: zero)
+  own: Way_Shape(check: check, way: By_Multiple, applies: zero)
+
+At_Most:
+  check: Fact_Check
+  left: Fact_Value
+    given left is check.left
+  right: Fact_Value
+    given right is check.right
+
+  left_fits: True | False
+    True:
+      check.word is "<="
+      left.kind is "path"
+      left.detail > ""
+    False:
+      check.word < "<="
+    False:
+      check.word > "<="
+    False:
+      left.kind in Plain_Kinds | "list" | Use_Kinds
+    False:
+      left.detail is ""
+  fits: True | False
+    True:
+      left_fits is True
+      right.kind is "path"
+      right.detail > ""
+      right.main is left.main
+    False:
+      left_fits is False
+    False:
+      right.kind in Plain_Kinds | "list" | Use_Kinds
+    False:
+      right.detail is ""
+    False:
+      right.main < left.main
+    False:
+      right.main > left.main
+
+  away: Way_Shape(check: check, way: By_Taking_Away, applies: fits)
+  dividing: Way_Shape(check: check, way: By_Dividing, applies: fits)
+
+Range_Field:
+  shape: Way_Shape
+    given shape.way is By_Range
+    given shape.applies is True
+  found: Check_Field
+    given found.check is shape.check
+  form: Definition_Form
+    given form is found.form
+
+  check: found.check
+  field: found.field
+
+  ranged: True | False
+    True:
+      form.form is "range"
+    False:
+      form.form < "range"
+    False:
+      form.form > "range"
+
+Range_Not_A_Range:
+  ranged: Range_Field
+    given ranged.ranged is False
+
+  result: Way_Result(check: ranged.check, way: By_Range, holds: False)
+
+Range_Low:
+  ranged: Range_Field
+    given ranged.ranged is True
+  own: Field_Definition
+    given own.field is ranged.field
+  range: Ranges
+    given range.definition is own.definition
+  low: Word_Amount
+    given low.word is range.low
+  check: Fact_Check
+    given check is ranged.check
+  right: Fact_Value
+    given right is check.right
+
+  holds: True | False
+    True:
+      low.amount is right.main
+    False:
+      low.amount < right.main
+    False:
+      low.amount > right.main
+
+  result: Way_Result(check: check, way: By_Range, holds: holds)

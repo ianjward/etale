@@ -1,0 +1,69 @@
+Built_In_Types: "Alphabetical" | "Digit" | "Letter"
+Built_In_Names: Built_In_Types | "Newline" | "previous"
+
+Field_Name_Value:
+  use: Field_Use
+  word: Word
+    given word is use.word
+  term: Term
+    given term.first is word
+    given term.kind is "name"
+
+  value: Fact_Value(kind: "path", main: word.text, detail: "")
+  link: Term_Value(term: term, value: value)
+
+Type_Name_Value:
+  use: Type_Use
+  word: Word
+    given word is use.word
+  term: Term
+    given term.first is word
+    given term.kind is "name"
+
+  value: Fact_Value(kind: "path", main: word.text, detail: "")
+  link: Term_Value(term: term, value: value)
+
+Built_In_Value:
+  word: Word
+    given word.kind is "name"
+    given word.text in Built_In_Names
+  term: Term
+    given term.first is word
+    given term.kind is "name"
+
+  value: Fact_Value(kind: "path", main: word.text, detail: "")
+  link: Term_Value(term: term, value: value)
+
+Constant_Term_Value:
+  use: Constant_Use
+  term: Term
+    given term.first is use.word
+    given term.kind is "name"
+  constant: Definition_Line
+    given constant is use.definition_line
+  named: Definition_Value
+    given named.definition is constant.definition
+
+  link: Term_Value(term: term, value: named.value)
+
+Calculated_Value:
+  constant: Definition_Line
+  calculation: Calculation_Definition
+    given calculation.definition is constant.definition
+  computed: Constant_Value
+    given computed.line is constant.line
+
+  amount: computed.value * Million
+  value: Fact_Value(kind: "number", main: amount, detail: "")
+  definition: constant.definition
+  link: Definition_Value(definition: definition, value: value)
+
+Path_Term_Value:
+  path: Path_Term
+  head: Word
+    given head is path.head
+  field: Word
+    given field is path.field
+
+  value: Fact_Value(kind: "path", main: head.text, detail: field.text)
+  link: Term_Value(term: path.term, value: value)

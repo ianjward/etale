@@ -1,0 +1,92 @@
+Same_Facts_Start:
+  check: Fact_Check
+
+  start: check.start
+  search: Line_Search(check: check, way: By_Same_Facts, line: start)
+
+Same_Facts_Known:
+  search: Line_Search
+    given search.way is By_Same_Facts
+  known: Known_Line
+    given known.line is search.line
+  statement: Statement
+    given statement is known.statement
+  value: Fact_Value
+    given value is statement.right
+  check: Fact_Check
+    given check is search.check
+
+  line: search.line
+  lefts: Value_Pair(one: statement.left, other: check.left)
+
+Same_Facts_Use:
+  seen: Same_Facts_Known
+  lefts: Value_Pair
+    given lefts is seen.lefts
+  statement: Statement
+    given statement is seen.statement
+  value: Fact_Value
+    given value is seen.value
+
+  usable: True | False
+    True:
+      lefts.differs is False
+      statement.word is "is"
+      value.kind in Head_Kinds
+    False:
+      lefts.differs is True
+    False:
+      statement.word < "is"
+    False:
+      statement.word > "is"
+    False:
+      value.kind in Plain_Kinds
+
+Same_Facts_Passed:
+  use: Same_Facts_Use
+    given use.usable is False
+  seen: Same_Facts_Known
+    given seen is use.seen
+
+  check: seen.check
+  line: seen.line
+  passed: Search_Passed(check: check, way: By_Same_Facts, line: line)
+
+Same_Facts_Asked:
+  use: Same_Facts_Use
+    given use.usable is True
+  seen: Same_Facts_Known
+    given seen is use.seen
+  check: Fact_Check
+    given check is seen.check
+
+  owner: check.owner
+  left: seen.value
+  word: check.word
+  right: check.right
+  asked: Statement(owner: owner, left: left, word: word, right: right)
+  start: check.start
+  look: Look(wanted: asked, start: start, line: start)
+
+Same_Facts_Found:
+  asked: Same_Facts_Asked
+  answer: Answer
+    given answer.wanted is asked.asked
+    given answer.start is asked.start
+    given answer.found is True
+
+  check: asked.check
+  result: Way_Result(check: check, way: By_Same_Facts, holds: True)
+
+Same_Facts_Missed:
+  asked: Same_Facts_Asked
+  answer: Answer
+    given answer.wanted is asked.asked
+    given answer.start is asked.start
+    given answer.found is False
+  seen: Same_Facts_Known
+    given seen is asked.seen
+
+  check: seen.check
+  line: seen.line
+  passed: Search_Passed(check: check, way: By_Same_Facts, line: line)

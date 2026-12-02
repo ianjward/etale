@@ -1,0 +1,68 @@
+Inside_Tested:
+  use: Inside_Use
+    given use.usable is True
+  seen: Inside_Known
+    given seen is use.seen
+  check: Fact_Check
+    given check is seen.check
+
+  inner: seen.value
+  outer: check.right
+  test: Inside_Test(inner: inner, outer: outer)
+
+Inside_Holds:
+  tested: Inside_Tested
+  test: Inside_Test
+    given test is tested.test
+    given test.holds is True
+
+  result: Way_Result(check: tested.check, way: By_Inside, holds: True)
+
+Inside_Fails:
+  tested: Inside_Tested
+  test: Inside_Test
+    given test is tested.test
+    given test.holds is False
+  seen: Inside_Known
+    given seen is tested.seen
+
+  check: seen.check
+  line: seen.line
+  passed: Search_Passed(check: check, way: By_Inside, line: line)
+
+Same_Value_Way:
+  check: Fact_Check
+
+  applies: True | False
+    True:
+      check.word is "<="
+    False:
+      check.word < "<="
+    False:
+      check.word > "<="
+
+  shape: Way_Shape(check: check, way: By_Same_Value, applies: applies)
+
+Same_Value_Asked:
+  shape: Way_Shape
+    given shape.way is By_Same_Value
+    given shape.applies is True
+  check: Fact_Check
+    given check is shape.check
+
+  owner: check.owner
+  left: check.left
+  right: check.right
+  asked: Statement(owner: owner, left: left, word: "is", right: right)
+  start: check.start
+  look: Look(wanted: asked, start: start, line: start)
+
+Same_Value_Result:
+  asked: Same_Value_Asked
+  answer: Answer
+    given answer.wanted is asked.asked
+    given answer.start is asked.start
+
+  check: asked.check
+  holds: answer.found
+  result: Way_Result(check: check, way: By_Same_Value, holds: holds)

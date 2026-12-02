@@ -1,0 +1,13 @@
+Back_View:
+  value*: Fact_Value
+  owner*: Text
+
+Named_Views: Head_View | Where_View | Citation_View
+Any_View: Named_Views | Loop_View | Back_View
+
+Viewed:
+  view*: Any_View
+  value*: Fact_Value
+
+View_Blocked:
+  view*: Any_View

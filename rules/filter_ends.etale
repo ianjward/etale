@@ -1,0 +1,93 @@
+Filter_Unsourced:
+  source: Filter_Source
+  met: Premise_Met
+    given met.wanted is source.asked
+    given met.start is source.start
+    given met.met is False
+
+  check: source.check
+  result: Way_Result(check: check, way: By_Filter, holds: False)
+
+Where_Walk:
+  source*: Filter_Source
+  place*: 0..
+
+  next_place: place + One
+
+Where_Start:
+  source: Filter_Source
+  met: Premise_Met
+    given met.wanted is source.asked
+    given met.start is source.start
+    given met.met is True
+
+  walk: Where_Walk(source: source, place: Zero)
+
+Where_Line:
+  walk: Where_Walk
+  source: Filter_Source
+    given source is walk.source
+  line: Line
+    given line.holder is source.holder
+    given line.place is walk.next_place
+  first: Word
+    given first.line is line
+    given first.place is First_Place
+
+  where: True | False
+    True:
+      first.text is "where"
+    False:
+      first.text < "where"
+    False:
+      first.text > "where"
+
+Where_Skip:
+  seen: Where_Line
+    given seen.where is False
+  walk: Where_Walk
+    given walk is seen.walk
+
+  source: walk.source
+  place: walk.next_place
+  next: Where_Walk(source: source, place: place)
+
+Where_Seen:
+  seen: Where_Line
+    given seen.where is True
+  keyword: Keyword_Fact_Line
+    given keyword.line is seen.line
+  said: Fact_Statement
+    given said.fact is keyword.fact
+  statement: Statement
+    given statement is said.statement
+  source: Filter_Source
+    given source is seen.source
+
+  item: source.item
+  owner: source.owner_name
+  left: statement.left
+  right: statement.right
+  left_view: Where_View(value: left, item: item, owner: owner)
+  right_view: Where_View(value: right, item: item, owner: owner)
+
+Where_Asked:
+  seen: Where_Seen
+  left_seen: Viewed
+    given left_seen.view is seen.left_view
+  right_seen: Viewed
+    given right_seen.view is seen.right_view
+  statement: Statement
+    given statement is seen.statement
+  source: Filter_Source
+    given source is seen.source
+  check: Fact_Check
+    given check is source.check
+
+  owner: check.owner
+  left: left_seen.value
+  word: statement.word
+  right: right_seen.value
+  asked: Statement(owner: owner, left: left, word: word, right: right)
+  start: check.start
+  premise: Premise(wanted: asked, start: start)

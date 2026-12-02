@@ -1,0 +1,85 @@
+Not_Tried:
+  claim*: Claim_Item
+
+Untried_Part:
+  item: Trial_Item
+  rank: Item_Rank
+    given rank is item.rank
+    given rank.kind is Parts
+  field: Field
+    given field.line is item.line
+  form: Definition_Form
+    given form.definition is field.definition
+  line: Line
+    given line is item.line
+
+  claim: item.claim
+
+  untried: True | False
+    True:
+      form.form < "choice"
+    True:
+      form.form > "choice"
+    True:
+      line.under_count in 1..
+    False:
+      form.form is "choice"
+      line.under_count is 0
+
+Untried_Member:
+  item: Trial_Item
+  rank: Item_Rank
+    given rank is item.rank
+    given rank.kind is Parts
+  field: Field
+    given field.line is item.line
+  own: Field_Definition
+    given own.field is field
+  choice: Choice_Definition
+    given choice.definition is own.definition
+  definition: Definition
+    given definition is choice.definition
+  member: Choice_Word
+    given member.start is definition.start
+
+  word: Word
+    given word is member.word
+    given word.kind is "name"
+
+  claim: item.claim
+
+  named: True | False
+    True:
+      word.text < "False"
+    True:
+      word.text > "False"
+      word.text < "True"
+    True:
+      word.text > "True"
+
+Untried_Claim:
+  part: Untried_Part
+    given part.untried is True
+
+  claim: part.claim
+  untried: Not_Tried(claim: claim)
+
+Untried_Choice:
+  member: Untried_Member
+    given member.named is True
+
+  claim: member.claim
+  untried: Not_Tried(claim: claim)
+
+Alone_Walk:
+  claim*: Claim_Item
+  line*: Line
+
+Alone_Walk_Start:
+  untried: Not_Tried
+  claim: Claim_Item
+    given claim is untried.claim
+  line: Line
+    given line is claim.line
+
+  walk: Alone_Walk(claim: claim, line: line.above)

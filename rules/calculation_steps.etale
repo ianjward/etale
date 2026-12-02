@@ -1,0 +1,106 @@
+Taking_Away_Unfit:
+  fit: Taking_Away_Fit
+    given fit.fits is False
+
+  check: fit.check
+  result: Way_Result(check: check, way: By_Taking_Away, holds: False)
+
+Taking_Away_Asked:
+  fit: Taking_Away_Fit
+    given fit.fits is True
+  calc: Left_Calculation
+    given calc is fit.calc
+  check: Fact_Check
+    given check is fit.check
+
+  head: calc.head
+  name: calc.second_name
+  left: Fact_Value(kind: "path", main: head, detail: name)
+  right: Fact_Value(kind: "number", main: 0, detail: "")
+
+  owner: check.owner
+  asked: Statement(owner: owner, left: left, word: ">=", right: right)
+  start: check.start
+  look: Look(wanted: asked, start: start, line: start)
+
+Taking_Away_Result:
+  asked: Taking_Away_Asked
+  answer: Answer
+    given answer.wanted is asked.asked
+    given answer.start is asked.start
+
+  check: asked.check
+  holds: answer.found
+  result: Way_Result(check: check, way: By_Taking_Away, holds: holds)
+
+Dividing_Fit:
+  calc: Left_Calculation
+  shape: Way_Shape
+    given shape.check is calc.check
+    given shape.way is By_Dividing
+    given shape.applies is True
+  check: Fact_Check
+    given check is calc.check
+  right: Fact_Value
+    given right is check.right
+
+  fits: True | False
+    True:
+      calc.operator_text is "/"
+      calc.first_kind is "name"
+      calc.first_name is right.detail
+      calc.second_kind is "name"
+    False:
+      calc.operator_text < "/"
+    False:
+      calc.operator_text > "/"
+    False:
+      calc.first_kind in "number" | "path"
+    False:
+      calc.second_kind in "number" | "path"
+    False:
+      calc.first_name < right.detail
+    False:
+      calc.first_name > right.detail
+
+Dividing_Unfit:
+  fit: Dividing_Fit
+    given fit.fits is False
+
+  result: Way_Result(check: fit.check, way: By_Dividing, holds: False)
+
+Dividing_Asked:
+  fit: Dividing_Fit
+    given fit.fits is True
+  calc: Left_Calculation
+    given calc is fit.calc
+  check: Fact_Check
+    given check is fit.check
+
+  head: calc.head
+  name: calc.first_name
+  left: Fact_Value(kind: "path", main: head, detail: name)
+  right: Fact_Value(kind: "number", main: 0, detail: "")
+
+  owner: check.owner
+  asked: Statement(owner: owner, left: left, word: ">=", right: right)
+  start: check.start
+  look: Look(wanted: asked, start: start, line: start)
+
+Divisor_Asked:
+  fit: Dividing_Fit
+    given fit.fits is True
+  calc: Left_Calculation
+    given calc is fit.calc
+  check: Fact_Check
+    given check is fit.check
+
+  head: calc.head
+  name: calc.second_name
+  left: Fact_Value(kind: "path", main: head, detail: name)
+  right: Fact_Value(kind: "number", main: Million, detail: "")
+
+  owner: check.owner
+  asked: Statement(owner: owner, left: left, word: ">=", right: right)
+  start: check.start
+  look: Look(wanted: asked, start: start, line: start)

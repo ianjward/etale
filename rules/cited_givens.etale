@@ -1,0 +1,78 @@
+Cited_Given_Seen:
+  walk: Cited_Walk
+  known: Known_Line
+    given known.line is walk.line
+  statement: Statement
+    given statement is known.statement
+  citation: Citation
+    given citation is walk.citation
+
+  call: citation.call
+  left: statement.left
+  right: statement.right
+  left_view: Citation_View(value: left, call: call)
+  right_view: Citation_View(value: right, call: call)
+
+Cited_Given_Asked:
+  seen: Cited_Given_Seen
+  left_seen: Viewed
+    given left_seen.view is seen.left_view
+  right_seen: Viewed
+    given right_seen.view is seen.right_view
+  statement: Statement
+    given statement is seen.statement
+  citation: Citation
+    given citation is seen.citation
+
+  owner: citation.owner
+  left: left_seen.value
+  word: statement.word
+  right: right_seen.value
+  asked: Statement(owner: owner, left: left, word: word, right: right)
+  start: citation.start
+  premise: Premise(wanted: asked, start: start)
+
+Cited_Given_Met:
+  asked: Cited_Given_Asked
+  met: Premise_Met
+    given met.wanted is asked.asked
+    given met.start is asked.start
+    given met.met is True
+  seen: Cited_Given_Seen
+    given seen is asked.seen
+  walk: Cited_Walk
+    given walk is seen.walk
+  line: Line
+    given line is walk.line
+
+  citation: walk.citation
+  next: Cited_Walk(citation: citation, line: line.above)
+
+Citation_Fails:
+  citation*: Citation
+
+Cited_Given_Unmet:
+  asked: Cited_Given_Asked
+  met: Premise_Met
+    given met.wanted is asked.asked
+    given met.start is asked.start
+    given met.met is False
+
+  citation: asked.citation
+  fails: Citation_Fails(citation: citation)
+
+Cited_Given_Blocked:
+  seen: Cited_Given_Seen
+  blocked: View_Blocked
+    given blocked.view in seen.left_view | seen.right_view
+
+  citation: seen.citation
+  fails: Citation_Fails(citation: citation)
+
+Givens_Hold:
+  walk: Cited_Walk
+  line: Line
+    given line is walk.line
+    given line.depth is Type_Depth
+
+  citation: walk.citation

@@ -1,0 +1,51 @@
+Million: 1000000
+
+Fact_Value:
+  kind*: Text
+  main*: Rep_Value
+  detail*: Rep_Value
+
+Term_Value:
+  term*: Term
+  value*: Fact_Value
+
+Definition_Value:
+  definition*: Definition
+  value*: Fact_Value
+
+Word_Amount:
+  word: Word
+    given word.kind is "number"
+  scaled: Scaled_Word
+    given scaled.word is word
+
+  factor: Million / scaled.scale
+  amount: word.number * factor
+
+Number_Term_Value:
+  term: Term
+    given term.kind is "number"
+  number: Word_Amount
+    given number.word is term.first
+
+  value: Fact_Value(kind: "number", main: number.amount, detail: "")
+  link: Term_Value(term: term, value: value)
+
+Quoted_Term_Value:
+  term: Term
+    given term.kind is "quoted"
+  word: Word
+    given word is term.first
+
+  value: Fact_Value(kind: "text", main: word.text, detail: "")
+  link: Term_Value(term: term, value: value)
+
+Truth_Term_Value:
+  term: Term
+    given term.kind is "name"
+  word: Word
+    given word is term.first
+    given word.text in "True" | "False"
+
+  value: Fact_Value(kind: "truth", main: word.text, detail: "")
+  link: Term_Value(term: term, value: value)

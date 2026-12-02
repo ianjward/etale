@@ -2547,7 +2547,27 @@
     "rules/name_forms.etale" "rules/under_fields.etale" "rules/value_holds.etale"
     "rules/term_holds.etale" "rules/list_holds.etale" "rules/list_values.etale"
     "rules/value_wraps.etale" "rules/value_uses.etale" "rules/value_marks.etale"
-    "rules/comparisons.etale" "rules/value_checks.etale"))
+    "rules/comparisons.etale" "rules/value_checks.etale"
+    "rules/claim_values.etale" "rules/name_values.etale" "rules/definition_values.etale"
+    "rules/statements.etale" "rules/lookups.etale" "rules/look_steps.etale"
+    "rules/checks.etale" "rules/verdicts.etale" "rules/proofs.etale"
+    "rules/views.etale" "rules/view_results.etale" "rules/head_views.etale"
+    "rules/other_views.etale" "rules/premises.etale" "rules/premise_members.etale"
+    "rules/case_ways.etale" "rules/case_proofs.etale" "rules/case_ends.etale"
+    "rules/searches.etale" "rules/call_steps.etale" "rules/fixed_tests.etale"
+    "rules/member_tests.etale" "rules/fixed_values.etale" "rules/inside_values.etale"
+    "rules/same_values.etale" "rules/same_facts.etale" "rules/chains.etale"
+    "rules/field_steps.etale" "rules/remainder_steps.etale" "rules/calculation_steps.etale"
+    "rules/own_remainders.etale" "rules/step_results.etale" "rules/filter_steps.etale"
+    "rules/filter_ends.etale" "rules/where_ends.etale" "rules/end_items.etale"
+    "rules/count_steps.etale" "rules/citations.etale" "rules/cited_givens.etale"
+    "rules/citation_verdicts.etale" "rules/item_finds.etale" "rules/citation_names.etale"
+    "rules/unknown_heads.etale" "rules/induction.etale" "rules/half_tests.etale"
+    "rules/half_calls.etale" "rules/half_arguments.etale" "rules/half_givens.etale"
+    "rules/half_expected.etale" "rules/half_ends.etale" "rules/half_verdicts.etale"
+    "rules/instances.etale" "rules/trials.etale" "rules/evaluations.etale"
+    "rules/outcomes.etale" "rules/case_trials.etale" "rules/tried_claims.etale"
+    "rules/claim_kinds.etale" "rules/claim_kind_ends.etale" "rules/definition_uses.etale"))
 
 (define default-budget 10000000)
 
@@ -2573,7 +2593,9 @@
                                       (store-with-text store text type-name printed-as)
                                       store))
                            (store (run-rules program store))
-                           (refusals (sort-refusals (reverse (store-refusals store)))))
+                           (refusals (without-skipped
+                                      (sort-refusals (reverse (store-refusals store)))
+                                      store (car read))))
                       (cond ((store-out-of-steps? store) (list 'ran-out (store-steps store)))
                             ((not (null? refusals))
                              (list 'refused refusals
@@ -2583,6 +2605,60 @@
                                    text))
                             (else (list 'accepted (printed-characters store)
                                         (store-steps store))))))))))))
+
+;; A definition that uses a refused definition is skipped, not refused again
+;; (PLAN.md 3.9). Which definition uses which comes from the rule type
+;; Definition_Use: its user and used are the lines that start two definitions,
+;; the first of which names the second. A refusal is skipped when the
+;; definition holding its line uses, directly or through others, another
+;; definition with a refusal. Nothing in the rules depends on this (3.7): it is
+;; only how the engine reports.
+
+(define (without-skipped refusals store lines)
+  (let* ((uses (definition-uses store))
+         (tops (map (lambda (refusal)
+                      (if (refusal-line refusal) (top-line-of (refusal-line refusal) lines) #f))
+                    refusals))
+         (refused (without-repeats (keep (lambda (top) top) tops))))
+    (let loop ((refusals refusals) (tops tops) (kept '()))
+      (cond ((null? refusals) (reverse kept))
+            ((and (car tops)
+                  (reaches? (car tops)
+                            (keep (lambda (top) (not (= top (car tops)))) refused)
+                            uses (list (car tops))))
+             (loop (cdr refusals) (cdr tops) kept))
+            (else (loop (cdr refusals) (cdr tops) (cons (car refusals) kept)))))))
+
+(define (top-line-of number lines)
+  ;; the number of the line at depth 0 that starts the definition holding the
+  ;; line with this number: the last line at depth 0 at or above it
+  (let loop ((lines lines) (found #f))
+    (cond ((null? lines) found)
+          ((> (line-number (car lines)) number) found)
+          ((and (not (blank-line? (car lines))) (not (set-aside-line? (car lines)))
+                (= (line-depth (car lines)) 0))
+           (loop (cdr lines) (line-number (car lines))))
+          (else (loop (cdr lines) found)))))
+
+(define (definition-uses store)
+  ;; each Definition_Use a rule made, as (user . used), each a line's number
+  (map (lambda (id)
+         (let ((element (make-element id)))
+           (cons (line-number-of store (car (store-field-values store element 'user)))
+                 (line-number-of store (car (store-field-values store element 'used))))))
+       (store-elements-of store 'Definition_Use)))
+
+(define (line-number-of store line)
+  (number-to-small (car (store-field-values store line 'number))))
+
+(define (reaches? from targets uses seen)
+  ;; whether the definition starting at line from uses one of targets,
+  ;; directly or through other definitions
+  (any (lambda (used)
+         (and (not (member used seen))
+              (or (member used targets)
+                  (reaches? used targets uses (cons used seen)))))
+       (map cdr (keep (lambda (use) (= (car use) from)) uses))))
 
 (define (printed-characters store)
   ;; the value of each Printed_Character a rule made, in the order of their

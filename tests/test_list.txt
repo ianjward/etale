@@ -111,3 +111,8 @@ tests/code_order_wraps.etale refused at 72
 tests/code_places_on_a_text.etale refused at 7
 tests/code_wrap_under_a_list.etale refused at 71
 tests/code_places_on_a_list.etale refused at 19
+tests/claims_citation_wrong_name.etale refused at 50
+tests/claims_citation_of_a_type.etale refused at 50
+tests/claims_no_steps_over_a_record.etale refused at 24
+tests/claims_narrowed_half.etale refused at 59
+tests/claims_step_names_a_type.etale refused at 82

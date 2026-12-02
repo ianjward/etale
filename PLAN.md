@@ -5,13 +5,16 @@ This is the one plan for Etale. It replaces every earlier plan, decisions doc an
 Decisions go into this file in the same commit as the work they belong to, not into a new
 dated doc.
 
-Last changed: 2 December 2026 (the seven number rules a step can use, citations inside a
-proof only, and Quotient_Not_Bigger; before that the same day, induction, shown by one claim
-for each line of a loop, with the first induction claims in binary_conversion.etale; a step
-may be one call; a value meets a choice it is a member of with no step. On 1 December, how a claim's steps follow: a
-built-in fact is a step of its own, a proof does not end in a citation, and a claim that does
-not follow from its steps is refused at its claim line. Before that, on 30 November, phase
-2's names, values held, and case tables).
+Last changed: 2 December 2026 (the claims rule files: every step and claim follows by one of
+fifteen ways or is refused, with citations, induction found by the halves' calls, and claims
+with no steps tried on every value; and a definition that uses a refused one is skipped.
+Earlier the same day: the seven number rules a step can use, citations inside a proof only,
+and Quotient_Not_Bigger; induction, shown by one claim for each line of a loop, with the
+first induction claims in binary_conversion.etale; a step may be one call; a value meets a
+choice it is a member of with no step. On 1 December, how a claim's steps follow: a built-in
+fact is a step of its own, a proof does not end in a citation, and a claim that does not
+follow from its steps is refused at its claim line. Before that, on 30 November, phase 2's
+names, values held, and case tables).
 
 ## 1. What Etale is for
 
@@ -54,7 +57,10 @@ The project's aims, and where each one stands:
   with a fixed one, and that `places` and `wrap_at` are only on numbers, and check that a
   field worked out by cases gives one answer, that each case's value is one its field
   allows, that every value of a choice is given by some case, and that every case can be
-  reached. Claims, texts and values are still to come, so 31 of the corpus's verdicts wait.
+  reached, and check claims: each step follows from the facts above it, and the claim from
+  its steps; a citation needs the cited claim proved and its given lines met; and a claim
+  with no steps is shown by its two halves, or tried on every value. Texts and values are
+  still to come, so 22 of the corpus's verdicts wait.
 - Retired: the Gleam host (to 16 November), and the JavaScript engine with every file in the
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10).
@@ -369,6 +375,10 @@ change at review):
 - A step that cites a claim rests on it: when the cited claim is refused, the step, the steps
   below it and its claim are not checked, and nor is a whole claim that rests on that claim
   as a half (Claude's reading, 2 December).
+- A step whose call names a type with no claim, leaves out one of the cited claim's parts,
+  or gives a name that is not one of them: the step's line. A claim with no steps that can
+  be neither tried on every value nor shown by its halves: its claim line (Claude's
+  readings, 2 December, 7.7).
 - A line under a field whose definition does not allow it (3.3): a `given`, `where`, `unique`
   or `ordered by` line names itself. Cases or a loop name the field's line, since they are
   several lines and it is the field's definition they do not fit. A line beside cases names
@@ -686,7 +696,7 @@ small_scheme.sld names the part of Scheme in 5.4. The engine runs with only thos
 a name outside them stops it before anything runs. `-h 1G` gives Chibi-Scheme a large heap
 from the start; without it the engine runs about half as fast.
 
-The engine's tests (test_engine/tests/test_list.txt, 138 tests, all passing) cover each part:
+The engine's tests (test_engine/tests/test_list.txt, 198 tests, all passing) cover each part:
 the reader's refusals, and its tree of dates.etale; the limits of 3.4 as a rule file
 (rules/limits.etale, moved there on 26 November), which accepts the eight examples and every
 rule file, and refuses a file that breaks each limit at the right line; a walk up the lines
@@ -737,6 +747,15 @@ What the engine does, and Claude's choices in it, to change at review:
   same lines twice is reported once.
 - Printing: when a text is accepted, the engine prints the `value` of every value of the rule
   type named Printed_Character, in the order of their `place`.
+- Skipping (2 December, answering 7.4): a refusal in a definition that uses, directly or
+  through others, another definition with a refusal of its own is not reported, as 3.9
+  says. Which definition uses which comes from the rule type named Definition_Use
+  (rules/definition_uses.etale): a definition uses another when one of its lines names it,
+  as a type or a constant, so a claim uses the types of its parts and a claim it cites.
+  Nothing in the rules depends on it (3.7); it is only how the engine reports. Five
+  mistakes copied from a file with claims need it, such as cases_overlap, where both
+  claims of train.etale rest on the refused status of a stop (Claude's choice, to change
+  at review).
 - Steps: each full match of a rule, each new element (the built-in facts too) and each member
   of a union tried counts one. The default budget is 10,000,000 until phase 2 sets it.
 - Speed, on this workspace's two cores: limits.etale checks the largest example in about a
@@ -761,7 +780,8 @@ What the engine does, and Claude's choices in it, to change at review:
 - Size: engine.scm is about 2,270 lines of Scheme without comments and blank lines: the reader
   230, the facts 340, numbers 145, reading rule files and running them 1,085, verdicts 100,
   and the commands and test runner 230. Reading rule files is the largest part, so 5.2's
-  guess for the engine in assembly may be low.
+  guess for the engine in assembly may be low. On 2 December, with the skip, it is about
+  2,425 lines, counted the same way.
 - The test list gains three kinds of line: `rules FILE ...` (the rule files for the tests
   below it, none if no file follows), `steps N`, and `tree FILE TREE`; and three verdicts:
   `ran out of steps`, `rule file refused at N`, and, for a text refused before any rule runs,
@@ -982,10 +1002,83 @@ The files so far:
     `min`, `max` or `ordered by` compares is a number or an alphabetical text, and does not
     wrap; a side that wraps is compared only with a fixed value; no list is used as one
     value; and a field with `places` or `wrap_at` holds a number and is not a list.
+24. The claims (2 December), in 59 files: claim_values, name_values and definition_values
+    (what a fact says); statements, lookups and look_steps (what is known above a step);
+    checks, verdicts and proofs; views, view_results, head_views and other_views; premises
+    and premise_members; the fifteen ways, in case_ways, case_proofs, case_ends, searches,
+    call_steps, fixed_tests, member_tests, fixed_values, inside_values, same_values,
+    same_facts, chains, field_steps, remainder_steps, calculation_steps, own_remainders,
+    step_results, filter_steps, filter_ends, where_ends, end_items and count_steps;
+    citations, cited_givens, citation_verdicts, item_finds, citation_names and
+    unknown_heads; induction, half_tests, half_calls, half_arguments, half_givens,
+    half_expected, half_ends and half_verdicts; and instances, trials, evaluations,
+    outcomes, case_trials, tried_claims, claim_kinds and claim_kind_ends (all .etale).
+    What a fact says: each term, and each right side of a fact, gets a value: its kind
+    ("number", "text", "truth", "range", "open range", "choice", "list", "path", or a list
+    use such as "count" or "first") and up to two parts, such as a path's two names or a
+    range's two ends. A number is kept in millionths, so 0.1 and 0.10 are one value, and a
+    constant is its value. A fact is then a statement: the type it is in, its left value,
+    its fact word and its right value. Each value and statement is made once, so two lines
+    that say the same thing have one statement, and a step meets a given by being the same
+    statement. What is known: the given lines and the steps above a step. A question walks
+    up the lines from the one above the step, compares each known statement with the one it
+    wants, and stops where it finds it, or at the type's line, where it is not known. A
+    choice is met by a member: when `stop.status in "late" | "very late"` is not known, a
+    walk along its members asks for `stop.status is "late"`, then `"very late"`.
+    The ways: each step that is a fact, and the claim of a claim with steps (with all its
+    steps known), is checked by fifteen ways, each giving that it follows that way or not:
+    one case; one call; a built-in fact about a fixed value, and a range inside a range;
+    the seven number rules, the first as two ways (`a <= b` from `a is b`, and any fact
+    about `b` from `a is b`); and the three list rules, a filter, a list's first or last
+    item, and a count. A way that does not fit the fact's form, such as one case for a fact
+    whose word is not `is`, fails at once. A fact follows when one way gives it, and does
+    not when a walk along the fifteen finds that each fails, the way the gap check walks
+    along the cases. The number rules that read a field (a range's low end, a `wrap_at`, a
+    calculation) find it in the type of the claim's part or field that the fact starts
+    with. Views see a fact written in one
+    type's names in a claim's names: a case's facts from the claim's part (`year
+    divisible_by 4` seen from `date` is `date.year divisible_by 4`), a filter's `where`
+    facts from the item and the list's holder (`Stop.status` seen from `stop` is
+    `stop.status`), a cited claim's facts through the names its call gives, and a loop's
+    lines in a half's names. A fact a view cannot say, such as one through two dots, is a
+    premise that fails.
+    Proofs: a walk goes down the steps while each follows. It refuses the first step that
+    does not, at its line, and when every step follows, the claim, at its claim line, if it
+    does not follow from them by one more step. A claim whose walk reaches the end and whose
+    claim follows is proved. A step or claim whose fact starts with a name that is none of
+    its claim's parts or fields does not follow (Claude's choice: no way could look it up,
+    and the claim would be left unchecked).
+    Citations: a step that calls a claim follows when the cited claim is proved and each of
+    its given lines, seen through the call, is known above the step; the cited claim's
+    claim, seen the same way, is then known at the step's line. A step that cites a claim
+    that is not proved gets no answer, so it, and the steps and claim that rest on it, are
+    not checked (3.9). A citation is refused at its line when a given line of the cited
+    claim does not hold for what the call gives, when the cited claim's claim names a field
+    it works out, which the call cannot give, when the cited claim is tried on values, or
+    when the call names a type with no claim, leaves out one of the cited claim's parts, or
+    gives a name that is not one (3.8).
+    Induction: a claim with no steps whose part is given `in` a list built with `1.` and
+    `2...` looks for each half by walking the types above it in order, with a search of each
+    type's items by name. A type is a half when its claim says the same as the whole claim,
+    it has a field with the name of the whole claim's item, made by the loop line's call
+    (each input compared in the loop's own names, so the half's other part of the item's
+    type stands for `previous`), and its given lines are only those allowed: none in the
+    first half, and in the second only the claim about the part standing for `previous`,
+    and the opposite of the `until` fact (Claude's reading of 3.8). With no half for one of
+    the loop's lines, the whole claim is refused at its claim line. It is proved when both
+    its halves are.
+    Trying every value: a claim with no steps whose parts are each a choice of values, with
+    no given lines, is tried on every way to choose them, numbered in base 8, since a choice
+    has at most 7 members. Each try is a value of the claim's type, with a value of the
+    called type for each of its calls, and each field worked out by the case whose facts
+    hold, so Xor_Associativity has 8 tries and 32 Xors. Both sides of the claim are worked
+    out for each try, and the claim line is refused when one try does not hold. A claim with
+    no steps that can be neither tried nor shown by induction is refused at its claim line
+    (Claude's choice: otherwise it would pass unchecked).
 
 Claude wrote the tables from one list of each state's classes and where they lead, so that
 every state lists its classes in the order of their characters. The states, their names, and
-every choice in items 15 to 22 are Claude's, to change at review; the person has not
+every choice in items 15 to 24 are Claude's, to change at review; the person has not
 reviewed them.
 
 What they give now: every line of the eight examples reads as its form, and every definition
@@ -1066,22 +1159,33 @@ the examples were rewritten (3.8), and every mistake copied from dates.etale or 
 with them, so each stays its example with one change; the claim mistakes are in section 6.
 On 2 December train.etale's two proofs lost the step that a member meeting its choice made,
 binary_conversion.etale gained its three induction claims and then Quotient_Not_Bigger, and
-the copies of both files followed. The corpus gives 74 passed and 31 waiting (the nine claim
-mistakes, and the 22 text tests).
-It takes about 970 seconds, so
-run it in the background; dates.etale takes about 14 seconds, and timetable.etale about 12
-(measured on 30 November, where the same files took 13.6 and 12.1 seconds before these
-checks).
+the copies of both files followed. Then came the claims (item 24): the nine claim mistakes of
+section 6 are each refused at their line by the rule meant for it, and every claim in the
+examples is proved: the six with steps, Divisions_Fit by its two halves, and
+Xor_Associativity on its 8 tries. Five more mistakes came with them, each refused at its
+line: a citation giving a name that is not one of the cited claim's parts,
+`Quotient_Not_Bigger(divisor: before)` (claims_citation_wrong_name), a step that calls a
+type with no claim (claims_citation_of_a_type), Quotient_Not_Bigger with no steps, so it
+can be neither tried nor shown by halves (claims_no_steps_over_a_record),
+First_Division_Fits narrowed to `binary.number_to_convert is 6`, so Divisions_Fit has no
+first half (claims_narrowed_half), and a step that names the type, `Stop.status`, in place
+of the claim's part (claims_step_names_a_type). The corpus gives 88 passed and 22 waiting
+(the text tests). It takes about 1,780 seconds, near twice the 970 before the claims, so run
+it in the background; dates.etale takes about 19 seconds, train.etale about 23 and
+timetable.etale about 18 (measured on 2 December, where they took about 16, 11 and 12 before
+the claims).
 
 Still to come, in this order:
 
 - Case tables: a refusal names the field's line, or the case's, but not yet the value with
   no answer or two, or the input on which no value meets a case, as 5.3 asks: the engine
   reports only a rule and its lines.
-- Claims (9 of the corpus), texts (22), and values. The texts also take the last check of
-  3.9 on how code is written, that a list item cannot be the empty text, since it needs a
-  type's texts. The claims also take the names a step's call gives, each part of the claim
-  it cites, by name, and nothing else (3.8).
+- Texts (22 of the corpus) and values. The texts also take the last check of 3.9 on how code
+  is written, that a list item cannot be the empty text, since it needs a type's texts.
+  Reading a text will build on the claims' trying of every value (item 24), which already
+  works out calls and fields worked out by cases, but not yet lists, calculations, `in`
+  facts or texts.
+- Claims: the places where they can still miss, in 7.7.
 - Smaller gaps in the names and values, found on 30 November: a `where` fact's type name,
   as in `where Stop.status`, is checked to have the field, but not yet to be the list's
   item or the type the line is in; `in` a range named by a constant, such as
@@ -1091,7 +1195,9 @@ Still to come, in this order:
   those alone (5.6), but a walk still takes a pass for each step, since a type's call is a
   rule of its own, and a rule with more than one thing new matches every value again.
   Matching only what is new at every step (semi-naive matching) is still the fix to try; it
-  changes how the engine runs rules, not what they mean.
+  changes how the engine runs rules, not what they mean. The claims' 59 files made every
+  file slower, those with no claims too, since every fact now gets a statement and every
+  pass looks at more rules.
 
 ## 6. The corpus: what each example must do
 
@@ -1336,16 +1442,16 @@ Each was a place where two decided things disagree, or a form was missing. All a
 ### 7.4 Found in phase 1 (26 November)
 
 Each needed an answer by phase 2. Three were answered on 26 November with Claude's defaults
-(5.3), to change at review; one is open.
+(5.3), and the fourth on 2 December, all to change at review.
 
-- Open: skipping a type that uses a refused type (3.9) is not done: the engine reports every
-  refusal its rules find. Nothing may depend on whether a refusal happened (3.7), so the skip
-  cannot be a rule; it would be part of how the engine reports. How the engine would know
-  that one type uses another is open. None of the corpus's mistakes seems to need it, since
-  in each the types that use the refused one still hold. For the case tables and the forms
-  this is checked: each of their mistakes is refused at one line only. For the claims, the
-  readings in 3.9 keep each mistake to one line: a step rests on the steps above it and on a
-  claim it cites, and a claim about every item of a list on its two halves (2 December).
+- Answered on 2 December: skipping a type that uses a refused type (3.9). Nothing may depend
+  on whether a refusal happened (3.7), so the skip is not a rule but part of how the engine
+  reports: a rule file records which definition names which, and the engine leaves out a
+  refusal in a definition that uses another with a refusal (5.6). Until the claims, none of
+  the corpus's mistakes needed it; with them, five mistakes copied from a file with claims
+  did, since their claims rest on the refused type. Within the claims, the readings in 3.9
+  keep each claim mistake to one line: a step rests on the steps above it and on a claim it
+  cites, and a claim about every item of a list on its two halves.
 - Answered: a walk's end. The first line of a file is the line at depth 0 whose place is 1,
   since a file's first line that is not blank is never indented, so no new field or refusal
   was needed. The last line under a line is the one whose place is its holder's under_count.
@@ -1406,6 +1512,32 @@ induction had no example and no way to write its proof. All six places are settl
   check on wrapping values refuses: a `wrap_at` value counts as wrapping, though a remainder
   is not a clock time like `arrives`. So rule 6, a number less its own remainder is 0 or
   more, stands in for it, and the check stays as it is.
+
+### 7.7 Found with the claims (2 December)
+
+Each is Claude's reading, made so that the claims could be checked; to change at review.
+
+- The opposite of `until`. The second half may have the opposite of the `until` fact as a
+  given (3.8), and Next_Division_Fits writes `before.quotient > 0` for
+  `until previous.quotient is 0`. The rule files take `>` as the opposite of `is`, as that
+  example does; `>=` as the opposite of `<`, `>` of `<=`, `<=` of `>` and `<` of `>=`; and
+  `divisible_by` and `not_divisible_by` as each other's. `> 0` is the opposite of `is 0`
+  only for values that are never below 0, as a quotient is here, and nothing checks that
+  yet.
+- What a half may have. In a half, the parts other than the one standing for `previous`
+  have no given lines, so a half cannot prove less than the whole claim needs, and the
+  half's part named like the whole claim's (`binary`) is taken to be of the same type.
+- A citation of a claim shown by induction is allowed, since it is proved; one of a claim
+  tried on values is refused (3.8).
+- A claim with no steps is either tried on every value or shown by induction, and is
+  refused otherwise; a claim tried on every value may not have given lines yet.
+- A fact in a claim that starts with a name that is none of the claim's parts or fields,
+  such as `Stop.status`, does not follow.
+- Where the claims can still miss: a claim tried on every value whose types use forms the
+  trying does not work out yet (lists, `in` facts, calculations, and texts, which reading
+  texts will need too) is not refused; a whole claim whose claim names a third part has
+  halves that are not decided; two choices are the same only when written at one place;
+  and a path through a list in a claim's fact is taken as one value.
 
 ## 8. Later
 

@@ -1,0 +1,129 @@
+Filter_Way:
+  check: Fact_Check
+  left: Fact_Value
+    given left is check.left
+  right: Fact_Value
+    given right is check.right
+
+  applies: True | False
+    True:
+      check.word is "in"
+      left.kind is "path"
+      left.detail is ""
+      right.kind is "list"
+      right.detail > ""
+    False:
+      check.word < "in"
+    False:
+      check.word > "in"
+    False:
+      left.kind in Plain_Kinds | "list" | Use_Kinds
+    False:
+      left.detail > ""
+    False:
+      right.kind in Plain_Kinds | "path" | Use_Kinds
+    False:
+      right.detail is ""
+
+  shape: Way_Shape(check: check, way: By_Filter, applies: applies)
+
+Filter_Field:
+  shape: Way_Shape
+    given shape.way is By_Filter
+    given shape.applies is True
+  check: Fact_Check
+    given check is shape.check
+  right: Fact_Value
+    given right is check.right
+  head: Record_Field
+    given head.owner is check.owner
+    given head.name is right.main
+  field: Field
+    given field.type_line is head.type
+    given field.text is right.detail
+  form: Definition_Form
+    given form.definition is field.definition
+
+  definition: field.definition
+  line: field.line
+  owner_type: head.type
+
+  listed: True | False
+    True:
+      form.form is "list"
+    False:
+      form.form < "list"
+    False:
+      form.form > "list"
+
+Filter_Not_Listed:
+  found: Filter_Field
+    given found.listed is False
+
+  check: found.check
+  result: Way_Result(check: check, way: By_Filter, holds: False)
+
+Filter_List:
+  found: Filter_Field
+    given found.listed is True
+  reading: Term_Definition
+    given reading.definition is found.definition
+  list: List_Term
+    given list.term is reading.term
+  inside: Term
+    given inside is list.inside
+
+  check: found.check
+
+  named: True | False
+    True:
+      inside.kind is "name"
+    False:
+      inside.kind is "path"
+
+Filter_Through_Path:
+  list: Filter_List
+    given list.named is False
+
+  check: list.check
+  result: Way_Result(check: check, way: By_Filter, holds: False)
+
+Filter_Source:
+  list: Filter_List
+    given list.named is True
+  found: Filter_Field
+    given found is list.found
+  inside: Term
+    given inside is list.inside
+  word: Word
+    given word is inside.first
+  check: Fact_Check
+    given check is list.check
+  filtered: Fact_Value
+    given filtered is check.right
+  item_field: Record_Field
+    given item_field.owner is found.owner_type
+    given item_field.name is word.text
+
+  owner_type: Type_Line
+    given owner_type is found.owner_type
+  item_type: Type_Line
+    given item_type is item_field.type
+  item_value: Fact_Value
+    given item_value is check.left
+
+  owner: check.owner
+  left: check.left
+  head: filtered.main
+  name: word.text
+  right: Fact_Value(kind: "list", main: head, detail: name)
+  asked: Statement(owner: owner, left: left, word: "in", right: right)
+  start: check.start
+
+  premise: Premise(wanted: asked, start: start)
+  holder: found.line
+  item_head: item_value.main
+  item_type_name: item_type.text
+  owner_type_name: owner_type.text
+  item: Head_Name(head: item_head, type_name: item_type_name)
+  owner_name: Head_Name(head: head, type_name: owner_type_name)

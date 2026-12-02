@@ -1,0 +1,72 @@
+Cited_Type:
+  step_call: Step_Call
+  call: Call_Definition
+    given call.definition is step_call.call
+  callee: Type_Use
+    given callee.word is step_call.callee
+  type_line: Type_Line
+    given type_line is callee.type_line
+  line: Line
+    given line is type_line.line
+  top: Line
+    given top.holder is line
+    given top.place is First_Place
+
+  claims: Item_Find(type_line: type_line, name: "claim", line: top)
+
+Not_A_Claim_Cited:
+  cited: Cited_Type
+  missing: Item_Missing
+    given missing.type_line is cited.type_line
+    given missing.name is "claim"
+
+  impossible:
+    missing.name is "claim"
+
+Cited_Name_Start:
+  cited: Cited_Type
+  call: Call_Definition
+    given call is cited.call
+  argument: Call_Argument
+    given argument.open is call.open
+  name: Word
+    given name is argument.name
+
+  type_line: cited.type_line
+  text: name.text
+  top: cited.top
+  find: Item_Find(type_line: type_line, name: text, line: top)
+
+Not_A_Cited_Name:
+  start: Cited_Name_Start
+  missing: Item_Missing
+    given missing.type_line is start.type_line
+    given missing.name is start.text
+
+  impossible:
+    missing.name is start.text
+
+Not_A_Part:
+  start: Cited_Name_Start
+  at: Item_At
+    given at.type_line is start.type_line
+    given at.name is start.text
+  rank: Item_Rank
+    given rank.line is at.line
+    given rank.kind > Parts
+
+  impossible:
+    rank.kind > Parts
+
+Cited_Part_Start:
+  cited: Cited_Type
+  call: Call_Definition
+    given call is cited.call
+  field: Field
+    given field.type_line is cited.type_line
+  rank: Item_Rank
+    given rank.line is field.line
+    given rank.kind is Parts
+
+  first: call.first
+  search: Input_Search(argument: first, field: field)

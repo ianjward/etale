@@ -1,0 +1,110 @@
+Call_Way:
+  check: Fact_Check
+  left: Fact_Value
+    given left is check.left
+
+  applies: True | False
+    True:
+      left.kind is "path"
+      left.detail > ""
+      check.word is "is"
+    False:
+      left.kind < "path"
+    False:
+      left.kind > "path"
+    False:
+      left.detail is ""
+    False:
+      check.word < "is"
+    False:
+      check.word > "is"
+
+  shape: Way_Shape(check: check, way: By_Call, applies: applies)
+
+Call_Head:
+  shape: Way_Shape
+    given shape.way is By_Call
+    given shape.applies is True
+  check: Fact_Check
+    given check is shape.check
+  left: Fact_Value
+    given left is check.left
+  head: Field
+    given head.type_line is check.owner
+    given head.text is left.main
+  form: Definition_Form
+    given form.definition is head.definition
+
+  definition: head.definition
+  name: left.detail
+
+  made: True | False
+    True:
+      form.form is "call"
+    False:
+      form.form < "call"
+    False:
+      form.form > "call"
+
+Call_Not_Made:
+  found: Call_Head
+    given found.made is False
+
+  result: Way_Result(check: found.check, way: By_Call, holds: False)
+
+Call_Field:
+  found: Call_Head
+    given found.made is True
+  call: Call_Definition
+    given call.definition is found.definition
+  called: Called_Type
+    given called.call is call
+  field: Field
+    given field.type_line is called.type_line
+    given field.text is found.name
+
+  check: found.check
+
+Call_Unstarred:
+  found: Call_Field
+  field: Field
+    given field is found.field
+    given field.starred is False
+
+  result: Way_Result(check: found.check, way: By_Call, holds: False)
+
+Call_Given_Test:
+  found: Call_Field
+  field: Field
+    given field is found.field
+    given field.starred is True
+  call: Call_Definition
+    given call is found.call
+  argument: Call_Argument
+    given argument.open is call.open
+  name: Word
+    given name is argument.name
+    given name.text is field.text
+  after: Word
+    given after is argument.after
+    given after.text in "," | ")"
+
+  passed: Term_Value
+    given passed.term is argument.value
+  check: Fact_Check
+    given check is found.check
+
+  pair: Value_Pair(one: passed.value, other: check.right)
+
+Call_Given_Result:
+  test: Call_Given_Test
+  pair: Value_Pair
+    given pair is test.pair
+
+  holds: True | False
+    True:
+      pair.differs is False
+    False:
+      pair.differs is True
+
+  result: Way_Result(check: test.check, way: By_Call, holds: holds)

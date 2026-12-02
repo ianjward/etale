@@ -1,0 +1,96 @@
+Given_Against_Hypothesis:
+  seen: Half_Given_Seen
+  test: Half_Test
+    given test is seen.test
+    given test.half is Second_Half
+  hypothesis: Hypothesis_Said
+    given hypothesis.test is test
+
+  known: seen.statement
+  said: hypothesis.said
+  pair: Statement_Pair(known: known, wanted: said)
+
+Given_Against_Until:
+  seen: Half_Given_Seen
+  test: Half_Test
+    given test is seen.test
+    given test.half is Second_Half
+  until: Until_Said
+    given until.test is test
+
+  known: seen.statement
+  said: until.said
+  pair: Statement_Pair(known: known, wanted: said)
+
+Given_Hypothesis_Holds:
+  against: Given_Against_Hypothesis
+  pair: Statement_Pair
+    given pair is against.pair
+    given pair.differs is False
+  seen: Half_Given_Seen
+    given seen is against.seen
+  line: Line
+    given line is seen.line
+
+  test: seen.test
+  next: Half_Given_Walk(test: test, line: line.above)
+
+Given_Until_Holds:
+  against: Given_Against_Until
+  pair: Statement_Pair
+    given pair is against.pair
+    given pair.differs is False
+  seen: Half_Given_Seen
+    given seen is against.seen
+  line: Line
+    given line is seen.line
+
+  test: seen.test
+  next: Half_Given_Walk(test: test, line: line.above)
+
+Given_Neither:
+  hypothesis: Given_Against_Hypothesis
+  hypothesis_pair: Statement_Pair
+    given hypothesis_pair is hypothesis.pair
+    given hypothesis_pair.differs is True
+  until: Given_Against_Until
+    given until.seen is hypothesis.seen
+  until_pair: Statement_Pair
+    given until_pair is until.pair
+    given until_pair.differs is True
+
+  test: hypothesis.test
+  piece: Half_Piece(test: test, piece: Given_Piece, ok: False)
+
+Given_Without_Until:
+  hypothesis: Given_Against_Hypothesis
+  pair: Statement_Pair
+    given pair is hypothesis.pair
+    given pair.differs is True
+  test: Half_Test
+    given test is hypothesis.test
+  whole: Induction
+    given whole is test.whole
+  loop: Loop_Line_Call
+    given loop.field is whole.list
+    given loop.half is Second_Half
+  loop_line: Line
+    given loop_line is loop.line
+    given loop_line.under_count is 0
+
+  piece: Half_Piece(test: test, piece: Given_Piece, ok: False)
+
+Is_Half:
+  claim_piece: Half_Piece
+    given claim_piece.piece is Claim_Piece
+    given claim_piece.ok is True
+  call_piece: Half_Piece
+    given call_piece.test is claim_piece.test
+    given call_piece.piece is Call_Piece
+    given call_piece.ok is True
+  given_piece: Half_Piece
+    given given_piece.test is claim_piece.test
+    given given_piece.piece is Given_Piece
+    given given_piece.ok is True
+
+  test: claim_piece.test

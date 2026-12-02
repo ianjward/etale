@@ -1,0 +1,132 @@
+Remainder_Field:
+  shape: Way_Shape
+    given shape.way is By_Remainder
+    given shape.applies is True
+  found: Check_Field
+    given found.check is shape.check
+  line: Line
+    given line is found.line
+
+  check: found.check
+
+  bare: True | False
+    True:
+      line.under_count is 0
+    False:
+      line.under_count in 1..
+
+Remainder_Bare:
+  field: Remainder_Field
+    given field.bare is True
+
+  check: field.check
+  result: Way_Result(check: check, way: By_Remainder, holds: False)
+
+Remainder_Under:
+  field: Remainder_Field
+    given field.bare is False
+  line: Line
+    given line is field.line
+  child: Line
+    given child.holder is line
+    given child.place is First_Place
+  word: Word
+    given word.line is child
+    given word.place is First_Place
+
+  holds: True | False
+    True:
+      word.text is "wrap_at"
+    False:
+      word.text < "wrap_at"
+    False:
+      word.text > "wrap_at"
+
+  check: field.check
+  result: Way_Result(check: check, way: By_Remainder, holds: holds)
+
+Calculated:
+  found: Check_Field
+  form: Definition_Form
+    given form is found.form
+
+  check: found.check
+
+  calculated: True | False
+    True:
+      form.form is "calculation"
+    False:
+      form.form < "calculation"
+    False:
+      form.form > "calculation"
+
+Not_Calculated:
+  calculated: Calculated
+    given calculated.calculated is False
+  shape: Way_Shape
+    given shape.check is calculated.check
+    given shape.way in By_Taking_Away | By_Multiple | By_Dividing
+    given shape.applies is True
+
+  result: Way_Result(check: shape.check, way: shape.way, holds: False)
+
+Left_Calculation:
+  calculated: Calculated
+    given calculated.calculated is True
+  found: Check_Field
+    given found is calculated.found
+  calculation: Calculation_Definition
+    given calculation.definition is found.definition
+  operator: Word
+    given operator is calculation.operator
+  first: Term
+    given first is calculation.left
+  second: Term
+    given second is calculation.right
+  first_word: Word
+    given first_word is first.first
+
+  second_word: Word
+    given second_word is second.first
+  left: Fact_Value
+    given left is found.left
+
+  check: found.check
+  type_line: found.type_line
+  head: left.main
+  operator_text: operator.text
+  first_kind: first.kind
+  first_name: first_word.text
+  second_kind: second.kind
+
+  second_name: second_word.text
+
+Taking_Away_Fit:
+  calc: Left_Calculation
+  shape: Way_Shape
+    given shape.check is calc.check
+    given shape.way is By_Taking_Away
+    given shape.applies is True
+  check: Fact_Check
+    given check is calc.check
+  right: Fact_Value
+    given right is check.right
+
+  fits: True | False
+    True:
+      calc.operator_text is "-"
+      calc.first_kind is "name"
+      calc.first_name is right.detail
+      calc.second_kind is "name"
+    False:
+      calc.operator_text < "-"
+    False:
+      calc.operator_text > "-"
+    False:
+      calc.first_kind in "number" | "path"
+    False:
+      calc.second_kind in "number" | "path"
+    False:
+      calc.first_name < right.detail
+    False:
+      calc.first_name > right.detail

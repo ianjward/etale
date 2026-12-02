@@ -1,0 +1,33 @@
+Dividing_Result:
+  asked: Dividing_Asked
+  divisor_asked: Divisor_Asked
+    given divisor_asked.fit is asked.fit
+  divided: Answer
+    given divided.wanted is asked.asked
+    given divided.start is asked.start
+  divisor: Answer
+    given divisor.wanted is divisor_asked.asked
+    given divisor.start is asked.start
+
+  check: asked.check
+
+  holds: True | False
+    True:
+      divided.found is True
+      divisor.found is True
+    False:
+      divided.found is False
+    False:
+      divisor.found is False
+
+  result: Way_Result(check: check, way: By_Dividing, holds: holds)
+
+Own_Result:
+  asked: Own_Asked
+  answer: Answer
+    given answer.wanted is asked.asked
+    given answer.start is asked.start
+
+  check: asked.check
+  holds: answer.found
+  result: Way_Result(check: check, way: By_Multiple, holds: holds)

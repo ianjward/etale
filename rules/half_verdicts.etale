@@ -1,0 +1,54 @@
+Half_Walk_On:
+  piece: Half_Piece
+    given piece.ok is False
+  test: Half_Test
+    given test is piece.test
+  type_line: Type_Line
+    given type_line is test.type_line
+  line: Line
+    given line is type_line.line
+  walk: Half_Walk
+    given walk.whole is test.whole
+    given walk.half is test.half
+    given walk.next_place is line.type_place
+
+  whole: walk.whole
+  half: walk.half
+  place: walk.next_place
+  next: Half_Walk(whole: whole, half: half, place: place)
+
+No_Half:
+  item: Claim_Item
+  whole: Induction
+    given whole.item is item
+  walk: Half_Walk
+    given walk.whole is whole
+    given walk.next_place is whole.place
+
+  impossible:
+    walk.next_place is whole.place
+
+Proved_By_Halves:
+  first: Is_Half
+  first_test: Half_Test
+    given first_test is first.test
+    given first_test.half is First_Half
+  second: Is_Half
+  second_test: Half_Test
+    given second_test is second.test
+    given second_test.whole is first_test.whole
+    given second_test.half is Second_Half
+  first_claim: Claim_Item
+    given first_claim.type_line is first_test.type_line
+  second_claim: Claim_Item
+    given second_claim.type_line is second_test.type_line
+
+  first_proved: Proved
+    given first_proved.claim is first_claim
+  second_proved: Proved
+    given second_proved.claim is second_claim
+  whole: Induction
+    given whole is first_test.whole
+
+  item: whole.item
+  proved: Proved(claim: item)

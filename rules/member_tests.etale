@@ -1,0 +1,70 @@
+Member_Start:
+  test: Fixed_Test
+    given test.word is "in"
+  target: Fact_Value
+    given target is test.target
+    given target.kind is "choice"
+
+  search: Member_Search(test: test, place: Zero)
+
+Choice_Start:
+  test: Fixed_Test
+  target: Fact_Value
+    given target is test.target
+    given target.kind is "choice"
+  line: Line
+    given line.number is target.main
+  start: Word
+    given start.line is line
+    given start.place is target.detail
+
+Member_Look:
+  search: Member_Search
+  choice: Choice_Start
+    given choice.test is search.test
+  member: Choice_Word
+    given member.start is choice.start
+    given member.place is search.next_place
+  term: Term
+    given term.first is member.word
+    given term.last is member.word
+  value: Term_Value
+    given value.term is term
+  test: Fixed_Test
+    given test is search.test
+
+  pair: Value_Pair(one: value.value, other: test.value)
+
+Member_Found:
+  look: Member_Look
+  pair: Value_Pair
+    given pair is look.pair
+    given pair.differs is False
+
+  outcome: Test_Outcome(test: look.test, holds: True)
+
+Member_Differs:
+  look: Member_Look
+  pair: Value_Pair
+    given pair is look.pair
+    given pair.differs is True
+  search: Member_Search
+    given search is look.search
+
+  test: search.test
+  place: search.next_place
+  next: Member_Search(test: test, place: place)
+
+Member_End:
+  search: Member_Search
+  choice: Choice_Start
+    given choice.test is search.test
+  definition: Definition
+    given definition.start is choice.start
+  members: Choice_Definition
+    given members.definition is definition
+  end: Choice_Word
+    given end is members.end
+    given end.place is search.place
+
+  outcome: Test_Outcome(test: search.test, holds: False)

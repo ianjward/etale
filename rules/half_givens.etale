@@ -1,0 +1,59 @@
+Half_Before:
+  test*: Half_Test
+  name*: Text
+
+Half_Before_Found:
+  check: Arg_Check
+  other: Back_Other
+    given other.view is check.back
+    given other.other is True
+  value: Fact_Value
+    given value is other.value
+
+  test: check.test
+  name: value.main
+  before: Half_Before(test: test, name: name)
+
+Half_Given_Walk:
+  test*: Half_Test
+  line*: Line
+
+Half_Given_Start:
+  at: Item_At
+    given at.name is "claim"
+  test: Half_Test
+    given test.type_line is at.type_line
+  claim_line: Line
+    given claim_line is at.line
+
+  above: claim_line.above
+  walk: Half_Given_Walk(test: test, line: above)
+
+Half_Given_Past:
+  walk: Half_Given_Walk
+  line: Line
+    given line is walk.line
+    given line.depth in Item_Depth | Under_Case_Depth
+
+  test: walk.test
+  next: Half_Given_Walk(test: test, line: line.above)
+
+Half_Given_Past_Lower:
+  walk: Half_Given_Walk
+  lower: Lower_Line
+    given lower.line is walk.line
+    given lower.known is False
+  line: Line
+    given line is walk.line
+
+  test: walk.test
+  next: Half_Given_Walk(test: test, line: line.above)
+
+Half_Givens_Done:
+  walk: Half_Given_Walk
+  line: Line
+    given line is walk.line
+    given line.depth is Type_Depth
+
+  test: walk.test
+  piece: Half_Piece(test: test, piece: Given_Piece, ok: True)

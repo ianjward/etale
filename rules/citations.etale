@@ -1,0 +1,86 @@
+Citation:
+  step_call: Step_Call
+  call: Call_Definition
+    given call.definition is step_call.call
+  callee: Type_Use
+    given callee.word is step_call.callee
+  cited: Claim_Item
+    given cited.type_line is callee.type_line
+  step: Step_Fact_Line
+    given step is step_call.step
+  citing: Claim_Item
+    given citing is step.claim
+
+  line: step.line
+  owner: citing.type_line
+  start: line.above
+
+Citation_Fact:
+  citation: Citation
+  cited: Claim_Item
+    given cited is citation.cited
+  fact: Fact_Start
+    given fact.line is cited.line
+  said: Fact_Statement
+    given said.fact is fact
+  statement: Statement
+    given statement is said.statement
+
+  call: citation.call
+  left: statement.left
+  right: statement.right
+  left_view: Citation_View(value: left, call: call)
+  right_view: Citation_View(value: right, call: call)
+
+Citation_Known:
+  fact: Citation_Fact
+  left_seen: Viewed
+    given left_seen.view is fact.left_view
+  right_seen: Viewed
+    given right_seen.view is fact.right_view
+  citation: Citation
+    given citation is fact.citation
+  statement: Statement
+    given statement is fact.statement
+
+  owner: citation.owner
+  left: left_seen.value
+  word: statement.word
+  right: right_seen.value
+  said: Statement(owner: owner, left: left, word: word, right: right)
+  line: citation.line
+  known: Known_Line(line: line, statement: said)
+
+Cited_Walk:
+  citation*: Citation
+  line*: Line
+
+Cited_Walk_Start:
+  citation: Citation
+  cited: Claim_Item
+    given cited is citation.cited
+  claim_line: Line
+    given claim_line is cited.line
+
+  above: claim_line.above
+  walk: Cited_Walk(citation: citation, line: above)
+
+Cited_Past:
+  walk: Cited_Walk
+  line: Line
+    given line is walk.line
+    given line.depth in Item_Depth | Under_Case_Depth
+
+  citation: walk.citation
+  next: Cited_Walk(citation: citation, line: line.above)
+
+Cited_Past_Lower:
+  walk: Cited_Walk
+  lower: Lower_Line
+    given lower.line is walk.line
+    given lower.known is False
+  line: Line
+    given line is walk.line
+
+  citation: walk.citation
+  next: Cited_Walk(citation: citation, line: line.above)

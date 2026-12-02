@@ -1,0 +1,76 @@
+Choice_Place:
+  value: Fact_Value
+    given value.kind is "choice"
+  line: Line
+    given line.number is value.main
+  start: Word
+    given start.line is line
+    given start.place is value.detail
+  definition: Definition
+    given definition.start is start
+  members: Choice_Definition
+    given members.definition is definition
+  end: Choice_Word
+    given end is members.end
+
+  count: end.place
+
+Premise:
+  wanted*: Statement
+  start*: Line
+
+  look: Look(wanted: wanted, start: start, line: start)
+
+Premise_Met:
+  wanted*: Statement
+  start*: Line
+  met*: True | False
+
+Premise_Exact:
+  premise: Premise
+  answer: Answer
+    given answer.wanted is premise.wanted
+    given answer.start is premise.start
+    given answer.found is True
+
+  wanted: premise.wanted
+  start: premise.start
+  met: Premise_Met(wanted: wanted, start: start, met: True)
+
+Premise_Plain:
+  premise: Premise
+  answer: Answer
+    given answer.wanted is premise.wanted
+    given answer.start is premise.start
+    given answer.found is False
+  wanted: Statement
+    given wanted is premise.wanted
+  right: Fact_Value
+    given right is wanted.right
+
+  start: premise.start
+
+  plain: True | False
+    True:
+      wanted.word < "in"
+    True:
+      wanted.word > "in"
+    True:
+      right.kind in Fixed_Kinds | "open range" | "range" | Head_Kinds
+    False:
+      wanted.word is "in"
+      right.kind is "choice"
+
+Premise_Unmet:
+  plain: Premise_Plain
+    given plain.plain is True
+
+  wanted: plain.wanted
+  start: plain.start
+  met: Premise_Met(wanted: wanted, start: start, met: False)
+
+Premise_Member_Walk:
+  premise*: Premise
+  place*: 0..
+
+  next_place: place + One

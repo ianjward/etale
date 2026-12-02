@@ -1,0 +1,92 @@
+Fixed_Way:
+  check: Fact_Check
+  right: Fact_Value
+    given right is check.right
+
+  applies: True | False
+    True:
+      right.kind in Plain_Kinds
+    False:
+      right.kind in Head_Kinds
+
+  shape: Way_Shape(check: check, way: By_Fixed, applies: applies)
+
+Fixed_Start:
+  shape: Way_Shape
+    given shape.way is By_Fixed
+    given shape.applies is True
+  check: Fact_Check
+    given check is shape.check
+
+  start: check.start
+  search: Line_Search(check: check, way: By_Fixed, line: start)
+
+Fixed_Known:
+  search: Line_Search
+    given search.way is By_Fixed
+  known: Known_Line
+    given known.line is search.line
+  statement: Statement
+    given statement is known.statement
+  value: Fact_Value
+    given value is statement.right
+  check: Fact_Check
+    given check is search.check
+
+  line: search.line
+  lefts: Value_Pair(one: statement.left, other: check.left)
+
+Fixed_Use:
+  seen: Fixed_Known
+  lefts: Value_Pair
+    given lefts is seen.lefts
+  statement: Statement
+    given statement is seen.statement
+  value: Fact_Value
+    given value is seen.value
+
+  usable: True | False
+    True:
+      lefts.differs is False
+      statement.word is "is"
+      value.kind in Fixed_Kinds
+    False:
+      lefts.differs is True
+    False:
+      statement.word < "is"
+    False:
+      statement.word > "is"
+    False:
+      value.kind in Made_Kinds | Use_Kinds
+
+Fixed_Passed:
+  use: Fixed_Use
+    given use.usable is False
+  seen: Fixed_Known
+    given seen is use.seen
+
+  check: seen.check
+  line: seen.line
+  passed: Search_Passed(check: check, way: By_Fixed, line: line)
+
+Fixed_Tested:
+  use: Fixed_Use
+    given use.usable is True
+  seen: Fixed_Known
+    given seen is use.seen
+  check: Fact_Check
+    given check is seen.check
+
+  value: seen.value
+  word: check.word
+  target: check.right
+  test: Fixed_Test(value: value, word: word, target: target)
+
+Fixed_Holds:
+  tested: Fixed_Tested
+  outcome: Test_Outcome
+    given outcome.test is tested.test
+    given outcome.holds is True
+
+  check: tested.check
+  result: Way_Result(check: check, way: By_Fixed, holds: True)

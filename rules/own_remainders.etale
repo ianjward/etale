@@ -1,0 +1,111 @@
+Own_Fit:
+  calc: Left_Calculation
+  shape: Way_Shape
+    given shape.check is calc.check
+    given shape.way is By_Multiple
+    given shape.applies is True
+
+  check: calc.check
+
+  fits: True | False
+    True:
+      calc.operator_text is "-"
+      calc.first_kind is "name"
+      calc.second_kind is "name"
+    False:
+      calc.operator_text < "-"
+    False:
+      calc.operator_text > "-"
+    False:
+      calc.first_kind in "number" | "path"
+    False:
+      calc.second_kind in "number" | "path"
+
+Own_Unfit:
+  fit: Own_Fit
+    given fit.fits is False
+
+  check: fit.check
+  result: Way_Result(check: check, way: By_Multiple, holds: False)
+
+Own_Remainder_Field:
+  fit: Own_Fit
+    given fit.fits is True
+  calc: Left_Calculation
+    given calc is fit.calc
+  field: Field
+    given field.type_line is calc.type_line
+    given field.text is calc.second_name
+  form: Definition_Form
+    given form.definition is field.definition
+  line: Line
+    given line is field.line
+
+  check: calc.check
+
+  copied: True | False
+    True:
+      form.form is "field"
+      line.under_count in 1..
+    False:
+      form.form < "field"
+    False:
+      form.form > "field"
+    False:
+      line.under_count is 0
+
+Own_Not_Copied:
+  owned: Own_Remainder_Field
+    given owned.copied is False
+
+  check: owned.check
+  result: Way_Result(check: check, way: By_Multiple, holds: False)
+
+Own_Remainder_Copy:
+  owned: Own_Remainder_Field
+    given owned.copied is True
+  field: Field
+    given field is owned.field
+  reading: Term_Definition
+    given reading.definition is field.definition
+  term: Term
+    given term is reading.term
+  word: Word
+    given word is term.first
+  calc: Left_Calculation
+    given calc is owned.calc
+
+  check: calc.check
+
+  same: True | False
+    True:
+      word.text is calc.first_name
+    False:
+      word.text < calc.first_name
+    False:
+      word.text > calc.first_name
+
+Own_Other_Copy:
+  copy: Own_Remainder_Copy
+    given copy.same is False
+
+  check: copy.check
+  result: Way_Result(check: check, way: By_Multiple, holds: False)
+
+Own_Asked:
+  copy: Own_Remainder_Copy
+    given copy.same is True
+  calc: Left_Calculation
+    given calc is copy.calc
+  check: Fact_Check
+    given check is copy.check
+
+  head: calc.head
+  name: calc.first_name
+  left: Fact_Value(kind: "path", main: head, detail: name)
+  right: Fact_Value(kind: "number", main: Million, detail: "")
+
+  owner: check.owner
+  asked: Statement(owner: owner, left: left, word: ">=", right: right)
+  start: check.start
+  look: Look(wanted: asked, start: start, line: start)

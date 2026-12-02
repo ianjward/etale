@@ -1,0 +1,79 @@
+Value_Pair:
+  one*: Fact_Value
+  other*: Fact_Value
+
+  differs: True | False
+    True:
+      one.kind < other.kind
+    True:
+      one.kind > other.kind
+    True:
+      one.main < other.main
+    True:
+      one.main > other.main
+    True:
+      one.detail < other.detail
+    True:
+      one.detail > other.detail
+    False:
+      one is other
+
+Statement_Pair:
+  known*: Statement
+  wanted*: Statement
+
+  lefts: Value_Pair(one: known.left, other: wanted.left)
+  rights: Value_Pair(one: known.right, other: wanted.right)
+
+  differs: True | False
+    True:
+      lefts.differs is True
+    True:
+      known.word < wanted.word
+    True:
+      known.word > wanted.word
+    True:
+      rights.differs is True
+    False:
+      known is wanted
+
+Look:
+  wanted*: Statement
+  start*: Line
+  line*: Line
+
+Answer:
+  wanted*: Statement
+  start*: Line
+  found*: True | False
+
+Look_Known:
+  look: Look
+  known: Known_Line
+    given known.line is look.line
+
+  pair: Statement_Pair(known: known.statement, wanted: look.wanted)
+
+Look_Found:
+  look: Look
+  known: Known_Line
+    given known.line is look.line
+  pair: Statement_Pair
+    given pair.known is known.statement
+    given pair.wanted is look.wanted
+    given pair.differs is False
+
+  answer: Answer(wanted: look.wanted, start: look.start, found: True)
+
+Look_On:
+  look: Look
+  known: Known_Line
+    given known.line is look.line
+  pair: Statement_Pair
+    given pair.known is known.statement
+    given pair.wanted is look.wanted
+    given pair.differs is True
+  line: Line
+    given line is look.line
+
+  next: Look(wanted: look.wanted, start: look.start, line: line.above)

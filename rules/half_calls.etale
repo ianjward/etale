@@ -1,0 +1,69 @@
+Half_Not_Called:
+  found: Half_Call
+    given found.called is False
+
+  test: found.test
+  piece: Half_Piece(test: test, piece: Call_Piece, ok: False)
+
+Half_Call_Missing:
+  test: Half_Test
+  missing: Item_Missing
+    given missing.type_line is test.type_line
+    given missing.name is test.item_name
+
+  piece: Half_Piece(test: test, piece: Call_Piece, ok: False)
+
+Half_Callee:
+  found: Half_Call
+    given found.called is True
+  call: Call_Definition
+    given call.definition is found.definition
+  called: Called_Type
+    given called.call is call
+  callee: Type_Line
+    given callee is called.type_line
+  test: Half_Test
+    given test is found.test
+  whole: Induction
+    given whole is test.whole
+  item_type: Type_Line
+    given item_type is whole.item_type
+
+  same: True | False
+    True:
+      callee.text is item_type.text
+    False:
+      callee.text < item_type.text
+    False:
+      callee.text > item_type.text
+
+Half_Other_Callee:
+  callee: Half_Callee
+    given callee.same is False
+
+  test: callee.test
+  piece: Half_Piece(test: test, piece: Call_Piece, ok: False)
+
+Call_Match:
+  test*: Half_Test
+  loop*: Call_Definition
+  call*: Call_Definition
+
+Half_Match_Start:
+  callee: Half_Callee
+    given callee.same is True
+  test: Half_Test
+    given test is callee.test
+  whole: Induction
+    given whole is test.whole
+  loop: Loop_Line_Call
+    given loop.field is whole.list
+    given loop.half is test.half
+
+  loop_call: loop.call
+  call: callee.call
+  match: Call_Match(test: test, loop: loop_call, call: call)
+
+Arg_Walk:
+  match*: Call_Match
+  word*: Word

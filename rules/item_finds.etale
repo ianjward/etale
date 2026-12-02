@@ -1,0 +1,75 @@
+Item_Find:
+  type_line*: Type_Line
+  name*: Text
+  line*: Line
+  first: Word
+    given first.line is line
+    given first.place is First_Place
+
+  next_place: line.place + One
+
+  differs: True | False
+    True:
+      first.text < name
+    True:
+      first.text > name
+    False:
+      first.text is name
+
+Item_At:
+  type_line*: Type_Line
+  name*: Text
+  line*: Line
+
+Item_Missing:
+  type_line*: Type_Line
+  name*: Text
+
+Item_Find_Found:
+  find: Item_Find
+    given find.differs is False
+
+  type_line: find.type_line
+  name: find.name
+  line: find.line
+  at: Item_At(type_line: type_line, name: name, line: line)
+
+Item_Find_Step:
+  find: Item_Find
+    given find.differs is True
+  line: Line
+    given line is find.line
+  next: Line
+    given next.holder is line.holder
+    given next.place is find.next_place
+
+  type_line: find.type_line
+  name: find.name
+  step: Item_Find(type_line: type_line, name: name, line: next)
+
+Item_Find_End:
+  find: Item_Find
+    given find.differs is True
+  line: Line
+    given line is find.line
+  holder: Line
+    given holder is line.holder
+    given holder.under_count is line.place
+
+  type_line: find.type_line
+  name: find.name
+  missing: Item_Missing(type_line: type_line, name: name)
+
+Back_Other:
+  view: Back_View
+  value: Fact_Value
+    given value is view.value
+    given value.kind in Head_Kinds
+
+  other: True | False
+    True:
+      value.main < view.owner
+    True:
+      value.main > view.owner
+    False:
+      value.main is view.owner
