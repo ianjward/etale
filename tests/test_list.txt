@@ -16,7 +16,7 @@ examples/train.etale accepted
   Train tests/train_delay_121.txt refused by 28 at 3
 tests/train_refund_cases_overlap.etale refused at 55
 tests/train_step_does_not_follow.etale refused at 82
-tests/train_built_in_fact_fails.etale refused at 96
+tests/train_built_in_fact_fails.etale refused at 95
 tests/train_claim_one_step_short.etale refused at 81
 
 examples/timetable.etale accepted
@@ -37,6 +37,8 @@ examples/bank_account.etale accepted
   Bank_Account tests/bank_account_below_zero.txt refused by 7 at 4
 
 examples/binary_conversion.etale accepted
+tests/binary_no_first_half.etale refused at 39
+tests/binary_next_half_without_assumption.etale refused at 36
 
 examples/decimals.etale accepted
   Line tests/decimals.txt accepted

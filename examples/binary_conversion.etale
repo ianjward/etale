@@ -17,3 +17,31 @@ Binary_Conversion:
     2... Division(number: previous.quotient, divisor: Base)
       until previous.quotient is 0
   binary_digits_lowest_first: (divisions.remainder)
+
+First_Division_Fits:
+  binary: Binary_Conversion
+
+  division: Division(number: binary.number_to_convert, divisor: Base)
+
+  claim division.number <= binary.number_to_convert:
+    1. division.number is binary.number_to_convert
+
+Next_Division_Fits:
+  binary: Binary_Conversion
+  before: Division
+    given before.number <= binary.number_to_convert
+    given before.quotient > 0
+
+  division: Division(number: before.quotient, divisor: Base)
+
+  claim division.number <= binary.number_to_convert:
+    1. division.number is before.quotient
+    2. before.quotient <= before.number
+    3. division.number <= before.number
+
+Divisions_Fit:
+  binary: Binary_Conversion
+  division: Division
+    given division in (binary.divisions)
+
+  claim division.number <= binary.number_to_convert
