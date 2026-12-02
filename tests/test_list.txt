@@ -37,8 +37,9 @@ examples/bank_account.etale accepted
   Bank_Account tests/bank_account_below_zero.txt refused by 7 at 4
 
 examples/binary_conversion.etale accepted
-tests/binary_no_first_half.etale refused at 39
-tests/binary_next_half_without_assumption.etale refused at 36
+tests/binary_no_first_half.etale refused at 50
+tests/binary_next_half_without_assumption.etale refused at 47
+tests/binary_number_rule_missing_premise.etale refused at 29
 
 examples/decimals.etale accepted
   Line tests/decimals.txt accepted

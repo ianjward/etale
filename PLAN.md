@@ -5,9 +5,10 @@ This is the one plan for Etale. It replaces every earlier plan, decisions doc an
 Decisions go into this file in the same commit as the work they belong to, not into a new
 dated doc.
 
-Last changed: 2 December 2026 (induction, shown by one claim for each line of a loop, with
-the first induction claims in binary_conversion.etale; a step may be one call; a value meets
-a choice it is a member of with no step. On 1 December, how a claim's steps follow: a
+Last changed: 2 December 2026 (the seven number rules a step can use, citations inside a
+proof only, and Quotient_Not_Bigger; before that the same day, induction, shown by one claim
+for each line of a loop, with the first induction claims in binary_conversion.etale; a step
+may be one call; a value meets a choice it is a member of with no step. On 1 December, how a claim's steps follow: a
 built-in fact is a step of its own, a proof does not end in a citation, and a claim that does
 not follow from its steps is refused at its claim line. Before that, on 30 November, phase
 2's names, values held, and case tables).
@@ -28,7 +29,7 @@ The project's aims, and where each one stands:
 | Aim | Where it stands |
 |---|---|
 | A readable typed language for geometric sequents over character sequences | version 1's forms are decided (section 3) |
-| Proofs | claims with written steps, induction, or tried on every value, checked by the engine (section 3.8); citations, and the facts about numbers a step can use, are open (7.6) |
+| Proofs | claims with written steps, induction and citations, or tried on every value, checked by the engine (section 3.8) |
 | Verify quickly | the engine (sections 4 and 5); no speed target yet |
 | Visual graphs | after the GUI (section 8) |
 | Compile | not decided (section 8) |
@@ -37,8 +38,8 @@ The project's aims, and where each one stands:
 
 - Decided: the forms of version 1 (the eight files in examples/), the five decisions of
   25 November (characters, input and output, checks, self-reference, induction), how a
-  claim's steps follow (1 and 2 December), how induction is written (2 December), the
-  frozen core, and the route: a small engine written by hand in assembly on the stage0-posix
+  claim's steps follow (1 and 2 December), how induction is written and the number rules a
+  step can use (2 December), the frozen core, and the route: a small engine written by hand in assembly on the stage0-posix
   seed.
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
@@ -53,7 +54,7 @@ The project's aims, and where each one stands:
   with a fixed one, and that `places` and `wrap_at` are only on numbers, and check that a
   field worked out by cases gives one answer, that each case's value is one its field
   allows, that every value of a choice is given by some case, and that every case can be
-  reached. Claims, texts and values are still to come, so 30 of the corpus's verdicts wait.
+  reached. Claims, texts and values are still to come, so 31 of the corpus's verdicts wait.
 - Retired: the Gleam host (to 16 November), and the JavaScript engine with every file in the
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10).
@@ -231,13 +232,27 @@ proves exact needs no `places`.
   - one call: a value made by a call has each starred field the call gives it, so
     `division: Division(number: before.quotient, divisor: Base)` gives
     `division.number is before.quotient` (chosen 2 December);
-  - one built-in fact about what a given or a step above says: `date.year not_divisible_by 4`
-    from `date.year is 2023`, `stop.delay_minutes in 10..120` from
-    `stop.delay_minutes is 30`, and a range inside a range. Which facts about numbers that
-    are not fixed count as one, such as `a <= b` from `a is b`, is open (7.6);
+  - one built-in fact about what a given or a step above says of fixed values:
+    `date.year not_divisible_by 4` from `date.year is 2023`, `stop.delay_minutes in 10..120`
+    from `stop.delay_minutes is 30`, and a range inside a range;
+  - one number rule, for numbers that are not fixed (chosen 2 December):
+    1. same value: from `a is b`, `a <= b`, and any fact about `b` holds for `a`;
+    2. chain: from `a <= b` and `b <= c`, `a <= c`;
+    3. range: a field is at least the low end of its range, so `division.divisor >= 1` from
+       `divisor*: 1..`;
+    4. remainder: a `wrap_at` remainder is 0 or more;
+    5. taking away: `x - y` is no more than `x` when `y` is 0 or more;
+    6. a number less its own remainder is 0 or more, when the number is 1 or more;
+    7. dividing: `x / y` is no more than `x` when `x` is 0 or more and `y` is 1 or more.
+
+    Rules 5 to 7 read a field's calculation: Quotient_Not_Bigger's third step,
+    `division.multiple <= division.number`, uses `multiple: number - remainder` with its
+    second step, `division.remainder >= 0`. These are the rules the examples use; one is
+    added when an example needs it, as the list rules are;
   - one list rule: an item is in a filter when it is in the list and the `where` fact holds;
     a list's first and last items are in it; a list with an item in it has a count of 1 or
-    more.
+    more;
+  - one citation of a proved claim (below).
 - Nothing is worked out unwritten: a built-in fact that a case or a list rule needs is a step
   of its own (chosen 1 December). So February_2023 writes `date.year not_divisible_by 4`
   before `date.is_leap is False`. A value meets a choice it is a member of with no step,
@@ -246,8 +261,8 @@ proves exact needs no `places`.
 - The claim follows from the givens and the steps by one more step, so it is not repeated as
   a step, and that last step is never a citation: Late_Start_Refund writes out its own steps
   rather than ending with a citation of Very_Late_Refund, which would give the claim with
-  nothing more (chosen 1 December). The last step may be a case, a call, a built-in fact or a
-  list rule (2 December): First_Division_Fits ends in a built-in fact.
+  nothing more (chosen 1 December). The last step may be any step but a citation
+  (2 December): First_Division_Fits ends in a number rule, from `is` to `<=`.
 - A claim with no steps is tried on every value, as Xor_Associativity is.
 - Induction (chosen 2 December): a claim about every item of a list built with `1.` and
   `2...` is shown the way the list is made. The list is the smallest one its two lines can
@@ -261,14 +276,13 @@ proves exact needs no `places`.
   `until` does not hold. The whole claim, Divisions_Fit, has a part given `in` the list and
   no steps: the engine finds its two halves by their calls, which are the loop's two lines in
   the claim's names. No new word and no new form.
-- A step may cite another claim by its name. Only claims in the same file, and only proved
-  ones, not claims tried on some values. Defining names before use rules out claims proving
-  each other in a circle.
-- A step cites a claim by calling it, giving its parts by name, as
-  `2. Very_Late_Refund(train: train, stop: stop)` did in Late_Start_Refund until 1 December
-  (chosen 25 November). The engine checks that the cited claim's `given` lines hold for those
-  values, and its claim then holds for them. No example cites a claim now, so whether
-  citations stay in version 1 is open (7.6).
+- A step may cite another claim by its name, inside a proof only, never as its last step
+  (chosen 2 December). Only claims in the same file, and only proved ones, not claims tried
+  on some values. Defining names before use rules out claims proving each other in a circle.
+- A step cites a claim by calling it, giving its parts by name, as Next_Division_Fits's
+  `2. Quotient_Not_Bigger(division: before)` does (chosen 25 November). The engine checks
+  that the cited claim's `given` lines hold for those values, and its claim then holds for
+  them: a fact about every Division is proved once, then used where it is needed.
 - No proof search: someone writes the steps, or the engine tries every value.
 
 ### 3.9 Checks (decided 25 November)
@@ -352,6 +366,9 @@ change at review):
 - A claim about every item of a list built with `1.` and `2...` when the file has no claim
   for one of its halves: its `claim` line. When a half is refused, the whole claim rests on
   it, so it is not checked (Claude's reading, 2 December).
+- A step that cites a claim rests on it: when the cited claim is refused, the step, the steps
+  below it and its claim are not checked, and nor is a whole claim that rests on that claim
+  as a half (Claude's reading, 2 December).
 - A line under a field whose definition does not allow it (3.3): a `given`, `where`, `unique`
   or `ordered by` line names itself. Cases or a loop name the field's line, since they are
   several lines and it is the field's definition they do not fit. A line beside cases names
@@ -532,7 +549,7 @@ into the core and checks them. Each form's rewrite should be short enough to che
    value with no answer or two ("month 4 in a leap year gets both 30 and 29"). Then the case
    checks of 3.9.
 4. Claims: each numbered step follows (3.8), and so does the claim from its steps; with
-   induction (3.8), and citations if they stay (7.6).
+   induction, citations and the number rules (3.8).
 5. Texts: a text reads as its type in exactly one way; printing a value as a text, such as
    Date's `european`; and the text checks of 3.9.
 6. Values: the value checks of 3.9.
@@ -1048,9 +1065,9 @@ of 4 above 1599, was tried (cases_gap_past_a_multiple). On 1 December the three 
 the examples were rewritten (3.8), and every mistake copied from dates.etale or train.etale
 with them, so each stays its example with one change; the claim mistakes are in section 6.
 On 2 December train.etale's two proofs lost the step that a member meeting its choice made,
-binary_conversion.etale gained its three induction claims, and the copies of both files
-followed. The corpus gives 74 passed and 30 waiting (the eight claim mistakes, and the 22
-text tests).
+binary_conversion.etale gained its three induction claims and then Quotient_Not_Bigger, and
+the copies of both files followed. The corpus gives 74 passed and 31 waiting (the nine claim
+mistakes, and the 22 text tests).
 It takes about 970 seconds, so
 run it in the background; dates.etale takes about 14 seconds, and timetable.etale about 12
 (measured on 30 November, where the same files took 13.6 and 12.1 seconds before these
@@ -1061,10 +1078,10 @@ Still to come, in this order:
 - Case tables: a refusal names the field's line, or the case's, but not yet the value with
   no answer or two, or the input on which no value meets a case, as 5.3 asks: the engine
   reports only a rule and its lines.
-- Claims (8 of the corpus), texts (22), and values. The texts also take the last check of
+- Claims (9 of the corpus), texts (22), and values. The texts also take the last check of
   3.9 on how code is written, that a list item cannot be the empty text, since it needs a
   type's texts. The claims also take the names a step's call gives, each part of the claim
-  it cites, by name, and nothing else (3.8), if citations stay (7.6).
+  it cites, by name, and nothing else (3.8).
 - Smaller gaps in the names and values, found on 30 November: a `where` fact's type name,
   as in `where Stop.status`, is checked to have the field, but not yet to be the list's
   item or the type the line is in; `in` a range named by a constant, such as
@@ -1224,14 +1241,18 @@ with, is open (7.3).
   number.
 - Divisions_Fit: so no division's number is more than the number to convert, however many
   divisions there are (3.8, induction).
+- Quotient_Not_Bigger: a division's quotient is never more than its number, since its
+  multiple is its number less its remainder, and the quotient is the multiple divided by a
+  divisor of 1 or more. Next_Division_Fits cites it.
 - The file is checked. It runs when a call gives it its number; no test runs it yet, since
-  how a call comes from outside is open (7.3). Its three claims hold, but
-  Next_Division_Fits's second step, `before.quotient <= before.number`, and the built-in
-  facts both halves end in wait for which facts about numbers a step can use (7.6).
+  how a call comes from outside is open (7.3). Its four claims hold.
 - Mistakes: First_Division_Fits left out, so Divisions_Fit has no claim for its first half
   (binary_no_first_half, refused at Divisions_Fit's claim line); and Next_Division_Fits
   without its given `before.number <= binary.number_to_convert`, so its claim does not follow
-  from its steps (binary_next_half_without_assumption, refused at its claim line).
+  from its steps (binary_next_half_without_assumption, refused at its claim line); and
+  Quotient_Not_Bigger without its fourth step, so dividing would need the multiple to be 0 or
+  more, which nothing above says (binary_number_rule_missing_premise, refused at that step's
+  line).
 
 ### decimals.etale
 
@@ -1274,7 +1295,8 @@ Each was a place where two decided things disagree, or a form was missing. All a
    every value, so the check knows it is 0 or more (25 November; 3.9).
 5. Settled: citing a claim. A step calls the cited claim, giving its parts by name, and
    train.etale's Late_Start_Refund used it (25 November; 3.8) until its proof became its own
-   steps on 1 December (7.6).
+   steps on 1 December (7.6). From 2 December a citation is only inside a proof, as
+   binary_conversion.etale's Next_Division_Fits cites Quotient_Not_Bigger.
 6. Settled: facts in a `where`. The 24 November rule allowed only `in` a choice or a range,
    the comparisons and `divisible_by`, but the examples also use `is` (the trip's legs) and
    `in` a list (the timetable). Both have opposites the engine can work out, so `where` takes
@@ -1321,8 +1343,9 @@ Each needed an answer by phase 2. Three were answered on 26 November with Claude
   cannot be a rule; it would be part of how the engine reports. How the engine would know
   that one type uses another is open. None of the corpus's mistakes seems to need it, since
   in each the types that use the refused one still hold. For the case tables and the forms
-  this is checked: each of their mistakes is refused at one line only. The claims are still
-  to check.
+  this is checked: each of their mistakes is refused at one line only. For the claims, the
+  readings in 3.9 keep each mistake to one line: a step rests on the steps above it and on a
+  claim it cites, and a claim about every item of a list on its two halves (2 December).
 - Answered: a walk's end. The first line of a file is the line at depth 0 whose place is 1,
   since a file's first line that is not blank is never indented, so no new field or refusal
   was needed. The last line under a line is the one whose place is its holder's under_count.
@@ -1345,8 +1368,7 @@ Each needed an answer by phase 2. Three were answered on 26 November with Claude
 ### 7.6 Found before the claims (1 and 2 December)
 
 Read word for word, the claim rules would have refused proofs the examples say hold, and
-induction had no example and no way to write its proof. Four places are settled, two are
-open.
+induction had no example and no way to write its proof. All six places are settled.
 
 - Settled: built-in facts inside a step. The rule named a built-in fact as a step of its own,
   but every proof in the examples used one inside another step: February_2023's
@@ -1373,14 +1395,17 @@ open.
   and the whole claim finds its two parts by those calls (3.8). binary_conversion.etale has
   the first: Divisions_Fit, with First_Division_Fits and Next_Division_Fits. Their steps
   needed a new step kind, one call.
-- Open: citations. No example cites a claim now, so by 3.1 a citation is not a version 1
-  form unless an example uses one again. One use may come inside a proof: a fact about every
-  Division, proved once, cited in Next_Division_Fits's second step. The rule files still read
-  a step that is a call.
-- Open, and next: which facts about numbers that are not fixed count as one built-in fact.
-  The induction claims need some: `a <= b` from `a is b`, and `a <= c` from `a <= b` and
-  `b <= c`; and Next_Division_Fits's `before.quotient <= before.number` follows from
-  Division's calculations, its remainder, multiple and quotient, which no step kind reads yet.
+- Settled: citations (2 December). After 1 December no example cited a claim, so by 3.1
+  citations would have left version 1. The person chose to keep them inside a proof only:
+  Next_Division_Fits cites Quotient_Not_Bigger, a fact about every Division proved once.
+- Settled: the facts about numbers a step can use (2 December). The induction claims needed
+  some: `a <= b` from `a is b`, chains of `<=`, and `before.quotient <= before.number`, which
+  follows from Division's calculations. The person chose a short fixed list of number rules,
+  only those the examples use (3.8). The plain way to Quotient_Not_Bigger's fourth step,
+  `division.multiple >= 0`, goes through `division.remainder <= division.number`, which the
+  check on wrapping values refuses: a `wrap_at` value counts as wrapping, though a remainder
+  is not a clock time like `arrives`. So rule 6, a number less its own remainder is 0 or
+  more, stands in for it, and the check stays as it is.
 
 ## 8. Later
 
