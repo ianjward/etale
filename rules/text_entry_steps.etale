@@ -1,0 +1,95 @@
+Most_Occurrence_Depth: 8
+
+Quote_Next_Entry:
+  site: Site_Member
+  word: Word
+    given word is site.word
+    given word.kind is "quoted"
+  quoted: Quoted_Character
+    given quoted.word is word
+  later: Quoted_Character
+    given later is quoted.next
+  position: Position
+    given position is site.position
+
+  holder: position.holder
+  made: Entry_Next(holder: holder, from: quoted, to: later)
+
+Number_Sign_Edge:
+  number: Number_Position
+  sign: Number_Atom
+    given sign.position is number.position
+    given sign.role is "sign"
+  digit: Number_Atom
+    given digit.position is number.position
+    given digit.role is "digit"
+  position: Position
+    given position is number.position
+
+  holder: position.holder
+  made: Entry_Next(holder: holder, from: sign, to: digit)
+
+Number_Digit_Edge:
+  limit: Digit_Limit
+    given limit.most > One
+  digit: Number_Atom
+    given digit.position is limit.position
+    given digit.role is "digit"
+  position: Position
+    given position is limit.position
+
+  holder: position.holder
+  made: Entry_Next(holder: holder, from: digit, to: digit)
+
+Number_Point_Edges:
+  limit: Digit_Limit
+    given limit.most is Most_Digits
+  digit: Number_Atom
+    given digit.position is limit.position
+    given digit.role is "digit"
+  point: Number_Atom
+    given point.position is limit.position
+    given point.role is "point"
+  fraction: Number_Atom
+    given fraction.position is limit.position
+    given fraction.role is "fraction"
+  position: Position
+    given position is limit.position
+
+  holder: position.holder
+  to_point: Entry_Next(holder: holder, from: digit, to: point)
+  to_fraction: Entry_Next(holder: holder, from: point, to: fraction)
+  again: Entry_Next(holder: holder, from: fraction, to: fraction)
+
+Occurrence:
+  path*: Number
+  holder*: Text_Holder
+  depth*: Number
+
+  next_depth: depth + One
+
+Root_Occurrence:
+  reading: Reading_Holder
+
+  holder: reading.holder
+  line: holder.line
+  path: line.number
+  made: Occurrence(path: path, holder: holder, depth: One)
+
+Occurrence_In:
+  child*: Occurrence
+  parent*: Occurrence
+  use*: Holder_Use
+
+Child_Occurrence:
+  parent: Occurrence
+    given parent.depth < Most_Occurrence_Depth
+  user: Holder_Use
+    given user.site is parent.holder
+
+  shifted: parent.path * Path_Base
+  path: shifted + user.code
+  holder: user.holder
+  depth: parent.next_depth
+  child: Occurrence(path: path, holder: holder, depth: depth)
+  link: Occurrence_In(child: child, parent: parent, use: user)

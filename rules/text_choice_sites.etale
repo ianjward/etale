@@ -1,0 +1,81 @@
+Choice_Item_Site:
+  listed: List_Position
+  use: Constant_Use
+    given use.word is listed.item
+  line: Definition_Line
+    given line is use.definition_line
+  choice: Choice_Definition
+    given choice.definition is line.definition
+  definition: Definition
+    given definition is choice.definition
+  member: Choice_Word
+    given member.start is definition.start
+
+  word: member.word
+  at: listed.position
+  place: member.place
+  made: Site_Member(word: word, position: at, member: place)
+
+Field_Choice_Site:
+  field_position: Field_Position
+  field: Field
+    given field is field_position.field
+  choice: Choice_Definition
+    given choice.definition is field.definition
+  definition: Definition
+    given definition is choice.definition
+  first: Word
+    given first is definition.start
+    given first.kind is "quoted"
+  member: Choice_Word
+    given member.start is definition.start
+
+  word: member.word
+  at: field_position.position
+  place: member.place
+  made: Site_Member(word: word, position: at, member: place)
+
+Atom_Code:
+  atom*: Atom
+  code*: Number
+
+Atom_Any:
+  atom*: Atom
+  class*: Text
+
+Atom_Class:
+  atom*: Atom
+  class*: Text
+
+Quoted_Atom:
+  site: Site_Member
+  word: Word
+    given word is site.word
+    given word.kind is "quoted"
+  quoted: Quoted_Character
+    given quoted.word is word
+
+  code: quoted.code
+  made: Atom_Code(atom: quoted, code: code)
+
+Upper_Atom:
+  site: Site_Member
+  word: Word
+    given word is site.word
+    given word.kind is "quoted"
+  quoted: Quoted_Character
+    given quoted.word is word
+    given quoted.code in Upper_Code
+
+  made: Atom_Class(atom: quoted, class: "Letter")
+
+Lower_Atom:
+  site: Site_Member
+  word: Word
+    given word is site.word
+    given word.kind is "quoted"
+  quoted: Quoted_Character
+    given quoted.word is word
+    given quoted.code in Lower_Code
+
+  made: Atom_Class(atom: quoted, class: "Letter")

@@ -5,6 +5,7 @@ examples/dates.etale accepted
   Date tests/dates_2023-02-29.txt refused by 30 at 1
   Date tests/dates_1900-02-29.txt refused by 30 at 1
   Date tests/dates_2026-10-15.txt printed as european tests/dates_2026-10-15_european.txt
+  Date tests/dates_2026-1x-15.txt refused by 36 at 1
 tests/dates_two_answers.etale refused at 18
 tests/dates_no_answer.etale refused at 6
 tests/dates_wrong_step.etale refused at 54
@@ -13,28 +14,34 @@ tests/dates_unwritten_built_in_fact.etale refused at 53
 examples/train.etale accepted
   Train tests/train_fast_late.txt accepted
   Train tests/train_slow.txt accepted
-  Train tests/train_delay_121.txt refused by 28 at 3
-tests/train_refund_cases_overlap.etale refused at 55
-tests/train_step_does_not_follow.etale refused at 82
-tests/train_built_in_fact_fails.etale refused at 95
-tests/train_claim_one_step_short.etale refused at 81
+  Train tests/train_delay_121.txt refused by 32 at 3
+  Train tests/train_line_does_not_read.txt refused by 26 at 4
+tests/train_refund_cases_overlap.etale refused at 59
+tests/train_step_does_not_follow.etale refused at 86
+tests/train_built_in_fact_fails.etale refused at 99
+tests/train_claim_one_step_short.etale refused at 85
+tests/train_station_name_runs_on.etale refused at 23
+tests/train_hour_runs_on.etale refused at 11
+tests/train_hour_runs_on_a_point.etale refused at 11
 
 examples/timetable.etale accepted
   Timetable tests/timetable.txt accepted
-  Timetable tests/timetable_station_not_in_index.txt refused by 107 at 1
-  Timetable tests/timetable_entry_with_no_stop.txt refused by 109 at 1
-  Timetable tests/timetable_stop_too_late.txt refused by 83 at 1
-  Timetable tests/timetable_stops_out_of_order.txt refused by 72 at 3
-  Timetable tests/timetable_station_twice.txt refused by 71 at 4
-  Timetable tests/timetable_index_out_of_order.txt refused by 97 at 11
+  Timetable tests/timetable_station_not_in_index.txt refused by 111 at 1
+  Timetable tests/timetable_entry_with_no_stop.txt refused by 113 at 1
+  Timetable tests/timetable_stop_too_late.txt refused by 87 at 1
+  Timetable tests/timetable_stops_out_of_order.txt refused by 76 at 3
+  Timetable tests/timetable_station_twice.txt refused by 75 at 4
+  Timetable tests/timetable_index_out_of_order.txt refused by 101 at 11
+  Timetable tests/timetable_time_does_not_read.txt refused by 17 at 3
 
 examples/trip.etale accepted
   Trip tests/trip.txt accepted
-  Trip tests/trip_leg_with_no_link.txt refused by 34 at 7
+  Trip tests/trip_leg_with_no_link.txt refused by 38 at 7
 
 examples/bank_account.etale accepted
   Bank_Account tests/bank_account.txt accepted
   Bank_Account tests/bank_account_below_zero.txt refused by 7 at 4
+  Bank_Account tests/bank_account_amount_does_not_read.txt refused by 12 at 2
 
 examples/binary_conversion.etale accepted
 tests/binary_no_first_half.etale refused at 50
@@ -48,71 +55,75 @@ examples/decimals.etale accepted
 examples/xor.etale accepted
 tests/xor_wrong_case.etale refused at 31
 
+tests/texts_two_lists_of_names.etale accepted
+  Book tests/texts_two_lists_of_names.txt accepted
+tests/texts_choice_runs_on.etale refused at 2
+
 tests/names_undefined.etale refused at 31
 tests/names_used_above.etale refused at 4
-tests/names_two_dots.etale refused at 82
-tests/names_path_not_a_field.etale refused at 42
+tests/names_two_dots.etale refused at 86
+tests/names_path_not_a_field.etale refused at 46
 tests/names_previous_not_a_field.etale refused at 18
 tests/names_path_to_a_text.etale refused at 54
-tests/names_unique_not_a_field.etale refused at 71
-tests/names_order_not_a_field.etale refused at 72
-tests/names_call_missing_input.etale refused at 46
-tests/names_call_not_starred.etale refused at 45
-tests/cases_gap.etale refused at 30
-tests/cases_overlap.etale refused at 30
-tests/cases_boundary.etale refused at 53
+tests/names_unique_not_a_field.etale refused at 75
+tests/names_order_not_a_field.etale refused at 76
+tests/names_call_missing_input.etale refused at 50
+tests/names_call_not_starred.etale refused at 49
+tests/cases_gap.etale refused at 34
+tests/cases_overlap.etale refused at 34
+tests/cases_boundary.etale refused at 57
 tests/cases_gap_in_two_inputs.etale refused at 18
-tests/cases_gap_in_a_count.etale refused at 55
+tests/cases_gap_in_a_count.etale refused at 59
 tests/cases_gap_past_a_multiple.etale refused at 6
 tests/cases_value_outside_range.etale refused at 19
 tests/cases_text_under_a_range.etale refused at 19
 tests/cases_value_not_a_member.etale refused at 14
-tests/cases_output_never_given.etale refused at 30
-tests/cases_never_reached_range.etale refused at 37
-tests/cases_never_reached_past_a_range.etale refused at 37
-tests/cases_never_reached_two_facts.etale refused at 58
-tests/cases_never_reached_choice.etale refused at 64
+tests/cases_output_never_given.etale refused at 34
+tests/cases_never_reached_range.etale refused at 41
+tests/cases_never_reached_past_a_range.etale refused at 41
+tests/cases_never_reached_two_facts.etale refused at 62
+tests/cases_never_reached_choice.etale refused at 68
 tests/cases_never_reached_member.etale refused at 29
 tests/cases_never_reached_divisors.etale refused at 17
-tests/cases_never_reached_count.etale refused at 64
-tests/cases_never_reached_count_divisors.etale refused at 64
+tests/cases_never_reached_count.etale refused at 68
+tests/cases_never_reached_count_divisors.etale refused at 68
 tests/forms_fact_without_word.etale refused at 31
 tests/forms_words_past_the_end.etale refused at 35
-tests/forms_not_a_form.etale refused at 53
+tests/forms_not_a_form.etale refused at 57
 tests/forms_empty_block.etale refused at 30
-tests/forms_steps_without_colon.etale refused at 81
-tests/forms_loop_without_next.etale refused at 45
+tests/forms_steps_without_colon.etale refused at 85
+tests/forms_loop_without_next.etale refused at 49
 tests/forms_position_number.etale refused at 36
 tests/forms_mixed_type.etale refused at 18
-tests/forms_given_under_a_list.etale refused at 53
+tests/forms_given_under_a_list.etale refused at 57
 tests/forms_given_beside_cases.etale refused at 8
-tests/forms_where_under_a_count.etale refused at 79
-tests/forms_loop_under_a_type.etale refused at 44
-tests/forms_cases_under_one_value.etale refused at 55
-tests/forms_unique_under_a_type.etale refused at 32
-tests/forms_order_under_a_type.etale refused at 28
+tests/forms_where_under_a_count.etale refused at 83
+tests/forms_loop_under_a_type.etale refused at 48
+tests/forms_cases_under_one_value.etale refused at 59
+tests/forms_unique_under_a_type.etale refused at 36
+tests/forms_order_under_a_type.etale refused at 32
 tests/forms_places_on_its_own_line.etale refused at 10
 tests/forms_places_on_a_constant.etale refused at 1
 tests/paragraphs_starred_after.etale refused at 3
-tests/paragraphs_cases_not_alone.etale refused at 54
+tests/paragraphs_cases_not_alone.etale refused at 58
 tests/paragraphs_two_kinds.etale refused at 25
 tests/code_raw_number.etale refused at 5
-tests/code_built_in_name.etale refused at 80
+tests/code_built_in_name.etale refused at 84
 tests/code_path_through_a_number.etale refused at 19
 tests/code_calculation_of_a_text.etale refused at 11
-tests/code_sum_of_texts.etale refused at 79
+tests/code_sum_of_texts.etale refused at 83
 tests/code_compared_with_truth.etale refused at 31
-tests/code_text_without_order.etale refused at 53
-tests/code_text_and_number.etale refused at 77
-tests/code_wrap_compared.etale refused at 77
-tests/code_list_compared.etale refused at 103
-tests/code_order_without_order.etale refused at 72
-tests/code_order_wraps.etale refused at 72
+tests/code_text_without_order.etale refused at 57
+tests/code_text_and_number.etale refused at 81
+tests/code_wrap_compared.etale refused at 81
+tests/code_list_compared.etale refused at 107
+tests/code_order_without_order.etale refused at 76
+tests/code_order_wraps.etale refused at 76
 tests/code_places_on_a_text.etale refused at 7
-tests/code_wrap_under_a_list.etale refused at 71
+tests/code_wrap_under_a_list.etale refused at 75
 tests/code_places_on_a_list.etale refused at 19
 tests/claims_citation_wrong_name.etale refused at 50
 tests/claims_citation_of_a_type.etale refused at 50
 tests/claims_no_steps_over_a_record.etale refused at 24
 tests/claims_narrowed_half.etale refused at 59
-tests/claims_step_names_a_type.etale refused at 82
+tests/claims_step_names_a_type.etale refused at 86

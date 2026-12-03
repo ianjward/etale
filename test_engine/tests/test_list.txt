@@ -26,7 +26,7 @@ test_engine/tests/line_too_long.etale refused at 2
 test_engine/tests/too_deep.etale refused at 5
 test_engine/tests/long_name.etale refused at 1
 test_engine/tests/too_many_choices.etale refused at 1
-test_engine/tests/too_many_types.etale refused at 22
+test_engine/tests/too_many_types.etale refused at 25
 test_engine/tests/too_many_lines_under.etale refused at 19
 test_engine/tests/too_many_items.etale refused at 2
 test_engine/tests/too_many_paragraphs.etale refused at 16
@@ -170,14 +170,44 @@ rules/claim_kinds.etale accepted
 rules/claim_kind_ends.etale accepted
 rules/definition_uses.etale accepted
 rules/text_holders.etale accepted
+rules/text_classes.etale accepted
+rules/text_others.etale accepted
+rules/text_class_misses.etale accepted
+rules/text_code_misses.etale accepted
 rules/text_reads.etale accepted
+rules/text_steps.etale accepted
 rules/text_positions.etale accepted
 rules/text_quotes.etale accepted
+rules/text_quote_reads.etale accepted
 rules/text_numbers.etale accepted
-rules/text_wants.etale accepted
 rules/text_digits.etale accepted
+rules/text_digit_runs.etale accepted
 rules/text_number_ends.etale accepted
 rules/text_fractions.etale accepted
+rules/text_lists.etale accepted
+rules/text_items.etale accepted
+rules/text_item_ends.etale accepted
+rules/text_members.etale accepted
+rules/text_type_reads.etale accepted
+rules/text_choices.etale accepted
+rules/text_choice_members.etale accepted
+rules/text_choice_ends.etale accepted
+rules/text_choice_outcomes.etale accepted
+rules/text_unread.etale accepted
+rules/text_sites.etale accepted
+rules/text_choice_sites.etale accepted
+rules/text_atom_kinds.etale accepted
+rules/text_member_shapes.etale accepted
+rules/text_position_shapes.etale accepted
+rules/text_holder_shapes.etale accepted
+rules/text_holder_ends.etale accepted
+rules/text_entry_steps.etale accepted
+rules/text_walks.etale accepted
+rules/text_walk_steps.etale accepted
+rules/text_seam_starts.etale accepted
+rules/text_seam_ends.etale accepted
+rules/text_pairs.etale accepted
+rules/text_runs_on.etale accepted
 rules/text_used.etale accepted
 rules/text_instances.etale accepted
 rules/text_places.etale accepted
@@ -185,14 +215,9 @@ rules/text_ranges.etale accepted
 rules/text_checks.etale accepted
 rules/text_member_ends.etale accepted
 rules/text_nested.etale accepted
-rules/text_classes.etale accepted
-rules/text_lists.etale accepted
-rules/text_items.etale accepted
-rules/text_members.etale accepted
-rules/text_item_types.etale accepted
 rules/text_list_used.etale accepted
 rules/text_list_values.etale accepted
-rules/text_choices.etale accepted
+rules/text_choice_values.etale accepted
 rules/case_trial_ins.etale accepted
 rules/text_impossible.etale accepted
 rules/text_sizes.etale accepted

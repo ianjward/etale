@@ -1,0 +1,42 @@
+Quoted_Member:
+  position*: Position
+  field*: Field
+  word*: Word
+
+Quoted_Member_Find:
+  field_position: Field_Position
+  field: Field
+    given field is field_position.field
+  choice: Choice_Definition
+    given choice.definition is field.definition
+  definition: Definition
+    given definition is choice.definition
+  member: Choice_Word
+    given member.start is definition.start
+  word: Word
+    given word is member.word
+    given word.kind is "quoted"
+
+  position: field_position.position
+  made: Quoted_Member(position: position, field: field, word: word)
+
+Quoted_Choice_Value:
+  used: Used_Position
+  got: Position_Got
+    given got is used.got
+  member: Quoted_Member
+    given member.position is got.position
+  quote: Quote_Want
+    given quote.word is member.word
+    given quote.place is got.start
+  ended: Quote_Got
+    given ended.want is quote
+    given ended.end is got.end
+  link: Read_Instance
+    given link.whole is used.whole
+
+  instance: link.instance
+  field: member.field
+  word: member.word
+  value: word.text
+  held: Instance_Value(instance: instance, field: field, value: value)

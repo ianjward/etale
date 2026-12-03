@@ -1,0 +1,81 @@
+Through_Next:
+  through: Through
+  wanted: Position_Want
+    given wanted.through is through
+  got: Position_Got
+    given got.want is wanted
+  before: Reach
+    given before is through.reach
+  after: Reach
+    given after is got.reach
+    given after.place >= before.place
+
+  want: through.want
+  count: through.next_count
+  end: got.end
+  next: Through(want: want, count: count, end: end, reach: after)
+
+Through_Next_Behind:
+  through: Through
+  wanted: Position_Want
+    given wanted.through is through
+  got: Position_Got
+    given got.want is wanted
+  kept: Reach
+    given kept is through.reach
+  after: Reach
+    given after is got.reach
+    given after.place < kept.place
+
+  want: through.want
+  count: through.next_count
+  end: got.end
+  next: Through(want: want, count: count, end: end, reach: kept)
+
+Holder_Failed:
+  want*: Text_Want
+  reach*: Reach
+
+  holder: want.holder
+  start: want.place
+
+Through_Fails:
+  through: Through
+  wanted: Position_Want
+    given wanted.through is through
+  failed: Position_Failed
+    given failed.want is wanted
+  before: Reach
+    given before is through.reach
+  after: Reach
+    given after is failed.reach
+    given after.place >= before.place
+
+  want: through.want
+  missed: Holder_Failed(want: want, reach: after)
+
+Through_Fails_Behind:
+  through: Through
+  wanted: Position_Want
+    given wanted.through is through
+  failed: Position_Failed
+    given failed.want is wanted
+  kept: Reach
+    given kept is through.reach
+  after: Reach
+    given after is failed.reach
+    given after.place < kept.place
+
+  want: through.want
+  missed: Holder_Failed(want: want, reach: kept)
+
+Through_Done:
+  through: Through
+  last: Last_Position
+    given last.holder is through.holder
+    given last.count is through.count
+
+  want: through.want
+  end: through.end
+  reach: through.reach
+  got: Holder_Got(want: want, end: end, reach: reach)

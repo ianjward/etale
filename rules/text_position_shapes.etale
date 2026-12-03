@@ -1,0 +1,74 @@
+Member_Pos_Last:
+  last: Member_Last
+
+  at: last.position
+  entry: last.entry
+  made: Pos_Last(position: at, entry: entry)
+
+Number_Pos_Shape:
+  number: Number_Position
+  sign: Number_Atom
+    given sign.position is number.position
+    given sign.role is "sign"
+  digit: Number_Atom
+    given digit.position is number.position
+    given digit.role is "digit"
+  fraction: Number_Atom
+    given fraction.position is number.position
+    given fraction.role is "fraction"
+
+  at: number.position
+  first_sign: Pos_First(position: at, entry: sign)
+  first_digit: Pos_First(position: at, entry: digit)
+  last_digit: Pos_Last(position: at, entry: digit)
+  last_fraction: Pos_Last(position: at, entry: fraction)
+
+Empty_List_Pos:
+  limit: List_Limit
+    given limit.least is Zero
+
+  at: limit.position
+  made: Pos_Empty(position: at)
+
+Empty_Member_Pos:
+  empty: Member_Empty
+
+  at: empty.position
+  made: Pos_Empty(position: at)
+
+Position_Place:
+  position: Position
+  number: Word
+    given number is position.number
+
+  holder: position.holder
+  index: number.number
+  next_index: index + One
+
+Reach_After:
+  from*: Position
+  to*: Position
+
+Next_Position:
+  place: Position_Place
+  later: Position_Place
+    given later.holder is place.holder
+    given later.index is place.next_index
+
+  from: place.position
+  to: later.position
+  made: Reach_After(from: from, to: to)
+
+Skip_Empty:
+  reach: Reach_After
+  empty: Pos_Empty
+    given empty.position is reach.to
+  place: Position_Place
+    given place.position is reach.to
+  later: Position_Place
+    given later.holder is place.holder
+    given later.index is place.next_index
+
+  from: reach.from
+  to: later.position
+  made: Reach_After(from: from, to: to)

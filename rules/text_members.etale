@@ -1,79 +1,92 @@
-Class_Item:
+Class_Item_Want:
   want: Item_Want
   listed: List_Position
     given listed.position is want.position
   item: Word
     given item is listed.item
     given item.text in Built_In_Classes
+
+  class: item.text
+  place: want.place
+  wanted: Class_Want(class: class, place: place)
+
+Class_Item_Got:
+  want: Item_Want
+  listed: List_Position
+    given listed.position is want.position
+  item: Word
+    given item is listed.item
   character: Class_Character
     given character.place is want.place
     given character.class is item.text
 
-  position: want.position
-  start: want.place
-  end: start + One
-  got: Item_Got(position: position, start: start, end: end)
+  place: want.place
+  line: want.line
+  reach: Reach(place: place, line: line)
+  end: place + One
+  got: Item_Got(want: want, end: end, reach: reach)
 
-Item_Member:
-  want*: Item_Want
-  word*: Word
-
-Choice_Item_Member:
+Class_Item_Missed:
   want: Item_Want
   listed: List_Position
     given listed.position is want.position
-  use: Constant_Use
+  item: Word
+    given item is listed.item
+  wanted: Class_Want
+    given wanted.class is item.text
+    given wanted.place is want.place
+  miss: Class_Miss
+    given miss.want is wanted
+
+  place: miss.at
+  line: want.line
+  reach: Reach(place: place, line: line)
+  failed: Item_Failed(want: want, reach: reach)
+
+Type_Item_Want:
+  want: Item_Want
+  listed: List_Position
+    given listed.position is want.position
+  use: Type_Use
     given use.word is listed.item
-  line: Definition_Line
-    given line is use.definition_line
-  choice: Choice_Definition
-    given choice.definition is line.definition
-  definition: Definition
-    given definition is choice.definition
-  member: Choice_Word
-    given member.start is definition.start
+  reading: Reading_Holder
+    given reading.type_line is use.type_line
 
-  word: member.word
-  made: Item_Member(want: want, word: word)
-
-Quoted_Member_Want:
-  member: Item_Member
-  word: Word
-    given word is member.word
-    given word.kind is "quoted"
-  want: Item_Want
-    given want is member.want
-
+  holder: reading.holder
   place: want.place
-  quote: Quote_Want(word: word, place: place)
+  wanted: Text_Want(holder: holder, place: place)
 
-Quoted_Member_Got:
-  member: Item_Member
+Type_Item_Got:
   want: Item_Want
-    given want is member.want
-  quote: Quote_Want
-    given quote.word is member.word
-    given quote.place is want.place
-  got: Quote_Got
-    given got.want is quote
+  listed: List_Position
+    given listed.position is want.position
+  use: Type_Use
+    given use.word is listed.item
+  reading: Reading_Holder
+    given reading.type_line is use.type_line
+  wanted: Text_Want
+    given wanted.holder is reading.holder
+    given wanted.place is want.place
+  got: Holder_Got
+    given got.want is wanted
 
-  position: want.position
-  start: want.place
   end: got.end
-  item: Item_Got(position: position, start: start, end: end)
+  reach: got.reach
+  item: Item_Got(want: want, end: end, reach: reach)
 
-Class_Member_Got:
-  member: Item_Member
-  word: Word
-    given word is member.word
-    given word.text in Built_In_Classes
+Type_Item_Failed:
   want: Item_Want
-    given want is member.want
-  character: Class_Character
-    given character.place is want.place
-    given character.class is word.text
+  listed: List_Position
+    given listed.position is want.position
+  use: Type_Use
+    given use.word is listed.item
+  reading: Reading_Holder
+    given reading.type_line is use.type_line
+  wanted: Text_Want
+    given wanted.holder is reading.holder
+    given wanted.place is want.place
+  failed: Holder_Failed
+    given failed.want is wanted
 
-  position: want.position
-  start: want.place
-  end: start + One
-  item: Item_Got(position: position, start: start, end: end)
+  reach: failed.reach
+  missed: Item_Failed(want: want, reach: reach)

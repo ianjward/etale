@@ -1,0 +1,92 @@
+Quote_Miss:
+  through: Quote_Through
+  quoted: Quoted_Character
+    given quoted.word is through.word
+    given quoted.place is through.next_matched
+  wanted: Code_Want
+    given wanted.code is quoted.code
+    given wanted.place is through.at
+  miss: Code_Miss
+    given miss.want is wanted
+
+  want: through.want
+  at: miss.at
+  failed: Quote_Failed(want: want, at: at)
+
+Quoted_Read:
+  want: Position_Want
+  quoted: Quoted_Position
+    given quoted.position is want.position
+
+  word: quoted.word
+  place: want.place
+  quote: Quote_Want(word: word, place: place)
+
+Quoted_Got:
+  want: Position_Want
+  quoted: Quoted_Position
+    given quoted.position is want.position
+  quote: Quote_Want
+    given quote.word is quoted.word
+    given quote.place is want.place
+  got: Quote_Got
+    given got.want is quote
+
+  place: want.place
+  line: want.line
+  reach: Reach(place: place, line: line)
+  end: got.end
+  read: Position_Got(want: want, end: end, reach: reach)
+
+Quoted_Missed:
+  want: Position_Want
+  quoted: Quoted_Position
+    given quoted.position is want.position
+  quote: Quote_Want
+    given quote.word is quoted.word
+    given quote.place is want.place
+  failed: Quote_Failed
+    given failed.want is quote
+
+  place: failed.at
+  line: want.line
+  reach: Reach(place: place, line: line)
+  missed: Position_Failed(want: want, reach: reach)
+
+Class_Read_Want:
+  want: Position_Want
+  class_position: Class_Position
+    given class_position.position is want.position
+
+  class: class_position.class
+  place: want.place
+  wanted: Class_Want(class: class, place: place)
+
+Class_Read:
+  want: Position_Want
+  class_position: Class_Position
+    given class_position.position is want.position
+  character: Class_Character
+    given character.place is want.place
+    given character.class is class_position.class
+
+  place: want.place
+  line: want.line
+  reach: Reach(place: place, line: line)
+  end: place + One
+  read: Position_Got(want: want, end: end, reach: reach)
+
+Class_Read_Missed:
+  want: Position_Want
+  class_position: Class_Position
+    given class_position.position is want.position
+  wanted: Class_Want
+    given wanted.class is class_position.class
+    given wanted.place is want.place
+  miss: Class_Miss
+    given miss.want is wanted
+
+  place: miss.at
+  line: want.line
+  reach: Reach(place: place, line: line)
+  missed: Position_Failed(want: want, reach: reach)

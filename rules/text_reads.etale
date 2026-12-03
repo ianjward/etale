@@ -1,21 +1,31 @@
+Reach:
+  place*: Number
+  line*: Line
+
 Through:
-  holder*: Text_Holder
-  start*: Number
+  want*: Text_Want
   count*: Number
   end*: Number
+  reach*: Reach
 
+  holder: want.holder
+  start: want.place
   next_count: count + One
 
 Through_Start:
   want: Text_Want
 
-  holder: want.holder
   place: want.place
-  made: Through(holder: holder, start: place, count: Zero, end: place)
+  line: want.line
+  reach: Reach(place: place, line: line)
+  made: Through(want: want, count: Zero, end: place, reach: reach)
 
 Position_Want:
+  through*: Through
   position*: Position
-  place*: Number
+
+  place: through.end
+  line: position.line
 
 Through_Wants:
   through: Through
@@ -25,27 +35,27 @@ Through_Wants:
     given number is position.number
     given number.number is through.next_count
 
-  place: through.end
-  want: Position_Want(position: position, place: place)
+  want: Position_Want(through: through, position: position)
 
 Position_Got:
-  position*: Position
-  start*: Number
+  want*: Position_Want
   end*: Number
+  reach*: Reach
 
-Through_Next:
-  through: Through
-  position: Position
-    given position.holder is through.holder
-  number: Word
-    given number is position.number
-    given number.number is through.next_count
-  got: Position_Got
-    given got.position is position
-    given got.start is through.end
+  position: want.position
+  start: want.place
 
-  holder: through.holder
-  start: through.start
-  count: through.next_count
-  end: got.end
-  next: Through(holder: holder, start: start, count: count, end: end)
+Position_Failed:
+  want*: Position_Want
+  reach*: Reach
+
+  position: want.position
+  start: want.place
+
+Holder_Got:
+  want*: Text_Want
+  end*: Number
+  reach*: Reach
+
+  holder: want.holder
+  start: want.place

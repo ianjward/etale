@@ -1,66 +1,92 @@
-Quoted_Member:
-  position*: Position
-  field*: Field
-  word*: Word
+Choice_Want: Position_Want | Item_Want
 
-Quoted_Member_Find:
+Choice_Read:
+  want*: Choice_Want
+  choice*: Choice_Definition
+
+  place: want.place
+  line: want.line
+  definition: choice.definition
+  start: definition.start
+
+Choice_Field_Read:
+  want: Position_Want
   field_position: Field_Position
+    given field_position.position is want.position
   field: Field
     given field is field_position.field
   choice: Choice_Definition
     given choice.definition is field.definition
   definition: Definition
     given definition is choice.definition
+  first: Word
+    given first is definition.start
+    given first.kind is "quoted"
+
+  read: Choice_Read(want: want, choice: choice)
+
+Choice_Item_Read:
+  want: Item_Want
+  listed: List_Position
+    given listed.position is want.position
+  use: Constant_Use
+    given use.word is listed.item
+  line: Definition_Line
+    given line is use.definition_line
+  choice: Choice_Definition
+    given choice.definition is line.definition
+
+  read: Choice_Read(want: want, choice: choice)
+
+Choice_Try:
+  read*: Choice_Read
+  member*: Choice_Word
+  reach*: Reach
+
+  place: read.place
+  start: member.start
+  word: member.word
+  line: word.line
+  next_index: member.place + One
+
+Choice_Try_Start:
+  read: Choice_Read
   member: Choice_Word
-    given member.start is definition.start
+    given member.start is read.start
+    given member.place is One
+
+  place: read.place
+  line: read.line
+  reach: Reach(place: place, line: line)
+  try: Choice_Try(read: read, member: member, reach: reach)
+
+Quoted_Member_Try:
+  try: Choice_Try
   word: Word
-    given word is member.word
+    given word is try.word
     given word.kind is "quoted"
 
-  position: field_position.position
-  made: Quoted_Member(position: position, field: field, word: word)
-
-Quoted_Choice_Want:
-  want: Position_Want
-  member: Quoted_Member
-    given member.position is want.position
-
-  word: member.word
-  place: want.place
+  place: try.place
   quote: Quote_Want(word: word, place: place)
 
-Quoted_Choice_Got:
-  want: Position_Want
-  member: Quoted_Member
-    given member.position is want.position
-  quote: Quote_Want
-    given quote.word is member.word
-    given quote.place is want.place
-  got: Quote_Got
-    given got.want is quote
+Class_Member_Try:
+  try: Choice_Try
+  word: Word
+    given word is try.word
+    given word.kind is "name"
+    given word.text in Built_In_Classes
 
-  position: want.position
-  start: want.place
-  end: got.end
-  read: Position_Got(position: position, start: start, end: end)
+  class: word.text
+  place: try.place
+  wanted: Class_Want(class: class, place: place)
 
-Quoted_Choice_Value:
-  used: Used_Position
-  got: Position_Got
-    given got is used.got
-  member: Quoted_Member
-    given member.position is got.position
-  quote: Quote_Want
-    given quote.word is member.word
-    given quote.place is got.start
-  ended: Quote_Got
-    given ended.want is quote
-    given ended.end is got.end
-  link: Read_Instance
-    given link.whole is used.whole
+Type_Member_Try:
+  try: Choice_Try
+  use: Type_Use
+    given use.word is try.word
+  reading: Reading_Holder
+    given reading.type_line is use.type_line
 
-  instance: link.instance
-  field: member.field
-  word: member.word
-  value: word.text
-  held: Instance_Value(instance: instance, field: field, value: value)
+  holder: reading.holder
+  place: try.place
+  wanted: Text_Want(holder: holder, place: place)

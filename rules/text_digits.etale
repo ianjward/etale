@@ -1,26 +1,52 @@
-Digit_Code: 48..57
 Zero_Code: 48
 Ten: 10
+Minus_Code: 45
+Point_Code: 46
+Minus_One: Zero - One
+
+Number_Want:
+  position*: Position
+  place*: Number
+
+Number_Read_Want:
+  want: Position_Want
+  number_position: Number_Position
+    given number_position.position is want.position
+
+  position: want.position
+  place: want.place
+  number: Number_Want(position: position, place: place)
 
 Number_Start:
   want*: Number_Want
   digits_at*: Number
-  negative*: True | False
+  sign*: Number
 
-Plain_Start:
+Number_Sign_Want:
   want: Number_Want
 
   place: want.place
-  start: Number_Start(want: want, digits_at: place, negative: False)
+  wanted: Code_Want(code: Minus_Code, place: place)
 
 Minus_Start:
   want: Number_Want
   character: Input_Character
     given character.place is want.place
-    given character.value is "-"
+    given character.code is Minus_Code
 
   after: want.place + One
-  start: Number_Start(want: want, digits_at: after, negative: True)
+  start: Number_Start(want: want, digits_at: after, sign: Minus_One)
+
+Plain_Start:
+  want: Number_Want
+  wanted: Code_Want
+    given wanted.code is Minus_Code
+    given wanted.place is want.place
+  miss: Code_Miss
+    given miss.want is wanted
+
+  place: want.place
+  start: Number_Start(want: want, digits_at: place, sign: One)
 
 Digit_Run:
   start*: Number_Start
@@ -28,6 +54,9 @@ Digit_Run:
   value*: Number
   count*: Number
 
+  want: start.want
+  position: want.position
+  sign: start.sign
   next_count: count + One
   next_at: at + One
   shifted: value * Ten
@@ -37,30 +66,3 @@ Digit_Run_Start:
 
   at: start.digits_at
   run: Digit_Run(start: start, at: at, value: Zero, count: Zero)
-
-Digit_Run_Next:
-  run: Digit_Run
-  start: Number_Start
-    given start is run.start
-  want: Number_Want
-    given want is start.want
-  limit: Digit_Limit
-    given limit.position is want.position
-    given limit.most > run.count
-  character: Input_Character
-    given character.place is run.at
-    given character.code in Digit_Code
-
-  digit: character.code - Zero_Code
-  value: run.shifted + digit
-  at: run.next_at
-  count: run.next_count
-  next: Digit_Run(start: start, at: at, value: value, count: count)
-
-Number_Got:
-  want*: Number_Want
-  end*: Number
-  value*: Number
-  places*: Number
-
-  start: want.place

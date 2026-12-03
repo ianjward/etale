@@ -1,0 +1,52 @@
+Type_Position:
+  field_position: Field_Position
+  field: Field
+    given field is field_position.field
+  term_definition: Term_Definition
+    given term_definition.definition is field.definition
+  term: Term
+    given term is term_definition.term
+    given term.kind is "name"
+  use: Type_Use
+    given use.word is term.first
+  reading: Reading_Holder
+    given reading.type_line is use.type_line
+
+  position: field_position.position
+  holder: reading.holder
+
+Type_Read_Want:
+  want: Position_Want
+  typed: Type_Position
+    given typed.position is want.position
+
+  holder: typed.holder
+  place: want.place
+  wanted: Text_Want(holder: holder, place: place)
+
+Type_Read_Got:
+  want: Position_Want
+  typed: Type_Position
+    given typed.position is want.position
+  wanted: Text_Want
+    given wanted.holder is typed.holder
+    given wanted.place is want.place
+  got: Holder_Got
+    given got.want is wanted
+
+  end: got.end
+  reach: got.reach
+  read: Position_Got(want: want, end: end, reach: reach)
+
+Type_Read_Failed:
+  want: Position_Want
+  typed: Type_Position
+    given typed.position is want.position
+  wanted: Text_Want
+    given wanted.holder is typed.holder
+    given wanted.place is want.place
+  failed: Holder_Failed
+    given failed.want is wanted
+
+  reach: failed.reach
+  missed: Position_Failed(want: want, reach: reach)

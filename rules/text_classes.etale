@@ -1,5 +1,6 @@
 Upper_Code: 65..90
 Lower_Code: 97..122
+Digit_Code: 48..57
 Built_In_Classes: "Digit" | "Letter" | "Newline"
 
 Class_Character:
@@ -31,30 +32,3 @@ Newline_Class:
     given character.value is Newline
 
   made: Class_Character(character: character, class: "Newline")
-
-Class_Position:
-  content: Position_Content
-  term_definition: Term_Definition
-    given term_definition.definition is content.content
-  term: Term
-    given term is term_definition.term
-    given term.kind is "name"
-  name: Word
-    given name is term.first
-    given name.text in Built_In_Classes
-
-  position: content.position
-  class: name.text
-
-Class_Read:
-  want: Position_Want
-  class_position: Class_Position
-    given class_position.position is want.position
-  character: Class_Character
-    given character.place is want.place
-    given character.class is class_position.class
-
-  position: want.position
-  start: want.place
-  end: start + One
-  read: Position_Got(position: position, start: start, end: end)

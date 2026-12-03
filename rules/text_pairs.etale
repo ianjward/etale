@@ -1,0 +1,62 @@
+Item_Reads:
+  pair: Pair
+  item: Spot
+    given item is pair.item
+
+  within: item.occurrence
+  atom: item.atom
+  done: Walk_Done(origin: item, within: within, entry: atom)
+
+Follower_Reads:
+  pair: Pair
+  follower: Spot
+    given follower is pair.follower
+
+  within: follower.occurrence
+  atom: follower.atom
+  done: Walk_Done(origin: follower, within: within, entry: atom)
+
+Same_Code_Pair:
+  want: Pair_Want
+  item: Spot
+    given item is want.item
+  follower: Spot
+    given follower is want.follower
+  left: Atom_Code
+    given left.atom is item.atom
+  right: Atom_Code
+    given right.atom is follower.atom
+    given right.code is left.code
+
+  seam: want.seam
+  pair: Pair(seam: seam, item: item, follower: follower)
+
+Any_First_Pair:
+  want: Pair_Want
+  item: Spot
+    given item is want.item
+  follower: Spot
+    given follower is want.follower
+  left: Atom_Any
+    given left.atom is item.atom
+  right: Atom_Class
+    given right.atom is follower.atom
+    given right.class is left.class
+
+  seam: want.seam
+  pair: Pair(seam: seam, item: item, follower: follower)
+
+Any_Second_Pair:
+  want: Pair_Want
+  item: Spot
+    given item is want.item
+  follower: Spot
+    given follower is want.follower
+  left: Atom_Class
+    given left.atom is item.atom
+  right: Atom_Any
+    given right.atom is follower.atom
+    given right.class is left.class
+
+  seam: want.seam
+  pair: Pair(seam: seam, item: item, follower: follower)

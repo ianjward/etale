@@ -1,0 +1,69 @@
+Quoted_Member_Shape:
+  site: Site_Member
+  word: Word
+    given word is site.word
+    given word.kind is "quoted"
+  first: Quoted_Character
+    given first.word is word
+    given first.place is One
+  last: Quoted_Character
+    given last.word is word
+    given last.place is word.length
+
+  at: site.position
+  index: site.member
+  start: Member_First(position: at, member: index, entry: first)
+  end: Member_Last(position: at, member: index, entry: last)
+
+Class_Member_Shape:
+  site: Site_Member
+  word: Word
+    given word is site.word
+    given word.kind is "name"
+    given word.text in Built_In_Classes
+
+  at: site.position
+  index: site.member
+  start: Member_First(position: at, member: index, entry: word)
+  end: Member_Last(position: at, member: index, entry: word)
+
+Type_Member_Shape:
+  site: Site_Member
+  use: Type_Use
+    given use.word is site.word
+  reading: Reading_Holder
+    given reading.type_line is use.type_line
+
+  at: site.position
+  index: site.member
+  holder: reading.holder
+  user: Holder_Use(position: at, member: index, holder: holder)
+  start: Member_First(position: at, member: index, entry: user)
+  end: Member_Last(position: at, member: index, entry: user)
+
+Type_Position_Shape:
+  typed: Type_Position
+
+  at: typed.position
+  holder: typed.holder
+  user: Holder_Use(position: at, member: Zero, holder: holder)
+  start: Member_First(position: at, member: Zero, entry: user)
+  end: Member_Last(position: at, member: Zero, entry: user)
+
+Pos_First:
+  position*: Position
+  entry*: Entry
+
+Pos_Last:
+  position*: Position
+  entry*: Entry
+
+Pos_Empty:
+  position*: Position
+
+Member_Pos_First:
+  first: Member_First
+
+  at: first.position
+  entry: first.entry
+  made: Pos_First(position: at, entry: entry)

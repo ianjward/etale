@@ -1,0 +1,33 @@
+Code_Want:
+  code*: Number
+  place*: Number
+
+Code_Miss:
+  want*: Code_Want
+  at*: Number
+
+Code_Below:
+  want: Code_Want
+  character: Input_Character
+    given character.place is want.place
+    given character.code < want.code
+
+  at: want.place
+  miss: Code_Miss(want: want, at: at)
+
+Code_Above:
+  want: Code_Want
+  character: Input_Character
+    given character.place is want.place
+    given character.code > want.code
+
+  at: want.place
+  miss: Code_Miss(want: want, at: at)
+
+Code_Past_End:
+  want: Code_Want
+  text: Input_Text
+    given text.length < want.place
+
+  at: text.length
+  miss: Code_Miss(want: want, at: at)

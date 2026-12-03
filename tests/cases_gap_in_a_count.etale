@@ -16,11 +16,15 @@ Line_Code:
   1. "R"
   2. (Digit... 1..2)
 
-Station_Character: " " | Letter
+Spaced_Letter:
+  1. " "
+  2. Letter
+
+Name_Character: Letter | Spaced_Letter
 
 Station_Name:
   1. Letter
-  2. (Station_Character... 0..19)
+  2. (Name_Character... 0..19)
 
 Stop:
   station: Station_Name

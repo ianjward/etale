@@ -1,0 +1,35 @@
+Control_Code: 0..9
+Mark_Code: 11..47
+Middle_Mark_Code: 58..64
+Bracket_Code: 91..96
+High_Code: 123..
+
+Control_Other:
+  character: Input_Character
+    given character.code in Control_Code
+
+  made: Class_Character(character: character, class: "Other")
+
+Mark_Other:
+  character: Input_Character
+    given character.code in Mark_Code
+
+  made: Class_Character(character: character, class: "Other")
+
+Middle_Mark_Other:
+  character: Input_Character
+    given character.code in Middle_Mark_Code
+
+  made: Class_Character(character: character, class: "Other")
+
+Bracket_Other:
+  character: Input_Character
+    given character.code in Bracket_Code
+
+  made: Class_Character(character: character, class: "Other")
+
+High_Other:
+  character: Input_Character
+    given character.code in High_Code
+
+  made: Class_Character(character: character, class: "Other")

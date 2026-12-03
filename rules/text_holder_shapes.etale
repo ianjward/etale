@@ -1,0 +1,52 @@
+Ends_After:
+  position*: Position
+
+Last_Ends:
+  last: Last_Position
+
+  at: last.position
+  made: Ends_After(position: at)
+
+Empty_Ends:
+  ends: Ends_After
+  empty: Pos_Empty
+    given empty.position is ends.position
+  place: Position_Place
+    given place.position is ends.position
+  earlier: Position_Place
+    given earlier.holder is place.holder
+    given earlier.next_index is place.index
+
+  at: earlier.position
+  made: Ends_After(position: at)
+
+Starts_Before:
+  position*: Position
+
+First_Starts:
+  place: Position_Place
+    given place.index is One
+
+  at: place.position
+  made: Starts_Before(position: at)
+
+Empty_Starts:
+  starts: Starts_Before
+  empty: Pos_Empty
+    given empty.position is starts.position
+  place: Position_Place
+    given place.position is starts.position
+  later: Position_Place
+    given later.holder is place.holder
+    given later.index is place.next_index
+
+  at: later.position
+  made: Starts_Before(position: at)
+
+Holder_First:
+  holder*: Text_Holder
+  entry*: Entry
+
+Holder_Last:
+  holder*: Text_Holder
+  entry*: Entry

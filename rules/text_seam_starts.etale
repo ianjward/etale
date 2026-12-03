@@ -1,0 +1,110 @@
+Choice_Seam_Before:
+  one: Site_Member
+  other: Site_Member
+    given other.position is one.position
+    given other.member > one.member
+  position: Position
+    given position is one.position
+  within: Occurrence
+    given within.holder is position.holder
+
+  at: one.position
+  first: one.member
+  second: other.member
+  made: Seam(site: at, within: within, first: first, second: second)
+
+Choice_Seam_After:
+  one: Site_Member
+  other: Site_Member
+    given other.position is one.position
+    given other.member < one.member
+  position: Position
+    given position is one.position
+  within: Occurrence
+    given within.holder is position.holder
+
+  at: one.position
+  first: one.member
+  second: other.member
+  made: Seam(site: at, within: within, first: first, second: second)
+
+List_Item_Start:
+  start: Walk_Start
+    given start.side is "item"
+  seam: Seam
+    given seam is start.seam
+    given seam.first is Zero
+  first: Member_First
+    given first.position is seam.site
+
+  within: seam.within
+  entry: first.entry
+  ahead: Walk_Ahead(origin: start, within: within, entry: entry)
+
+Choice_Item_Start:
+  start: Walk_Start
+    given start.side is "item"
+  seam: Seam
+    given seam is start.seam
+  first: Member_First
+    given first.position is seam.site
+    given first.member is seam.first
+
+  within: seam.within
+  entry: first.entry
+  ahead: Walk_Ahead(origin: start, within: within, entry: entry)
+
+Number_Item_Start:
+  start: Walk_Start
+    given start.side is "item"
+  seam: Seam
+    given seam is start.seam
+  atom: Number_Atom
+    given atom.position is seam.site
+    given atom.role in "digit" | "point"
+
+  within: seam.within
+  ahead: Walk_Ahead(origin: start, within: within, entry: atom)
+
+Follower_After:
+  start: Walk_Start
+    given start.side is "follower"
+  seam: Seam
+    given seam is start.seam
+    given seam.first is Zero
+  reach: Reach_After
+    given reach.from is seam.site
+  first: Pos_First
+    given first.position is reach.to
+
+  within: seam.within
+  entry: first.entry
+  ahead: Walk_Ahead(origin: start, within: within, entry: entry)
+
+Follower_Exit:
+  start: Walk_Start
+    given start.side is "follower"
+  seam: Seam
+    given seam is start.seam
+    given seam.first is Zero
+  ends: Ends_After
+    given ends.position is seam.site
+  link: Occurrence_In
+    given link.child is seam.within
+
+  parent: link.parent
+  user: link.use
+  done: Walk_Done(origin: start, within: parent, entry: user)
+
+Choice_Follower_Start:
+  start: Walk_Start
+    given start.side is "follower"
+  seam: Seam
+    given seam is start.seam
+  first: Member_First
+    given first.position is seam.site
+    given first.member is seam.second
+
+  within: seam.within
+  entry: first.entry
+  ahead: Walk_Ahead(origin: start, within: within, entry: entry)

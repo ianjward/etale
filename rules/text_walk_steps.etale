@@ -1,0 +1,83 @@
+Ahead_Quote:
+  ahead: Walk_Ahead
+  atom: Quoted_Character
+    given atom is ahead.entry
+
+  origin: ahead.origin
+  within: ahead.within
+  spot: Spot(occurrence: within, atom: atom)
+  from: Spot_From(origin: origin, spot: spot)
+
+Ahead_Word:
+  ahead: Walk_Ahead
+  atom: Word
+    given atom is ahead.entry
+
+  origin: ahead.origin
+  within: ahead.within
+  spot: Spot(occurrence: within, atom: atom)
+  from: Spot_From(origin: origin, spot: spot)
+
+Ahead_Number_Atom:
+  ahead: Walk_Ahead
+  atom: Number_Atom
+    given atom is ahead.entry
+
+  origin: ahead.origin
+  within: ahead.within
+  spot: Spot(occurrence: within, atom: atom)
+  from: Spot_From(origin: origin, spot: spot)
+
+Ahead_Use:
+  ahead: Walk_Ahead
+  user: Holder_Use
+    given user is ahead.entry
+  link: Occurrence_In
+    given link.parent is ahead.within
+    given link.use is user
+  first: Holder_First
+    given first.holder is user.holder
+
+  origin: ahead.origin
+  child: link.child
+  entry: first.entry
+  enter: Walk_Ahead(origin: origin, within: child, entry: entry)
+
+Ahead_Empty_Use:
+  ahead: Walk_Ahead
+  user: Holder_Use
+    given user is ahead.entry
+  empty: Holder_Empty
+    given empty.holder is user.holder
+
+  origin: ahead.origin
+  within: ahead.within
+  skip: Walk_Done(origin: origin, within: within, entry: user)
+
+List_Seam:
+  limit: List_Limit
+    given limit.least < limit.most
+  position: Position
+    given position is limit.position
+  within: Occurrence
+    given within.holder is position.holder
+
+  at: limit.position
+  made: Seam(site: at, within: within, first: Zero, second: Zero)
+
+Number_Seam:
+  limit: Digit_Limit
+    given limit.most is Most_Digits
+  position: Position
+    given position is limit.position
+  within: Occurrence
+    given within.holder is position.holder
+
+  at: limit.position
+  made: Seam(site: at, within: within, first: Zero, second: Zero)
+
+Seam_Starts:
+  seam: Seam
+
+  item: Walk_Start(seam: seam, side: "item")
+  follower: Walk_Start(seam: seam, side: "follower")

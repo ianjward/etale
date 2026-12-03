@@ -1,39 +1,103 @@
-Positive_Got:
+Exact_End:
+  ended: Digit_Run_End
   run: Digit_Run
-  start: Number_Start
-    given start is run.start
-    given start.negative is False
-  want: Number_Want
-    given want is start.want
+    given run is ended.run
   limit: Digit_Limit
-    given limit.position is want.position
-    given limit.least <= run.count
+    given limit.position is run.position
+    given limit.most < Most_Digits
 
+  want: run.want
   end: run.at
-  value: run.value
+  value: run.value * run.sign
   got: Number_Got(want: want, end: end, value: value, places: Zero)
 
-Negative_Got:
+Point_Wants:
+  ended: Digit_Run_End
   run: Digit_Run
-  start: Number_Start
-    given start is run.start
-    given start.negative is True
-  want: Number_Want
-    given want is start.want
+    given run is ended.run
   limit: Digit_Limit
-    given limit.position is want.position
-    given limit.least <= run.count
+    given limit.position is run.position
+    given limit.most is Most_Digits
 
+  at: run.at
+  wanted: Code_Want(code: Point_Code, place: at)
+
+Point_Missing:
+  ended: Digit_Run_End
+  run: Digit_Run
+    given run is ended.run
+  limit: Digit_Limit
+    given limit.position is run.position
+    given limit.most is Most_Digits
+  wanted: Code_Want
+    given wanted.code is Point_Code
+    given wanted.place is run.at
+  miss: Code_Miss
+    given miss.want is wanted
+
+  want: run.want
   end: run.at
-  value: Zero - run.value
+  value: run.value * run.sign
+  got: Number_Got(want: want, end: end, value: value, places: Zero)
+
+Point_Found:
+  ended: Digit_Run_End
+  run: Digit_Run
+    given run is ended.run
+  limit: Digit_Limit
+    given limit.position is run.position
+    given limit.most is Most_Digits
+  point: Input_Character
+    given point.place is run.at
+    given point.code is Point_Code
+
+  at: run.next_at
+  wanted: Class_Want(class: "Digit", place: at)
+
+Fraction_Missing:
+  ended: Digit_Run_End
+  run: Digit_Run
+    given run is ended.run
+  limit: Digit_Limit
+    given limit.position is run.position
+    given limit.most is Most_Digits
+  point: Input_Character
+    given point.place is run.at
+    given point.code is Point_Code
+  wanted: Class_Want
+    given wanted.class is "Digit"
+    given wanted.place is run.next_at
+  miss: Class_Miss
+    given miss.want is wanted
+
+  want: run.want
+  end: run.at
+  value: run.value * run.sign
   got: Number_Got(want: want, end: end, value: value, places: Zero)
 
 Number_Position_Got:
-  got: Number_Got
+  wanted: Position_Want
   want: Number_Want
-    given want is got.want
+    given want.position is wanted.position
+    given want.place is wanted.place
+  got: Number_Got
+    given got.want is want
 
-  position: want.position
-  start: want.place
+  place: wanted.place
+  line: wanted.line
+  reach: Reach(place: place, line: line)
   end: got.end
-  read: Position_Got(position: position, start: start, end: end)
+  read: Position_Got(want: wanted, end: end, reach: reach)
+
+Number_Position_Failed:
+  wanted: Position_Want
+  want: Number_Want
+    given want.position is wanted.position
+    given want.place is wanted.place
+  failed: Number_Failed
+    given failed.want is want
+
+  place: failed.at
+  line: wanted.line
+  reach: Reach(place: place, line: line)
+  missed: Position_Failed(want: wanted, reach: reach)

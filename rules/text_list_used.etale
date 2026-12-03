@@ -8,11 +8,8 @@ Used_List_End:
     given got is used.got
   listed: List_Position
     given listed.position is got.position
-  want: Position_Want
-    given want.position is got.position
-    given want.place is got.start
   through: List_Through
-    given through.want is want
+    given through.want is got.want
     given through.end is got.end
 
   whole: used.whole
@@ -30,13 +27,13 @@ Used_List_Step:
   through: List_Through
     given through is used.through
     given through.count in 1..
-  got: Item_Got
-    given got.position is through.position
-    given got.end is through.end
   before: List_Through
     given before.want is through.want
-    given before.end is got.start
     given before.next_count is through.count
+  wanted: Item_Want
+    given wanted.through is before
+  got: Item_Got
+    given got.want is wanted
 
   whole: used.whole
   place: through.count

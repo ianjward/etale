@@ -37,6 +37,8 @@ Text_Want:
   holder*: Text_Holder
   place*: Number
 
+  line: holder.line
+
 Text_Root:
   text: Input_Text
   type_line: Type_Line

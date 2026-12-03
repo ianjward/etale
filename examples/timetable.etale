@@ -16,12 +16,16 @@ Time:
     2. ":"
     3. minute digits 2
 
-Station_Character: " " | Letter
+Spaced_Letter:
+  1. " "
+  2. Letter
+
+Name_Character: Letter | Spaced_Letter
 
 Station_Name:
   ordered by Alphabetical
   1. Letter
-  2. (Station_Character... 0..19)
+  2. (Name_Character... 0..19)
 
 Line_Code:
   1. "R"

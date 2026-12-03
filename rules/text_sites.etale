@@ -1,0 +1,65 @@
+Number_Atom:
+  position*: Position
+  role*: Text
+
+Atom: Quoted_Character | Word | Number_Atom
+
+Number_Atoms:
+  number: Number_Position
+
+  at: number.position
+  sign: Number_Atom(position: at, role: "sign")
+  digit: Number_Atom(position: at, role: "digit")
+  point: Number_Atom(position: at, role: "point")
+  fraction: Number_Atom(position: at, role: "fraction")
+
+Holder_Use:
+  position*: Position
+  member*: Number
+  holder*: Text_Holder
+
+  site: position.holder
+  line: position.line
+  shifted: line.number * Ten
+  code: shifted + member
+
+Entry: Quoted_Character | Word | Number_Atom | Holder_Use
+
+Site_Member:
+  word*: Word
+  position*: Position
+  member*: Number
+
+Quoted_Site:
+  quoted: Quoted_Position
+
+  word: quoted.word
+  at: quoted.position
+  made: Site_Member(word: word, position: at, member: One)
+
+Class_Site:
+  class_position: Class_Position
+
+  word: class_position.name
+  at: class_position.position
+  made: Site_Member(word: word, position: at, member: One)
+
+Class_Item_Site:
+  listed: List_Position
+  item: Word
+    given item is listed.item
+    given item.text in Built_In_Classes
+
+  at: listed.position
+  made: Site_Member(word: item, position: at, member: One)
+
+Type_Item_Site:
+  listed: List_Position
+  use: Type_Use
+    given use.word is listed.item
+  reading: Reading_Holder
+    given reading.type_line is use.type_line
+
+  item: listed.item
+  at: listed.position
+  made: Site_Member(word: item, position: at, member: One)

@@ -16,6 +16,16 @@ Quote_Start:
 
   through: Quote_Through(want: want, matched: Zero)
 
+Quote_Code_Want:
+  through: Quote_Through
+  quoted: Quoted_Character
+    given quoted.word is through.word
+    given quoted.place is through.next_matched
+
+  code: quoted.code
+  place: through.at
+  wanted: Code_Want(code: code, place: place)
+
 Quote_Step:
   through: Quote_Through
   quoted: Quoted_Character
@@ -43,11 +53,6 @@ Quote_Done:
   end: through.at
   got: Quote_Got(want: want, end: end)
 
-Quoted_Read:
-  want: Position_Want
-  quoted: Quoted_Position
-    given quoted.position is want.position
-
-  word: quoted.word
-  place: want.place
-  quote: Quote_Want(word: word, place: place)
+Quote_Failed:
+  want*: Quote_Want
+  at*: Number

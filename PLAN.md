@@ -5,7 +5,12 @@ This is the one plan for Etale. It replaces every earlier plan, decisions doc an
 Decisions go into this file in the same commit as the work they belong to, not into a new
 dated doc.
 
-Last changed: 3 December 2026 (texts: the rule files read a text as its type, work out its
+Last changed: 3 December 2026 (reading is lazy: each position of a text reads once, top to
+bottom, and a text that does not read is refused where reading got furthest; seams: where a
+list with no set count, a number with no set digits, or two members of a choice meet what
+comes next, the formatting must make the end exact, or the file is refused; a station name
+is now letters and spaced letters, so it never ends in a space; and a file may hold 8 types.
+Earlier on 3 December, texts: the rule files read a text as its type, work out its
 values, refuse a value that breaks its range, its places, its choice, `unique`, `ordered by`
 or an `impossible:` block, and print an accepted text, so all 22 text verdicts of section 6
 pass; and a refusal shows the values that break its rule, such as `month 2, is_leap True`
@@ -68,8 +73,10 @@ The project's aims, and where each one stands:
   also read texts: a text reads as its type, its values are worked out, a value is refused
   for its range, its places, its choice, `unique`, `ordered by` or an `impossible:` block,
   and an accepted text is printed, so every verdict of the corpus passes. A refusal shows
-  the values that break its rule. Still to come in phase 2: a text that does not read, a
-  text that reads in two ways, and the checks of 3.9 on texts and values (5.7).
+  the values that break its rule. A text is read lazily, each position once, so it reads in
+  at most one way; a text that does not read is refused where reading got furthest; and a
+  file is refused when a list, a number or a choice in a text has a seam that is not exact
+  (3.9). Still to come in phase 2: the rest of the checks of 3.9 on texts and values (5.7).
 - Retired: the Gleam host (to 16 November), and the JavaScript engine with every file in the
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10).
@@ -183,7 +190,8 @@ proves exact needs no `places`.
 - Limits, each one a refusal: at most 7 items in a paragraph (an item is a line one step
   under the type's name, with the lines under it), 7 paragraphs in a type, 7 cases in a
   field, 7 choices in a union, 7 one-line definitions together, 7 lines directly under any
-  line in a type, and 7 types in a file; at most 70 characters in a line, indentation 3 steps
+  line in a type, and 8 types in a file (7 until 3 December, when the train's file needed an
+  eighth type for its station names); at most 70 characters in a line, indentation 3 steps
   deep, and 4 words in a name.
 
 ### 3.5 Characters (decided 25 November)
@@ -345,8 +353,27 @@ Case tables (the case tables rule file):
 - An output of a case table that no input produces.
 - A case that can never be reached.
 
-Texts (the texts rule file):
+Texts (the texts rule files):
 
+- Reading is lazy (decided 3 December): a text is read from the top, each position once,
+  and nothing read is taken back. A number takes every digit it can (exactly as many as
+  `digits` says), and a number with no `digits` takes a point and the digits after it when
+  a digit follows the point; a list takes items until one does not read, or until it has as
+  many as its count allows; a choice reads the first of its members that reads. So a text
+  reads in at most one way.
+- A text that does not read is refused where reading got furthest (decided 3 December).
+- Seams (decided 3 December): where reading has a choice to make, the formatting must make
+  it exact, so that lazy reading never stops in the wrong place. What follows a list with no
+  set count must never begin with a whole item. What follows a number with no set digits
+  must never begin with a digit, or with a point and a digit. No member of a choice may be
+  read in full at the start of what another member, and what follows the choice, reads.
+  When two such parts could read the same characters side by side, they need a set length
+  (`digits 2`, `(Digit... 4)`), a character between them that cannot belong to the first,
+  or a type that makes the end exact: Spaced_Letter is a space only before a letter, so a
+  station name never ends in a space, and the space after it in a stop is always the end of
+  the name. A list item or a member that can be empty is refused too, since it can always
+  be read. The check follows both formattings a character at a time, through every type
+  they use and back out to the place each was used from, to the end of the text.
 - A type with exactly the same texts as another.
 - A printed text that does not read back to the same value in exactly one way.
 - Without nesting, a type's texts are built from unions, sequences and lists of simpler
@@ -410,8 +437,14 @@ change at review):
   for its range or its places; a `unique` or `ordered by` line; or an `impossible:` line),
   and the line of the text where the refused value starts. For `unique` and `ordered by`, that value is the item
   that breaks it: the second item with the same value, or the first item that comes before
-  the one above it. A text that does not read names the position or range where reading
-  stopped, and the line of the text where it stopped.
+  the one above it. A text that does not read names the position being read where reading
+  got furthest (when two got as far, the one read later), and the line of the text there; a
+  place past the end of the text counts as its last character. A text that goes on after
+  its type has been read in full names the `text:` line, or the type's line for a type that
+  is only a text, at the line where the rest starts, unless reading got further inside
+  (3 December).
+- A seam that is not exact (3 December): a list's or a number's position line, or, for a
+  choice, the line of the member that is read in full at the start of another.
 - A value that holds a refused value, such as the train of a refused stop, is not refused
   again.
 
@@ -711,7 +744,7 @@ small_scheme.sld names the part of Scheme in 5.4. The engine runs with only thos
 a name outside them stops it before anything runs. `-h 1G` gives Chibi-Scheme a large heap
 from the start; without it the engine runs about half as fast.
 
-The engine's tests (test_engine/tests/test_list.txt, 256 tests on 3 December, all passing,
+The engine's tests (test_engine/tests/test_list.txt, 281 tests on 3 December, all passing,
 every rule file among them) cover each part:
 the reader's refusals, and its tree of dates.etale; the limits of 3.4 as a rule file
 (rules/limits.etale, moved there on 26 November), which accepts the eight examples and every
@@ -819,7 +852,7 @@ What the engine does, and Claude's choices in it, to change at review:
 ### 5.7 The rule files (phase 2, started 26 November)
 
 rules/ holds the rule files, run in the order of `whole-rule-set` in engine.scm. Each keeps to
-every limit of 3.4, so a file holds at most 7 types, and each is accepted by rules/limits.etale
+every limit of 3.4, so a file holds at most 8 types, and each is accepted by rules/limits.etale
 (tested in the engine's test list). The parts and the names below are Claude's, to change at
 review; the person has not reviewed them.
 
@@ -1103,11 +1136,14 @@ The files so far:
     out for each try, and the claim line is refused when one try does not hold. A claim with
     no steps that can be neither tried nor shown by induction is refused at its claim line
     (Claude's choice: otherwise it would pass unchecked).
-25. Texts (3 December), in 55 files. Reading: text_holders, text_reads, text_positions,
-    text_quotes, text_numbers, text_wants, text_digits, text_number_ends, text_fractions,
-    text_classes, text_lists, text_items, text_members, text_item_types, text_nested and
-    text_choices. Values: text_used, text_instances, text_list_used, text_list_values,
-    text_loops, text_calculations, text_wraps and case_trial_ins. Lists worked out:
+25. Texts (3 December), in 66 files. Reading: text_holders, text_classes, text_others,
+    text_class_misses, text_code_misses, text_reads, text_steps, text_positions,
+    text_quotes, text_quote_reads, text_numbers, text_digits, text_digit_runs,
+    text_number_ends, text_fractions, text_lists, text_items, text_item_ends, text_members,
+    text_type_reads, text_choices, text_choice_members, text_choice_ends,
+    text_choice_outcomes and text_unread. Values: text_used, text_instances, text_nested,
+    text_list_used, text_list_values, text_choice_values, text_loops, text_calculations,
+    text_wraps and case_trial_ins. Lists worked out:
     text_spans, text_span_ends, text_filters, text_filter_steps, text_where,
     text_where_values, text_where_spans, text_where_ins, text_joins, text_join_steps,
     text_in_lists and text_in_list_ends. Refusals: text_places, text_ranges, text_checks,
@@ -1115,20 +1151,28 @@ The files so far:
     text_alphabetical and text_alphabetical_steps. Printing: text_sizes, text_size_steps,
     text_print_steps, text_prints, text_print_numbers, text_print_decimals,
     text_print_children, text_print_ends and text_print_lists (all .etale).
-    Reading: a type reads with its `text:` block, or with the positions under its name if
-    it is only a text. The type Input_Text names is wanted at the first character, and a
-    type wanted at a place walks its positions in order, each wanted where the one before
-    it ended. Every way a position can be read there is kept, as a start and an end: a
-    quoted text, matched character by character; a field that is a number, as digits
-    (exactly as many as `digits` says, or else one or more, with a minus before them and a
-    point and digits after them); a field that is a choice of quoted texts, as one of
-    them; a field whose type has a text, as that type, wanted there; `Letter`, `Digit` or
-    `Newline`, as one character; and a list, declared or used, as its items one after
-    another, as many as its count allows, each a character of a class, a member of a
-    one-line choice, or a type with a text. The text is read when its type's last position
-    ends after its last character. The reading used is then followed back from that end,
-    position by position, and only what it used becomes a value, so a range or an
-    `impossible:` block is never checked on a reading that was not used (Claude's design).
+    Reading (lazy since later on 3 December, 3.9): a type reads with its `text:` block, or
+    with the positions under its name if it is only a text. The type Input_Text names is
+    wanted at the first character, and a type wanted at a place reads its positions in
+    order, each wanted where the one before it ended. Every want ends in one of two facts:
+    what it read, and where that ends, or that it does not read. A quoted text matches
+    character by character. A field that is a number takes a minus if one is there, then
+    every digit it can, up to exactly as many as `digits` says, and fails with fewer than
+    it needs; with no `digits` it then takes a point and the digits after it, when a digit
+    follows the point. `Letter`, `Digit` or `Newline` is one character of that class. A
+    field whose type has a text reads that type there. A choice, of quoted texts for a
+    field or of classes, quoted texts and types for a list's items, tries its members in
+    order and takes the first that reads. A list reads items until one does not read or it
+    has its most, and does not read with fewer than its least. That a character is not what
+    a position wants is a fact too: every character has one class (Letter, Digit, Newline,
+    or Other) and a code, and a class or a code wanted where another is, or past the end of
+    the text, is a miss. Each want also carries how far reading got under it, and the line
+    it was reading there; a step keeps the further of its own and the one before, the later
+    one when they are as far. A text whose type does not read is refused there; a text that
+    goes on after its type is read in full is refused where it goes on, at the `text:` line,
+    unless reading got further. The reading used is followed back from its end, position by
+    position, and only what it used becomes a value, so a range or an `impossible:` block is
+    checked only on what was read (Claude's design).
     Values: each type read is an Instance (item 24) from the text, at the places it was
     read from and to. A field read as a number holds it as a whole number at its field's
     places, so 19.99 with `places 2` is 1999; a field read as a quoted text holds the text;
@@ -1159,11 +1203,10 @@ The files so far:
     `digits` and a point at its places, `Newline`, a text that was read as it was read,
     and a list item by item. Each piece is a Printed_Character at its place in the printed
     text, worked out by a walk through the positions in order.
-    Not yet (still to come, below): a text that does not read, or reads in two ways, is not
-    refused; a worked-out value is not rounded to its places, and arithmetic on values with
-    places does not scale them, so `average_delay` is not right; and `.sum`, `.min`,
-    `.max`, `.first` and `.last` are not worked out for texts. None of these is in a
-    verdict of section 6.
+    Not yet (still to come, below): a worked-out value is not rounded to its places, and
+    arithmetic on values with places does not scale them, so `average_delay` is not right;
+    and `.sum`, `.min`, `.max`, `.first` and `.last` are not worked out for texts. None of
+    these is in a verdict of section 6.
 26. What a refusal shows (3 December), in shown_values, shown_inputs and shown_names (all
     .etale), read by the engine as 5.6 says. A field with two answers shows the two
     answers and, for each input either case reads, the values where both cases hold, which
@@ -1175,6 +1218,26 @@ The files so far:
     that fails, by its parts. The joint of two overlapping cases now also keeps each value
     where both hold (Both_Hold, in case_answers.etale), and an Instance's `claim` is now
     its `from`, a claim or the text read.
+27. Seams (3 December), in 14 files: text_sites, text_choice_sites, text_atom_kinds,
+    text_member_shapes, text_position_shapes, text_holder_shapes, text_holder_ends,
+    text_entry_steps, text_walks, text_walk_steps, text_seam_starts, text_seam_ends,
+    text_pairs and text_runs_on (all .etale). A formatting is turned into the characters it
+    can read: each quoted character, each class, and a number's minus, digit, point and
+    digit after the point. For each position the rules find which of these can come first
+    and last, and whether it can read nothing; inside each type, which can come after which;
+    and where a type is used, from a position, a list's item or a choice's member. Each
+    place a type is used from, from every type with a text down, is an occurrence, numbered
+    as an Instance's path is (item 24), so a walk that leaves a type goes back to the place
+    it came from, not to every place the type is used. A seam is a list with no set count,
+    a number with no `digits`, or two members of a choice, in each occurrence of its type.
+    Two walks start there: the item (any item of the list, the number's digit or point, or
+    the first member) and what follows (what comes after the list or the number, out to the
+    end of the text, or the second member and what comes after the choice). They step
+    together while they can read the same character: two codes the same, or a code in a
+    class, or two classes the same. When the item ends while they do, the seam is not
+    exact, and the file is refused (3.9). The counts are read loosely: inside an item, a
+    list or a number may take any number of characters, which can only refuse more, never
+    miss a seam (Claude's design).
 
 Claude wrote the tables from one list of each state's classes and where they lead, so that
 every state lists its classes in the order of their characters. The states, their names, and
@@ -1278,18 +1341,25 @@ printed text included, and the mistakes show their values. The corpus gives 110 
 none waiting, and the engine's own tests 256 passed. The corpus takes about 2,435 seconds,
 most of the new time in reading its texts, so run it in the background; dates.etale still
 takes about 18 seconds, train.etale 23 and timetable.etale 16, and reading timetable.txt
-about 78, the longest text.
+about 78, the longest text. Later on 3 December came lazy reading and the seams (items 25
+and 27), with the new station names in train.etale, timetable.etale, trip.etale and every
+copy of them, so each mistake's line below its station names moved down by 4. Ten tests
+came with them, each passing: four texts that do not read (dates_2026-1x-15,
+train_line_does_not_read, timetable_time_does_not_read and
+bank_account_amount_does_not_read, section 6), four seams that are not exact
+(train_station_name_runs_on, train_hour_runs_on, train_hour_runs_on_a_point and
+texts_choice_runs_on), and texts_two_lists_of_names with its text. The corpus gives 120
+passed, and the engine's own tests 281 passed (every new rule file among them). The corpus
+takes about 3,960 seconds of one core, run as two halves side by side in 26 and 40
+minutes; dates.etale takes about 22 seconds, train.etale 28 and timetable.etale 23, and
+reading timetable.txt about 133, the reading's misses and furthest places and the seams'
+walks being new work on every file with a text.
 
 Still to come, in this order:
 
-- A text that does not read. It is not refused yet: it is accepted, and nothing is printed.
-  3.9 asks for a refusal naming the position or range where reading stopped, and the line
-  of the text. Rules match only what is there, so this needs every way a wanted type can be
-  read at a place shown to fail, as the fifteen ways of a claim's step are (item 24), or the
-  engine's help with reading, if phase 2 measures the rules as too slow (5.3).
-- A text that reads in two ways, and the text checks of 3.9: a type with exactly the same
-  texts as another, a printed text that does not read back in exactly one way, and a list
-  item that cannot be the empty text.
+- The text checks of 3.9 not yet made: a type with exactly the same texts as another, and a
+  printed text that does not read back in exactly one way. With lazy reading and seams, a
+  text reads in at most one way; what is left is that printing and reading agree.
 - Values: the value checks of 3.9; a worked-out value rounded to its places, and
   arithmetic on values with places (both need a decision on how such values are kept);
   and `.sum`, `.min`, `.max`, `.first` and `.last` on lists read from a text.
@@ -1305,7 +1375,9 @@ Still to come, in this order:
   Matching only what is new at every step (semi-naive matching) is still the fix to try; it
   changes how the engine runs rules, not what they mean. The claims' 59 files made every
   file slower, those with no claims too, since every fact now gets a statement and every
-  pass looks at more rules.
+  pass looks at more rules. Lazy reading and the seams (items 25 and 27) made a file with a
+  text about a fifth to a half slower to check, and reading timetable.txt went from about
+  78 seconds to 133; the same fix applies.
 
 ## 6. The corpus: what each example must do
 
@@ -1341,8 +1413,9 @@ with, is open (7.3).
   never past the days in its month.
 - February_2023: in 2023, February has 28 days, since 2023 is not a leap year. So 2023-02-29
   is not a date.
-- Accepts 2026-10-15, 2024-02-29 and 2000-02-29. Refuses 2023-02-29 and 1900-02-29. Prints
-  2026-10-15 as european, 15.10.2026. February_2023 holds.
+- Accepts 2026-10-15, 2024-02-29 and 2000-02-29. Refuses 2023-02-29 and 1900-02-29, and
+  2026-1x-15, which does not read, at the month's `digits 2` (dates_2026-1x-15, 3 December).
+  Prints 2026-10-15 as european, 15.10.2026. February_2023 holds.
 - Mistakes it must refuse: the 29 case without `month is 2` (a value gets two answers: month 1
   in a leap year gets both 31 and 29); the 400 case dropped (no year divisible by 400 gets an
   answer, the first being year 0); February_2023's second step as `date.is_leap is True`,
@@ -1353,8 +1426,10 @@ with, is open (7.3).
 ### train.etale
 
 - The file: a train and its stops, as in "R10 fast 60", with one line for each stop after it.
-- Time: a clock time, as in "09:20". Line_Code: a line, as in "R10". Station_Character: a
-  space or a letter. Station_Name: a letter, then letters and spaces, at most 20 in all.
+- Time: a clock time, as in "09:20". Line_Code: a line, as in "R10". Spaced_Letter: a space
+  and a letter. Name_Character: a letter or a spaced letter. Station_Name: a letter, then up
+  to 19 letters or spaced letters, so a name never ends in a space (3 December; until then a
+  name's characters were spaces or letters, which a stop's space after the name ran into).
 - Stop: one stop, as in "Drammen 09:20 +4": the station, when it is due, and how many minutes
   late. A stop is late from 2 minutes, and very late from 10. Otherwise it is on time.
 - Train: a train, as in "R10 fast 60", then its stops in the order it calls at them. A fast
@@ -1365,7 +1440,9 @@ with, is open (7.3).
   30 minutes is very late.
 - Accepts a fast train with a late stop ("R10 fast 60", a stop 4 minutes late: a refund), and
   a slow train ("R11 slow 30", a stop 12 minutes late: no refund). Refuses the fast train
-  with a delay of 121. Very_Late_Refund and Late_Start_Refund hold.
+  with a delay of 121, and the first text with a line "---" after its stops, which does not
+  read, at the first letter of a station name (train_line_does_not_read, 3 December).
+  Very_Late_Refund and Late_Start_Refund hold.
 - Mistakes: a refund case that overlaps another (the second taking a count in 0..1, so a fast
   train with one late stop gets both answers); a step that does not follow (Very_Late_Refund
   without its first step, so `stop in (train.late_stops)` would need the status case and the
@@ -1374,12 +1451,18 @@ with, is open (7.3).
   train_built_in_fact_fails, in place of citing Very_Late_Refund for that stop,
   1 December); and a claim one step short (Very_Late_Refund without its last step, so every
   step follows but the claim would need the count's list rule and the refund case at once,
-  refused at its claim line: train_claim_one_step_short, 1 December).
+  refused at its claim line: train_claim_one_step_short, 1 December). Three seams that are
+  not exact (3 December), each refused at its list's or number's line: the station names
+  before 3 December, whose spaces a stop's space after the name runs into
+  (train_station_name_runs_on); a time whose hour has no `digits`, so it runs into the
+  minute's digits (train_hour_runs_on); and the same hour followed by a point, which it
+  would read as its own (train_hour_runs_on_a_point).
 
 ### timetable.etale
 
 - The file: a timetable: trains with their stops, then an index of the stations in name
-  order. Time, Station_Character, Station_Name and Line_Code are as in the train.
+  order. Time, Spaced_Letter, Name_Character, Station_Name and Line_Code are as in the
+  train.
 - Index_Entry: one index line: a station name.
 - Stop: one stop, as in "Drammen 09:20 +4". It arrives after its delay, past midnight if need
   be. It is late from 2 minutes, and very late from 10; otherwise it is on time. A stop that
@@ -1408,11 +1491,14 @@ with, is open (7.3).
   index out of alphabetical order (Oslo S above Oslo). Each is the text above with one change:
   Drammen left out of the index; Lier added to it; R10's max_delay_minutes 10, below
   Drammen's 20; R10's two stops swapped; a second Asker on R10 at 23:55; and a stop at Oslo
-  on R11, listed below Oslo S.
+  on R11, listed below Oslo S. Refuses Drammen's time as 23:5x, which does not read, at the
+  minute's `digits 2`, where reading got furthest, not at the "---" it tried last
+  (timetable_time_does_not_read, 3 December).
 
 ### trip.etale
 
 - The file: a trip on a network of links: the links, "---", a start, then one station a line.
+  Spaced_Letter, Name_Character and Station_Name are as in the train.
 - Nonstop_Link: as in "Oslo S > Drammen": a train goes straight from one station to the other.
 - Network: its links, then "---".
 - Leg: as in "Drammen": where it arrives. Where it leaves from, and its network, are given by
@@ -1440,6 +1526,8 @@ with, is open (7.3).
 - Bank_Account: as in "100", then one transaction a line, as in "-60".
 - Refuses "100", then "-60", "10" and "-120", at the third transaction: its balance after
   would be -70. Accepts a text whose balance never goes below 0: "100", then "-60" and "10".
+  Refuses "100", then "-6x" and "10", which does not read, at the Newline after the amount
+  (bank_account_amount_does_not_read, 3 December).
 
 ### binary_conversion.etale
 
@@ -1481,6 +1569,15 @@ with, is open (7.3).
 - Xor_Associativity: xor is associative: (a xor b) xor c is a xor (b xor c). The engine proves
   it by trying all 8 values of a, b and c.
 - Mistake: a case where left 0 and right 1 give 0, refused at a 1, b 0, c 1.
+
+### Seams (files of their own, 3 December)
+
+- texts_two_lists_of_names: stops, each a station name, a space and a minute, then index
+  entries, each a station name alone. The two share Station_Name, and the seam after the
+  stops is exact, since a name in the index is followed by a Newline and a stop's by a space
+  and a digit. Accepted, with a text of two stops and two entries.
+- texts_choice_runs_on: a choice of "hi" or "hire", refused at its line, since "hi" is read
+  in full at the start of "hire".
 
 ## 7. Open questions
 
@@ -1646,6 +1743,30 @@ Each is Claude's reading, made so that the claims could be checked; to change at
   instance, a claim's tries too (5.7 item 25); a whole claim whose claim names a third part has
   halves that are not decided; two choices are the same only when written at one place;
   and a path through a list in a claim's fact is taken as one value.
+
+### 7.8 Found with lazy reading and seams (3 December)
+
+The person decided lazy reading, the refusal where reading stops, the seams, the new station
+names and the limit of 8 types (3 December); the rest is Claude's reading, to change at
+review.
+
+- Which line a text that does not read names (3.9): the furthest position reached, the later
+  one on a tie, so a mistyped time inside a stop names the minute's digits and not the
+  "---" that was tried after the stops ended. A text that goes on after a whole reading
+  names its `text:` line, unless reading got further inside, as when a list tried one more
+  item. A place past the end counts as the last character. An empty text that does not
+  read is refused at its type's line, with no line of the text, so the test engine gives it
+  the exit value of a refused file, 2, and not 1; to settle.
+- A number with no `digits` takes a point and digits after it wherever it is (a whole
+  number of the corpus included), and its places are then checked, as before; it takes a
+  minus first even when its range has no number below 0, and the range then refuses it.
+- A character's class is ASCII only: Letter is A to Z and a to z, so a station name with
+  an accented letter does not read until characters are Unicode (3.5).
+- The seam check reads counts loosely (5.7 item 27), and follows a walk through at most 8
+  types inside each other. A type that uses itself in its own text is neither read nor
+  refused yet: its reading waits on itself.
+- Every type with a text is a place reading can start, so a seam at the end of a type is
+  checked against the end of the text as well as against every place the type is used.
 
 ## 8. Later
 

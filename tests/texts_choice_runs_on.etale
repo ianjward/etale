@@ -1,0 +1,6 @@
+Greeting:
+  word: "hi" | "hire"
+
+  text:
+    1. word
+    2. Newline

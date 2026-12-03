@@ -1,0 +1,56 @@
+Spot:
+  occurrence*: Occurrence
+  atom*: Atom
+
+Seam:
+  site*: Position
+  within*: Occurrence
+  first*: Number
+  second*: Number
+
+Walk_Start:
+  seam*: Seam
+  side*: Text
+
+Walk_Origin: Spot | Walk_Start
+
+Walk_Done:
+  origin*: Walk_Origin
+  within*: Occurrence
+  entry*: Entry
+
+Walk_Ahead:
+  origin*: Walk_Origin
+  within*: Occurrence
+  entry*: Entry
+
+Spot_From:
+  origin*: Walk_Origin
+  spot*: Spot
+
+Done_Next:
+  done: Walk_Done
+  within: Occurrence
+    given within is done.within
+  next: Entry_Next
+    given next.holder is within.holder
+    given next.from is done.entry
+
+  origin: done.origin
+  entry: next.to
+  ahead: Walk_Ahead(origin: origin, within: within, entry: entry)
+
+Done_Exit:
+  done: Walk_Done
+  within: Occurrence
+    given within is done.within
+  last: Holder_Last
+    given last.holder is within.holder
+    given last.entry is done.entry
+  link: Occurrence_In
+    given link.child is within
+
+  origin: done.origin
+  parent: link.parent
+  user: link.use
+  exit: Walk_Done(origin: origin, within: parent, entry: user)

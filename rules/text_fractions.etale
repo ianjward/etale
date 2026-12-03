@@ -4,28 +4,35 @@ Fraction_Run:
   value*: Number
   count*: Number
 
-  start: run.start
+  want: run.want
+  sign: run.sign
   next_count: count + One
   next_at: at + One
   shifted: value * Ten
 
-Fraction_Start:
+Fraction_Begins:
+  ended: Digit_Run_End
   run: Digit_Run
-    given run.count in 1..
-  start: Number_Start
-    given start is run.start
-  want: Number_Want
-    given want is start.want
+    given run is ended.run
   limit: Digit_Limit
-    given limit.position is want.position
+    given limit.position is run.position
     given limit.most is Most_Digits
   point: Input_Character
     given point.place is run.at
-    given point.value is "."
+    given point.code is Point_Code
+  digit: Input_Character
+    given digit.place is run.next_at
+    given digit.code in Digit_Code
 
   at: run.next_at
   value: run.value
   fraction: Fraction_Run(run: run, at: at, value: value, count: Zero)
+
+Fraction_Wants:
+  fraction: Fraction_Run
+
+  at: fraction.at
+  wanted: Class_Want(class: "Digit", place: at)
 
 Fraction_Next:
   fraction: Fraction_Run
@@ -35,33 +42,21 @@ Fraction_Next:
 
   digit: character.code - Zero_Code
   value: fraction.shifted + digit
+  run: fraction.run
   at: fraction.next_at
   count: fraction.next_count
-  run: fraction.run
   next: Fraction_Run(run: run, at: at, value: value, count: count)
 
-Positive_Fraction_Got:
+Fraction_Ends:
   fraction: Fraction_Run
-    given fraction.count in 1..
-  start: Number_Start
-    given start is fraction.start
-    given start.negative is False
+  wanted: Class_Want
+    given wanted.class is "Digit"
+    given wanted.place is fraction.at
+  miss: Class_Miss
+    given miss.want is wanted
 
-  want: start.want
+  want: fraction.want
   end: fraction.at
-  value: fraction.value
-  places: fraction.count
-  got: Number_Got(want: want, end: end, value: value, places: places)
-
-Negative_Fraction_Got:
-  fraction: Fraction_Run
-    given fraction.count in 1..
-  start: Number_Start
-    given start is fraction.start
-    given start.negative is True
-
-  want: start.want
-  end: fraction.at
-  value: Zero - fraction.value
+  value: fraction.value * fraction.sign
   places: fraction.count
   got: Number_Got(want: want, end: end, value: value, places: places)

@@ -1,0 +1,54 @@
+Digit_Atom:
+  site: Site_Member
+  word: Word
+    given word is site.word
+    given word.kind is "quoted"
+  quoted: Quoted_Character
+    given quoted.word is word
+    given quoted.code in Digit_Code
+
+  made: Atom_Class(atom: quoted, class: "Digit")
+
+Class_Word_Atom:
+  site: Site_Member
+  word: Word
+    given word is site.word
+    given word.kind is "name"
+    given word.text in Built_In_Classes
+
+  class: word.text
+  any: Atom_Any(atom: word, class: class)
+  made: Atom_Class(atom: word, class: class)
+
+Sign_Atom:
+  atom: Number_Atom
+    given atom.role is "sign"
+
+  made: Atom_Code(atom: atom, code: Minus_Code)
+
+Point_Atom:
+  atom: Number_Atom
+    given atom.role is "point"
+
+  made: Atom_Code(atom: atom, code: Point_Code)
+
+Digit_Number_Atom:
+  atom: Number_Atom
+    given atom.role in "digit" | "fraction"
+
+  any: Atom_Any(atom: atom, class: "Digit")
+  made: Atom_Class(atom: atom, class: "Digit")
+
+Member_First:
+  position*: Position
+  member*: Number
+  entry*: Entry
+
+Member_Last:
+  position*: Position
+  member*: Number
+  entry*: Entry
+
+Member_Empty:
+  position*: Position
+  member*: Number
