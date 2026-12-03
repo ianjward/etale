@@ -1241,7 +1241,7 @@ The files so far:
 
 Claude wrote the tables from one list of each state's classes and where they lead, so that
 every state lists its classes in the order of their characters. The states, their names, and
-every choice in items 15 to 26 are Claude's, to change at review; the person has not
+every choice in items 15 to 27 are Claude's, to change at review; the person has not
 reviewed them.
 
 What they give now: every line of the eight examples reads as its form, and every definition
