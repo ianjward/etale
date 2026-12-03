@@ -98,7 +98,7 @@ what is checked.
 ### 3.2 Blocks
 
 - A one-line definition: one value (`Minutes_Per_Hour: 60`), a calculation of constants, a
-  range, or a choice (`Station_Character: " " | Letter`).
+  range, or a choice (`Name_Character: Letter | Spaced_Letter`).
 - A type: `Name:` with lines under it, in paragraphs (3.4).
 - A type that is only a text: its numbered positions right under its name, after
   `ordered by` if it has one (`ordered by Alphabetical`). It has no paragraphs.
@@ -955,7 +955,7 @@ The files so far:
     different values. And a walk along the cases, for each member, refuses the field when
     no case gives that member. Only a choice is checked so: a range need not have a case
     for each of its values (Claude's reading of 3.9's output that no input produces). A member that is a type name, as
-    Letter in `" " | Letter`, is never said to differ, so a case under such a choice is
+    Letter in `Letter | Spaced_Letter`, is never said to differ, so a case under such a choice is
     never refused by these walks (Claude's choice: a check that can only miss, never
     refuse wrongly).
     Then case_divisors, case_climbs, case_climb_steps and case_member_walks (all .etale,
