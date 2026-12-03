@@ -10,8 +10,9 @@ values, refuse a value that breaks its range, its places, its choice, `unique`, 
 or an `impossible:` block, and print an accepted text, so all 22 text verdicts of section 6
 pass; and a refusal shows the values that break its rule, such as `month 2, is_leap True`
 for a field with no answer. On 2 December, the claims rule files: every step and claim
-follows by one of fifteen ways or is refused, with citations, induction found by the halves' calls, and claims
-with no steps tried on every value; and a definition that uses a refused one is skipped.
+follows by one of fifteen ways or is refused, with citations, induction found by the halves'
+calls, and claims with no steps tried on every value; and a definition that uses a refused
+one is skipped.
 Earlier the same day: the seven number rules a step can use, citations inside a proof only,
 and Quotient_Not_Bigger; induction, shown by one claim for each line of a loop, with the
 first induction claims in binary_conversion.etale; a step may be one call; a value meets a
@@ -710,7 +711,8 @@ small_scheme.sld names the part of Scheme in 5.4. The engine runs with only thos
 a name outside them stops it before anything runs. `-h 1G` gives Chibi-Scheme a large heap
 from the start; without it the engine runs about half as fast.
 
-The engine's tests (test_engine/tests/test_list.txt, 198 tests, all passing) cover each part:
+The engine's tests (test_engine/tests/test_list.txt, 256 tests on 3 December, all passing,
+every rule file among them) cover each part:
 the reader's refusals, and its tree of dates.etale; the limits of 3.4 as a rule file
 (rules/limits.etale, moved there on 26 November), which accepts the eight examples and every
 rule file, and refuses a file that breaks each limit at the right line; a walk up the lines
@@ -1176,7 +1178,7 @@ The files so far:
 
 Claude wrote the tables from one list of each state's classes and where they lead, so that
 every state lists its classes in the order of their characters. The states, their names, and
-every choice in items 15 to 24 are Claude's, to change at review; the person has not
+every choice in items 15 to 26 are Claude's, to change at review; the person has not
 reviewed them.
 
 What they give now: every line of the eight examples reads as its form, and every definition
@@ -1781,7 +1783,7 @@ The repo holds:
   of them as its form and check their names (5.7).
 - tests/: section 6's texts, a file for each of its mistakes, and test_list.txt with every
   verdict (phase 0), and below them the mistakes written for the rule files' own checks
-  (phase 2). The test engine runs the list; most of section 6 waits for the rest of phase 2.
+  (phase 2). The test engine runs the list, and from 3 December every verdict in it passes.
 - rules/: Etale's rule files (phase 2, 5.7), limits.etale among them.
 - test_engine/: the test engine (phase 1, 5.6), small_scheme.sld, and in tests/ its own
   tests and test list. It is deleted after phase 5.
