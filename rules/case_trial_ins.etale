@@ -1,0 +1,70 @@
+Case_Trial_In_Fact:
+  trial: Case_Trial
+  fact: Case_Fact
+    given fact.case is trial.case
+    given fact.place is trial.next_place
+  relation: Word
+    given relation is fact.relation
+    given relation.text is "in"
+
+  instance: trial.instance
+  left: fact.left
+  right: fact.right
+  case: trial.case
+  next_place: trial.next_place
+  ask: Term_Ask(instance: instance, term: left)
+
+In_Choice_Holds:
+  in_fact: Case_Trial_In_Fact
+  choice: Choice_Definition
+    given choice.definition is in_fact.right
+  definition: Definition
+    given definition is choice.definition
+  member: Choice_Word
+    given member.start is definition.start
+  member_value: Word_Value
+    given member_value.word is member.word
+  result: Term_Result
+    given result.instance is in_fact.instance
+    given result.term is in_fact.left
+    given result.value is member_value.value
+
+  instance: in_fact.instance
+  case: in_fact.case
+  place: in_fact.next_place
+  next: Case_Trial(instance: instance, case: case, place: place)
+
+In_Range_Holds:
+  in_fact: Case_Trial_In_Fact
+  range: Range_Definition
+    given range.definition is in_fact.right
+  low: Word
+    given low is range.low
+  high: Word
+    given high is range.high
+  result: Term_Result
+    given result.instance is in_fact.instance
+    given result.term is in_fact.left
+    given result.value >= low.number
+    given result.value <= high.number
+
+  instance: in_fact.instance
+  case: in_fact.case
+  place: in_fact.next_place
+  next: Case_Trial(instance: instance, case: case, place: place)
+
+In_Open_Holds:
+  in_fact: Case_Trial_In_Fact
+  range: Open_Range_Definition
+    given range.definition is in_fact.right
+  low: Word
+    given low is range.low
+  result: Term_Result
+    given result.instance is in_fact.instance
+    given result.term is in_fact.left
+    given result.value >= low.number
+
+  instance: in_fact.instance
+  case: in_fact.case
+  place: in_fact.next_place
+  next: Case_Trial(instance: instance, case: case, place: place)

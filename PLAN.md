@@ -5,8 +5,12 @@ This is the one plan for Etale. It replaces every earlier plan, decisions doc an
 Decisions go into this file in the same commit as the work they belong to, not into a new
 dated doc.
 
-Last changed: 2 December 2026 (the claims rule files: every step and claim follows by one of
-fifteen ways or is refused, with citations, induction found by the halves' calls, and claims
+Last changed: 3 December 2026 (texts: the rule files read a text as its type, work out its
+values, refuse a value that breaks its range, its places, its choice, `unique`, `ordered by`
+or an `impossible:` block, and print an accepted text, so all 22 text verdicts of section 6
+pass; and a refusal shows the values that break its rule, such as `month 2, is_leap True`
+for a field with no answer. On 2 December, the claims rule files: every step and claim
+follows by one of fifteen ways or is refused, with citations, induction found by the halves' calls, and claims
 with no steps tried on every value; and a definition that uses a refused one is skipped.
 Earlier the same day: the seven number rules a step can use, citations inside a proof only,
 and Quotient_Not_Bigger; induction, shown by one claim for each line of a loop, with the
@@ -59,8 +63,12 @@ The project's aims, and where each one stands:
   allows, that every value of a choice is given by some case, and that every case can be
   reached, and check claims: each step follows from the facts above it, and the claim from
   its steps; a citation needs the cited claim proved and its given lines met; and a claim
-  with no steps is shown by its two halves, or tried on every value. Texts and values are
-  still to come, so 22 of the corpus's verdicts wait.
+  with no steps is shown by its two halves, or tried on every value. From 3 December they
+  also read texts: a text reads as its type, its values are worked out, a value is refused
+  for its range, its places, its choice, `unique`, `ordered by` or an `impossible:` block,
+  and an accepted text is printed, so every verdict of the corpus passes. A refusal shows
+  the values that break its rule. Still to come in phase 2: a text that does not read, a
+  text that reads in two ways, and the checks of 3.9 on texts and values (5.7).
 - Retired: the Gleam host (to 16 November), and the JavaScript engine with every file in the
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10).
@@ -349,6 +357,12 @@ How refusals are reported:
   a refused type is still checked; a type that uses one is skipped, not refused again.
 - Each refusal names its rule and its line. For a refused text, it also gives the character
   where reading stopped.
+- A refusal also shows the values that break its rule, where its rule file names them: the
+  values a field worked out by cases gives no answer for, or two (`month 2, is_leap True`;
+  `days_in_month 29 | 30, month 4 | 6 | 9 | 11, is_leap True`), the input no value of
+  meets a case (`delay_minutes`), and the values a claim tried on every value fails on
+  (`a 1, b 0, c 1`). It is shown once for each different set of values (Claude's choice,
+  3 December, to change at review; 5.6).
 - Tests compare verdicts and lines, never wording (16 November). A test of an accepted text
   also compares what it prints.
 
@@ -744,9 +758,20 @@ What the engine does, and Claude's choices in it, to change at review:
   Line (its number), a Word (its line), a Paragraph (its first line) or an Input_Character
   (its place, and so its line of the text). A refusal that names a character refuses the
   input (exit value 1); any other refuses the Etale file (exit value 2). One rule naming the
-  same lines twice is reported once.
+  same lines twice is reported once, unless it shows different values.
+- What a refusal shows (3 December, answering 5.3's "a refusal names a value"): the values
+  of the rule types named Shown_Value and Shown_Name whose `refused` is the refused value.
+  Each has a `name`: a Word, or a value with a `first` and a `last` Word, such as a term,
+  written as its words with nothing between them (`(late_stops).count`). A Shown_Value also
+  has a `place`, which orders what is shown, and a `value`; values of one name at one place
+  are joined by ` | `. Nothing in the rules depends on what is shown (3.7). The engine
+  keeps the refused value with each refusal until the rules have run, then reports one
+  refusal for each different text of what it shows (Claude's choice, to change at review).
 - Printing: when a text is accepted, the engine prints the `value` of every value of the rule
-  type named Printed_Character, in the order of their `place`.
+  type named Printed_Character, in the order of their `place`. A value is a text (its
+  characters), a number (its digits, with a minus if it is below 0) or Newline. From
+  3 December Printed_Character is a type of rules/text_sizes.etale, and a `place` is the
+  place of the value's first character in the printed text.
 - Skipping (2 December, answering 7.4): a refusal in a definition that uses, directly or
   through others, another definition with a refusal of its own is not reported, as 3.9
   says. Which definition uses which comes from the rule type named Definition_Use
@@ -781,7 +806,8 @@ What the engine does, and Claude's choices in it, to change at review:
   230, the facts 340, numbers 145, reading rule files and running them 1,085, verdicts 100,
   and the commands and test runner 230. Reading rule files is the largest part, so 5.2's
   guess for the engine in assembly may be low. On 2 December, with the skip, it is about
-  2,425 lines, counted the same way.
+  2,425 lines, counted the same way, and on 3 December, with what a refusal shows, about
+  2,545.
 - The test list gains three kinds of line: `rules FILE ...` (the rule files for the tests
   below it, none if no file follows), `steps N`, and `tree FILE TREE`; and three verdicts:
   `ran out of steps`, `rule file refused at N`, and, for a text refused before any rule runs,
@@ -1075,6 +1101,78 @@ The files so far:
     out for each try, and the claim line is refused when one try does not hold. A claim with
     no steps that can be neither tried nor shown by induction is refused at its claim line
     (Claude's choice: otherwise it would pass unchecked).
+25. Texts (3 December), in 55 files. Reading: text_holders, text_reads, text_positions,
+    text_quotes, text_numbers, text_wants, text_digits, text_number_ends, text_fractions,
+    text_classes, text_lists, text_items, text_members, text_item_types, text_nested and
+    text_choices. Values: text_used, text_instances, text_list_used, text_list_values,
+    text_loops, text_calculations, text_wraps and case_trial_ins. Lists worked out:
+    text_spans, text_span_ends, text_filters, text_filter_steps, text_where,
+    text_where_values, text_where_spans, text_where_ins, text_joins, text_join_steps,
+    text_in_lists and text_in_list_ends. Refusals: text_places, text_ranges, text_checks,
+    text_member_ends, text_impossible, text_impossible_ins, text_uniques, text_orders,
+    text_alphabetical and text_alphabetical_steps. Printing: text_sizes, text_size_steps,
+    text_print_steps, text_prints, text_print_numbers, text_print_decimals,
+    text_print_children, text_print_ends and text_print_lists (all .etale).
+    Reading: a type reads with its `text:` block, or with the positions under its name if
+    it is only a text. The type Input_Text names is wanted at the first character, and a
+    type wanted at a place walks its positions in order, each wanted where the one before
+    it ended. Every way a position can be read there is kept, as a start and an end: a
+    quoted text, matched character by character; a field that is a number, as digits
+    (exactly as many as `digits` says, or else one or more, with a minus before them and a
+    point and digits after them); a field that is a choice of quoted texts, as one of
+    them; a field whose type has a text, as that type, wanted there; `Letter`, `Digit` or
+    `Newline`, as one character; and a list, declared or used, as its items one after
+    another, as many as its count allows, each a character of a class, a member of a
+    one-line choice, or a type with a text. The text is read when its type's last position
+    ends after its last character. The reading used is then followed back from that end,
+    position by position, and only what it used becomes a value, so a range or an
+    `impossible:` block is never checked on a reading that was not used (Claude's design).
+    Values: each type read is an Instance (item 24) from the text, at the places it was
+    read from and to. A field read as a number holds it as a whole number at its field's
+    places, so 19.99 with `places 2` is 1999; a field read as a quoted text holds the text;
+    a field whose type has a text holds that type's Instance; and a type that is only a
+    text is an Instance whose value is its text: two such values are the same when their
+    characters are, compared one by one. A list keeps its items in order, with a count. A
+    loop's `1.` line gives the first item its starred fields, worked out on the list's
+    owner, and the `2...` line gives each later one its own, `previous` being the item
+    before it. A calculation asks its two sides of the instance, and `+`, `-`, `*` and an
+    exact `/` give its value, `wrap_at` taking the remainder. Fields worked out by cases
+    are tried as in item 24, now with `in` a choice, a range or an open range too. A
+    filter keeps, in order, the items of its list for which every `where` fact holds, and
+    drops one when a fact fails, so its count is known: a fact compares two values, a
+    value with a choice's members, or a text with each text of a list, and a path in it
+    names the list's item by its type, or the type the line is in. `(trains.stops)` joins
+    every train's stops in order, `(index.station)` is each entry's station, and
+    `.count` is asked of a list in facts.
+    Refusals, each naming the Etale line and the character where the refused value starts
+    (3.9): a number outside its field's range (its ends scaled to the field's places), with
+    other places than its field's, or not one of its field's choice; an `impossible:`
+    block whose facts all hold; under `unique`, a second item with the same value; and
+    under `ordered by`, an item whose key comes before the one above it, numbers by value
+    and texts in Alphabetical order (3.6: a space before any letter, a capital and a small
+    letter counting the same, and a name that starts a longer one first).
+    Printing: an accepted text is printed with the text block Input_Text names (`text`
+    unless the command line names another, such as `european`), and each value inside it
+    with its type's `text` block: a quoted text, a number with leading zeros up to its
+    `digits` and a point at its places, `Newline`, a text that was read as it was read,
+    and a list item by item. Each piece is a Printed_Character at its place in the printed
+    text, worked out by a walk through the positions in order.
+    Not yet (still to come, below): a text that does not read, or reads in two ways, is not
+    refused; a worked-out value is not rounded to its places, and arithmetic on values with
+    places does not scale them, so `average_delay` is not right; and `.sum`, `.min`,
+    `.max`, `.first` and `.last` are not worked out for texts. None of these is in a
+    verdict of section 6.
+26. What a refusal shows (3 December), in shown_values, shown_inputs and shown_names (all
+    .etale), read by the engine as 5.6 says. A field with two answers shows the two
+    answers and, for each input either case reads, the values where both cases hold, which
+    is exact, since each fact reads one input. A field with no answer shows the values its
+    gap walk picked, followed back through the walk; where the walk's merged states have
+    several paths into one state, the values of all of them are shown together, which can
+    name more combinations than have no answer (none in the corpus; Claude's choice). A
+    case no value reaches shows its input, and a claim tried on every value shows each try
+    that fails, by its parts. The joint of two overlapping cases now also keeps each value
+    where both hold (Both_Hold, in case_answers.etale), and an Instance's `claim` is now
+    its `from`, a claim or the text read.
 
 Claude wrote the tables from one list of each state's classes and where they lead, so that
 every state lists its classes in the order of their characters. The states, their names, and
@@ -1169,22 +1267,30 @@ type with no claim (claims_citation_of_a_type), Quotient_Not_Bigger with no step
 can be neither tried nor shown by halves (claims_no_steps_over_a_record),
 First_Division_Fits narrowed to `binary.number_to_convert is 6`, so Divisions_Fit has no
 first half (claims_narrowed_half), and a step that names the type, `Stop.status`, in place
-of the claim's part (claims_step_names_a_type). The corpus gives 88 passed and 22 waiting
-(the text tests). It takes about 1,780 seconds, near twice the 970 before the claims, so run
-it in the background; dates.etale takes about 19 seconds, train.etale about 23 and
-timetable.etale about 18 (measured on 2 December, where they took about 16, 11 and 12 before
-the claims).
+of the claim's part (claims_step_names_a_type). The corpus then gave 88 passed and 22
+waiting (the text tests), in about 1,780 seconds, near twice the 970 before the claims;
+dates.etale took about 19 seconds, train.etale about 23 and timetable.etale about 18
+(measured on 2 December, where they took about 16, 11 and 12 before the claims). On
+3 December the texts came (items 25 and 26): all 22 texts of section 6 give their verdicts,
+printed text included, and the mistakes show their values. The corpus gives 110 passed and
+none waiting, and the engine's own tests 256 passed. The corpus takes about 2,435 seconds,
+most of the new time in reading its texts, so run it in the background; dates.etale still
+takes about 18 seconds, train.etale 23 and timetable.etale 16, and reading timetable.txt
+about 78, the longest text.
 
 Still to come, in this order:
 
-- Case tables: a refusal names the field's line, or the case's, but not yet the value with
-  no answer or two, or the input on which no value meets a case, as 5.3 asks: the engine
-  reports only a rule and its lines.
-- Texts (22 of the corpus) and values. The texts also take the last check of 3.9 on how code
-  is written, that a list item cannot be the empty text, since it needs a type's texts.
-  Reading a text will build on the claims' trying of every value (item 24), which already
-  works out calls and fields worked out by cases, but not yet lists, calculations, `in`
-  facts or texts.
+- A text that does not read. It is not refused yet: it is accepted, and nothing is printed.
+  3.9 asks for a refusal naming the position or range where reading stopped, and the line
+  of the text. Rules match only what is there, so this needs every way a wanted type can be
+  read at a place shown to fail, as the fifteen ways of a claim's step are (item 24), or the
+  engine's help with reading, if phase 2 measures the rules as too slow (5.3).
+- A text that reads in two ways, and the text checks of 3.9: a type with exactly the same
+  texts as another, a printed text that does not read back in exactly one way, and a list
+  item that cannot be the empty text.
+- Values: the value checks of 3.9; a worked-out value rounded to its places, and
+  arithmetic on values with places (both need a decision on how such values are kept);
+  and `.sum`, `.min`, `.max`, `.first` and `.last` on lists read from a text.
 - Claims: the places where they can still miss, in 7.7.
 - Smaller gaps in the names and values, found on 30 November: a `where` fact's type name,
   as in `where Stop.status`, is checked to have the field, but not yet to be the list's
@@ -1412,10 +1518,9 @@ Each was a place where two decided things disagree, or a form was missing. All a
 
 ### 7.3 When their phase comes
 
-- Counterexamples: suggested that a claim tried on every value, when it fails, names the value
-  that breaks it. The xor mistake already expects it; tests compare only verdicts and lines,
-  so it blocks nothing. Counting up from each part's lowest value, the last part changing
-  fastest, the first value that breaks the xor mistake is a 1, b 0, c 1.
+- Settled (3 December): counterexamples. A claim tried on every value, when it fails, shows
+  each value that breaks it: the xor mistake shows `a 1, b 0, c 1` and `a 1, b 1, c 1`
+  (5.6, 5.7 item 26).
 - In a `where` fact, `Stop.station` names the list's item, or the type the line is in. If a
   type ever filters a list of its own type, it could mean either. No example does this.
 - Whether `min` and `max` earn their words.
@@ -1534,8 +1639,9 @@ Each is Claude's reading, made so that the claims could be checked; to change at
 - A fact in a claim that starts with a name that is none of the claim's parts or fields,
   such as `Stop.status`, does not follow.
 - Where the claims can still miss: a claim tried on every value whose types use forms the
-  trying does not work out yet (lists, `in` facts, calculations, and texts, which reading
-  texts will need too) is not refused; a whole claim whose claim names a third part has
+  trying does not work out yet (lists, and texts, which a claim's tries do not read) is not
+  refused, though from 3 December `in` facts and calculations are worked out for every
+  instance, a claim's tries too (5.7 item 25); a whole claim whose claim names a third part has
   halves that are not decided; two choices are the same only when written at one place;
   and a path through a list in a claim's fact is taken as one value.
 

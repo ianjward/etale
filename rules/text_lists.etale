@@ -1,0 +1,78 @@
+List_Position:
+  position*: Position
+  list*: List_Definition
+
+  item: list.item
+  count: list.count
+
+Declared_List_Position:
+  content: Position_Content
+  list: List_Definition
+    given list.definition is content.content
+
+  position: content.position
+  made: List_Position(position: position, list: list)
+
+Field_List_Position:
+  content: Position_Content
+  term_definition: Term_Definition
+    given term_definition.definition is content.content
+  list_term: List_Term
+    given list_term.term is term_definition.term
+  inside: Term
+    given inside is list_term.inside
+    given inside.kind is "name"
+  use: Field_Use
+    given use.word is inside.first
+  field: Field
+    given field is use.field
+  list: List_Definition
+    given list.definition is field.definition
+
+  position: content.position
+  made: List_Position(position: position, list: list)
+
+List_Limit:
+  position*: Position
+  least*: Number
+  most*: Number
+
+Number_Count_Limit:
+  listed: List_Position
+  term_definition: Term_Definition
+    given term_definition.definition is listed.count
+  term: Term
+    given term is term_definition.term
+    given term.kind is "number"
+  number: Word
+    given number is term.first
+
+  position: listed.position
+  count: number.number
+  limit: List_Limit(position: position, least: count, most: count)
+
+Range_Count_Limit:
+  listed: List_Position
+  range: Range_Definition
+    given range.definition is listed.count
+  low: Word
+    given low is range.low
+  high: Word
+    given high is range.high
+
+  position: listed.position
+  least: low.number
+  most: high.number
+  limit: List_Limit(position: position, least: least, most: most)
+
+Open_Count_Limit:
+  listed: List_Position
+  range: Open_Range_Definition
+    given range.definition is listed.count
+  low: Word
+    given low is range.low
+
+  position: listed.position
+  least: low.number
+  most: Most_Digits
+  limit: List_Limit(position: position, least: least, most: most)

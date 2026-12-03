@@ -1,0 +1,98 @@
+Unique_Item_Key:
+  unique: Unique_Line
+  list: Instance_List
+    given list.field is unique.field
+  item: Instance_Item
+    given item.list is list
+  value: Instance
+    given value is item.value
+  name: Word
+    given name is unique.name
+  key: Field
+    given key.type_line is value.type
+    given key.text is name.text
+  held: Instance_Value
+    given held.instance is value
+    given held.field is key
+
+  place: item.place
+  key_value: held.value
+
+Unique_Pair:
+  later: Unique_Item_Key
+  earlier: Unique_Item_Key
+    given earlier.list is later.list
+    given earlier.unique is later.unique
+    given earlier.place < later.place
+  one: Instance
+    given one is earlier.key_value
+  other: Instance
+    given other is later.key_value
+
+  unique: later.unique
+  item: later.value
+  compare: Span_Compare(one: one, other: other)
+
+Not_Unique:
+  unique: Unique_Line
+  pair: Unique_Pair
+    given pair.unique is unique
+  result: Span_Result
+    given result.compare is pair.compare
+    given result.same is True
+  item: Instance
+    given item is pair.item
+  character: Input_Character
+    given character.place is item.index
+
+  impossible:
+    result.same is True
+
+Ordered_List_Field:
+  order: Order_Line
+  line: Line
+    given line is order.line
+  field: Field
+    given field.line is line.holder
+
+  term: order.order
+
+Order_Item:
+  ordered: Ordered_List_Field
+  list: Instance_List
+    given list.field is ordered.field
+  item: Instance_Item
+    given item.list is list
+  value: Instance
+    given value is item.value
+
+  place: item.place
+  term: ordered.term
+  type: value.type
+
+Item_Order_Key:
+  item*: Order_Item
+  key*: Evaluated
+
+  ordered: item.ordered
+  list: item.list
+  place: item.place
+  before_place: place - One
+  value: item.value
+
+Name_Order_Key:
+  item: Order_Item
+  term: Term
+    given term is item.term
+    given term.kind is "name"
+  name: Word
+    given name is term.first
+  key: Field
+    given key.type_line is item.type
+    given key.text is name.text
+  held: Instance_Value
+    given held.instance is item.value
+    given held.field is key
+
+  value: held.value
+  made: Item_Order_Key(item: item, key: value)

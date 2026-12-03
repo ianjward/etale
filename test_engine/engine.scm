@@ -2397,8 +2397,10 @@
         (car made))))
 
 (define (add-refusal store source value program)
+  ;; the refused value is kept, so that what it shows can be found once
+  ;; the rules have run (with-shown)
   (let* ((place (locate value store (program-definitions program)))
-         (refusal (list 'rule source (car place) (cdr place))))
+         (refusal (list 'rule source (car place) (cdr place) value)))
     (if (member refusal (store-refusals store))
         store
         (replace-at store 4 (cons refusal (store-refusals store))))))
@@ -2567,7 +2569,31 @@
     "rules/half_expected.etale" "rules/half_ends.etale" "rules/half_verdicts.etale"
     "rules/instances.etale" "rules/trials.etale" "rules/evaluations.etale"
     "rules/outcomes.etale" "rules/case_trials.etale" "rules/tried_claims.etale"
-    "rules/claim_kinds.etale" "rules/claim_kind_ends.etale" "rules/definition_uses.etale"))
+    "rules/claim_kinds.etale" "rules/claim_kind_ends.etale" "rules/definition_uses.etale"
+    "rules/text_holders.etale" "rules/text_reads.etale" "rules/text_positions.etale"
+    "rules/text_quotes.etale" "rules/text_numbers.etale" "rules/text_wants.etale"
+    "rules/text_digits.etale" "rules/text_number_ends.etale"
+    "rules/text_fractions.etale" "rules/text_used.etale" "rules/text_instances.etale"
+    "rules/text_places.etale"
+    "rules/text_ranges.etale" "rules/text_checks.etale" "rules/text_member_ends.etale"
+    "rules/text_nested.etale" "rules/text_classes.etale" "rules/text_lists.etale"
+    "rules/text_items.etale" "rules/text_members.etale" "rules/text_item_types.etale"
+    "rules/text_list_used.etale" "rules/text_list_values.etale"
+    "rules/text_choices.etale" "rules/case_trial_ins.etale"
+    "rules/text_loops.etale" "rules/text_calculations.etale" "rules/text_wraps.etale"
+    "rules/text_spans.etale" "rules/text_span_ends.etale" "rules/text_filters.etale"
+    "rules/text_filter_steps.etale" "rules/text_where.etale" "rules/text_where_values.etale"
+    "rules/text_where_spans.etale" "rules/text_where_ins.etale" "rules/text_joins.etale"
+    "rules/text_join_steps.etale" "rules/text_in_lists.etale" "rules/text_in_list_ends.etale"
+    "rules/text_uniques.etale" "rules/text_orders.etale" "rules/text_alphabetical.etale"
+    "rules/text_alphabetical_steps.etale"
+    "rules/text_impossible.etale" "rules/text_impossible_ins.etale"
+    "rules/text_sizes.etale" "rules/text_size_steps.etale"
+    "rules/text_print_steps.etale" "rules/text_prints.etale"
+    "rules/text_print_numbers.etale" "rules/text_print_decimals.etale"
+    "rules/text_print_children.etale" "rules/text_print_ends.etale"
+    "rules/text_print_lists.etale"
+    "rules/shown_values.etale" "rules/shown_inputs.etale" "rules/shown_names.etale"))
 
 (define default-budget 10000000)
 
@@ -2593,9 +2619,11 @@
                                       (store-with-text store text type-name printed-as)
                                       store))
                            (store (run-rules program store))
-                           (refusals (without-skipped
-                                      (sort-refusals (reverse (store-refusals store)))
-                                      store (car read))))
+                           (refusals (with-shown
+                                      (without-skipped
+                                       (sort-refusals (reverse (store-refusals store)))
+                                       store (car read))
+                                      store)))
                       (cond ((store-out-of-steps? store) (list 'ran-out (store-steps store)))
                             ((not (null? refusals))
                              (list 'refused refusals
@@ -2686,6 +2714,126 @@
               ((number-value? value) (number-characters value))
               (else '())))))
 
+;;; What a refusal shows (PLAN.md 5.6): besides its rule and its lines, the
+;;; values of the rule types named Shown_Value and Shown_Name whose refused
+;;; is the refused value. Each has a name: a Word, or a value with a first
+;;; and a last Word, such as a term, written as the words from first to last
+;;; with nothing between them. A Shown_Value also has a place and a value; a
+;;; Shown_Name has neither, and comes first. They are shown in the order of
+;;; their place, then of their value, and the values of one name at one place
+;;; are joined by " | ". A refusal is reported once for each different set of
+;;; values it shows. Nothing in the rules depends on this (3.7): it is only how
+;;; the engine reports.
+
+(define (with-shown refusals store)
+  ;; each refusal from a rule with the text of what it shows in place of the
+  ;; refused value
+  (without-repeats
+   (map (lambda (refusal)
+          (if (equal? (car refusal) 'rule)
+              (list 'rule (second refusal) (third refusal) (fourth refusal)
+                    (shown-text (fifth refusal) store))
+              refusal))
+        refusals)))
+
+(define (shown-text value store)
+  (if (not (element-value? value))
+      ""
+      (shown-groups
+       (sort-items (without-repeats (append (shown-items store 'Shown_Value value #t)
+                                            (shown-items store 'Shown_Name value #f)))
+                   shown-before?))))
+
+(define (shown-items store type refused with-value)
+  ;; (place name value) for each value of type whose refused is refused;
+  ;; place is 0 and value #f for a Shown_Name
+  (let loop ((ids (store-elements-of store type)) (items '()))
+    (if (null? ids)
+        items
+        (let* ((element (make-element (car ids)))
+               (refused-values (store-field-values store element 'refused))
+               (places (store-field-values store element 'place))
+               (names (store-field-values store element 'name))
+               (values (store-field-values store element 'value)))
+          (loop (cdr ids)
+                (if (and (not (null? refused-values)) (equal? (car refused-values) refused)
+                         (not (null? names)) (or (not with-value) (not (null? values))))
+                    (cons (list (if (null? places) (small-number 0) (car places))
+                                (name-written (car names) store)
+                                (if with-value (car values) #f))
+                          items)
+                    items))))))
+
+(define (name-written name store)
+  (if (equal? (store-type-of store name) 'Word)
+      (shown-word name store)
+      (words-written (car (store-field-values store name 'first))
+                     (car (store-field-values store name 'last))
+                     store)))
+
+(define (words-written first last store)
+  ;; the words from first to last, following next, with nothing between them
+  (let loop ((word first) (written (shown-word first store)))
+    (if (equal? word last)
+        written
+        (let ((next (store-field-values store word 'next)))
+          (if (null? next)
+              written
+              (loop (car next) (string-append written (shown-word (car next) store))))))))
+
+(define (shown-word word store)
+  (let ((text (list->string (text-characters (car (store-field-values store word 'text)))))
+        (kind (list->string (text-characters (car (store-field-values store word 'kind))))))
+    (if (string=? kind "quoted") (string-append "\"" text "\"") text)))
+
+(define (shown-before? left right)
+  (let ((places (compare-numbers (first-of left) (first-of right))))
+    (cond ((< places 0) #t)
+          ((> places 0) #f)
+          (else (< (compare-shown-values (third left) (third right)) 0)))))
+
+(define (compare-shown-values left right)
+  ;; numbers by value, before texts by their characters' code numbers,
+  ;; before truths and other names by their characters
+  (cond ((not (and left right)) 0)
+        ((and (number-value? left) (number-value? right)) (compare-numbers left right))
+        ((number-value? left) -1)
+        ((number-value? right) 1)
+        ((and (text-value? left) (text-value? right))
+         (compare-character-lists (text-characters left) (text-characters right)))
+        ((text-value? left) -1)
+        ((text-value? right) 1)
+        (else (compare-character-lists (string->list (symbol->string (name-symbol left)))
+                                       (string->list (symbol->string (name-symbol right)))))))
+
+(define (shown-groups items)
+  ;; the items written in groups of one place and name, joined by ", "
+  (let loop ((items items) (written ""))
+    (if (null? items)
+        written
+        (let* ((item (car items))
+               (same (keep (lambda (other)
+                             (and (= (compare-numbers (first-of other) (first-of item)) 0)
+                                  (string=? (second other) (second item))))
+                           items))
+               (rest (keep (lambda (other) (not (member other same))) items))
+               (values (keep (lambda (value) value) (map third same)))
+               (group (if (null? values)
+                          (second item)
+                          (string-append (second item) " " (values-written values)))))
+          (loop rest (if (string=? written "") group (string-append written ", " group)))))))
+
+(define (values-written values)
+  (if (null? (cdr values))
+      (shown-value-written (car values))
+      (string-append (shown-value-written (car values)) " | " (values-written (cdr values)))))
+
+(define (shown-value-written value)
+  (cond ((number-value? value) (list->string (number-characters value)))
+        ((text-value? value) (string-append "\"" (list->string (text-characters value)) "\""))
+        ((name-value? value) (symbol->string (name-symbol value)))
+        (else "a record")))
+
 (define (display-refusal refusal text port)
   (let ((line (refusal-line refusal)) (place (refusal-place refusal)))
     (display "refused" port)
@@ -2705,7 +2853,10 @@
           (display ", " port)
           (display (first-of source) port)
           (display " line " port)
-          (display (third source) port)))
+          (display (third source) port)
+          (if (and (= (length refusal) 5) (not (equal? (fifth refusal) "")))
+              (begin (display ": " port) (display (fifth refusal) port))
+              #f)))
     (if place
         (begin (display ", character " port) (display place port))
         #f)
@@ -3050,7 +3201,7 @@
                                  #f))
                            (program-definitions program))
                  (for-each (lambda (refusal) (display-refusal refusal text (current-error-port)))
-                           (sort-refusals (reverse (store-refusals store))))
+                           (with-shown (sort-refusals (reverse (store-refusals store))) store))
                  (exit 0)))))))
 
 (define (command-check arguments)

@@ -1,0 +1,70 @@
+Calculated_Field:
+  instance: Instance
+  field: Field
+    given field.type_line is instance.type
+  calculation: Calculation_Definition
+    given calculation.definition is field.definition
+  operator: Word
+    given operator is calculation.operator
+
+  left: calculation.left
+  right: calculation.right
+  sign: operator.text
+  left_ask: Term_Ask(instance: instance, term: left)
+  right_ask: Term_Ask(instance: instance, term: right)
+
+Calculated_Sides:
+  calculated: Calculated_Field
+  left: Term_Result
+    given left.instance is calculated.instance
+    given left.term is calculated.left
+  right: Term_Result
+    given right.instance is calculated.instance
+    given right.term is calculated.right
+
+  instance: calculated.instance
+  field: calculated.field
+  sign: calculated.sign
+  one: left.value
+  other: right.value
+
+Raw_Value:
+  instance*: Instance
+  field*: Field
+  value*: Number
+
+Calculated_Sum:
+  sides: Calculated_Sides
+    given sides.sign is "+"
+
+  instance: sides.instance
+  field: sides.field
+  value: sides.one + sides.other
+  raw: Raw_Value(instance: instance, field: field, value: value)
+
+Calculated_Difference:
+  sides: Calculated_Sides
+    given sides.sign is "-"
+
+  instance: sides.instance
+  field: sides.field
+  value: sides.one - sides.other
+  raw: Raw_Value(instance: instance, field: field, value: value)
+
+Calculated_Product:
+  sides: Calculated_Sides
+    given sides.sign is "*"
+
+  instance: sides.instance
+  field: sides.field
+  value: sides.one * sides.other
+  raw: Raw_Value(instance: instance, field: field, value: value)
+
+Calculated_Quotient:
+  sides: Calculated_Sides
+    given sides.sign is "/"
+
+  instance: sides.instance
+  field: sides.field
+  value: sides.one / sides.other
+  raw: Raw_Value(instance: instance, field: field, value: value)

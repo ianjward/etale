@@ -1,0 +1,82 @@
+In_List_Fact:
+  fact_try: Where_Fact_Try
+    given fact_try.word is "in"
+  reading: Term_Definition
+    given reading.definition is fact_try.right
+  list_term: List_Term
+    given list_term.term is reading.term
+  path: Path_Term
+    given path.term is list_term.inside
+  link: Path_Field
+    given link.path is path
+
+  field: link.field
+  owner: fact_try.owner
+
+Where_In_List:
+  in_list: In_List_Fact
+  list: Instance_List
+    given list.instance is in_list.owner
+    given list.field is in_list.field
+  fact_try: Where_Fact_Try
+    given fact_try is in_list.fact_try
+  left_side: Where_Side
+    given left_side.fact_try is fact_try
+    given left_side.term is fact_try.left
+  left: Where_Value
+    given left.side is left_side
+  value: Instance
+    given value is left.value
+
+  try: fact_try.try
+
+In_List_Walk:
+  in_list*: Where_In_List
+  done*: Number
+
+  next_done: done + One
+
+In_List_Start:
+  in_list: Where_In_List
+
+  walk: In_List_Walk(in_list: in_list, done: Zero)
+
+In_List_Compare:
+  walk: In_List_Walk
+  in_list: Where_In_List
+    given in_list is walk.in_list
+  item: Instance_Item
+    given item.list is in_list.list
+    given item.place is walk.next_done
+  other: Instance
+    given other is item.value
+
+  one: in_list.value
+  compare: Span_Compare(one: one, other: other)
+
+In_List_Holds:
+  compared: In_List_Compare
+  result: Span_Result
+    given result.compare is compared.compare
+    given result.same is True
+  in_list: Where_In_List
+    given in_list is compared.in_list
+  try: Where_Try
+    given try is in_list.try
+
+  filter: try.filter
+  item: try.item
+  place: try.next_place
+  next: Where_Try(filter: filter, item: item, place: place)
+
+In_List_Next:
+  compared: In_List_Compare
+  result: Span_Result
+    given result.compare is compared.compare
+    given result.same is False
+  walk: In_List_Walk
+    given walk is compared.walk
+
+  in_list: walk.in_list
+  done: walk.next_done
+  next: In_List_Walk(in_list: in_list, done: done)

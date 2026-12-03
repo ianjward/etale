@@ -1,0 +1,76 @@
+Shown_Refusal: Two_Answers | No_Answer | Tried_Fails
+
+Named_Value:
+  place*: Number
+  name*: Term | Word
+  value*: Rep_Value
+
+Shown_Value:
+  refused*: Shown_Refusal
+  named*: Named_Value
+
+  place: named.place
+  name: named.name
+  value: named.value
+
+Input_Term:
+  input*: Case_Input
+  term*: Term
+
+Input_Term_Maker:
+  link: Fact_Input
+  fact: Case_Fact
+    given fact is link.fact
+
+  input: link.input
+  term: fact.left
+  made: Input_Term(input: input, term: term)
+
+Upper_Answer_Shown:
+  refused: Two_Answers
+  field: Field
+    given field is refused.field
+  through: Lower_Through
+    given through is refused.through
+  case: Case
+    given case is through.upper
+  answer: Word_Value
+    given answer.word is case.value
+
+  name: field.name
+  named: Named_Value(place: Zero, name: name, value: answer.value)
+  shown: Shown_Value(refused: refused, named: named)
+
+Lower_Answer_Shown:
+  refused: Two_Answers
+  field: Field
+    given field is refused.field
+  through: Lower_Through
+    given through is refused.through
+  case: Case
+    given case is through.lower
+  answer: Word_Value
+    given answer.word is case.value
+
+  name: field.name
+  named: Named_Value(place: Zero, name: name, value: answer.value)
+  shown: Shown_Value(refused: refused, named: named)
+
+Try_Shown:
+  refused: Tried_Fails
+  instance: Instance
+    given instance is refused.instance
+  part: Instance_Value
+    given part.instance is instance
+  weight: Part_Weight
+    given weight.claim is instance.from
+    given weight.field is part.field
+  field: Field
+    given field is part.field
+  line: Line
+    given line is field.line
+
+  place: line.number
+  name: field.name
+  named: Named_Value(place: place, name: name, value: part.value)
+  shown: Shown_Value(refused: refused, named: named)

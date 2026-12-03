@@ -1,0 +1,66 @@
+Digit_Code: 48..57
+Zero_Code: 48
+Ten: 10
+
+Number_Start:
+  want*: Number_Want
+  digits_at*: Number
+  negative*: True | False
+
+Plain_Start:
+  want: Number_Want
+
+  place: want.place
+  start: Number_Start(want: want, digits_at: place, negative: False)
+
+Minus_Start:
+  want: Number_Want
+  character: Input_Character
+    given character.place is want.place
+    given character.value is "-"
+
+  after: want.place + One
+  start: Number_Start(want: want, digits_at: after, negative: True)
+
+Digit_Run:
+  start*: Number_Start
+  at*: Number
+  value*: Number
+  count*: Number
+
+  next_count: count + One
+  next_at: at + One
+  shifted: value * Ten
+
+Digit_Run_Start:
+  start: Number_Start
+
+  at: start.digits_at
+  run: Digit_Run(start: start, at: at, value: Zero, count: Zero)
+
+Digit_Run_Next:
+  run: Digit_Run
+  start: Number_Start
+    given start is run.start
+  want: Number_Want
+    given want is start.want
+  limit: Digit_Limit
+    given limit.position is want.position
+    given limit.most > run.count
+  character: Input_Character
+    given character.place is run.at
+    given character.code in Digit_Code
+
+  digit: character.code - Zero_Code
+  value: run.shifted + digit
+  at: run.next_at
+  count: run.next_count
+  next: Digit_Run(start: start, at: at, value: value, count: count)
+
+Number_Got:
+  want*: Number_Want
+  end*: Number
+  value*: Number
+  places*: Number
+
+  start: want.place

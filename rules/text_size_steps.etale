@@ -1,0 +1,47 @@
+Negative_Size_Start:
+  want: Size_Want
+    given want.value < Zero
+
+  magnitude: want.negated
+  walk: Size_Walk(magnitude: magnitude, count: One, power: Ten)
+
+Size_Step:
+  walk: Size_Walk
+    given walk.magnitude >= walk.power
+
+  magnitude: walk.magnitude
+  count: walk.next_count
+  power: walk.next_power
+  next: Size_Walk(magnitude: magnitude, count: count, power: power)
+
+Size_Done:
+  walk: Size_Walk
+    given walk.magnitude < walk.power
+
+  magnitude: walk.magnitude
+  size: walk.count
+  done: Magnitude_Size(magnitude: magnitude, size: size)
+
+Number_Size:
+  value*: Number
+  size*: Number
+
+Positive_Size:
+  want: Size_Want
+    given want.value >= Zero
+  found: Magnitude_Size
+    given found.magnitude is want.value
+
+  value: want.value
+  size: found.size
+  done: Number_Size(value: value, size: size)
+
+Negative_Size:
+  want: Size_Want
+    given want.value < Zero
+  found: Magnitude_Size
+    given found.magnitude is want.negated
+
+  value: want.value
+  size: found.size + One
+  done: Number_Size(value: value, size: size)

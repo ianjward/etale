@@ -1,0 +1,71 @@
+Plain_Size_Want:
+  print: Number_Print
+    given print.digits is One
+
+  value: print.value
+  size: Size_Want(value: value)
+
+Zero_Walk:
+  padded*: Padded
+  zeros*: Number
+  done*: Number
+
+  place: padded.from + done
+  at: place + One
+  next_done: done + One
+
+Print_Padded_Number:
+  print: Number_Print
+    given print.digits > One
+  count: Field_Place_Count
+    given count.field is print.field
+    given count.places is Zero
+
+  value: print.value
+  width: print.digits
+  from: print.offset
+  pad: Padded(print: print, value: value, width: width, from: from)
+
+Padded_Start:
+  padded: Padded
+  size: Number_Size
+    given size.value is padded.value
+
+  zeros: padded.width - size.size
+  walk: Zero_Walk(padded: padded, zeros: zeros, done: Zero)
+
+Print_Zero:
+  walk: Zero_Walk
+    given walk.done < walk.zeros
+
+  place: walk.at
+  printed: Printed_Character(place: place, value: Zero_Text)
+  padded: walk.padded
+  zeros: walk.zeros
+  done: walk.next_done
+  next: Zero_Walk(padded: padded, zeros: zeros, done: done)
+
+Print_After_Zeros:
+  walk: Zero_Walk
+    given walk.done is walk.zeros
+  padded: Padded
+    given padded is walk.padded
+  print: Number_Print
+    given print is padded.print
+
+  place: walk.at
+  value: padded.value
+  printed: Printed_Character(place: place, value: value)
+  frame: print.frame
+  count: print.count
+  offset: padded.from + padded.width
+  next: Print_Through(frame: frame, count: count, offset: offset)
+
+Decimal:
+  print*: Number_Print
+  whole*: Number
+  fraction*: Number
+
+  field: print.field
+  at: print.at
+  size: Size_Want(value: whole)

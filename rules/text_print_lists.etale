@@ -1,0 +1,65 @@
+List_Print:
+  step*: Print_Step
+  list*: Instance_List
+  done*: Number
+  offset*: Number
+
+  next_done: done + One
+
+List_Print_Find:
+  step: Print_Step
+  found: Field_List_Position
+    given found.position is step.position
+  list: Instance_List
+    given list.instance is step.instance
+    given list.field is found.field
+
+  offset: step.offset
+  made: List_Print(step: step, list: list, done: Zero, offset: offset)
+
+Item_Block_Start:
+  printing: List_Print
+  item: Instance_Item
+    given item.list is printing.list
+    given item.place is printing.next_done
+  child: Instance
+    given child is item.value
+  reading: Reading_Holder
+    given reading.type_line is child.type
+  block: Block_Item
+    given block is reading.holder
+
+  offset: printing.offset
+  frame: Print_Frame(instance: child, holder: block)
+  start: Print_Through(frame: frame, count: Zero, offset: offset)
+
+Item_Block_End:
+  printing: List_Print
+  item: Instance_Item
+    given item.list is printing.list
+    given item.place is printing.next_done
+  frame: Print_Frame
+    given frame.instance is item.value
+  last: Last_Position
+    given last.holder is frame.holder
+  ended: Print_Through
+    given ended.frame is frame
+    given ended.count is last.count
+
+  step: printing.step
+  list: printing.list
+  done: printing.next_done
+  offset: ended.offset
+  next: List_Print(step: step, list: list, done: done, offset: offset)
+
+List_Print_End:
+  printing: List_Print
+  count: Item_Count
+    given count.list is printing.list
+    given count.count is printing.done
+
+  step: printing.step
+  frame: step.frame
+  next_count: step.count
+  offset: printing.offset
+  next: Print_Through(frame: frame, count: next_count, offset: offset)

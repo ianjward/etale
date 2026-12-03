@@ -1,0 +1,56 @@
+Used_Whole:
+  whole*: Holder_Got
+
+Root_Whole:
+  root: Text_Root
+  whole: Holder_Got
+    given whole.holder is root.holder
+    given whole.start is One
+    given whole.end is root.after
+
+  used: Used_Whole(whole: whole)
+
+Used_Through:
+  through*: Through
+  whole*: Holder_Got
+
+Whole_Through:
+  used: Used_Whole
+  whole: Holder_Got
+    given whole is used.whole
+  last: Last_Position
+    given last.holder is whole.holder
+  through: Through
+    given through.holder is whole.holder
+    given through.start is whole.start
+    given through.count is last.count
+    given through.end is whole.end
+
+  start: Used_Through(through: through, whole: whole)
+
+Used_Position:
+  got*: Position_Got
+  whole*: Holder_Got
+
+Used_Step:
+  used: Used_Through
+  through: Through
+    given through is used.through
+    given through.count in 1..
+  position: Position
+    given position.holder is through.holder
+  number: Word
+    given number is position.number
+    given number.number is through.count
+  got: Position_Got
+    given got.position is position
+    given got.end is through.end
+  before: Through
+    given before.holder is through.holder
+    given before.start is through.start
+    given before.end is got.start
+    given before.next_count is through.count
+
+  whole: used.whole
+  earlier: Used_Through(through: before, whole: whole)
+  read: Used_Position(got: got, whole: whole)

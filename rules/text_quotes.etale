@@ -1,0 +1,53 @@
+Quote_Want:
+  word*: Word
+  place*: Number
+
+Quote_Through:
+  want*: Quote_Want
+  matched*: Number
+
+  word: want.word
+  place: want.place
+  at: place + matched
+  next_matched: matched + One
+
+Quote_Start:
+  want: Quote_Want
+
+  through: Quote_Through(want: want, matched: Zero)
+
+Quote_Step:
+  through: Quote_Through
+  quoted: Quoted_Character
+    given quoted.word is through.word
+    given quoted.place is through.next_matched
+  character: Input_Character
+    given character.place is through.at
+    given character.code is quoted.code
+
+  want: through.want
+  matched: through.next_matched
+  next: Quote_Through(want: want, matched: matched)
+
+Quote_Got:
+  want*: Quote_Want
+  end*: Number
+
+Quote_Done:
+  through: Quote_Through
+  word: Word
+    given word is through.word
+    given word.length is through.matched
+
+  want: through.want
+  end: through.at
+  got: Quote_Got(want: want, end: end)
+
+Quoted_Read:
+  want: Position_Want
+  quoted: Quoted_Position
+    given quoted.position is want.position
+
+  word: quoted.word
+  place: want.place
+  quote: Quote_Want(word: word, place: place)

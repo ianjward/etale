@@ -1,8 +1,10 @@
 Base_Eight: 8
 Path_Base: 10000
 
+Instance_Source: Claim_Item | Input_Text
+
 Instance:
-  claim*: Claim_Item
+  from*: Instance_Source
   index*: Number
   path*: Number
   type*: Type_Line

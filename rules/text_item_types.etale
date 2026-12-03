@@ -1,0 +1,29 @@
+Type_Item_Want:
+  want: Item_Want
+  listed: List_Position
+    given listed.position is want.position
+  use: Type_Use
+    given use.word is listed.item
+  reading: Reading_Holder
+    given reading.type_line is use.type_line
+
+  holder: reading.holder
+  place: want.place
+  wanted: Text_Want(holder: holder, place: place)
+
+Type_Item_Got:
+  want: Item_Want
+  listed: List_Position
+    given listed.position is want.position
+  use: Type_Use
+    given use.word is listed.item
+  reading: Reading_Holder
+    given reading.type_line is use.type_line
+  got: Holder_Got
+    given got.holder is reading.holder
+    given got.start is want.place
+
+  position: want.position
+  start: want.place
+  end: got.end
+  item: Item_Got(position: position, start: start, end: end)

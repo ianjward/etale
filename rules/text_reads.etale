@@ -1,0 +1,51 @@
+Through:
+  holder*: Text_Holder
+  start*: Number
+  count*: Number
+  end*: Number
+
+  next_count: count + One
+
+Through_Start:
+  want: Text_Want
+
+  holder: want.holder
+  place: want.place
+  made: Through(holder: holder, start: place, count: Zero, end: place)
+
+Position_Want:
+  position*: Position
+  place*: Number
+
+Through_Wants:
+  through: Through
+  position: Position
+    given position.holder is through.holder
+  number: Word
+    given number is position.number
+    given number.number is through.next_count
+
+  place: through.end
+  want: Position_Want(position: position, place: place)
+
+Position_Got:
+  position*: Position
+  start*: Number
+  end*: Number
+
+Through_Next:
+  through: Through
+  position: Position
+    given position.holder is through.holder
+  number: Word
+    given number is position.number
+    given number.number is through.next_count
+  got: Position_Got
+    given got.position is position
+    given got.start is through.end
+
+  holder: through.holder
+  start: through.start
+  count: through.next_count
+  end: got.end
+  next: Through(holder: holder, start: start, count: count, end: end)

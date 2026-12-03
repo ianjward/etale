@@ -1,0 +1,101 @@
+Join_Item_Step:
+  inner_walk: Join_Inner
+  walk: Join_Walk
+    given walk is inner_walk.walk
+  item: Instance_Item
+    given item.list is inner_walk.inner
+    given item.place is walk.next_done
+
+  list: inner_walk.joined
+  place: walk.next_count
+  value: item.value
+  made: Instance_Item(list: list, place: place, value: value)
+
+Join_Item_Next:
+  inner_walk: Join_Inner
+  walk: Join_Walk
+    given walk is inner_walk.walk
+  item: Instance_Item
+    given item.list is inner_walk.inner
+    given item.place is walk.next_done
+
+  join: walk.join
+  at: walk.at
+  done: walk.next_done
+  count: walk.next_count
+  next: Join_Walk(join: join, at: at, done: done, count: count)
+
+Join_Outer_Next:
+  inner_walk: Join_Inner
+  walk: Join_Walk
+    given walk is inner_walk.walk
+  count: Item_Count
+    given count.list is inner_walk.inner
+    given count.count is walk.done
+  next_item: Instance_Item
+    given next_item.list is inner_walk.outer
+    given next_item.place is walk.next_at
+
+  join: walk.join
+  at: walk.next_at
+  joined: walk.count
+  next: Join_Walk(join: join, at: at, done: Zero, count: joined)
+
+Join_End:
+  inner_walk: Join_Inner
+  walk: Join_Walk
+    given walk is inner_walk.walk
+  count: Item_Count
+    given count.list is inner_walk.inner
+    given count.count is walk.done
+  outer_count: Item_Count
+    given outer_count.list is inner_walk.outer
+    given outer_count.count is walk.at
+
+  list: inner_walk.joined
+  joined: walk.count
+  made: Item_Count(list: list, count: joined)
+
+Join_Empty:
+  join: Join_Source
+  count: Item_Count
+    given count.list is join.outer
+    given count.count is 0
+
+  list: join.joined
+  made: Item_Count(list: list, count: Zero)
+
+Projection_Find:
+  path_field: Path_List_Field
+  outer: Instance_List
+    given outer.field is path_field.outer_field
+  item: Instance_Item
+    given item.list is outer
+  held: Instance_Value
+    given held.instance is item.value
+    given held.field is path_field.inner_field
+  value: Instance
+    given value is held.value
+
+  owner: outer.instance
+  field: path_field.field
+  projected: Instance_List(instance: owner, field: field)
+  place: item.place
+  made: Instance_Item(list: projected, place: place, value: value)
+
+Projection_Count:
+  path_field: Path_List_Field
+  outer: Instance_List
+    given outer.field is path_field.outer_field
+  count: Item_Count
+    given count.list is outer
+  inner: Field
+    given inner is path_field.inner_field
+  term_definition: Term_Definition
+    given term_definition.definition is inner.definition
+
+  owner: outer.instance
+  field: path_field.field
+  projected: Instance_List(instance: owner, field: field)
+  total: count.count
+  made: Item_Count(list: projected, count: total)

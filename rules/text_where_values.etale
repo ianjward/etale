@@ -1,0 +1,98 @@
+Item_Path_Value:
+  side: Where_Side
+  path: Path_Term
+    given path.term is side.term
+  link: Path_Field
+    given link.path is path
+  field: Field
+    given field is link.field
+  fact_try: Where_Fact_Try
+    given fact_try is side.fact_try
+  item: Instance
+    given item is fact_try.item
+    given item.type is field.type_line
+  held: Instance_Value
+    given held.instance is item
+    given held.field is field
+
+  value: held.value
+  made: Where_Value(side: side, value: value)
+
+Owner_Path_Value:
+  side: Where_Side
+  path: Path_Term
+    given path.term is side.term
+  link: Path_Field
+    given link.path is path
+  field: Field
+    given field is link.field
+  fact_try: Where_Fact_Try
+    given fact_try is side.fact_try
+  owner: Instance
+    given owner is fact_try.owner
+    given owner.type is field.type_line
+  held: Instance_Value
+    given held.instance is owner
+    given held.field is field
+
+  value: held.value
+  made: Where_Value(side: side, value: value)
+
+Where_Pair:
+  fact_try: Where_Fact_Try
+  reading: Term_Definition
+    given reading.definition is fact_try.right
+  left_side: Where_Side
+    given left_side.fact_try is fact_try
+    given left_side.term is fact_try.left
+  left: Where_Value
+    given left.side is left_side
+  right_side: Where_Side
+    given right_side.fact_try is fact_try
+    given right_side.term is reading.term
+  right: Where_Value
+    given right.side is right_side
+
+  one: left.value
+  other: right.value
+  word: fact_try.word
+  test: Evaluated_Test(one: one, word: word, other: other)
+
+Span_Pair:
+  pair: Where_Pair
+    given pair.word is "is"
+  one: Instance
+    given one is pair.one
+  other: Instance
+    given other is pair.other
+
+  compare: Span_Compare(one: one, other: other)
+
+Where_Holds:
+  pair: Where_Pair
+  outcome: Evaluated_Outcome
+    given outcome.test is pair.test
+    given outcome.holds is True
+  fact_try: Where_Fact_Try
+    given fact_try is pair.fact_try
+  try: Where_Try
+    given try is fact_try.try
+
+  filter: try.filter
+  item: try.item
+  place: try.next_place
+  next: Where_Try(filter: filter, item: item, place: place)
+
+Where_Fails:
+  pair: Where_Pair
+  outcome: Evaluated_Outcome
+    given outcome.test is pair.test
+    given outcome.holds is False
+  fact_try: Where_Fact_Try
+    given fact_try is pair.fact_try
+  try: Where_Try
+    given try is fact_try.try
+
+  filter: try.filter
+  item: try.item
+  verdict: Item_Verdict(filter: filter, item: item, kept: False)

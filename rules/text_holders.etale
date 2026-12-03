@@ -1,0 +1,49 @@
+Text_Holder: Block_Item | Type_Line
+
+Reading_Holder:
+  type_line*: Type_Line
+  holder*: Text_Holder
+
+Text_Block_Holder:
+  block: Block_Item
+  name: Word
+    given name is block.name
+    given name.text is "text"
+
+  type_line: block.type_line
+  reading: Reading_Holder(type_line: type_line, holder: block)
+
+Text_Only_Holder:
+  position: Position
+  type_line: Type_Line
+    given type_line is position.holder
+
+  reading: Reading_Holder(type_line: type_line, holder: type_line)
+
+Last_Position:
+  position: Position
+  line: Line
+    given line is position.line
+  holder_line: Line
+    given holder_line is line.holder
+    given holder_line.under_count is line.place
+  number: Word
+    given number is position.number
+
+  holder: position.holder
+  count: number.number
+
+Text_Want:
+  holder*: Text_Holder
+  place*: Number
+
+Text_Root:
+  text: Input_Text
+  type_line: Type_Line
+    given type_line.text is text.type
+  reading: Reading_Holder
+    given reading.type_line is type_line
+
+  holder: reading.holder
+  after: text.length + One
+  want: Text_Want(holder: holder, place: One)

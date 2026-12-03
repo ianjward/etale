@@ -1,0 +1,13 @@
+In_List_End:
+  walk: In_List_Walk
+  in_list: Where_In_List
+    given in_list is walk.in_list
+  count: Item_Count
+    given count.list is in_list.list
+    given count.count is walk.done
+  try: Where_Try
+    given try is in_list.try
+
+  filter: try.filter
+  item: try.item
+  verdict: Item_Verdict(filter: filter, item: item, kept: False)

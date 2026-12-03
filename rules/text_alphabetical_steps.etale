@@ -1,0 +1,58 @@
+Alpha_Later_First:
+  compare*: Span_Compare
+
+Alpha_Walk_Step:
+  walk: Alpha_Walk
+  compare: Span_Compare
+    given compare is walk.compare
+    given compare.one_length > walk.done
+    given compare.other_length > walk.done
+  one_rank: Alpha_Rank
+    given one_rank.place is walk.one_at
+  other_rank: Alpha_Rank
+    given other_rank.place is walk.other_at
+    given other_rank.rank is one_rank.rank
+
+  done: walk.next_done
+  next: Alpha_Walk(compare: compare, done: done)
+
+Alpha_Rank_Before:
+  walk: Alpha_Walk
+  compare: Span_Compare
+    given compare is walk.compare
+    given compare.one_length > walk.done
+    given compare.other_length > walk.done
+  one_rank: Alpha_Rank
+    given one_rank.place is walk.one_at
+  other_rank: Alpha_Rank
+    given other_rank.place is walk.other_at
+    given other_rank.rank < one_rank.rank
+
+  first: Alpha_Later_First(compare: compare)
+
+Alpha_Prefix_Before:
+  walk: Alpha_Walk
+  compare: Span_Compare
+    given compare is walk.compare
+    given compare.other_length is walk.done
+    given compare.one_length > walk.done
+
+  first: Alpha_Later_First(compare: compare)
+
+Alpha_Out_Of_Order:
+  order: Order_Line
+  ordered: Ordered_List_Field
+    given ordered.order is order
+  pair: Order_Pair
+    given pair.ordered is ordered
+  alpha: Alpha_Pair
+    given alpha.pair is pair
+  first: Alpha_Later_First
+    given first.compare is alpha.compare
+  item: Instance
+    given item is pair.item
+  character: Input_Character
+    given character.place is item.index
+
+  impossible:
+    first.compare is alpha.compare

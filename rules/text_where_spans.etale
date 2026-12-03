@@ -1,0 +1,63 @@
+Where_Span_Holds:
+  span: Span_Pair
+  result: Span_Result
+    given result.compare is span.compare
+    given result.same is True
+  pair: Where_Pair
+    given pair is span.pair
+  fact_try: Where_Fact_Try
+    given fact_try is pair.fact_try
+  try: Where_Try
+    given try is fact_try.try
+
+  filter: try.filter
+  item: try.item
+  place: try.next_place
+  next: Where_Try(filter: filter, item: item, place: place)
+
+Where_Span_Fails:
+  span: Span_Pair
+  result: Span_Result
+    given result.compare is span.compare
+    given result.same is False
+  pair: Where_Pair
+    given pair is span.pair
+  fact_try: Where_Fact_Try
+    given fact_try is pair.fact_try
+  try: Where_Try
+    given try is fact_try.try
+
+  filter: try.filter
+  item: try.item
+  verdict: Item_Verdict(filter: filter, item: item, kept: False)
+
+List_Count_Term:
+  use_term: List_Use_Term
+  use: Word
+    given use is use_term.use
+    given use.text is "count"
+  list_term: List_Term
+    given list_term.term is use_term.list
+  inside: Term
+    given inside is list_term.inside
+    given inside.kind is "name"
+  field_use: Field_Use
+    given field_use.word is inside.first
+
+  term: use_term.term
+  field: field_use.field
+
+Count_Result:
+  ask: Term_Ask
+  count_term: List_Count_Term
+    given count_term.term is ask.term
+  list: Instance_List
+    given list.instance is ask.instance
+    given list.field is count_term.field
+  count: Item_Count
+    given count.list is list
+
+  instance: ask.instance
+  term: ask.term
+  value: count.count
+  result: Term_Result(instance: instance, term: term, value: value)

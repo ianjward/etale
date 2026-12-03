@@ -1,0 +1,54 @@
+Span_Compare:
+  one*: Instance
+  other*: Instance
+
+  one_start: one.index
+  other_start: other.index
+  one_length: one.path - one_start
+  other_length: other.path - other_start
+
+Span_Result:
+  compare*: Span_Compare
+  same*: True | False
+
+Span_Walk:
+  compare*: Span_Compare
+  done*: Number
+
+  one_at: compare.one_start + done
+  other_at: compare.other_start + done
+  next_done: done + One
+
+Span_Walk_Start:
+  compare: Span_Compare
+    given compare.one_length is compare.other_length
+
+  walk: Span_Walk(compare: compare, done: Zero)
+
+Span_Walk_Step:
+  walk: Span_Walk
+  compare: Span_Compare
+    given compare is walk.compare
+    given compare.one_length > walk.done
+  one: Input_Character
+    given one.place is walk.one_at
+  other: Input_Character
+    given other.place is walk.other_at
+    given other.code is one.code
+
+  done: walk.next_done
+  next: Span_Walk(compare: compare, done: done)
+
+Span_Same:
+  walk: Span_Walk
+  compare: Span_Compare
+    given compare is walk.compare
+    given compare.one_length is walk.done
+
+  result: Span_Result(compare: compare, same: True)
+
+Span_Lengths_Differ:
+  compare: Span_Compare
+    given compare.one_length < compare.other_length
+
+  result: Span_Result(compare: compare, same: False)

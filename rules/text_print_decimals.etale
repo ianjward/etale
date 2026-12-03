@@ -1,0 +1,40 @@
+Print_Decimal_Number:
+  print: Number_Print
+  count: Field_Place_Count
+    given count.field is print.field
+    given count.places in 1..
+  power: Ten_Power
+    given power.exponent is count.places
+
+  remainder: print.value
+    wrap_at power.power
+  difference: print.value - remainder
+  whole: difference / power.power
+  fraction: remainder
+  decimal: Decimal(print: print, whole: whole, fraction: fraction)
+
+Print_Decimal_Whole:
+  decimal: Decimal
+  size: Number_Size
+    given size.value is decimal.whole
+  count: Field_Place_Count
+    given count.field is decimal.field
+
+  place: decimal.at
+  whole: decimal.whole
+  printed: Printed_Character(place: place, value: whole)
+  point_at: place + size.size
+  point: Printed_Character(place: point_at, value: Point_Text)
+
+Decimal_Fraction:
+  decimal: Decimal
+  size: Number_Size
+    given size.value is decimal.whole
+  count: Field_Place_Count
+    given count.field is decimal.field
+
+  print: decimal.print
+  value: decimal.fraction
+  width: count.places
+  from: decimal.at + size.size
+  pad: Padded(print: print, value: value, width: width, from: from)

@@ -1,0 +1,71 @@
+Filtered_Field:
+  field: Field
+  term_definition: Term_Definition
+    given term_definition.definition is field.definition
+  list_term: List_Term
+    given list_term.term is term_definition.term
+  line: Line
+    given line is field.line
+    given line.under_count in 1..
+
+  inside: list_term.inside
+  where_count: line.under_count
+
+Filtered_Source:
+  filtered*: Instance_List
+  source*: Instance_List
+
+  owner: filtered.instance
+  field: filtered.field
+
+Named_Filter_Source:
+  filter: Filtered_Field
+  inside: Term
+    given inside is filter.inside
+    given inside.kind is "name"
+  use: Field_Use
+    given use.word is inside.first
+  source: Instance_List
+    given source.field is use.field
+
+  owner: source.instance
+  field: filter.field
+  filtered: Instance_List(instance: owner, field: field)
+  made: Filtered_Source(filtered: filtered, source: source)
+
+Path_Filter_Source:
+  filter: Filtered_Field
+  path: Path_Term
+    given path.term is filter.inside
+  head: Field_Use
+    given head.word is path.head
+  link: Path_Field
+    given link.path is path
+  owned: Instance_Value
+    given owned.field is head.field
+  source: Instance_List
+    given source.instance is owned.value
+    given source.field is link.field
+
+  owner: owned.instance
+  field: filter.field
+  filtered: Instance_List(instance: owner, field: field)
+  made: Filtered_Source(filtered: filtered, source: source)
+
+Filter_Walk:
+  filter*: Filtered_Source
+  done*: Number
+  kept*: Number
+
+  next_done: done + One
+  next_kept: kept + One
+
+Filter_Start:
+  filter: Filtered_Source
+
+  walk: Filter_Walk(filter: filter, done: Zero, kept: Zero)
+
+Item_Verdict:
+  filter*: Filtered_Source
+  item*: Instance
+  kept*: True | False

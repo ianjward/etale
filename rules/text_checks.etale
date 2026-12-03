@@ -1,0 +1,101 @@
+Wrong_Places:
+  field: Field
+  count: Field_Place_Count
+    given count.field is field
+  read: Read_Number
+    given read.field is field
+  character: Input_Character
+    given character.place is read.start
+
+  impossible:
+    read.places < count.places
+  impossible:
+    read.places > count.places
+
+Number_Below_Range:
+  field: Field
+  read: Read_Number
+    given read.field is field
+  count: Field_Place_Count
+    given count.field is field
+    given count.places is read.places
+  range: Range_Definition
+    given range.definition is field.definition
+  low: Scaled_End
+    given low.field is field
+    given low.word is range.low
+  character: Input_Character
+    given character.place is read.start
+
+  impossible:
+    read.value < low.value
+
+Number_Above_Range:
+  field: Field
+  read: Read_Number
+    given read.field is field
+  count: Field_Place_Count
+    given count.field is field
+    given count.places is read.places
+  range: Range_Definition
+    given range.definition is field.definition
+  high: Scaled_End
+    given high.field is field
+    given high.word is range.high
+  character: Input_Character
+    given character.place is read.start
+
+  impossible:
+    read.value > high.value
+
+Choice_Check:
+  read*: Read_Number
+  choice*: Choice_Definition
+  place*: Number
+
+  next_place: place + One
+
+Choice_Check_Start:
+  read: Read_Number
+  field: Field
+    given field is read.field
+  choice: Choice_Definition
+    given choice.definition is field.definition
+
+  check: Choice_Check(read: read, choice: choice, place: Zero)
+
+Choice_Differs_Below:
+  check: Choice_Check
+  choice: Choice_Definition
+    given choice is check.choice
+  definition: Definition
+    given definition is choice.definition
+  member: Choice_Word
+    given member.start is definition.start
+    given member.place is check.next_place
+  value: Word_Value
+    given value.word is member.word
+  read: Read_Number
+    given read is check.read
+    given read.value < value.value
+
+  place: check.next_place
+  next: Choice_Check(read: read, choice: choice, place: place)
+
+Choice_Differs_Above:
+  check: Choice_Check
+  choice: Choice_Definition
+    given choice is check.choice
+  definition: Definition
+    given definition is choice.definition
+  member: Choice_Word
+    given member.start is definition.start
+    given member.place is check.next_place
+  value: Word_Value
+    given value.word is member.word
+  read: Read_Number
+    given read is check.read
+    given read.value > value.value
+
+  place: check.next_place
+  next: Choice_Check(read: read, choice: choice, place: place)

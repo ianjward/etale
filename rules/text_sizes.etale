@@ -1,0 +1,43 @@
+Printed: Text | Number | Newline
+Zero_Text: "0"
+Point_Text: "."
+
+Printed_Character:
+  place*: Number
+  value*: Printed
+
+Print_Frame:
+  instance*: Instance
+  holder*: Text_Holder
+
+Print_Through:
+  frame*: Print_Frame
+  count*: Number
+  offset*: Number
+
+  next_count: count + One
+  at: offset + One
+
+Size_Want:
+  value*: Number
+
+  negated: Zero - value
+
+Size_Walk:
+  magnitude*: Number
+  count*: Number
+  power*: Number
+
+  next_count: count + One
+  next_power: power * Ten
+
+Magnitude_Size:
+  magnitude*: Number
+  size*: Number
+
+Size_Start:
+  want: Size_Want
+    given want.value >= Zero
+
+  value: want.value
+  walk: Size_Walk(magnitude: value, count: One, power: Ten)

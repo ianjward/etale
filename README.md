@@ -12,7 +12,11 @@ every starred field by name, check that arithmetic and comparisons use numbers o
 one order, check that a field worked out by cases gives one answer and that each of its
 cases can be reached, and check claims: each step follows from the facts above it, a
 citation needs the claim it cites proved, and a claim with no steps is shown by its two
-halves or tried on every value. Texts and values are still to come. Start with PLAN.md:
+halves or tried on every value. They also read texts: a text reads as its type, its values
+are worked out and checked against its ranges, places, choices, `unique`, `ordered by` and
+`impossible:` blocks, and an accepted text is printed back. A refusal shows the values that
+break its rule. A text that does not read, or reads in two ways, and the value checks are
+still to come. Start with PLAN.md:
 what Etale is for, the forms of version 1, how Etale is checked, the build in phases, and
 what is still open.
 

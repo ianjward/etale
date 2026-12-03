@@ -1,0 +1,58 @@
+Impossible_In_Fact:
+  try: Impossible_Try
+  block: Block_Item
+    given block is try.block
+  fact_line: Impossible_Fact_Line
+    given fact_line.block is block
+  line: Line
+    given line is fact_line.line
+    given line.place is try.next_place
+  shape: Fact_Shape
+    given shape.fact is fact_line.fact
+  relation: Word
+    given relation is shape.relation
+    given relation.text is "in"
+
+  instance: try.instance
+  left: shape.left
+  right: shape.right_side
+  ask: Term_Ask(instance: instance, term: left)
+
+Impossible_In_Open:
+  in_fact: Impossible_In_Fact
+  range: Open_Range_Definition
+    given range.definition is in_fact.right
+  low: Word
+    given low is range.low
+  result: Term_Result
+    given result.instance is in_fact.instance
+    given result.term is in_fact.left
+    given result.value >= low.number
+  try: Impossible_Try
+    given try is in_fact.try
+
+  instance: try.instance
+  block: try.block
+  place: try.next_place
+  next: Impossible_Try(instance: instance, block: block, place: place)
+
+Impossible_In_Range:
+  in_fact: Impossible_In_Fact
+  range: Range_Definition
+    given range.definition is in_fact.right
+  low: Word
+    given low is range.low
+  high: Word
+    given high is range.high
+  result: Term_Result
+    given result.instance is in_fact.instance
+    given result.term is in_fact.left
+    given result.value >= low.number
+    given result.value <= high.number
+  try: Impossible_Try
+    given try is in_fact.try
+
+  instance: try.instance
+  block: try.block
+  place: try.next_place
+  next: Impossible_Try(instance: instance, block: block, place: place)

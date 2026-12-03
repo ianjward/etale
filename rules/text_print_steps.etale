@@ -1,0 +1,40 @@
+Print_Root:
+  root: Text_Root
+  text: Input_Text
+  link: Read_Instance
+  whole: Holder_Got
+    given whole is link.whole
+    given whole.holder is root.holder
+    given whole.start is One
+    given whole.end is root.after
+  block: Block_Item
+    given block.type_line is root.type_line
+  name: Word
+    given name is block.name
+    given name.text is text.printed_as
+
+  instance: link.instance
+  frame: Print_Frame(instance: instance, holder: block)
+  start: Print_Through(frame: frame, count: Zero, offset: Zero)
+
+Print_Step:
+  through*: Print_Through
+  position*: Position
+
+  frame: through.frame
+  instance: frame.instance
+  at: through.at
+  offset: through.offset
+  count: through.next_count
+
+Print_Next:
+  through: Print_Through
+  frame: Print_Frame
+    given frame is through.frame
+  position: Position
+    given position.holder is frame.holder
+  number: Word
+    given number is position.number
+    given number.number is through.next_count
+
+  step: Print_Step(through: through, position: position)

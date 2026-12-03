@@ -1,0 +1,27 @@
+Quoted_Got:
+  want: Position_Want
+  quoted: Quoted_Position
+    given quoted.position is want.position
+  quote: Quote_Want
+    given quote.word is quoted.word
+    given quote.place is want.place
+  got: Quote_Got
+    given got.want is quote
+
+  position: want.position
+  start: want.place
+  end: got.end
+  read: Position_Got(position: position, start: start, end: end)
+
+Number_Want:
+  position*: Position
+  place*: Number
+
+Number_Read_Want:
+  want: Position_Want
+  number_position: Number_Position
+    given number_position.position is want.position
+
+  position: want.position
+  place: want.place
+  number: Number_Want(position: position, place: place)

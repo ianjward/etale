@@ -1,0 +1,39 @@
+Positive_Got:
+  run: Digit_Run
+  start: Number_Start
+    given start is run.start
+    given start.negative is False
+  want: Number_Want
+    given want is start.want
+  limit: Digit_Limit
+    given limit.position is want.position
+    given limit.least <= run.count
+
+  end: run.at
+  value: run.value
+  got: Number_Got(want: want, end: end, value: value, places: Zero)
+
+Negative_Got:
+  run: Digit_Run
+  start: Number_Start
+    given start is run.start
+    given start.negative is True
+  want: Number_Want
+    given want is start.want
+  limit: Digit_Limit
+    given limit.position is want.position
+    given limit.least <= run.count
+
+  end: run.at
+  value: Zero - run.value
+  got: Number_Got(want: want, end: end, value: value, places: Zero)
+
+Number_Position_Got:
+  got: Number_Got
+  want: Number_Want
+    given want is got.want
+
+  position: want.position
+  start: want.place
+  end: got.end
+  read: Position_Got(position: position, start: start, end: end)

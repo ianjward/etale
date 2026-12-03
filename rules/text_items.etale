@@ -1,0 +1,61 @@
+List_Through:
+  want*: Position_Want
+  count*: Number
+  end*: Number
+
+  position: want.position
+  start: want.place
+  next_count: count + One
+
+List_Start:
+  want: Position_Want
+  listed: List_Position
+    given listed.position is want.position
+
+  place: want.place
+  through: List_Through(want: want, count: Zero, end: place)
+
+Item_Want:
+  position*: Position
+  place*: Number
+
+Item_Wanted:
+  through: List_Through
+  limit: List_Limit
+    given limit.position is through.position
+    given limit.most > through.count
+
+  position: through.position
+  place: through.end
+  want: Item_Want(position: position, place: place)
+
+Item_Got:
+  position*: Position
+  start*: Number
+  end*: Number
+
+List_Next:
+  through: List_Through
+  got: Item_Got
+    given got.position is through.position
+    given got.start is through.end
+  limit: List_Limit
+    given limit.position is through.position
+    given limit.most > through.count
+
+  want: through.want
+  count: through.next_count
+  end: got.end
+  next: List_Through(want: want, count: count, end: end)
+
+List_Done:
+  through: List_Through
+  limit: List_Limit
+    given limit.position is through.position
+    given limit.least <= through.count
+    given limit.most >= through.count
+
+  position: through.position
+  start: through.start
+  end: through.end
+  read: Position_Got(position: position, start: start, end: end)

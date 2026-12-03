@@ -83,7 +83,7 @@ No_Way_To_Show:
 Tried_Citation:
   citation: Citation
   instance: Instance
-    given instance.claim is citation.cited
+    given instance.from is citation.cited
     given instance.path is Zero
 
   line: citation.line

@@ -1,0 +1,85 @@
+Where_In_Choice:
+  fact_try: Where_Fact_Try
+    given fact_try.word is "in"
+  choice: Choice_Definition
+    given choice.definition is fact_try.right
+  definition: Definition
+    given definition is choice.definition
+  left_side: Where_Side
+    given left_side.fact_try is fact_try
+    given left_side.term is fact_try.left
+  left: Where_Value
+    given left.side is left_side
+  end: Choice_Word
+    given end is choice.end
+
+  try: fact_try.try
+  value: left.value
+  start: definition.start
+  last_place: end.place
+
+In_Member_Holds:
+  in_choice: Where_In_Choice
+  member: Choice_Word
+    given member.start is in_choice.start
+  member_value: Word_Value
+    given member_value.word is member.word
+    given member_value.value is in_choice.value
+  try: Where_Try
+    given try is in_choice.try
+
+  filter: try.filter
+  item: try.item
+  place: try.next_place
+  next: Where_Try(filter: filter, item: item, place: place)
+
+In_Walk:
+  in_choice*: Where_In_Choice
+  place*: Number
+
+  next_place: place + One
+
+In_Walk_Start:
+  in_choice: Where_In_Choice
+
+  walk: In_Walk(in_choice: in_choice, place: Zero)
+
+In_Walk_Below:
+  walk: In_Walk
+  in_choice: Where_In_Choice
+    given in_choice is walk.in_choice
+  member: Choice_Word
+    given member.start is in_choice.start
+    given member.place is walk.next_place
+  member_value: Word_Value
+    given member_value.word is member.word
+    given member_value.value < in_choice.value
+
+  place: walk.next_place
+  next: In_Walk(in_choice: in_choice, place: place)
+
+In_Walk_Above:
+  walk: In_Walk
+  in_choice: Where_In_Choice
+    given in_choice is walk.in_choice
+  member: Choice_Word
+    given member.start is in_choice.start
+    given member.place is walk.next_place
+  member_value: Word_Value
+    given member_value.word is member.word
+    given member_value.value > in_choice.value
+
+  place: walk.next_place
+  next: In_Walk(in_choice: in_choice, place: place)
+
+In_Walk_End:
+  walk: In_Walk
+  in_choice: Where_In_Choice
+    given in_choice is walk.in_choice
+    given in_choice.last_place is walk.place
+  try: Where_Try
+    given try is in_choice.try
+
+  filter: try.filter
+  item: try.item
+  verdict: Item_Verdict(filter: filter, item: item, kept: False)

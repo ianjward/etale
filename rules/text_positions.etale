@@ -1,0 +1,57 @@
+Holder_Got:
+  holder*: Text_Holder
+  start*: Number
+  end*: Number
+
+Through_Done:
+  through: Through
+  last: Last_Position
+    given last.holder is through.holder
+    given last.count is through.count
+
+  holder: through.holder
+  start: through.start
+  end: through.end
+  got: Holder_Got(holder: holder, start: start, end: end)
+
+Position_Content:
+  position*: Position
+  content*: Definition
+
+Plain_Content:
+  plain: Plain_Position
+
+  position: plain.position
+  content: plain.content
+  made: Position_Content(position: position, content: content)
+
+Digits_Content:
+  digits: Digits_Position
+
+  position: digits.position
+  content: digits.content
+  made: Position_Content(position: position, content: content)
+
+Quoted_Position:
+  content: Position_Content
+  term_definition: Term_Definition
+    given term_definition.definition is content.content
+  term: Term
+    given term is term_definition.term
+    given term.kind is "quoted"
+
+  position: content.position
+  word: term.first
+
+Field_Position:
+  content: Position_Content
+  term_definition: Term_Definition
+    given term_definition.definition is content.content
+  term: Term
+    given term is term_definition.term
+    given term.kind is "name"
+  use: Field_Use
+    given use.word is term.first
+
+  position: content.position
+  field: use.field

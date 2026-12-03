@@ -5,6 +5,13 @@ Joint:
 
   field: upper.field
 
+Both_Hold:
+  upper*: Case
+  lower*: Case
+  rep*: Representative
+
+  input: rep.input
+
 Joint_Maker:
   upper: Case
   upper_line: Line
@@ -25,6 +32,7 @@ Joint_Maker:
     given rep is upper_hold.rep
 
   joint: Joint(upper: upper, lower: lower, input: rep.input)
+  both: Both_Hold(upper: upper, lower: lower, rep: rep)
 
 Upper_Through:
   upper*: Case

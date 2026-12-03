@@ -1,0 +1,79 @@
+Class_Item:
+  want: Item_Want
+  listed: List_Position
+    given listed.position is want.position
+  item: Word
+    given item is listed.item
+    given item.text in Built_In_Classes
+  character: Class_Character
+    given character.place is want.place
+    given character.class is item.text
+
+  position: want.position
+  start: want.place
+  end: start + One
+  got: Item_Got(position: position, start: start, end: end)
+
+Item_Member:
+  want*: Item_Want
+  word*: Word
+
+Choice_Item_Member:
+  want: Item_Want
+  listed: List_Position
+    given listed.position is want.position
+  use: Constant_Use
+    given use.word is listed.item
+  line: Definition_Line
+    given line is use.definition_line
+  choice: Choice_Definition
+    given choice.definition is line.definition
+  definition: Definition
+    given definition is choice.definition
+  member: Choice_Word
+    given member.start is definition.start
+
+  word: member.word
+  made: Item_Member(want: want, word: word)
+
+Quoted_Member_Want:
+  member: Item_Member
+  word: Word
+    given word is member.word
+    given word.kind is "quoted"
+  want: Item_Want
+    given want is member.want
+
+  place: want.place
+  quote: Quote_Want(word: word, place: place)
+
+Quoted_Member_Got:
+  member: Item_Member
+  want: Item_Want
+    given want is member.want
+  quote: Quote_Want
+    given quote.word is member.word
+    given quote.place is want.place
+  got: Quote_Got
+    given got.want is quote
+
+  position: want.position
+  start: want.place
+  end: got.end
+  item: Item_Got(position: position, start: start, end: end)
+
+Class_Member_Got:
+  member: Item_Member
+  word: Word
+    given word is member.word
+    given word.text in Built_In_Classes
+  want: Item_Want
+    given want is member.want
+  character: Class_Character
+    given character.place is want.place
+    given character.class is word.text
+
+  position: want.position
+  start: want.place
+  end: start + One
+  item: Item_Got(position: position, start: start, end: end)

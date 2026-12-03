@@ -1,0 +1,96 @@
+Loop_Argument:
+  loop: Loop_Line
+  call: Call_Definition
+    given call.definition is loop.call
+  argument: Call_Argument
+    given argument.open is call.open
+  name: Word
+    given name is argument.name
+  use: Type_Use
+    given use.word is call.callee
+  callee_field: Field
+    given callee_field.type_line is use.type_line
+    given callee_field.text is name.text
+  mark: Word
+    given mark is loop.mark
+
+  list_field: loop.field
+  term: argument.value
+  kind: mark.text
+
+First_Item_Argument:
+  argument: Loop_Argument
+    given argument.kind is "."
+  list: Instance_List
+    given list.field is argument.list_field
+  item: Instance_Item
+    given item.list is list
+    given item.place is One
+
+  owner: list.instance
+  child: item.value
+  field: argument.callee_field
+  term: argument.term
+  ask: Term_Ask(instance: owner, term: term)
+
+Owner_Item_Argument:
+  argument: Loop_Argument
+    given argument.kind is "..."
+  term: Term
+    given term is argument.term
+    given term.kind is "name"
+  list: Instance_List
+    given list.field is argument.list_field
+  item: Instance_Item
+    given item.list is list
+    given item.place > One
+
+  owner: list.instance
+  child: item.value
+  field: argument.callee_field
+  ask: Term_Ask(instance: owner, term: term)
+
+Asked_Item_Value:
+  asked: First_Item_Argument | Owner_Item_Argument
+  result: Term_Result
+    given result.instance is asked.owner
+    given result.term is asked.term
+
+  child: asked.child
+  field: asked.field
+  value: result.value
+  held: Instance_Value(instance: child, field: field, value: value)
+
+Previous_Argument:
+  argument: Loop_Argument
+    given argument.kind is "..."
+  path: Path_Term
+    given path.term is argument.term
+  head: Word
+    given head is path.head
+    given head.text is "previous"
+  link: Path_Field
+    given link.path is path
+
+  list_field: argument.list_field
+  field: argument.callee_field
+  from_field: link.field
+
+Previous_Item_Value:
+  previous: Previous_Argument
+  list: Instance_List
+    given list.field is previous.list_field
+  item: Instance_Item
+    given item.list is list
+    given item.place > One
+  before: Instance_Item
+    given before.list is list
+    given before.place is item.before_place
+  held: Instance_Value
+    given held.instance is before.value
+    given held.field is previous.from_field
+
+  child: item.value
+  field: previous.field
+  value: held.value
+  made: Instance_Value(instance: child, field: field, value: value)

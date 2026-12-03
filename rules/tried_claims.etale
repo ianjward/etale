@@ -2,7 +2,7 @@ Tried_Claim:
   instance: Instance
     given instance.path is Zero
   alone: Claim_Alone
-    given alone.claim is instance.claim
+    given alone.claim is instance.from
   shape: Fact_Shape
     given shape.fact is alone.fact
   reading: Term_Definition
@@ -33,7 +33,7 @@ Tried_Test:
 Tried_Fails:
   item: Claim_Item
   instance: Instance
-    given instance.claim is item
+    given instance.from is item
     given instance.path is Zero
   tried: Tried_Claim
     given tried.instance is instance

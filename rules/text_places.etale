@@ -1,0 +1,48 @@
+Most_Places: 6
+
+Field_Place_Count:
+  field*: Field
+  places*: Number
+
+Places_Given:
+  given_places: Field_Places
+  word: Word
+    given word is given_places.places
+
+  field: given_places.field
+  count: word.number
+  made: Field_Place_Count(field: field, places: count)
+
+Places_Below:
+  field: Field
+  end: End_Below_Places
+    given end.line is field.line
+
+  made: Field_Place_Count(field: field, places: Zero)
+
+Places_Above:
+  field: Field
+  end: End_Above_Places
+    given end.line is field.line
+
+  made: Field_Place_Count(field: field, places: Zero)
+
+Ten_Power:
+  exponent*: Number
+  power*: Number
+
+  next_exponent: exponent + One
+  next_power: power * Ten
+
+Ten_Power_Start:
+  text: Input_Text
+
+  power: Ten_Power(exponent: Zero, power: One)
+
+Ten_Power_Step:
+  power: Ten_Power
+    given power.exponent < Most_Places
+
+  exponent: power.next_exponent
+  value: power.next_power
+  next: Ten_Power(exponent: exponent, power: value)

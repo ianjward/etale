@@ -42,13 +42,13 @@ Trial_Done:
 
   index: trial.index
   type: claim.type_line
-  made: Instance(claim: claim, index: index, path: Zero, type: type)
+  made: Instance(from: claim, index: index, path: Zero, type: type)
 
 Root_Part_Value:
   instance: Instance
     given instance.path is Zero
   weight: Part_Weight
-    given weight.claim is instance.claim
+    given weight.claim is instance.from
   field: Field
     given field is weight.field
   own: Field_Definition
@@ -93,10 +93,10 @@ Instance_Call:
 
   shifted: instance.path * Path_Base
   path: shifted + line.number
-  claim: instance.claim
+  from: instance.from
   index: instance.index
   type: called.type_line
-  child: Instance(claim: claim, index: index, path: path, type: type)
+  child: Instance(from: from, index: index, path: path, type: type)
   held: Instance_Value(instance: instance, field: field, value: child)
 
 Term_Ask:
