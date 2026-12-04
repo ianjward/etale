@@ -206,10 +206,10 @@ counts below are from the rule files as they stood that day.
 - Nothing checks the rule files against the core's part yet: only the limits of 3.4 are run
   on them (the test engine's own tests), and the test engine refuses what it cannot read.
   The 3.9 checks, such as at most three starred fields, are run only on version 1 files.
-- Forms the rule files use that the core's part has not been given, each to keep (with its
-  limits written into the core rules) or to remove: one-line definitions (197 lines),
-  calculations in fields (151), `wrap_at` (12 files), quoted texts and numbers as call
-  inputs (322 calls; version 1 gives only a name or a path), and starred parts with a range.
+- Settled 4 December: calls with a quoted text or a number as an input (322 of them) are
+  changed to name the value as a constant first, as version 1 does. One-line definitions
+  (197 lines), calculations in fields (151), `wrap_at` (12 files) and starred parts with a
+  range are version 1 forms, kept with version 1's limits (section 4).
 - Types with four starred fields, past the limit of three: Way and Last in reading.etale,
   and Gap_Walk, Input_Range, Instance, Trial, Statement, Digit_Run, Fraction_Run,
   List_Through, Join_Walk, List_Print, Through and Seam. 254 calls give more than three

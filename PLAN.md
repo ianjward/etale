@@ -67,8 +67,9 @@ The project's aims, and where each one stands:
 Next, in this order. The checked core comes first, since every check built before it rests
 on rule files nothing checks:
 
-- The core's forms: for each form in 7.9 the rule files use beyond the four of section 4,
-  keep it with its limits or remove it, and write the result into section 4.
+- The core's forms, settled 4 December (section 4): the rule files keep to version 1's
+  forms and limits but for the two differences on purpose. Change the 322 calls that give a
+  quoted text or a number to name it as a constant first.
 - The core rules: rule files that check every file in rules/ against the core's part,
   themselves included, with a mistake in tests/ for each of their checks. Then the rule
   files are changed until the core rules accept them all: Way and the other types with four

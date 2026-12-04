@@ -463,9 +463,11 @@ what it should are an open question (7.9).
 
 The core's part keeps every check of 3.4 and every check of 3.9 on how code is written,
 among them at most three starred fields in a type, except where it differs from version 1
-on purpose: the two differences above, and those listed in 7.9 once each is decided. Not yet
-true on 4 December: no core rules exist, and the rule files use forms the core's part has
-not been given (7.9).
+on purpose: the two differences above. A call's inputs are names or paths, as in version 1:
+a quoted text or a number is named as a constant first (`Colon: ":"`, then `class: Colon`)
+(decided 4 December). One-line definitions, calculations, `wrap_at` and starred parts with a
+range are version 1 forms, so the core keeps them with version 1's limits. Not yet true on
+4 December: no core rules exist, and the rule files do not yet keep to this (7.9).
 
 ## Sources
 
