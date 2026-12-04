@@ -1,0 +1,332 @@
+# The tests
+
+Section 6 of the plan: what each example must accept and refuse, and what the rule files
+give on the corpus. tests/test_list.txt holds every test with its verdict. PLAN.md is the
+plan's core and says which file holds each section.
+
+## 6. The corpus: what each example must do
+
+These are phase 0's tests. The plain-English sentences say what each type means; since
+comments are refused, they live here and not in the files. A text in quotes is one the type
+must accept.
+
+Every text and mistake below is a file in tests/, and tests/test_list.txt gives each test
+with its verdict, grouped by example in this order (done 25 November). Its lines, with one
+space between words:
+
+- `examples/dates.etale accepted`: the file is accepted (exit value 0).
+- `tests/dates_two_answers.etale refused at 18`: the file is refused at its line 18 (exit
+  value 2).
+- `Date tests/dates_2026-10-15.txt accepted`, one step under an accepted file: that file reads
+  the text as a Date and prints it back exactly as it was (exit value 0).
+- `Date tests/dates_2023-02-29.txt refused by 30 at 1`: the text is refused by line 30 of the
+  Etale file, at line 1 of the text (exit value 1).
+- `Date tests/dates_2026-10-15.txt printed as european tests/dates_2026-10-15_european.txt`:
+  accepted, and printed with the european text it gives that file.
+
+A file holds its text exactly. A Date's text has no Newline, so a date's file ends without
+one; every other text ends with a Newline. A mistake is a copy of its example with one
+change, and is refused once: a type that uses a refused type is skipped. Which lines a
+refusal names is in 3.9. How the command line names the type, and a second text to print
+with, is open (7.3).
+
+### dates.etale
+
+- Date: a calendar date in the Gregorian calendar, as in "2026-10-15", or "15.10.2026" in
+  europe. Every 4th year is a leap year, but not every 100th, unless it is every 400th. Four
+  months have 30 days. February has 28, but 29 in a leap year. The rest have 31. A day is
+  never past the days in its month.
+- February_2023: in 2023, February has 28 days, since 2023 is not a leap year. So 2023-02-29
+  is not a date.
+- Accepts 2026-10-15, 2024-02-29 and 2000-02-29. Refuses 2023-02-29 and 1900-02-29, and
+  2026-1x-15, which does not read, at the month's `digits 2` (dates_2026-1x-15, 3 December).
+  Prints 2026-10-15 as european, 15.10.2026. February_2023 holds.
+- Mistakes it must refuse: the 29 case without `month is 2` (a value gets two answers: month 1
+  in a leap year gets both 31 and 29); the 400 case dropped (no year divisible by 400 gets an
+  answer, the first being year 0); February_2023's second step as `date.is_leap is True`,
+  which does not follow; and February_2023 without its first step, so `date.is_leap is False`
+  would need the built-in fact 2023 `not_divisible_by` 4 and the case at once
+  (dates_unwritten_built_in_fact, 1 December).
+
+### train.etale
+
+- The file: a train and its stops, as in "R10 fast 60", with one line for each stop after it.
+- Time: a clock time, as in "09:20". Line_Code: a line, as in "R10". Spaced_Letter: a space
+  and a letter. Name_Character: a letter or a spaced letter. Station_Name: a letter, then up
+  to 19 letters or spaced letters, so a name never ends in a space (3 December; until then a
+  name's characters were spaces or letters, which a stop's space after the name ran into).
+- Stop: one stop, as in "Drammen 09:20 +4": the station, when it is due, and how many minutes
+  late. A stop is late from 2 minutes, and very late from 10. Otherwise it is on time.
+- Train: a train, as in "R10 fast 60", then its stops in the order it calls at them. A fast
+  train gives a refund when any stop is late, and none when no stop is late. A slow train
+  never gives a refund.
+- Very_Late_Refund: a very late stop on a fast train gives a refund.
+- Late_Start_Refund: a fast train whose first stop is 30 minutes late gives a refund, since
+  30 minutes is very late.
+- Accepts a fast train with a late stop ("R10 fast 60", a stop 4 minutes late: a refund), and
+  a slow train ("R11 slow 30", a stop 12 minutes late: no refund). Refuses the fast train
+  with a delay of 121, and the first text with a line "---" after its stops, which does not
+  read, at the first letter of a station name (train_line_does_not_read, 3 December).
+  Very_Late_Refund and Late_Start_Refund hold.
+- Mistakes: a refund case that overlaps another (the second taking a count in 0..1, so a fast
+  train with one late stop gets both answers); a step that does not follow (Very_Late_Refund
+  without its first step, so `stop in (train.late_stops)` would need the status case and the
+  list rule at once); a built-in fact that does not hold (Late_Start_Refund's
+  first stop 5 minutes late, so its step `stop.delay_minutes in 10..120` does not follow:
+  train_built_in_fact_fails, in place of citing Very_Late_Refund for that stop,
+  1 December); and a claim one step short (Very_Late_Refund without its last step, so every
+  step follows but the claim would need the count's list rule and the refund case at once,
+  refused at its claim line: train_claim_one_step_short, 1 December). Three seams that are
+  not exact (3 December), each refused at its list's or number's line: the station names
+  before 3 December, whose spaces a stop's space after the name runs into
+  (train_station_name_runs_on); a time whose hour has no `digits`, so it runs into the
+  minute's digits (train_hour_runs_on); and the same hour followed by a point, which it
+  would read as its own (train_hour_runs_on_a_point).
+
+### timetable.etale
+
+- The file: a timetable: trains with their stops, then an index of the stations in name
+  order. Time, Spaced_Letter, Name_Character, Station_Name and Line_Code are as in the
+  train.
+- Index_Entry: one index line: a station name.
+- Stop: one stop, as in "Drammen 09:20 +4". It arrives after its delay, past midnight if need
+  be. It is late from 2 minutes, and very late from 10; otherwise it is on time. A stop that
+  arrives before the day starts arrives at night.
+- Train: a train, as in "R10 60", then its stops in the order it calls at them. No late stop
+  is later than its train allows.
+- Timetable: its trains, then "---", then the index in alphabetical order. Every stop's
+  station is in the index, and every station in the index has a stop.
+- Accepts this text, in which Drammen arrives at 00:10, so at night, and R10's average delay
+  is 10.0:
+
+  ```
+  R10 60
+  Asker 09:41 +0
+  Drammen 23:50 +20
+  R11 30
+  Oslo S 10:05 +12
+  ---
+  Asker
+  Drammen
+  Oslo S
+  ```
+
+- Refuses: a station missing from the index; an index entry with no stop; a late stop past
+  its train's max_delay_minutes; stops out of time order; a station twice on one train; an
+  index out of alphabetical order (Oslo S above Oslo). Each is the text above with one change:
+  Drammen left out of the index; Lier added to it; R10's max_delay_minutes 10, below
+  Drammen's 20; R10's two stops swapped; a second Asker on R10 at 23:55; and a stop at Oslo
+  on R11, listed below Oslo S. Refuses Drammen's time as 23:5x, which does not read, at the
+  minute's `digits 2`, where reading got furthest, not at the "---" it tried last
+  (timetable_time_does_not_read, 3 December).
+
+### trip.etale
+
+- The file: a trip on a network of links: the links, "---", a start, then one station a line.
+  Spaced_Letter, Name_Character and Station_Name are as in the train.
+- Nonstop_Link: as in "Oslo S > Drammen": a train goes straight from one station to the other.
+- Network: its links, then "---".
+- Leg: as in "Drammen": where it arrives. Where it leaves from, and its network, are given by
+  its call. It goes along one of the network's links.
+- Trip: a network, a start, and the station each leg arrives at.
+- Accepts this text, whose legs go Oslo S to Drammen, then Drammen to Lier:
+
+  ```
+  Oslo S > Drammen
+  Drammen > Lier
+  Oslo S > Asker
+  ---
+  Oslo S
+  Drammen
+  Lier
+  ```
+
+- Refuses a leg with no link: the text above ending in Asker, since no link goes from Drammen
+  to Asker. The engine checks a trip it is given; finding one is a tool's job.
+
+### bank_account.etale
+
+- Transaction: one transaction, as in "-60": money paid in or taken out. The balance after it
+  is never below 0.
+- Bank_Account: as in "100", then one transaction a line, as in "-60".
+- Refuses "100", then "-60", "10" and "-120", at the third transaction: its balance after
+  would be -70. Accepts a text whose balance never goes below 0: "100", then "-60" and "10".
+  Refuses "100", then "-6x" and "10", which does not read, at the Newline after the amount
+  (bank_account_amount_does_not_read, 3 December).
+
+### binary_conversion.etale
+
+- Division: a division, as in 6 by 2: 3, with 0 left.
+- Binary_Conversion: writing a number in binary, the number given by its call. Divide it by
+  the base, then divide each quotient by the base until it is 0. The remainders are the
+  binary digits, lowest first: 6 gives divisions of 6, 3 and 1, with remainders 0, 1 and 1.
+- First_Division_Fits: the first division's number is the number to convert, so it is no
+  more than it.
+- Next_Division_Fits: a division made from one whose number is no more than the number to
+  convert, and whose quotient is more than 0, has a number no more than the number to convert
+  too: its number is the quotient of the one before, and a quotient is no more than its
+  number.
+- Divisions_Fit: so no division's number is more than the number to convert, however many
+  divisions there are (3.8, induction).
+- Quotient_Not_Bigger: a division's quotient is never more than its number, since its
+  multiple is its number less its remainder, and the quotient is the multiple divided by a
+  divisor of 1 or more. Next_Division_Fits cites it.
+- The file is checked. It runs when a call gives it its number; no test runs it yet, since
+  how a call comes from outside is open (7.3). Its four claims hold.
+- Mistakes: First_Division_Fits left out, so Divisions_Fit has no claim for its first half
+  (binary_no_first_half, refused at Divisions_Fit's claim line); and Next_Division_Fits
+  without its given `before.number <= binary.number_to_convert`, so its claim does not follow
+  from its steps (binary_next_half_without_assumption, refused at its claim line); and
+  Quotient_Not_Bigger without its fourth step, so dividing would need the multiple to be 0 or
+  more, which nothing above says (binary_number_rule_missing_premise, refused at that step's
+  line).
+
+### decimals.etale
+
+- Sku: a product code, as in "ABC-0001".
+- Line: one order line, as in "ABC-0001 x3 @ 19.99".
+- Accepts "ABC-0001 x3 @ 19.99". Refuses a price of "19.9" for its places.
+
+### xor.etale
+
+- Bit: 0 or 1.
+- Xor: two the same give 0, two different give 1.
+- Xor_Associativity: xor is associative: (a xor b) xor c is a xor (b xor c). The engine proves
+  it by trying all 8 values of a, b and c.
+- Mistake: a case where left 0 and right 1 give 0, refused at a 1, b 0, c 1.
+
+### Seams (files of their own, 3 December)
+
+- texts_two_lists_of_names: stops, each a station name, a space and a minute, then index
+  entries, each a station name alone. The two share Station_Name, and the seam after the
+  stops is exact, since a name in the index is followed by a Newline and a stop's by a space
+  and a digit. Accepted, with a text of two stops and two entries.
+- texts_choice_of_prefixes: a choice of "hi" or "hire", then a Newline. Accepted, since the
+  text tells the two apart: it reads "hi" and "hire" and prints each back, and refuses
+  "hirx" at its fourth character, where "hire" stopped, the furthest reading got
+  (3 December; until the person's correction it was texts_choice_runs_on, refused).
+- texts_choice_runs_on: the same choice, then "re", then a Newline, refused at the choice's
+  line, since "hi" then "re" reads as "hire".
+- texts_choice_same_text: a list of marks, each `Letter | Digit | "x"`, refused at its line,
+  since "x" is a Letter too.
+
+## What the rule files give on the corpus
+
+What they give now: every line of the eight examples reads as its form, and every definition
+and fact is read. On the corpus, the eight examples are accepted, and section 6's three
+case-table mistakes are refused at their lines: dates_two_answers at 18, dates_no_answer at
+6, train_refund_cases_overlap at 55. Six mistakes were added for the rule files' own checks
+and are refused at the right lines: a name not defined (names_undefined), a constant used one
+line above its definition (names_used_above), a path with two dots (names_two_dots), a gap in
+a range of cases (cases_gap), an overlap (cases_overlap), and a comparison that leaves one
+value out (cases_boundary, `arrives > Day_Starts`). Thirteen more were added for the forms,
+each a copy of an example with one change, and each is refused at its line: a fact with no
+fact word (forms_fact_without_word), a position with a word past its end
+(forms_words_past_the_end), `when` in place of `where` (forms_not_a_form), an `impossible:`
+with nothing under it (forms_empty_block), a claim with steps and no colon
+(forms_steps_without_colon), a `1.` line with no `2...` (forms_loop_without_next), a position
+numbered past its place (forms_position_number), a field in a type that is only a text
+(forms_mixed_type), a starred part below one that is not (paragraphs_starred_after), a field
+worked out by cases sharing a paragraph (paragraphs_cases_not_alone), parts and worked-out
+values in one paragraph (paragraphs_two_kinds), a raw number in a calculation
+(code_raw_number), and a field named `previous` (code_built_in_name). No example has a type
+with three starred fields, so no mistake made with one change can test the limit of three; it
+was tried on a file of its own. Seven more were added on 30 November for which lines may sit
+under which fields (item 22), each refused at its line by the rule meant for it: `given` in
+place of `where` under a list used (forms_given_under_a_list), a `given` above a field's
+cases (forms_given_beside_cases), a `where` under a count (forms_where_under_a_count), a loop
+under a type, `legs: Leg` (forms_loop_under_a_type), cases under one value, `refund: True`
+(forms_cases_under_one_value), `unique` under a field that is not a list
+(forms_unique_under_a_type), and `ordered by` under one (forms_order_under_a_type). Two more
+came with `places` moving onto its field's line: `places` on a line of its own, the form
+before (forms_places_on_its_own_line), and `places` on a constant
+(forms_places_on_a_constant). Seven more came with the names (item 12), each refused at
+its line by the rule meant for it: a path to no field, `due.hours`
+(names_path_not_a_field), the same through `previous` (names_previous_not_a_field), a path
+to a text, `date.european` (names_path_to_a_text), `unique line`, a field of the train and
+not of its stops (names_unique_not_a_field), `ordered by due.hours`
+(names_order_not_a_field), a call that leaves out a starred field
+(names_call_missing_input), and one that gives a field that is not starred,
+`Leg(from: start, network: network, to: start)` (names_call_not_starred). On the eight
+examples every path, every `unique` and `ordered by` name and every input of a call is
+found on the right line, checked with `made`. Thirteen more came with what a value holds
+(item 23), each refused at its line by the rule meant for it: a path through a number,
+`(number_to_convert.remainder)` (code_path_through_a_number), `sku * price`
+(code_calculation_of_a_text), `(stops.station).sum` (code_sum_of_texts), `day > is_leap`
+(code_compared_with_truth), `where Stop.status > "late"`, a text in no order
+(code_text_without_order), a station compared with a number (code_text_and_number),
+`where Stop.arrives > Train.max_delay_minutes`, a wrapping value compared with one that
+varies (code_wrap_compared), a station compared with a list of stations
+(code_list_compared), `ordered by status` (code_order_without_order), `ordered by arrives`
+(code_order_wraps), `places` on a text (code_places_on_a_text) and on a list
+(code_places_on_a_list), and `wrap_at` under the list of stops, refused there both as a
+list and as records (code_wrap_under_a_list). On the eight examples every field holds what
+it should, checked with `made`: the timetable's stations are alphabetical and the train's
+are not, `arrives` and `remainder` wrap, and `is_leap` and `refund` are truths. Two more
+came with the combinations of inputs (item 14), each refused at the field's line, where the
+check of one input at a time had accepted them: dates.etale without its 29 case, so
+February in a leap year has no answer, though month 2 has one with is_leap left free and
+True has one with month left free (cases_gap_in_two_inputs), and train.etale without the
+case for a fast train with no late stop (cases_gap_in_a_count). Four more came with the
+values cases may have (item 14), each refused at its line by the rule meant for it:
+days_in_month with a case `32:` (cases_value_outside_range) and a case `"30":`
+(cases_text_under_a_range), Xor with a case `2:` (cases_value_not_a_member), and a stop's
+status with "late" in place of "very late", so no case gives "very late"
+(cases_output_never_given). Eight more came with the cases that can never be reached
+(item 14), each refused at the case's line by the rule meant for it: a stop's status for a
+delay `in 121..200`, past the delay's range of `0..120` (cases_never_reached_range); a
+status both `in 2..9` and `>= 10` (cases_never_reached_past_a_range); a part of the day
+both from Day_Starts and below Day_Start_Hour, hours taken for minutes
+(cases_never_reached_two_facts); a refund for a kind `"express"` that no train has
+(cases_never_reached_choice); a 29 case for `month in 4 | 6` that is also `month is 2`
+(cases_never_reached_member); a leap year divisible by 400 but not by 100
+(cases_never_reached_divisors); a count both 0 and 1 or more (cases_never_reached_count);
+and a count divisible by 2 and not, where a climb up a count with no top must still stop
+(cases_never_reached_count_divisors). One more came with the representative values that try
+every set of divisors (item 14): dates.etale with the rule of 4 kept to years below 1599, so
+1604 has no answer, refused at the field's line, where before only 1600, the next multiple
+of 4 above 1599, was tried (cases_gap_past_a_multiple). On 1 December the three proofs in
+the examples were rewritten (3.8), and every mistake copied from dates.etale or train.etale
+with them, so each stays its example with one change; the claim mistakes are in section 6.
+On 2 December train.etale's two proofs lost the step that a member meeting its choice made,
+binary_conversion.etale gained its three induction claims and then Quotient_Not_Bigger, and
+the copies of both files followed. Then came the claims (item 24): the nine claim mistakes of
+section 6 are each refused at their line by the rule meant for it, and every claim in the
+examples is proved: the six with steps, Divisions_Fit by its two halves, and
+Xor_Associativity on its 8 tries. Five more mistakes came with them, each refused at its
+line: a citation giving a name that is not one of the cited claim's parts,
+`Quotient_Not_Bigger(divisor: before)` (claims_citation_wrong_name), a step that calls a
+type with no claim (claims_citation_of_a_type), Quotient_Not_Bigger with no steps, so it
+can be neither tried nor shown by halves (claims_no_steps_over_a_record),
+First_Division_Fits narrowed to `binary.number_to_convert is 6`, so Divisions_Fit has no
+first half (claims_narrowed_half), and a step that names the type, `Stop.status`, in place
+of the claim's part (claims_step_names_a_type). The corpus then gave 88 passed and 22
+waiting (the text tests), in about 1,780 seconds, near twice the 970 before the claims;
+dates.etale took about 19 seconds, train.etale about 23 and timetable.etale about 18
+(measured on 2 December, where they took about 16, 11 and 12 before the claims). On
+3 December the texts came (items 25 and 26): all 22 texts of section 6 give their verdicts,
+printed text included, and the mistakes show their values. The corpus gives 110 passed and
+none waiting, and the engine's own tests 256 passed. The corpus takes about 2,435 seconds,
+most of the new time in reading its texts, so run it in the background; dates.etale still
+takes about 18 seconds, train.etale 23 and timetable.etale 16, and reading timetable.txt
+about 78, the longest text. Later on 3 December came lazy reading and the seams (items 25
+and 27), with the new station names in train.etale, timetable.etale, trip.etale and every
+copy of them, so each mistake's line below its station names moved down by 4. Ten tests
+came with them, each passing: four texts that do not read (dates_2026-1x-15,
+train_line_does_not_read, timetable_time_does_not_read and
+bank_account_amount_does_not_read, section 6), four seams that are not exact
+(train_station_name_runs_on, train_hour_runs_on, train_hour_runs_on_a_point and
+texts_choice_runs_on), and texts_two_lists_of_names with its text. The corpus gives 120
+passed, and the engine's own tests 281 passed (every new rule file among them). The corpus
+takes about 3,960 seconds of one core, run as two halves side by side in 26 and 40
+minutes; dates.etale takes about 22 seconds, train.etale 28 and timetable.etale 23, and
+reading timetable.txt about 133, the reading's misses and furthest places and the seams'
+walks being new work on every file with a text. Then the person said that a choice such as
+`"hi" | "hire"` should be accepted: what is not is strings put together that cannot be told
+apart. So a choice now takes the member that reads furthest (items 25 and 27),
+texts_choice_runs_on became texts_choice_of_prefixes, accepted with its texts, and two
+refused files came, the same choice followed by "re" and a choice whose members read the
+same text (section 6). The corpus gives 125 passed, and the engine's own tests 283 passed.
+The corpus takes about 3,730 seconds of one core, run as two halves side by side in 35 and
+28 minutes; dates.etale takes about 20 seconds, train.etale 24 and timetable.etale 20, and
+reading timetable.txt about 155, since every member of a choice is now tried.

@@ -4,28 +4,20 @@ Etale is an experimental typed language for geometric logic, written to be read 
 who reads English but does not program. It is to be checked by a small engine written by hand
 in assembly, built from a seed small enough to check by hand.
 
-The test engine runs (phase 1), and Etale's own rule files are under way (phase 2): they
-refuse a line that reads as no form, a line under a field whose definition does not allow it,
-and a type whose paragraphs are out of order, check that names are defined above where they
-are used, that a path's second name is a field of its first name's type and that a call gives
-every starred field by name, check that arithmetic and comparisons use numbers or texts in
-one order, check that a field worked out by cases gives one answer and that each of its
-cases can be reached, and check claims: each step follows from the facts above it, a
-citation needs the claim it cites proved, and a claim with no steps is shown by its two
-halves or tried on every value. They also read texts, each position once from the top: a
-text reads as its type, its values are worked out and checked against its ranges, places,
-choices, `unique`, `ordered by` and `impossible:` blocks, and an accepted text is printed
-back. A text that does not read is refused where reading got furthest, and a file is refused
-when a list, a number or a choice in a text could run into what follows it. A refusal shows
-the values that break its rule. The value checks are still to come. Start with PLAN.md:
-what Etale is for, the forms of version 1, how Etale is checked, the build in phases, and
-what is still open.
+The test engine runs (phase 1), and Etale's own rule files are under way (phase 2). Start
+with PLAN.md: what Etale is for, where things stand, what comes next, and how work is done.
+It says which file holds the rest of the plan.
 
-- PLAN.md: the one plan.
+- PLAN.md: the plan's core.
+- LANGUAGE.md: version 1 of the language, and the frozen core it is checked by.
+- ENGINE.md: the build in phases, and the test engine.
+- OPEN.md: open questions, later work, and what was tried and retired.
 - examples/: the eight example files that define version 1.
 - tests/: the texts each example must accept or refuse, a copy of an example for each mistake
-  it must refuse, and test_list.txt with every verdict.
-- rules/: Etale's rule files, its definition of itself in Etale, run by the engine.
+  it must refuse, and test_list.txt with every verdict; tests/README.md says what each
+  example must do.
+- rules/: Etale's rule files, its definition of itself in Etale, run by the engine, and
+  rules/README.md describing them.
 - test_engine/: the test engine, in a small part of Scheme, and its own tests. It is a test
   bench, deleted once the engine in assembly agrees with it on every example.
 - LICENSE
@@ -41,7 +33,7 @@ chibi-scheme -h 1G -I test_engine -x small_scheme test_engine/engine.scm check e
 chibi-scheme -h 1G -I test_engine -x small_scheme test_engine/engine.scm test tests/test_list.txt
 ```
 
-PLAN.md 5.6 lists the commands and what the engine does.
+ENGINE.md 5.6 lists the commands and what the engine does.
 
 Earlier work is in the history of this branch:
 

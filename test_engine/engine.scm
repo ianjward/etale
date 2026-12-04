@@ -1,15 +1,15 @@
-;;; The test engine for Etale: phase 1 of PLAN.md.
+;;; The test engine for Etale: phase 1 of ENGINE.md.
 ;;;
-;;; It runs the frozen core of PLAN.md section 4 (atoms, restriction, union,
+;;; It runs the frozen core of LANGUAGE.md section 4 (atoms, restriction, union,
 ;;; there exists, contained in) on rule files written in the core's part of
 ;;; Etale, over the facts of the file being checked. It is a test bench, not
 ;;; part of the chain: it is deleted once the engine in assembly gives the
 ;;; same verdict on every example (phase 5).
 ;;;
-;;; It uses only the part of Scheme that PLAN.md 5.4 lists. small_scheme.sld
+;;; It uses only the part of Scheme that ENGINE.md 5.4 lists. small_scheme.sld
 ;;; holds it to that part: a name outside it stops the engine before it runs.
 ;;;
-;;; The parts follow PLAN.md 5.2, numbers first since every part uses them:
+;;; The parts follow ENGINE.md 5.2, numbers first since every part uses them:
 ;;;   part 7, numbers
 ;;;   part 3, the reader
 ;;;   part 4, the file as facts
@@ -184,8 +184,8 @@
 ;;; Part 7: numbers
 ;;;
 ;;; Whole numbers of any size, as lists of digits in base 10000, so no step
-;;; works with a number of 100,000,000 or more (PLAN.md 5.4). These are atoms
-;;; (PLAN.md 5.2): comparing, adding, multiplying, and dividing with its
+;;; works with a number of 100,000,000 or more (ENGINE.md 5.4). These are atoms
+;;; (ENGINE.md 5.2): comparing, adding, multiplying, and dividing with its
 ;;; remainder, which gives divisible_by and wrap_at.
 
 (define limb-base 10000)
@@ -429,7 +429,7 @@
           (else (loop (cdr characters) (cons (car characters) line) lines)))))
 
 (define (etale-character-reason character)
-  ;; why a character cannot be in an Etale file, or #f (PLAN.md 3.5)
+  ;; why a character cannot be in an Etale file, or #f (LANGUAGE.md 3.5)
   (let ((code (code-of character)))
     (cond ((= code 9) "a tab")
           ((= code 13) "a carriage return")
@@ -475,7 +475,7 @@
 
 (define (split-words characters)
   ;; returns (cons words reasons): a line's words in order, and why any part
-  ;; of it cannot be read (PLAN.md 5.3 says how a line splits into words)
+  ;; of it cannot be read (ENGINE.md 5.3 says how a line splits into words)
   (let loop ((characters characters) (current '()) (words '()) (reasons '()))
     (if (null? characters)
         (cons (reverse (finish-word current words)) (reverse reasons))
@@ -906,7 +906,7 @@
     (replace-at store 3 (keyed-store (store-made store) (list type)
                                      (bucket-store (if made made '()) values element)))))
 
-;;; The built-in types the rule files see (PLAN.md 5.3), one element for
+;;; The built-in types the rule files see (ENGINE.md 5.3), one element for
 ;;;   each line that is not blank (Line), each run of lines with no blank
 ;;;   line in it (Paragraph), each word of a line (Word), each character of
 ;;;   a quoted word (Quoted_Character), the text being read (Input_Text), and
@@ -1094,7 +1094,7 @@
                         line (+ id 1) (+ place 1)))))
 
 (define (input-character-reason character)
-  ;; why a character cannot be in a text being read, or #f (PLAN.md 3.5)
+  ;; why a character cannot be in a text being read, or #f (LANGUAGE.md 3.5)
   (let ((code (code-of character)))
     (cond ((or (= code 9) (= code 10)) #f)
           ((= code 13) "a carriage return")
@@ -1166,7 +1166,7 @@
 ;;; ------------------------------------------------------------------------
 ;;; Parts 5 and 6: rule files, the rule loop, unions and there exists
 ;;;
-;;; A rule file is written in the core's part of Etale (PLAN.md section 4):
+;;; A rule file is written in the core's part of Etale (LANGUAGE.md section 4):
 ;;; one-line definitions, and types made of parts with given lines, fields
 ;;; worked out by calculation, by a call or by cases, and impossible blocks.
 ;;; Each type becomes rules of one shape: steps that find every match among
@@ -2335,7 +2335,7 @@
 
 (define (compare-values left right)
   ;; -1, 0 or 1 for two numbers, or for two texts in the order of their
-  ;; characters' code numbers (PLAN.md 3.5); #f for anything else
+  ;; characters' code numbers (LANGUAGE.md 3.5); #f for anything else
   (cond ((and (number-value? left) (number-value? right)) (compare-numbers left right))
         ((and (text-value? left) (text-value? right))
          (compare-character-lists (text-characters left) (text-characters right)))
@@ -2520,7 +2520,7 @@
 ;;;   (rule-file-refused path line reason)
 
 (define whole-rule-set
-  ;; the rule files every file is checked by, in order (PLAN.md 5.3); the
+  ;; the rule files every file is checked by, in order (ENGINE.md 5.3); the
   ;; paths are from the top of the repo
   '("rules/limits.etale" "rules/terms.etale" "rules/definitions.etale"
     "rules/compounds.etale" "rules/facts.etale" "rules/definition_ends.etale"
@@ -2648,7 +2648,7 @@
                                         (store-steps store))))))))))))
 
 ;; A definition that uses a refused definition is skipped, not refused again
-;; (PLAN.md 3.9). Which definition uses which comes from the rule type
+;; (LANGUAGE.md 3.9). Which definition uses which comes from the rule type
 ;; Definition_Use: its user and used are the lines that start two definitions,
 ;; the first of which names the second. A refusal is skipped when the
 ;; definition holding its line uses, directly or through others, another
@@ -2727,7 +2727,7 @@
               ((number-value? value) (number-characters value))
               (else '())))))
 
-;;; What a refusal shows (PLAN.md 5.6): besides its rule and its lines, the
+;;; What a refusal shows (ENGINE.md 5.6): besides its rule and its lines, the
 ;;; values of the rule types named Shown_Value and Shown_Name whose refused
 ;;; is the refused value. Each has a name: a Word, or a value with a first
 ;;; and a last Word, such as a term, written as the words from first to last
@@ -2957,7 +2957,7 @@
 ;;; ------------------------------------------------------------------------
 ;;; The test command
 ;;;
-;;; A test list has the lines of PLAN.md section 6, and three more:
+;;; A test list has the lines of tests/README.md section 6, and three more:
 ;;;   rules FILE ...   the rule files for the tests below it, in place of the
 ;;;                    whole set; none if no files follow
 ;;;   steps N          the step budget for the tests below it

@@ -1,0 +1,346 @@
+# Etale: the build
+
+Sections 5.1 to 5.6 of the plan: the chain from the seed, the engine, the rule files' part
+in it, the phases, what this workspace can do, and the test engine. The rule files
+themselves are described in rules/README.md (5.7). PLAN.md is the plan's core and says which
+file holds each section.
+
+## 5. The build
+
+The route was chosen on 25 November ("start outlining this build"), in place of the route
+through a C compiler and GNU Mes. The parts and phases below are Claude's outline; the person
+has not reviewed them in detail.
+
+### 5.1 The chain
+
+Each step is a small program that builds the next, every one from readable source except the
+first.
+
+1. The seed: 357 bytes of machine code, small enough to check by hand. It turns hexadecimal
+   text, each byte as two digits, into a program. A copy written out with notes lets anyone
+   rebuild it and compare.
+2. Four small tools, each written in the language of the one before: hexadecimal with simple
+   labels; full labels, which also puts each finished program together; joining files; and
+   the assembler, which turns instruction names such as add and jump into machine code.
+3. The engine: written by hand in assembly, built by the assembler and the label tool.
+4. Etale's rules: Etale's definition of itself, in Etale, run by the engine.
+5. The file to check, and any texts to read as its types.
+
+Underneath, an operating system loads and runs each program: Linux at first, later a tiny
+operating system built from the same seed.
+
+What must be right: the seed, the operating system, the four tools' source, the engine's
+source, and the rule files, which a person reads as Etale. Everything else is a tool whose
+output the engine checks: fmt, a faster runner, the display, the graph view, an English
+rendering, the AI pane, and Claude.
+
+Why not hexadecimal alone: with no labels, every jump is counted by hand, and one inserted
+instruction shifts them all. The four tools cost little and give names.
+
+Fixed: 32-bit x86 first, since the seed and the tiny operating system are written for it;
+and whole numbers of any size, as lists of digits in base 10000, so a 32-bit machine holds
+every step.
+
+Names, for looking things up: the seed and the four tools come from stage0-posix, where the
+seed is hex0, the tools are hex1, hex2, catm and M0, and their assembly is M1. The tiny
+operating system is builder-hex0, from live-bootstrap.
+
+### 5.2 The engine
+
+Eight parts, each small and tested on its own. Memory, loading and running follow Zig's
+bootstrap ideas without its parts (no WebAssembly, no committed binary, no C compiler). A
+guess at its size, to be measured: a few hundred to about a thousand lines of assembly. It
+stays small enough to read in full.
+
+1. Memory: one flat block, set aside at load. Space is handed out by moving one pointer
+   forward and is never freed: the engine checks once and exits. A list pair is two 32-bit
+   numbers, each a place in the block, so nothing can point outside it. A full block stops
+   the check with exit value 3.
+2. Loading: the four calls to the operating system (3.10), each behind one routine. Nothing
+   else calls the operating system, so leaving Linux changes only these four. Input is read
+   through a small buffer.
+3. The reader: lines to lists. Indentation becomes nesting; words, numbers and quoted texts
+   become atoms. Refused at their line: a tab, a line two steps deeper than the one above,
+   `#`, a carriage return, any character outside 3.5, outside a quoted text any character no
+   form uses, two blank lines together, and a blank line inside an item (one followed by a
+   line two or more steps in). A command prints the tree as bracketed lists, so the reader can be
+   checked by eye.
+4. The file as facts: the tree becomes the built-in types of 5.3, its lines, words and
+   paragraphs with their counts, and a text to read becomes its characters.
+5. The rule loop: for each contained-in rule, find every match of its restriction among the
+   facts, fill in the names, and add what its union says follows, until nothing new appears.
+   A match of a rule contained in the empty union is a refusal.
+6. Unions and there exists: a result that is a union of several cases branches, one branch
+   for each. A result that says a value exists makes a new element. Both count against the
+   step budget (3.10): a check that runs out stops with exit value 3, never a wrong verdict.
+7. Numbers: comparing, adding, multiplying, the remainder and `divisible_by`, on whole
+   numbers of any size. These are atoms, since arithmetic as rules would be far too slow.
+8. Verdicts: accepted, with the result's printed text on standard output; or every refusal
+   on the error output (3.9); then the exit value (3.10).
+
+### 5.3 The rule files
+
+Etale's definition, written in the core's part of Etale (section 4), run by the engine. Each file rewrites forms
+into the core and checks them. Each form's rewrite should be short enough to check by reading.
+
+1. Forms: every block and line is a form of version 1, in the paragraph order and within the
+   limits (3.4), with the checks on how code is written (3.9).
+2. Names: every name is defined above where it is used; a path has one dot; a call gives every
+   starred field, by name.
+3. Case tables: every field worked out by cases gets exactly one value, tried by parts of each
+   input's range, not every value: each input is split at the numbers the cases name and by
+   the divisors they test, so is_leap needs 400 parts, not 10,000 years (built on
+   26 November with fewer: five values for year, 5.7). A refusal names a
+   value with no answer or two ("month 4 in a leap year gets both 30 and 29"). Then the case
+   checks of 3.9.
+4. Claims: each numbered step follows (3.8), and so does the claim from its steps; with
+   induction, citations and the number rules (3.8).
+5. Texts: a text reads as its type in exactly one way; printing a value as a text, such as
+   Date's `european`; and the text checks of 3.9.
+6. Values: the value checks of 3.9.
+
+Alphabetical (3.6) is written here too.
+
+Finding that a text has exactly one reading, splitting ranges into parts for case tables, and
+the number checks of 3.9 all start as rules (chosen 25 November). The engine's atoms stay as
+section 4 has them: a value's field, a character at a place, and the number facts. A check
+moves into the engine only if phase 2 measures it as too slow, and then as a general routine
+over facts the rule files produce, so the engine still never learns a form. Reading is the
+check most likely to move.
+
+Every file is checked by the whole set of rule files, always. A file never names its own
+rules, so nothing can opt out of a check, and the set's checksum is recorded with the engine's
+(chosen 25 November).
+
+What the rule files see (chosen 25 November): the engine hands over the file being checked,
+and any text being read, as built-in types, the way Letter and Digit are built in. Each
+limit of 3.4 comes with its count as a field, so every limit is one impossible block. A field
+that does not apply, such as the line above the first line, is absent, and a rule that names
+it matches nothing there. The field names, and how a line splits into words, are Claude's
+defaults, to change at review (word_count, under_count, Word's length, Quoted_Character and
+Input_Text were added on 26 November for phase 2, answering 7.4):
+
+- Line, one for each line that is not blank: number (in the file, blank lines counted), depth
+  (steps of indentation), holder (the line it sits under), above (the line before it), length
+  (characters, indentation included), place (among the lines directly under its holder),
+  word_count (its words), under_count (the lines directly under it, 0 for none),
+  choice_count (choices joined by `|` on it), type_place (for a line that starts a type, its
+  place among the file's types), paragraph (the one it is in).
+- Word, one for each word of a line: line, place (on its line), next (the word after it), kind
+  ("name", "number", "quoted" or "mark"), text (for a quoted text, what is between the
+  quotes), length (the characters of its text), name_word_count (for a name, its words
+  between underscores).
+- Paragraph, one for each run of lines with no blank line in it: holder (the line of the type
+  it is in, absent at the top of the file), place (among its holder's paragraphs, or the
+  file's), before (the paragraph before it), first_line, last_line, item_count (at the top of
+  a file, its definitions).
+- Quoted_Character, one for each character of a quoted word, between its quotes: word, place,
+  value, code, next. A rule needs these to read a quoted text such as `" > "` from an input
+  text, since no form takes a text apart.
+- Input_Text, one for the text being read: type (the name of the type it is read as), printed_as
+  (the name of the text it is printed with: "text" unless the command line names another,
+  such as "european"), length (its characters). The last character is the one whose place is
+  the length.
+- Input_Character, one for each character of a text being read: place, value (the character
+  as a quoted text, or Newline), code (its code number), next (the character after it).
+
+A rule file may also give a starred part the type `Number` (any whole number) or `Text` (any
+text). Only a starred part can have them, since they have no end; they let a value such as a
+representative of a range, or a quoted word's text, be handed to a call. They are names of
+the rule files only, like Line and Word, and no version 1 file sees them (chosen by Claude on
+26 November, to change at review).
+
+A line splits into words at spaces. A quoted text is one word, spaces and all. Each of `:`, `(`,
+`)`, `,`, `|`, `*` and a run of dots (`.`, `..`, `...`) is a word of its own even with no space
+around it, except a single point between two digits, which stays in its number; a minus right
+before a digit belongs to the number. So `(Stop... 1..)` is the words `(`, `Stop`, `...`, `1`,
+`..` and `)`, and `previous.quotient` is `previous`, `.` and `quotient`.
+
+### 5.4 Phases
+
+| Phase | What | Done when |
+|---|---|---|
+| 0 | Corpus | the examples are in files, with a test list of section 6's texts and verdicts, and one file for each mistake listed there. Done 25 November: examples/ and tests/ |
+| 1 | Test engine | a short engine in the small Scheme below, on Chibi-Scheme, runs the frozen core (engine parts 3 to 8). It is a test bench, not part of the chain, and is deleted after phase 5. Done 26 November: test_engine/ (5.6) |
+| 2 | Etale as rules | the rule files rewrite every example into the core and give section 6's verdicts on the test engine. This is the milestone: Etale defined in Etale |
+| 3 | Seed tools | in an empty system holding only the seed and the four tools' pinned sources, the seed builds the four tools, and a test program in assembly copies a file to its output and exits with a value |
+| 4 | The engine in assembly | built part by part, translated by hand from the test engine; each part gives the test engine's output on its tests |
+| 5 | Agreement | both engines give the same verdict on every example; the engine's checksum is recorded with the versions, and the test engine is deleted. Etale now runs from the seed |
+| 6 | No Linux | the same in a virtual machine, with the tiny operating system in place of Linux |
+
+The test engine stays only until both engines agree on every example, then it is deleted, so
+the repo ends with no language but Etale and the engine's assembly (chosen 25 November). It
+runs on Chibi-Scheme, since Guile cannot be had here (5.5). It uses only this part of Scheme,
+so that it reads as plain code and translates to assembly part by part: `define`, `lambda`, `if`, `cond`, `let`, `let*`, `letrec`, named
+`let`, `and`, `or`, `not`, `quote`, `begin`; `cons`, `car`, `cdr`, `list`, `append`,
+`reverse`, `length`, `map`, `for-each`, `assoc`, `member`, `equal?`, `null?`; `char=?`,
+`char->integer`, `string->list`, `list->string`, `string-append`, `string=?`,
+`string->symbol`, `symbol->string`; whole numbers below 100,000,000, so every step fits in
+the 32 bits the assembly engine holds (`+`, `-`, `*`,
+`quotient`, `remainder`, `=`, `<`, `<=`, `>`, `>=`); `read-char`, `peek-char`, `eof-object?`,
+`open-input-file`, `display`, `newline`, `exit`, `command-line`, and `current-error-port`
+(added 26 November, so refusals go to the error output as 3.10 says). Not `set!`, macros,
+`call/cc`, exceptions, records, hash tables, vectors, floating point or modules. Its names are
+whole words.
+
+Claude's suggestions, not chosen:
+
+- Before the test engine's rule loop is written, draft the two hardest rule files, names and
+  reading, to try the rule-file forms on real lines before the engine depends on them.
+- Reach the milestone with the first five rule files, then add the values file before phase 4.
+  The value checks are the largest part of version 1 and need the rest working first.
+
+### 5.5 What this workspace can do (checked 25 November)
+
+- 32-bit x86 programs run here: one built with nasm and ld wrote its text and exited with 42.
+- Installed: gcc, GNU as and ld, nasm, gdb, objdump, make and git. Not installed: any Scheme,
+  and QEMU. Chibi-Scheme builds from its source in a few minutes (make, then make install
+  into a folder of the workspace). A new session does not keep the build, so each builds it
+  again. Phase 1 used Chibi-Scheme at commit bf73c0c (24 November 2026).
+- Package installs and downloads from the shell are refused, but git clones public GitHub
+  repositories through the session's proxy: stage0-posix and Chibi-Scheme both answered. So
+  phase 3's sources can come by git, and Chibi-Scheme can be built with the C compiler here.
+  Guile is not installed and cannot be downloaded.
+- The engine in the chain is built only by stage0-posix's own tools. nasm and gdb are for
+  trying things out and finding bugs, never for the engine that is trusted.
+- Phase 6 needs QEMU, which is not here.
+
+### 5.6 The test engine (phase 1, built 26 November)
+
+test_engine/engine.scm is the test engine, and test_engine/tests/ holds its own tests. From
+the top of the repo, with Chibi-Scheme built (5.5):
+
+```
+chibi-scheme -h 1G -I test_engine -x small_scheme test_engine/engine.scm COMMAND
+```
+
+- `tree FILE` prints the reader's tree as bracketed lists, a line of the file to a line
+  (engine part 3).
+- `facts FILE [TYPE [TEXT]]` prints every built-in fact the rules see (part 4).
+- `check FILE [TYPE [TEXT]] [print NAME] [steps N] [rules RULE_FILE ...]` checks a file, and
+  a text read as TYPE, with the whole set of rule files or the ones named last. `print NAME`
+  names the text it is printed with, such as european (added 26 November; until then the
+  rules print with `text`). A TYPE with no TEXT reads standard input. Verdicts and exit
+  values are those of 3.10.
+- `made FILE [TYPE [TEXT]] [print NAME] [steps N] [rules RULE_FILE ...]` prints every value
+  the rules made, type by type, then the refusals (added 26 November, to check rule files by
+  eye as `tree` and `facts` check the reader).
+- `test TEST_LIST` runs a test list and says which tests pass.
+
+small_scheme.sld names the part of Scheme in 5.4. The engine runs with only those names, so
+a name outside them stops it before anything runs. `-h 1G` gives Chibi-Scheme a large heap
+from the start; without it the engine runs about half as fast.
+
+The engine's tests (test_engine/tests/test_list.txt, 283 tests on 3 December, all passing,
+every rule file among them) cover each part:
+the reader's refusals, and its tree of dates.etale; the limits of 3.4 as a rule file
+(rules/limits.etale, moved there on 26 November), which accepts the eight examples and every
+rule file, and refuses a file that breaks each limit at the right line; a walk up the lines
+through a type that calls itself one step on; numbers of up to 36 digits; a union tried
+member by member; a text printed back exactly; a refusal naming a line of the file and a line
+of the text; the step budget running out; and rule files the engine refuses. The whole set of
+rule files is the list `whole-rule-set` in engine.scm (5.7).
+
+What the engine does, and Claude's choices in it, to change at review:
+
+- The reader: a step of indentation is two spaces, and a line indented by an odd number of
+  spaces is refused. A line of only spaces is blank. A quoted text with no closing quote is
+  refused. A `#` is refused outside a quoted text; inside one it is part of the text. A first
+  line that is indented is refused as two steps deeper than the one above.
+- The facts are those of 5.3, with these choices. A Word that is a number also has `number`,
+  its digits as a whole number without the point, and `places`, the digits after the point:
+  19.99 has number 1999 and places 2. A word's `text` is the word itself, or for a quoted
+  text what is between the quotes. A line with no `|` has a choice_count of 1. A line starts
+  a type when it is at depth 0 and has lines under it. A paragraph is a run of lines with no
+  blank line in it that are under the same type, so a type's name line is in a paragraph of
+  the top of the file, and the lines under it are in the type's paragraphs.
+- Rule files: besides the four forms of section 4, the engine reads one-line definitions (a
+  value, a choice, a range, or a calculation of constants), a worked-out field that is a
+  calculation or a copy of a name or path (with `wrap_at` under it if any), and a call. A
+  part is matched among the facts when its type is a built-in or rule type, a choice of
+  them, or a choice of values such as `Bit: 0 | 1`; only a starred part may have a range. A
+  rule file uses whole numbers only, and the engine refuses a rule file that uses a name
+  above its definition, a field its type does not have, or a call that does not give every
+  starred part by name.
+- How the forms become the core: each match of a type's parts is a value of the type, made
+  once (there exists); each case of a field is a rule of its own, giving the field its value
+  where the case's facts hold (the union of the cases is on the side of what is given);
+  `impossible:` is a rule contained in nothing. A case's facts are matched, never assumed,
+  so a case naming an absent field matches nothing there (section 4).
+- Found while building: with these forms no rule has a union on the side of what follows,
+  so the engine never splits its facts into separate branches as 5.2's part 6 expected. A
+  union is tried one member at a time instead (a part over `0 | 1` gives a value for each),
+  and each member tried is a branch, counted as a step. If a later form puts a union on that
+  side, part 6 grows to split.
+- Atoms (section 4): `<` and the other comparisons also compare two texts, by their
+  characters' code numbers (3.5). A rule needs this to say that two names differ, since no
+  fact word says "is not": two texts differ when one comes before the other. Division gives
+  a value only when it is exact, and `wrap_at` gives the remainder.
+- What a refusal names: the first of the refused value's parts, in order, that is or holds a
+  Line (its number), a Word (its line), a Paragraph (its first line) or an Input_Character
+  (its place, and so its line of the text). A refusal that names a character refuses the
+  input (exit value 1); any other refuses the Etale file (exit value 2). One rule naming the
+  same lines twice is reported once, unless it shows different values.
+- What a refusal shows (3 December, answering 5.3's "a refusal names a value"): the values
+  of the rule types named Shown_Value and Shown_Name whose `refused` is the refused value.
+  Each has a `name`: a Word, or a value with a `first` and a `last` Word, such as a term,
+  written as its words with nothing between them (`(late_stops).count`). A Shown_Value also
+  has a `place`, which orders what is shown, and a `value`; values of one name at one place
+  are joined by ` | `. Nothing in the rules depends on what is shown (3.7). The engine
+  keeps the refused value with each refusal until the rules have run, then reports one
+  refusal for each different text of what it shows (Claude's choice, to change at review).
+- Printing: when a text is accepted, the engine prints the `value` of every value of the rule
+  type named Printed_Character, in the order of their `place`. A value is a text (its
+  characters), a number (its digits, with a minus if it is below 0) or Newline. From
+  3 December Printed_Character is a type of rules/text_sizes.etale, and a `place` is the
+  place of the value's first character in the printed text.
+- Skipping (2 December, answering 7.4): a refusal in a definition that uses, directly or
+  through others, another definition with a refusal of its own is not reported, as 3.9
+  says. Which definition uses which comes from the rule type named Definition_Use
+  (rules/definition_uses.etale): a definition uses another when one of its lines names it,
+  as a type or a constant, so a claim uses the types of its parts and a claim it cites.
+  Nothing in the rules depends on it (3.7); it is only how the engine reports. Five
+  mistakes copied from a file with claims need it, such as cases_overlap, where both
+  claims of train.etale rest on the refused status of a stop (Claude's choice, to change
+  at review).
+- Steps: each full match of a rule, each new element (the built-in facts too) and each member
+  of a union tried counts one. The default budget is 10,000,000 until phase 2 sets it.
+- Speed, on this workspace's two cores: limits.etale checks the largest example in about a
+  second. Two things keep it there: an index on the field named by a part's first `given` (as
+  in `given start.line is line`), and a rule runs again in a pass only when a type or field
+  it reads has changed since it last started. From 26 November a change is kept for each
+  field of each type, not for each field name across every type, where the rule knows the
+  type it reads: a new value of Name_Search's `line` had re-run every rule that reads any
+  `line`, and timetable.etale went from 13.7 to 9.7 seconds. Measured with the first rule
+  files, see 5.7.
+- Speed, from 26 November, when the forms rule files (5.7) doubled the rule files to 50:
+  when the only thing new since a rule last started is elements of the type its first step
+  goes through, and no later step goes through that type, the rule runs on those new
+  elements only, since every match with an older one was found when it last ran. A walk
+  through the words of a line then costs each pass only the step it takes. And the store's
+  tables of types, of made values, the index and the change stamps are keyed trees (a tree
+  of buckets by the hash of the key) in place of lists, which every new fact searched from
+  the start: with about 170 types that was most of the time. The whole set of 50 rule files
+  then checks dates.etale in about 8.5 seconds and timetable.etale in about 9.6, what the
+  first 25 took before (10 and 9.7). Every value made is the same as before, checked with
+  `made` on examples and mistakes.
+- Size: engine.scm is about 2,270 lines of Scheme without comments and blank lines: the reader
+  230, the facts 340, numbers 145, reading rule files and running them 1,085, verdicts 100,
+  and the commands and test runner 230. Reading rule files is the largest part, so 5.2's
+  guess for the engine in assembly may be low. On 2 December, with the skip, it is about
+  2,425 lines, counted the same way, and on 3 December, with what a refusal shows, about
+  2,545.
+- The test list gains three kinds of line: `rules FILE ...` (the rule files for the tests
+  below it, none if no file follows), `steps N`, and `tree FILE TREE`; and three verdicts:
+  `ran out of steps`, `rule file refused at N`, and, for a text refused before any rule runs,
+  `refused at N`, naming a line of the text. A text's line `TYPE TEXT printed as NAME FILE`
+  checks the text with `print NAME` and compares what it prints with FILE (26 November).
+
+## Sources
+
+- stage0-posix: https://github.com/oriansj/stage0-posix
+- live-bootstrap and builder-hex0: https://github.com/fosslinux/live-bootstrap
+- Chibi-Scheme: https://github.com/ashinn/chibi-scheme
+- Zig's bootstrap, bootstrap.c: https://github.com/ziglang/zig/blob/master/bootstrap.c
+- Go's bootstrap versions: https://go.dev/doc/install/source
+- mrustc: https://github.com/thepowersgang/mrustc

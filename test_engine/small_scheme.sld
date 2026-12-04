@@ -1,5 +1,5 @@
-; The part of Scheme the test engine may use: PLAN.md 5.4's list, plus
-; current-error-port, so refusals can go to the error output (PLAN.md 3.10).
+; The part of Scheme the test engine may use: ENGINE.md 5.4's list, plus
+; current-error-port, so refusals can go to the error output (LANGUAGE.md 3.10).
 ; The engine runs with only these names, so a name outside them stops it
 ; before anything runs.
 
