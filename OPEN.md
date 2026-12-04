@@ -198,6 +198,29 @@ review.
 - In a list, a choice whose members read the same text is refused twice at its line, by
   both rules, since the walk after it goes on into the next item.
 
+### 7.9 Found when the core was found unchecked (4 December)
+
+The person decided that the whole project is built from a checked core (section 4); the
+counts below are from the rule files as they stood that day.
+
+- Nothing checks the rule files against the core's part yet: only the limits of 3.4 are run
+  on them (the test engine's own tests), and the test engine refuses what it cannot read.
+  The 3.9 checks, such as at most three starred fields, are run only on version 1 files.
+- Forms the rule files use that the core's part has not been given, each to keep (with its
+  limits written into the core rules) or to remove: one-line definitions (197 lines),
+  calculations in fields (151), `wrap_at` (12 files), quoted texts and numbers as call
+  inputs (322 calls; version 1 gives only a name or a path), and starred parts with a range.
+- Types with four starred fields, past the limit of three: Way and Last in reading.etale,
+  and Gap_Walk, Input_Range, Instance, Trial, Statement, Digit_Run, Fraction_Run,
+  List_Through, Join_Walk, List_Print, Through and Seam. 254 calls give more than three
+  inputs.
+- Checks with no test that makes them fire: at most three starred fields is one (tests/README.md
+  says it was tried on a file of its own, which is not in tests/). The rest are not yet
+  counted.
+- Whether the core rules also carry claims, proved by the engine, that each check refuses
+  exactly what it should. That needs claims about rule files themselves; for now "checked"
+  means keeping to the core's forms and limits, with a test for every check.
+
 ## 8. Later
 
 Nothing here is in version 1. "After the GUI" waits until the GUI works; "later" has no time

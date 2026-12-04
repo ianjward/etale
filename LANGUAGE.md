@@ -445,6 +445,28 @@ New forms come only as rule files that rewrite them into these five. The engine 
 and the chain stays one step: Rust is built from source one release after another, and Go
 pins an old version, but here the pin is total.
 
+The core is checked (decided 4 December). The whole project is built from a checked core:
+nothing is trusted because someone is expected to read it.
+
+1. The engine: small enough to read in full, and checked by a second engine giving the same
+   verdict on every file (phase 5). Its reader refuses any form outside the core's part.
+2. The core rules: the core's part of Etale, written in Etale: its forms, its limits and its
+   names. They check every rule file, themselves included. They are the only Etale not
+   checked by other Etale, so they are kept small.
+3. Version 1's rule files: checked by the core rules like any other file, and each of their
+   checks has a test in tests/ that makes it fire.
+4. Version 1 files: checked by version 1's rule files.
+
+What "checked" means for now: a rule file keeps to the core's forms and limits, and every
+check is shown to fire by a test. Claims proved by the engine that a check refuses exactly
+what it should are an open question (7.9).
+
+The core's part keeps every check of 3.4 and every check of 3.9 on how code is written,
+among them at most three starred fields in a type, except where it differs from version 1
+on purpose: the two differences above, and those listed in 7.9 once each is decided. Not yet
+true on 4 December: no core rules exist, and the rule files use forms the core's part has
+not been given (7.9).
+
 ## Sources
 
 - wisp (SRFI 119): https://srfi.schemers.org/srfi-119/srfi-119.html

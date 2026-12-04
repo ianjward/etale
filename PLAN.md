@@ -24,8 +24,9 @@ The plan replaces every earlier plan, decisions doc and handoff (16 October to 2
   program, can read: types read from text, facts, rules, and claims with their proofs.
 - A way to reason about what a system can and can't be, and to trace that reasoning. Change
   over time is just a type or a ledger.
-- One language all the way down: Etale's own definition is written in Etale, and run by an
-  engine small enough to read in full.
+- One language all the way down, built from a checked core: Etale's own definition is
+  written in Etale, run by an engine small enough to read in full, and every rule file is
+  checked by the core rules, themselves included (section 4).
 
 The project's aims, and where each one stands:
 
@@ -55,12 +56,25 @@ The project's aims, and where each one stands:
   is refused where the parts of a text cannot be told apart. A refusal shows the values
   that break its rule. Every verdict of the corpus passes, and so do the test engine's own
   tests.
+- Not yet true (found 4 December): the core is not checked. The rule files are held only to
+  the layout limits and to what the test engine can read; they use forms the core's part
+  has not been given, 14 types have four starred fields, and some checks have no test that
+  makes them fire (7.9). Phase 2 is not done until this is fixed (5.4).
 - Retired: the Gleam host (to 16 November), and the JavaScript engine with every file in the
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10), and OPEN.md lists what was tried and retired (section 9).
 
-Next, in this order:
+Next, in this order. The checked core comes first, since every check built before it rests
+on rule files nothing checks:
 
+- The core's forms: for each form in 7.9 the rule files use beyond the four of section 4,
+  keep it with its limits or remove it, and write the result into section 4.
+- The core rules: rule files that check every file in rules/ against the core's part,
+  themselves included, with a mistake in tests/ for each of their checks. Then the rule
+  files are changed until the core rules accept them all: Way and the other types with four
+  starred fields are split so no call gives more than three inputs.
+- A test for every check: walk the rule files for any refusal no file in tests/ makes fire,
+  and add a mistake for each, starting with at most three starred fields.
 - The text checks of 3.9 not yet made: a type with exactly the same texts as another, and a
   printed text that does not read back in exactly one way. With lazy reading and seams, a
   text reads in at most one way; what is left is that printing and reading agree.

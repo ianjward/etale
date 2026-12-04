@@ -30,8 +30,10 @@ Underneath, an operating system loads and runs each program: Linux at first, lat
 operating system built from the same seed.
 
 What must be right: the seed, the operating system, the four tools' source, the engine's
-source, and the rule files, which a person reads as Etale. Everything else is a tool whose
-output the engine checks: fmt, a faster runner, the display, the graph view, an English
+source, and the core rules, which check every rule file, themselves included (section 4).
+Nothing above the seed is trusted only because a person is expected to read it: the engine
+is checked against a second engine (phase 5), and every rule file by the core rules.
+Everything else is a tool whose output the engine checks: fmt, a faster runner, the display, the graph view, an English
 rendering, the AI pane, and Claude.
 
 Why not hexadecimal alone: with no labels, every jump is counted by hand, and one inserted
@@ -162,7 +164,7 @@ before a digit belongs to the number. So `(Stop... 1..)` is the words `(`, `Stop
 |---|---|---|
 | 0 | Corpus | the examples are in files, with a test list of section 6's texts and verdicts, and one file for each mistake listed there. Done 25 November: examples/ and tests/ |
 | 1 | Test engine | a short engine in the small Scheme below, on Chibi-Scheme, runs the frozen core (engine parts 3 to 8). It is a test bench, not part of the chain, and is deleted after phase 5. Done 26 November: test_engine/ (5.6) |
-| 2 | Etale as rules | the rule files rewrite every example into the core and give section 6's verdicts on the test engine. This is the milestone: Etale defined in Etale |
+| 2 | Etale as rules | the core rules accept every rule file, themselves included; every check has a test that makes it fire; and the rule files rewrite every example into the core and give section 6's verdicts on the test engine. This is the milestone: Etale defined in Etale, from a checked core |
 | 3 | Seed tools | in an empty system holding only the seed and the four tools' pinned sources, the seed builds the four tools, and a test program in assembly copies a file to its output and exits with a value |
 | 4 | The engine in assembly | built part by part, translated by hand from the test engine; each part gives the test engine's output on its tests |
 | 5 | Agreement | both engines give the same verdict on every example; the engine's checksum is recorded with the versions, and the test engine is deleted. Etale now runs from the seed |
