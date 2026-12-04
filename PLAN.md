@@ -5,11 +5,15 @@ This is the one plan for Etale. It replaces every earlier plan, decisions doc an
 Decisions go into this file in the same commit as the work they belong to, not into a new
 dated doc.
 
-Last changed: 3 December 2026 (reading is lazy: each position of a text reads once, top to
-bottom, and a text that does not read is refused where reading got furthest; seams: where a
-list with no set count, a number with no set digits, or two members of a choice meet what
-comes next, the formatting must make the end exact, or the file is refused; a station name
-is now letters and spaced letters, so it never ends in a space; and a file may hold 8 types.
+Last changed: 3 December 2026 (a choice takes the member that reads furthest, so a choice
+such as `"hi" | "hire"` is accepted, and the seams refuse only strings put together that
+cannot be told apart, such as `"hi"` then `"re"` against `"hire"`, or two members that read
+the same text. Before that the same day, reading became lazy: each position of a text reads
+once, top to bottom, and a text that does not read is refused where reading got furthest;
+seams: where a list with no set count, a number with no set digits, or two members of a
+choice meet what comes next, the formatting must make the end exact, or the file is
+refused; a station name is now letters and spaced letters, so it never ends in a space; and
+a file may hold 8 types.
 Earlier on 3 December, texts: the rule files read a text as its type, work out its
 values, refuse a value that breaks its range, its places, its choice, `unique`, `ordered by`
 or an `impossible:` block, and print an accepted text, so all 22 text verdicts of section 6
@@ -359,14 +363,17 @@ Texts (the texts rule files):
   and nothing read is taken back. A number takes every digit it can (exactly as many as
   `digits` says), and a number with no `digits` takes a point and the digits after it when
   a digit follows the point; a list takes items until one does not read, or until it has as
-  many as its count allows; a choice reads the first of its members that reads. So a text
-  reads in at most one way.
+  many as its count allows; a choice tries every member and takes the one that reads
+  furthest, the first of them when two read as far. So a text reads in at most one way.
 - A text that does not read is refused where reading got furthest (decided 3 December).
 - Seams (decided 3 December): where reading has a choice to make, the formatting must make
   it exact, so that lazy reading never stops in the wrong place. What follows a list with no
   set count must never begin with a whole item. What follows a number with no set digits
-  must never begin with a digit, or with a point and a digit. No member of a choice may be
-  read in full at the start of what another member, and what follows the choice, reads.
+  must never begin with a digit, or with a point and a digit. A choice may hold members that
+  start alike, such as `"hi" | "hire"`, since the text tells them apart; what is refused is
+  strings put together that cannot be told apart (decided 3 December): a member and what
+  follows the choice reading the whole of a longer member, as `"hi"` then `"re"` reads
+  `"hire"`, or two members reading the same text, as `Letter | "x"` do.
   When two such parts could read the same characters side by side, they need a set length
   (`digits 2`, `(Digit... 4)`), a character between them that cannot belong to the first,
   or a type that makes the end exact: Spaced_Letter is a space only before a letter, so a
@@ -444,7 +451,7 @@ change at review):
   is only a text, at the line where the rest starts, unless reading got further inside
   (3 December).
 - A seam that is not exact (3 December): a list's or a number's position line, or, for a
-  choice, the line of the member that is read in full at the start of another.
+  choice, the choice's line.
 - A value that holds a refused value, such as the train of a refused stop, is not refused
   again.
 
@@ -744,7 +751,7 @@ small_scheme.sld names the part of Scheme in 5.4. The engine runs with only thos
 a name outside them stops it before anything runs. `-h 1G` gives Chibi-Scheme a large heap
 from the start; without it the engine runs about half as fast.
 
-The engine's tests (test_engine/tests/test_list.txt, 281 tests on 3 December, all passing,
+The engine's tests (test_engine/tests/test_list.txt, 283 tests on 3 December, all passing,
 every rule file among them) cover each part:
 the reader's refusals, and its tree of dates.etale; the limits of 3.4 as a rule file
 (rules/limits.etale, moved there on 26 November), which accepts the eight examples and every
@@ -1136,14 +1143,14 @@ The files so far:
     out for each try, and the claim line is refused when one try does not hold. A claim with
     no steps that can be neither tried nor shown by induction is refused at its claim line
     (Claude's choice: otherwise it would pass unchecked).
-25. Texts (3 December), in 66 files. Reading: text_holders, text_classes, text_others,
+25. Texts (3 December), in 67 files. Reading: text_holders, text_classes, text_others,
     text_class_misses, text_code_misses, text_reads, text_steps, text_positions,
     text_quotes, text_quote_reads, text_numbers, text_digits, text_digit_runs,
     text_number_ends, text_fractions, text_lists, text_items, text_item_ends, text_members,
     text_type_reads, text_choices, text_choice_members, text_choice_ends,
-    text_choice_outcomes and text_unread. Values: text_used, text_instances, text_nested,
-    text_list_used, text_list_values, text_choice_values, text_loops, text_calculations,
-    text_wraps and case_trial_ins. Lists worked out:
+    text_choice_steps, text_choice_outcomes and text_unread. Values: text_used,
+    text_instances, text_nested, text_list_used, text_list_values, text_choice_values,
+    text_loops, text_calculations, text_wraps and case_trial_ins. Lists worked out:
     text_spans, text_span_ends, text_filters, text_filter_steps, text_where,
     text_where_values, text_where_spans, text_where_ins, text_joins, text_join_steps,
     text_in_lists and text_in_list_ends. Refusals: text_places, text_ranges, text_checks,
@@ -1161,8 +1168,10 @@ The files so far:
     it needs; with no `digits` it then takes a point and the digits after it, when a digit
     follows the point. `Letter`, `Digit` or `Newline` is one character of that class. A
     field whose type has a text reads that type there. A choice, of quoted texts for a
-    field or of classes, quoted texts and types for a list's items, tries its members in
-    order and takes the first that reads. A list reads items until one does not read or it
+    field or of classes, quoted texts and types for a list's items, tries every member and
+    takes the one that reads furthest, the first of them when two read as far: a walk along
+    the members keeps the furthest end read, and how far reading got under any of them
+    (Claude's reading of 3.9, 3 December). A list reads items until one does not read or it
     has its most, and does not read with fewer than its least. That a character is not what
     a position wants is a fact too: every character has one class (Letter, Digit, Newline,
     or Other) and a code, and a class or a code wanted where another is, or past the end of
@@ -1218,26 +1227,31 @@ The files so far:
     that fails, by its parts. The joint of two overlapping cases now also keeps each value
     where both hold (Both_Hold, in case_answers.etale), and an Instance's `claim` is now
     its `from`, a claim or the text read.
-27. Seams (3 December), in 14 files: text_sites, text_choice_sites, text_atom_kinds,
+27. Seams (3 December), in 15 files: text_sites, text_choice_sites, text_atom_kinds,
     text_member_shapes, text_position_shapes, text_holder_shapes, text_holder_ends,
-    text_entry_steps, text_walks, text_walk_steps, text_seam_starts, text_seam_ends,
-    text_pairs and text_runs_on (all .etale). A formatting is turned into the characters it
-    can read: each quoted character, each class, and a number's minus, digit, point and
-    digit after the point. For each position the rules find which of these can come first
-    and last, and whether it can read nothing; inside each type, which can come after which;
-    and where a type is used, from a position, a list's item or a choice's member. Each
-    place a type is used from, from every type with a text down, is an occurrence, numbered
-    as an Instance's path is (item 24), so a walk that leaves a type goes back to the place
-    it came from, not to every place the type is used. A seam is a list with no set count,
-    a number with no `digits`, or two members of a choice, in each occurrence of its type.
-    Two walks start there: the item (any item of the list, the number's digit or point, or
-    the first member) and what follows (what comes after the list or the number, out to the
-    end of the text, or the second member and what comes after the choice). They step
-    together while they can read the same character: two codes the same, or a code in a
-    class, or two classes the same. When the item ends while they do, the seam is not
-    exact, and the file is refused (3.9). The counts are read loosely: inside an item, a
-    list or a number may take any number of characters, which can only refuse more, never
-    miss a seam (Claude's design).
+    text_entry_steps, text_walks, text_walk_steps, text_seam_starts, text_choice_rests,
+    text_seam_ends, text_pairs and text_runs_on (all .etale). A formatting is turned into
+    the characters it can read: each quoted character, each class, and a number's minus,
+    digit, point and digit after the point. For each position the rules find which of these
+    can come first and last, and whether it can read nothing; inside each type, which can
+    come after which; and where a type is used, from a position, a list's item or a
+    choice's member. Each place a type is used from, from every type with a text down, is
+    an occurrence, numbered as an Instance's path is (item 24), so a walk that leaves a type
+    goes back to the place it came from, not to every place the type is used. A seam is a
+    list with no set count, a number with no `digits`, or two members of a choice, in each
+    occurrence of its type. Two walks start there: the item (any item of the list, the
+    number's digit or point, or one member) and what follows (what comes after the list or
+    the number, out to the end of the text, or the other member and what comes after the
+    choice). They step together while they can read the same character: two codes the
+    same, or a code in a class, or two classes the same. For a list or a number, when the
+    item ends while they do, the seam is not exact, and the file is refused (3.9). For a
+    choice, when the other member ends while they do, a third walk starts, what comes after
+    the choice, and steps on with the one member; the seam is not exact when the one member
+    then ends while they still step together, since it reads what the other member and
+    what follows put together read, or when both members end at the same step, since they
+    read the same text. The counts are read loosely: inside an item, a list or a number may
+    take any number of characters, which can only refuse more, never miss a seam (Claude's
+    design).
 
 Claude wrote the tables from one list of each state's classes and where they lead, so that
 every state lists its classes in the order of their characters. The states, their names, and
@@ -1353,7 +1367,15 @@ passed, and the engine's own tests 281 passed (every new rule file among them). 
 takes about 3,960 seconds of one core, run as two halves side by side in 26 and 40
 minutes; dates.etale takes about 22 seconds, train.etale 28 and timetable.etale 23, and
 reading timetable.txt about 133, the reading's misses and furthest places and the seams'
-walks being new work on every file with a text.
+walks being new work on every file with a text. Then the person said that a choice such as
+`"hi" | "hire"` should be accepted: what is not is strings put together that cannot be told
+apart. So a choice now takes the member that reads furthest (items 25 and 27),
+texts_choice_runs_on became texts_choice_of_prefixes, accepted with its texts, and two
+refused files came, the same choice followed by "re" and a choice whose members read the
+same text (section 6). The corpus gives 125 passed, and the engine's own tests 283 passed.
+The corpus takes about 3,730 seconds of one core, run as two halves side by side in 35 and
+28 minutes; dates.etale takes about 20 seconds, train.etale 24 and timetable.etale 20, and
+reading timetable.txt about 155, since every member of a choice is now tried.
 
 Still to come, in this order:
 
@@ -1377,7 +1399,8 @@ Still to come, in this order:
   file slower, those with no claims too, since every fact now gets a statement and every
   pass looks at more rules. Lazy reading and the seams (items 25 and 27) made a file with a
   text about a fifth to a half slower to check, and reading timetable.txt went from about
-  78 seconds to 133; the same fix applies.
+  78 seconds to 133, and to about 155 when a choice came to try every member; the same fix
+  applies.
 
 ## 6. The corpus: what each example must do
 
@@ -1576,8 +1599,14 @@ with, is open (7.3).
   entries, each a station name alone. The two share Station_Name, and the seam after the
   stops is exact, since a name in the index is followed by a Newline and a stop's by a space
   and a digit. Accepted, with a text of two stops and two entries.
-- texts_choice_runs_on: a choice of "hi" or "hire", refused at its line, since "hi" is read
-  in full at the start of "hire".
+- texts_choice_of_prefixes: a choice of "hi" or "hire", then a Newline. Accepted, since the
+  text tells the two apart: it reads "hi" and "hire" and prints each back, and refuses
+  "hirx" at its fourth character, where "hire" stopped, the furthest reading got
+  (3 December; until the person's correction it was texts_choice_runs_on, refused).
+- texts_choice_runs_on: the same choice, then "re", then a Newline, refused at the choice's
+  line, since "hi" then "re" reads as "hire".
+- texts_choice_same_text: a list of marks, each `Letter | Digit | "x"`, refused at its line,
+  since "x" is a Letter too.
 
 ## 7. Open questions
 
@@ -1767,6 +1796,12 @@ review.
   refused yet: its reading waits on itself.
 - Every type with a text is a place reading can start, so a seam at the end of a type is
   checked against the end of the text as well as against every place the type is used.
+- The person said that `"hi" | "hire"` should be accepted, and that strings put together
+  that cannot be told apart should not. Taking the member that reads furthest is Claude's
+  way to read a choice so, and the seam check refuses every choice where it could read
+  wrong. It tries every member of a choice, so a choice takes a little more work to read.
+- In a list, a choice whose members read the same text is refused twice at its line, by
+  both rules, since the walk after it goes on into the next item.
 
 ## 8. Later
 

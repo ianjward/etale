@@ -38,11 +38,36 @@ Choice_Runs_On:
   seam: Seam
     given seam.site is site.position
     given seam.first is site.member
+  rest: Choice_Rest
+    given rest.seam is seam
+  pair: Pair
+    given pair.seam is rest
+  done: Walk_Done
+    given done.origin is pair.item
+    given done.within is seam.within
+  end: Seam_End
+    given end.seam is seam
+
+  impossible:
+    done.entry is end.entry
+
+Choice_Same_Text:
+  site: Site_Member
+  seam: Seam
+    given seam.site is site.position
+    given seam.first is site.member
   pair: Pair
     given pair.seam is seam
   done: Walk_Done
     given done.origin is pair.item
     given done.within is seam.within
+  last: Member_Last
+    given last.position is seam.site
+    given last.member is seam.second
+  other: Walk_Done
+    given other.origin is pair.follower
+    given other.within is seam.within
+    given other.entry is last.entry
   end: Seam_End
     given end.seam is seam
 

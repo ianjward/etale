@@ -41,24 +41,20 @@ Choice_Item_Read:
 Choice_Try:
   read*: Choice_Read
   member*: Choice_Word
-  reach*: Reach
 
   place: read.place
   start: member.start
   word: member.word
   line: word.line
+  index: member.place
   next_index: member.place + One
 
-Choice_Try_Start:
+Choice_Try_Each:
   read: Choice_Read
   member: Choice_Word
     given member.start is read.start
-    given member.place is One
 
-  place: read.place
-  line: read.line
-  reach: Reach(place: place, line: line)
-  try: Choice_Try(read: read, member: member, reach: reach)
+  try: Choice_Try(read: read, member: member)
 
 Quoted_Member_Try:
   try: Choice_Try

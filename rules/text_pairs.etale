@@ -60,3 +60,28 @@ Any_Second_Pair:
 
   seam: want.seam
   pair: Pair(seam: seam, item: item, follower: follower)
+
+Rest_Pair_Start:
+  seam: Seam
+    given seam.second > Zero
+  last: Member_Last
+    given last.position is seam.site
+    given last.member is seam.second
+  pair: Pair
+    given pair.seam is seam
+  done: Walk_Done
+    given done.origin is pair.follower
+    given done.within is seam.within
+    given done.entry is last.entry
+  after: Walk_Start
+    given after.seam is seam
+    given after.side is "after"
+  item_from: Spot_From
+    given item_from.origin is pair.item
+  follower_from: Spot_From
+    given follower_from.origin is after
+
+  rest: Choice_Rest(seam: seam)
+  item: item_from.spot
+  follower: follower_from.spot
+  want: Pair_Want(seam: rest, item: item, follower: follower)

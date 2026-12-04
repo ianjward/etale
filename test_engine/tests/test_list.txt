@@ -192,6 +192,7 @@ rules/text_type_reads.etale accepted
 rules/text_choices.etale accepted
 rules/text_choice_members.etale accepted
 rules/text_choice_ends.etale accepted
+rules/text_choice_steps.etale accepted
 rules/text_choice_outcomes.etale accepted
 rules/text_unread.etale accepted
 rules/text_sites.etale accepted
@@ -205,6 +206,7 @@ rules/text_entry_steps.etale accepted
 rules/text_walks.etale accepted
 rules/text_walk_steps.etale accepted
 rules/text_seam_starts.etale accepted
+rules/text_choice_rests.etale accepted
 rules/text_seam_ends.etale accepted
 rules/text_pairs.etale accepted
 rules/text_runs_on.etale accepted

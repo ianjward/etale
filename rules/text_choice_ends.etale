@@ -7,96 +7,55 @@ Choice_Failed:
   read*: Choice_Read
   reach*: Reach
 
+Choice_Scan:
+  try*: Choice_Try
+  end*: Number
+  reach*: Reach
+
+Scan_Starts_Got:
+  got: Member_Got
+  try: Choice_Try
+    given try is got.try
+    given try.index is One
+
+  end: got.end
+  reach: got.reach
+  scan: Choice_Scan(try: try, end: end, reach: reach)
+
+Scan_Starts_Missed:
+  missed: Member_Missed
+  try: Choice_Try
+    given try is missed.try
+    given try.index is One
+
+  reach: missed.reach
+  scan: Choice_Scan(try: try, end: Zero, reach: reach)
+
 Choice_Done:
-  got: Member_Got
+  scan: Choice_Scan
+    given scan.end > Zero
   try: Choice_Try
-    given try is got.try
-  before: Reach
-    given before is try.reach
-  after: Reach
-    given after is got.reach
-    given after.place >= before.place
+    given try is scan.try
+  read: Choice_Read
+    given read is try.read
+  choice: Choice_Definition
+    given choice is read.choice
+    given choice.end is try.member
 
-  read: try.read
-  end: got.end
-  done: Choice_Got(read: read, end: end, reach: after)
-
-Choice_Done_Behind:
-  got: Member_Got
-  try: Choice_Try
-    given try is got.try
-  kept: Reach
-    given kept is try.reach
-  after: Reach
-    given after is got.reach
-    given after.place < kept.place
-
-  read: try.read
-  end: got.end
-  done: Choice_Got(read: read, end: end, reach: kept)
-
-Choice_Try_Next:
-  missed: Member_Missed
-  try: Choice_Try
-    given try is missed.try
-  member: Choice_Word
-    given member.start is try.start
-    given member.place is try.next_index
-  before: Reach
-    given before is try.reach
-  after: Reach
-    given after is missed.reach
-    given after.place >= before.place
-
-  read: try.read
-  next: Choice_Try(read: read, member: member, reach: after)
-
-Choice_Try_Next_Behind:
-  missed: Member_Missed
-  try: Choice_Try
-    given try is missed.try
-  member: Choice_Word
-    given member.start is try.start
-    given member.place is try.next_index
-  kept: Reach
-    given kept is try.reach
-  after: Reach
-    given after is missed.reach
-    given after.place < kept.place
-
-  read: try.read
-  next: Choice_Try(read: read, member: member, reach: kept)
+  end: scan.end
+  reach: scan.reach
+  done: Choice_Got(read: read, end: end, reach: reach)
 
 Choice_Missed:
-  missed: Member_Missed
+  scan: Choice_Scan
+    given scan.end is Zero
   try: Choice_Try
-    given try is missed.try
+    given try is scan.try
   read: Choice_Read
     given read is try.read
   choice: Choice_Definition
     given choice is read.choice
     given choice.end is try.member
-  before: Reach
-    given before is try.reach
-  after: Reach
-    given after is missed.reach
-    given after.place >= before.place
 
-  failed: Choice_Failed(read: read, reach: after)
-
-Choice_Missed_Behind:
-  missed: Member_Missed
-  try: Choice_Try
-    given try is missed.try
-  read: Choice_Read
-    given read is try.read
-  choice: Choice_Definition
-    given choice is read.choice
-    given choice.end is try.member
-  kept: Reach
-    given kept is try.reach
-  after: Reach
-    given after is missed.reach
-    given after.place < kept.place
-
-  failed: Choice_Failed(read: read, reach: kept)
+  reach: scan.reach
+  failed: Choice_Failed(read: read, reach: reach)

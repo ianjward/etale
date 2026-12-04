@@ -29,12 +29,12 @@ Number_Item_End:
   made: Seam_End(seam: seam, entry: atom)
 
 Pair_Want:
-  seam*: Seam
+  seam*: Pair_Seam
   item*: Spot
   follower*: Spot
 
 Pair:
-  seam*: Seam
+  seam*: Pair_Seam
   item*: Spot
   follower*: Spot
 

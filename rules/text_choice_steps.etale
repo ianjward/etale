@@ -1,0 +1,111 @@
+Scan_Got_Further:
+  got: Member_Got
+  try: Choice_Try
+    given try is got.try
+  before: Choice_Try
+    given before.read is try.read
+    given before.next_index is try.index
+  scan: Choice_Scan
+    given scan.try is before
+    given scan.end < got.end
+  kept: Reach
+    given kept is scan.reach
+  after: Reach
+    given after is got.reach
+    given after.place >= kept.place
+
+  end: got.end
+  next: Choice_Scan(try: try, end: end, reach: after)
+
+Scan_Further_Behind:
+  got: Member_Got
+  try: Choice_Try
+    given try is got.try
+  before: Choice_Try
+    given before.read is try.read
+    given before.next_index is try.index
+  scan: Choice_Scan
+    given scan.try is before
+    given scan.end < got.end
+  kept: Reach
+    given kept is scan.reach
+  after: Reach
+    given after is got.reach
+    given after.place < kept.place
+
+  end: got.end
+  next: Choice_Scan(try: try, end: end, reach: kept)
+
+Scan_Got_Shorter:
+  got: Member_Got
+  try: Choice_Try
+    given try is got.try
+  before: Choice_Try
+    given before.read is try.read
+    given before.next_index is try.index
+  scan: Choice_Scan
+    given scan.try is before
+    given scan.end >= got.end
+  kept: Reach
+    given kept is scan.reach
+  after: Reach
+    given after is got.reach
+    given after.place >= kept.place
+
+  end: scan.end
+  next: Choice_Scan(try: try, end: end, reach: after)
+
+Scan_Shorter_Behind:
+  got: Member_Got
+  try: Choice_Try
+    given try is got.try
+  before: Choice_Try
+    given before.read is try.read
+    given before.next_index is try.index
+  scan: Choice_Scan
+    given scan.try is before
+    given scan.end >= got.end
+  kept: Reach
+    given kept is scan.reach
+  after: Reach
+    given after is got.reach
+    given after.place < kept.place
+
+  end: scan.end
+  next: Choice_Scan(try: try, end: end, reach: kept)
+
+Scan_Missed:
+  missed: Member_Missed
+  try: Choice_Try
+    given try is missed.try
+  before: Choice_Try
+    given before.read is try.read
+    given before.next_index is try.index
+  scan: Choice_Scan
+    given scan.try is before
+  kept: Reach
+    given kept is scan.reach
+  after: Reach
+    given after is missed.reach
+    given after.place >= kept.place
+
+  end: scan.end
+  next: Choice_Scan(try: try, end: end, reach: after)
+
+Scan_Missed_Behind:
+  missed: Member_Missed
+  try: Choice_Try
+    given try is missed.try
+  before: Choice_Try
+    given before.read is try.read
+    given before.next_index is try.index
+  scan: Choice_Scan
+    given scan.try is before
+  kept: Reach
+    given kept is scan.reach
+  after: Reach
+    given after is missed.reach
+    given after.place < kept.place
+
+  end: scan.end
+  next: Choice_Scan(try: try, end: end, reach: kept)

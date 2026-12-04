@@ -1,0 +1,5 @@
+Mark: Letter | Digit | "x"
+
+Marks:
+  1. (Mark... 1..3)
+  2. Newline
