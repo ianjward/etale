@@ -50,16 +50,15 @@ The project's aims, and where each one stands:
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
   it reads every example and runs rules written in the core's part of Etale.
-- Under way: Etale's own rules, language.etale (phase 2, from 26 November, 5.7). They
-  read every line
-  of the examples as its form, and check the layout and limits, names, paths and calls,
+- Under way: Etale's own rules, language.etale (phase 2, from 26 November, 5.7). They read
+  every line of the examples as its form, and check the layout and limits, names, paths and calls,
   what each value holds, case tables, claims and their proofs, and texts: a text is read as
   its type, its values are worked out and checked, an accepted text is printed, and a file
   is refused where the parts of a text cannot be told apart. A refusal shows the values
   that break its rule. Every verdict of the corpus passes, and so do the test engine's own
   tests.
 - Not yet true (found 4 December): the core is not checked. language.etale is held only to
-  the layout limits and to what the test engine can read; they use forms the core's part
+  the layout limits and to what the test engine can read; it uses forms the core's part
   has not been given, 14 types have four starred fields, and some checks have no test that
   makes them fire (7.9). Phase 2 is not done until this is fixed (5.4).
 - Retired: the Gleam host (to 16 November), and the JavaScript engine with every file in the
@@ -74,8 +73,8 @@ on rules nothing checks:
   quoted text or a number to name it as a constant first.
 - The core rules: the first part of language.etale, checking the whole file against the
   core's part, themselves included, with a mistake in tests/ for each of their checks. Then
-  the rest of the file is changed until the core rules accept it: Way and the other types with four
-  starred fields are split so no call gives more than three inputs.
+  the rest of the file is changed until the core rules accept it: Way and the other types
+  with four starred fields are split so no call gives more than three inputs.
 - A test for every check: walk language.etale for any refusal no file in tests/ makes fire,
   and add a mistake for each, starting with at most three starred fields.
 - The text checks of 3.9 not yet made: a type with exactly the same texts as another, and a
@@ -94,7 +93,7 @@ on rules nothing checks:
   those alone (5.6), but a walk still takes a pass for each step, since a type's call is a
   rule of its own, and a rule with more than one thing new matches every value again.
   Matching only what is new at every step (semi-naive matching) is still the fix to try; it
-  changes how the engine runs rules, not what they mean. The claims' 59 files made every
+  changes how the engine runs rules, not what they mean. The claims' 59 parts made every
   file slower, those with no claims too, since every fact now gets a statement and every
   pass looks at more rules. Reading texts and checking seams (items 25 and 27) slow every
   file with a text: reading timetable.txt takes about 155 seconds. The same fix applies.
@@ -112,7 +111,7 @@ The repo holds:
 - OPEN.md: open questions (section 7), later work (section 8), and what was tried and
   retired (section 9).
 - examples/: the eight example files, version 1's definition. language.etale reads every line
-  of them as its form and check their names (5.7).
+  of them as its form and checks their names (5.7).
 - tests/: section 6's texts, a file for each of its mistakes, and test_list.txt with every
   verdict (phase 0), and below them the mistakes written for the rules' own checks
   (phase 2). tests/README.md says what each example must do (section 6) and what the rules
@@ -148,7 +147,8 @@ How work is done:
   Greek letters, no codes for decisions (say what was decided), and whole-word names in code.
 - Read this file first, then only the file the work touches (the table at the top):
   LANGUAGE.md for a form or a check, ENGINE.md for the engine or the build, RULES.md
-  for a part of language.etale, tests/README.md for a test, OPEN.md for an open question or later work.
+  for a part of language.etale, tests/README.md for a test, OPEN.md for an open question or
+  later work.
 - A decision goes into the file for its topic, in the same commit as the work it belongs to.
   Each topic has one home: no dated docs, and no copies inside the repo (chosen 4 December,
   when the plan had grown to nearly 2,000 lines and was split by topic).
