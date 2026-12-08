@@ -9,8 +9,8 @@ the same in every file, so a reference such as 3.9 or 5.7 item 25 finds its plac
 | 1, 2 and 10 | PLAN.md | what Etale is for, where things stand and what comes next, the repo and how work is done |
 | 3 and 4 | LANGUAGE.md | version 1, and the frozen core it is checked by |
 | 5.1 to 5.6 | ENGINE.md | the build: the chain, the engine, the phases, this workspace and the test engine |
-| 5.7 | rules/README.md | the rule files |
-| 6 | tests/README.md | what each example must do, and what the rule files give on the corpus |
+| 5.7 | RULES.md | the rules: language.etale, part by part |
+| 6 | tests/README.md | what each example must do, and what the rules give on the corpus |
 | 7, 8 and 9 | OPEN.md | open questions, later work, and what was tried and retired |
 
 The plan replaces every earlier plan, decisions doc and handoff (16 October to 25 November
@@ -25,8 +25,9 @@ The plan replaces every earlier plan, decisions doc and handoff (16 October to 2
 - A way to reason about what a system can and can't be, and to trace that reasoning. Change
   over time is just a type or a ledger.
 - One language all the way down, built from a checked core: Etale's own definition is
-  written in Etale, run by an engine small enough to read in full, and every rule file is
-  checked by the core rules, themselves included (section 4).
+  written in Etale, run by an engine small enough to read in full, as one file, language.etale,
+  that builds up from the core rules, which check all of it, themselves included
+  (section 4).
 
 The project's aims, and where each one stands:
 
@@ -48,15 +49,16 @@ The project's aims, and where each one stands:
   LANGUAGE.md, the route in ENGINE.md.
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
-  it reads every example and runs rule files written in the core's part of Etale.
-- Under way: Etale's own rule files (phase 2, from 26 November, 5.7). They read every line
+  it reads every example and runs rules written in the core's part of Etale.
+- Under way: Etale's own rules, language.etale (phase 2, from 26 November, 5.7). They
+  read every line
   of the examples as its form, and check the layout and limits, names, paths and calls,
   what each value holds, case tables, claims and their proofs, and texts: a text is read as
   its type, its values are worked out and checked, an accepted text is printed, and a file
   is refused where the parts of a text cannot be told apart. A refusal shows the values
   that break its rule. Every verdict of the corpus passes, and so do the test engine's own
   tests.
-- Not yet true (found 4 December): the core is not checked. The rule files are held only to
+- Not yet true (found 4 December): the core is not checked. language.etale is held only to
   the layout limits and to what the test engine can read; they use forms the core's part
   has not been given, 14 types have four starred fields, and some checks have no test that
   makes them fire (7.9). Phase 2 is not done until this is fixed (5.4).
@@ -65,16 +67,16 @@ The project's aims, and where each one stands:
   (section 10), and OPEN.md lists what was tried and retired (section 9).
 
 Next, in this order. The checked core comes first, since every check built before it rests
-on rule files nothing checks:
+on rules nothing checks:
 
-- The core's forms, settled 4 December (section 4): the rule files keep to version 1's
+- The core's forms, settled 4 December (section 4): language.etale keeps to version 1's
   forms and limits but for the two differences on purpose. Change the 322 calls that give a
   quoted text or a number to name it as a constant first.
-- The core rules: rule files that check every file in rules/ against the core's part,
-  themselves included, with a mistake in tests/ for each of their checks. Then the rule
-  files are changed until the core rules accept them all: Way and the other types with four
+- The core rules: the first part of language.etale, checking the whole file against the
+  core's part, themselves included, with a mistake in tests/ for each of their checks. Then
+  the rest of the file is changed until the core rules accept it: Way and the other types with four
   starred fields are split so no call gives more than three inputs.
-- A test for every check: walk the rule files for any refusal no file in tests/ makes fire,
+- A test for every check: walk language.etale for any refusal no file in tests/ makes fire,
   and add a mistake for each, starting with at most three starred fields.
 - The text checks of 3.9 not yet made: a type with exactly the same texts as another, and a
   printed text that does not read back in exactly one way. With lazy reading and seams, a
@@ -105,25 +107,26 @@ The repo holds:
 - PLAN.md: this file, the plan's core: what Etale is for, where things stand, what comes
   next, and how work is done.
 - LANGUAGE.md: version 1 (section 3) and the frozen core (section 4).
-- ENGINE.md: the build (5.1 to 5.6): the chain, the engine, the rule files' part in it, the
+- ENGINE.md: the build (5.1 to 5.6): the chain, the engine, the rules' part in it, the
   phases, what this workspace can do, and the test engine.
 - OPEN.md: open questions (section 7), later work (section 8), and what was tried and
   retired (section 9).
-- examples/: the eight example files, version 1's definition. The rule files read every line
+- examples/: the eight example files, version 1's definition. language.etale reads every line
   of them as its form and check their names (5.7).
 - tests/: section 6's texts, a file for each of its mistakes, and test_list.txt with every
-  verdict (phase 0), and below them the mistakes written for the rule files' own checks
-  (phase 2). tests/README.md says what each example must do (section 6) and what the rule
-  files give on the corpus. The test engine runs the list, and every verdict in it passes.
-- rules/: Etale's rule files (phase 2), limits.etale among them, described in
-  rules/README.md (5.7).
+  verdict (phase 0), and below them the mistakes written for the rules' own checks
+  (phase 2). tests/README.md says what each example must do (section 6) and what the rules
+  give on the corpus. The test engine runs the list, and every verdict in it passes.
+- language.etale: Etale's rules (phase 2), one file that builds up in order from the limits,
+  its first part.
+- RULES.md: language.etale part by part (5.7).
 - test_engine/: the test engine (phase 1, 5.6), small_scheme.sld, and in tests/ its own
   tests and test list. It is deleted after phase 5.
 - LICENSE.
 
 All work is on main, from 25 November; the old branches kernel and minimal are fully inside
 it. Each phase adds its own files: tests/ beside the examples (phase 0), the test engine
-(phase 1, deleted after phase 5), the rule files (phase 2), the pinned seed sources and build
+(phase 1, deleted after phase 5), language.etale (phase 2), the pinned seed sources and build
 script (phase 3), and the engine's assembly (phase 4). Few folders, each named for what it
 holds.
 
@@ -144,8 +147,8 @@ How work is done:
 - Docs are in plain words, in the style of the examples: no symbols such as turnstiles or
   Greek letters, no codes for decisions (say what was decided), and whole-word names in code.
 - Read this file first, then only the file the work touches (the table at the top):
-  LANGUAGE.md for a form or a check, ENGINE.md for the engine or the build, rules/README.md
-  for a rule file, tests/README.md for a test, OPEN.md for an open question or later work.
+  LANGUAGE.md for a form or a check, ENGINE.md for the engine or the build, RULES.md
+  for a part of language.etale, tests/README.md for a test, OPEN.md for an open question or later work.
 - A decision goes into the file for its topic, in the same commit as the work it belongs to.
   Each topic has one home: no dated docs, and no copies inside the repo (chosen 4 December,
   when the plan had grown to nearly 2,000 lines and was split by topic).

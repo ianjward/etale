@@ -8,7 +8,7 @@ section.
 ### 7.1 Before phase 1
 
 Phase 1 is done (5.6). All settled on 25 November: the test engine (5.4); how the core is written, and how a rule
-refers to itself (section 4); what the rule files see, and which rule files check a file
+refers to itself (section 4); what the rules see, and which rules check a file
 (5.3); one step budget (3.10); and rules before atoms (5.3).
 
 ### 7.2 Found when the docs were joined (25 November)
@@ -74,7 +74,7 @@ Each needed an answer by phase 2. Three were answered on 26 November with Claude
 
 - Answered on 2 December: skipping a type that uses a refused type (3.9). Nothing may depend
   on whether a refusal happened (3.7), so the skip is not a rule but part of how the engine
-  reports: a rule file records which definition names which, and the engine leaves out a
+  reports: a rule records which definition names which, and the engine leaves out a
   refusal in a definition that uses another with a refusal (5.6). Until the claims, none of
   the corpus's mistakes needed it; with them, five mistakes copied from a file with claims
   did, since their claims rest on the refused type. Within the claims, the readings in 3.9
@@ -147,7 +147,7 @@ Each is Claude's reading, made so that the claims could be checked; to change at
 
 - The opposite of `until`. The second half may have the opposite of the `until` fact as a
   given (3.8), and Next_Division_Fits writes `before.quotient > 0` for
-  `until previous.quotient is 0`. The rule files take `>` as the opposite of `is`, as that
+  `until previous.quotient is 0`. The rules take `>` as the opposite of `is`, as that
   example does; `>=` as the opposite of `<`, `>` of `<=`, `<=` of `>` and `<` of `>=`; and
   `divisible_by` and `not_divisible_by` as each other's. `> 0` is the opposite of `is 0`
   only for values that are never below 0, as a quotient is here, and nothing checks that
@@ -171,7 +171,7 @@ Each is Claude's reading, made so that the claims could be checked; to change at
 ### 7.8 Found with lazy reading and seams (3 December)
 
 The person decided lazy reading, the refusal where reading stops, the seams, the new station
-names and the limit of 8 types (3 December); the rest is Claude's reading, to change at
+names (3 December); the rest is Claude's reading, to change at
 review.
 
 - Which line a text that does not read names (3.9): the furthest position reached, the later
@@ -201,16 +201,16 @@ review.
 ### 7.9 Found when the core was found unchecked (4 December)
 
 The person decided that the whole project is built from a checked core (section 4); the
-counts below are from the rule files as they stood that day.
+counts below are from the rules as they stood that day.
 
-- Nothing checks the rule files against the core's part yet: only the limits of 3.4 are run
+- Nothing checks language.etale against the core's part yet: only the limits of 3.4 are run
   on them (the test engine's own tests), and the test engine refuses what it cannot read.
   The 3.9 checks, such as at most three starred fields, are run only on version 1 files.
 - Settled 4 December: calls with a quoted text or a number as an input (322 of them) are
   changed to name the value as a constant first, as version 1 does. One-line definitions
-  (197 lines), calculations in fields (151), `wrap_at` (12 files) and starred parts with a
+  (197 lines), calculations in fields (151), `wrap_at` (12 parts) and starred parts with a
   range are version 1 forms, kept with version 1's limits (section 4).
-- Types with four starred fields, past the limit of three: Way and Last in reading.etale,
+- Types with four starred fields, past the limit of three: Way and Last in the reading part,
   and Gap_Walk, Input_Range, Instance, Trial, Statement, Digit_Run, Fraction_Run,
   List_Through, Join_Walk, List_Print, Through and Seam. 254 calls give more than three
   inputs.
@@ -218,7 +218,7 @@ counts below are from the rule files as they stood that day.
   says it was tried on a file of its own, which is not in tests/). The rest are not yet
   counted.
 - Whether the core rules also carry claims, proved by the engine, that each check refuses
-  exactly what it should. That needs claims about rule files themselves; for now "checked"
+  exactly what it should. That needs claims about the rules themselves; for now "checked"
   means keeping to the core's forms and limits, with a test for every check.
 
 ## 8. Later
@@ -265,7 +265,7 @@ Proofs and correctness:
   completion, the goal graph, and assumptions retracted by version. Later.
 - The proof player, proof traces, the Claims view, and "can" and "can't" for each case of a
   type. After the GUI.
-- Export to Lean. Not decided: Etale's meaning is now written in Etale, in the rule files.
+- Export to Lean. Not decided: Etale's meaning is now written in Etale, in language.etale.
 
 Costs, limits and speed:
 

@@ -58,7 +58,7 @@ Under a field:
   25 November). It names the part, not its type, since two parts can share a type, and a
   `given` that ties two parts together goes under the later one. `where` makes a smaller list
   inside each value; `given` narrows the type itself; neither refuses anything, only
-  `impossible:` does. In version 1 files only claim types use it; rule files use it too.
+  `impossible:` does. In version 1 files only claim types use it; language.etale uses it too.
 - Which field each may sit under, as the examples use them (checked from 30 November, 5.7):
   cases only under a choice or a range, or a name of a one-line choice or range, as
   `out: Bit`; `where` only under a list used; `unique` and `ordered by` only under a list,
@@ -114,9 +114,9 @@ proves exact needs no `places`.
 - Limits, each one a refusal: at most 7 items in a paragraph (an item is a line one step
   under the type's name, with the lines under it), 7 paragraphs in a type, 7 cases in a
   field, 7 choices in a union, 7 one-line definitions together, 7 lines directly under any
-  line in a type, and 8 types in a file (7 until 3 December, when the train's file needed an
-  eighth type for its station names); at most 70 characters in a line, indentation 3 steps
-  deep, and 4 words in a name.
+  line in a type; at most 70 characters in a line, indentation 3 steps deep, and 4 words in
+  a name. A file may hold any number of types (decided 8 December, so that Etale's rules are
+  one file, language.etale, that builds up in order).
 
 ### 3.5 Characters (decided 25 November)
 
@@ -143,7 +143,7 @@ proves exact needs no `places`.
 - Characters: `:`, `|`, `..`, `...`, `.`, `( )`, `,` between a call's inputs, `"`, `*` after
   a starred field's name, `+ - * /`, `< <= > >=`, a minus before a number, a point in a
   decimal, and the numbers of numbered lines (`1.`, `2...`).
-- Alphabetical is built in (chosen 25 November) and written in the rule files, since no form
+- Alphabetical is built in (chosen 25 November) and written in language.etale, since no form
   reaches the character at each place of a name. Two names compare at the first place where
   they differ. A space comes before any letter. Letters go from A to Z, a capital and a small
   letter counting the same. A name that is the start of a longer one comes first, so Oslo
@@ -236,7 +236,7 @@ proves exact needs no `places`.
 
 Every check refuses. There is no warning level.
 
-How the code is written (the forms rule files, 5.7):
+How the code is written (the forms parts of language.etale, 5.7):
 
 - Arithmetic and `<`, `<=`, `>`, `>=` only on numbers. A calculation gives a number, never a
   text or a record. Two texts compared with `<` must use the same order.
@@ -257,7 +257,7 @@ How the code is written (the forms rule files, 5.7):
 - At most three starred fields in a type.
 - A list item cannot be the empty text.
 
-Values (the values rule file, using induction for claims about whole lists):
+Values (the values parts, using induction for claims about whole lists):
 
 - A divisor that might be 0.
 - A quotient that might not be exact and has no `places`.
@@ -271,13 +271,13 @@ Values (the values rule file, using induction for claims about whole lists):
   can match, a type no call could make, and a claim whose `given` lines leave nothing, which
   would otherwise pass whatever it claims (chosen 25 November).
 
-Case tables (the case tables rule file):
+Case tables (the case tables parts):
 
 - A case's value outside its field's range.
 - An output of a case table that no input produces.
 - A case that can never be reached.
 
-Texts (the texts rule files):
+Texts (the texts parts):
 
 - Reading is lazy (decided 3 December): a text is read from the top, each position once,
   and nothing read is taken back. A number takes every digit it can (exactly as many as
@@ -312,7 +312,7 @@ How refusals are reported:
   a refused type is still checked; a type that uses one is skipped, not refused again.
 - Each refusal names its rule and its line. For a refused text, it also gives the character
   where reading stopped.
-- A refusal also shows the values that break its rule, where its rule file names them: the
+- A refusal also shows the values that break its rule, where its rule names them: the
   values a field worked out by cases gives no answer for, or two (`month 2, is_leap True`;
   `days_in_month 29 | 30, month 4 | 6 | 9 | 11, is_leap True`), the input no value of
   meets a case (`delay_minutes`), and the values a claim tried on every value fails on
@@ -425,7 +425,7 @@ How the forms become sugar:
 - Lists and texts: rules that refer to themselves (a list is empty, or an item followed by a
   list), positive only (3.7), within the engine's bound on new elements.
 
-How the core is written (chosen 25 November): rule files are written in a small part of
+How the core is written (chosen 25 November): the rules are written in a small part of
 Etale itself, using only four forms the examples already use: a type with its parts, `given`
 lines, a field worked out by cases, and `impossible:`. These are the five core things in
 Etale's own words: a type's parts are there exists, `given` lines a restriction, cases a union,
@@ -436,12 +436,12 @@ among those facts, and a starred part is given by a call, as in version 1. Secon
 call itself one step on, as in `earlier: Name_Above(name: name, line: line.above)`, with the
 walk's end stated as one of its cases, so a rule can walk through a file's lines (chosen
 25 November). Version 1 files keep the loop as their only way to refer to themselves, and the
-rule files define the loop on top of such calls. A call to itself carries back only a fixed
+the rules define the loop on top of such calls. A call to itself carries back only a fixed
 answer such as True or False; handing back a value would need a case whose value is another
-field, which version 1 does not have, so that is decided if a rule file needs it. The file
+field, which version 1 does not have, so that is decided if a rule needs it. The file
 being checked comes in as built-in types, as Letter and Digit are built in (5.3).
 
-New forms come only as rule files that rewrite them into these five. The engine never grows,
+New forms come only as rules that rewrite them into these five. The engine never grows,
 and the chain stays one step: Rust is built from source one release after another, and Go
 pins an old version, but here the pin is total.
 
@@ -450,14 +450,15 @@ nothing is trusted because someone is expected to read it.
 
 1. The engine: small enough to read in full, and checked by a second engine giving the same
    verdict on every file (phase 5). Its reader refuses any form outside the core's part.
-2. The core rules: the core's part of Etale, written in Etale: its forms, its limits and its
-   names. They check every rule file, themselves included. They are the only Etale not
-   checked by other Etale, so they are kept small.
-3. Version 1's rule files: checked by the core rules like any other file, and each of their
-   checks has a test in tests/ that makes it fire.
-4. Version 1 files: checked by version 1's rule files.
+2. The core rules: the first part of language.etale, the core's part of Etale written in
+   Etale: its forms, its limits and its names. They check the whole of language.etale,
+   themselves included. They are the only Etale not checked by other Etale, so they are kept
+   small.
+3. Version 1's rules: the rest of language.etale, built on the core rules and checked by
+   them, and each of their checks has a test in tests/ that makes it fire.
+4. Version 1 files: checked by version 1's rules.
 
-What "checked" means for now: a rule file keeps to the core's forms and limits, and every
+What "checked" means for now: language.etale keeps to the core's forms and limits, and every
 check is shown to fire by a test. Claims proved by the engine that a check refuses exactly
 what it should are an open question (7.9).
 
@@ -467,7 +468,7 @@ on purpose: the two differences above. A call's inputs are names or paths, as in
 a quoted text or a number is named as a constant first (`Colon: ":"`, then `class: Colon`)
 (decided 4 December). One-line definitions, calculations, `wrap_at` and starred parts with a
 range are version 1 forms, so the core keeps them with version 1's limits. Not yet true on
-4 December: no core rules exist, and the rule files do not yet keep to this (7.9).
+4 December: no core rules exist, and language.etale does not yet keep to this (7.9).
 
 ## Sources
 

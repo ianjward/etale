@@ -611,10 +611,31 @@
                              refusals)))
                    (loop (cdr lines) depth #f refusals))))))))
 
-(define (read-etale-file path)
+(define (read-etale-file path) (read-etale-lines (split-lines (read-characters path))))
+
+(define (lines-through texts name)
+  ;; the lines of a file from its first to the last line of the type or
+  ;; constant NAME: the lines up to the next line at the left edge after it
+  (let ((head (append (string->list name) (list #\:))))
+    (let loop ((texts texts) (found #f) (kept '()))
+      (cond ((null? texts) (reverse kept))
+            ((and found (not (null? (car texts))) (not (char=? (car (car texts)) #\space)))
+             (reverse (let drop ((kept kept))
+                        (if (and (not (null? kept)) (null? (car kept))) (drop (cdr kept)) kept))))
+            (else (loop (cdr texts)
+                        (or found (starts-with? (car texts) head))
+                        (cons (car texts) kept)))))))
+
+(define (starts-with? characters head)
+  (cond ((null? head) #t)
+        ((null? characters) #f)
+        ((char=? (car characters) (car head)) (starts-with? (cdr characters) (cdr head)))
+        (else #f)))
+
+(define (read-etale-lines texts)
   ;; returns (cons lines refusals): a record for every line, and the reader's
   ;; refusals in line order
-  (let loop ((texts (split-lines (read-characters path))) (number 1) (lines '()) (refusals '()))
+  (let loop ((texts texts) (number 1) (lines '()) (refusals '()))
     (if (null? texts)
         (let ((lines (reverse lines)))
           (cons lines (sort-refusals (append (reverse refusals) (structure-refusals lines)))))
@@ -2181,11 +2202,18 @@
                                      (append sequents (cdr compiled))))))))))
 
 (define (compile-rule-files paths)
-  ;; returns the program, (sequents definitions), or (problem line reason path)
+  ;; returns the program, (sequents definitions), or (problem line reason path);
+  ;; a path followed by "through" and a name gives that file only as far as
+  ;; the type or constant of that name
   (let loop ((paths paths) (definitions (starting-definitions)) (sequents '()))
     (if (null? paths)
         (list sequents definitions)
-        (let* ((read (read-etale-file (car paths)))
+        (let* ((through (and (not (null? (cdr paths))) (equal? (second paths) "through")
+                             (not (null? (cdr (cdr paths)))) (third paths)))
+               (read (if through
+                         (read-etale-lines (lines-through (split-lines (read-characters (car paths)))
+                                                          through))
+                         (read-etale-file (car paths))))
                (compiled
                 (if (null? (cdr read))
                     (let ((blocks (parse-blocks (build-tree (written-lines (car read))))))
@@ -2195,7 +2223,8 @@
                     (problem (refusal-line (car (cdr read))) (second (car (cdr read)))))))
           (if (problem? compiled)
               (list 'problem (second compiled) (third compiled) (car paths))
-              (loop (cdr paths) (car compiled) (append sequents (cdr compiled))))))))
+              (loop (if through (cdr (cdr (cdr paths))) (cdr paths))
+                    (car compiled) (append sequents (cdr compiled))))))))
 
 (define (program-sequents program) (first-of program))
 (define (program-definitions program) (second program))
@@ -2520,93 +2549,9 @@
 ;;;   (rule-file-refused path line reason)
 
 (define whole-rule-set
-  ;; the rule files every file is checked by, in order (ENGINE.md 5.3); the
-  ;; paths are from the top of the repo
-  '("rules/limits.etale" "rules/terms.etale" "rules/definitions.etale"
-    "rules/compounds.etale" "rules/facts.etale" "rules/definition_ends.etale"
-    "rules/blocks.etale"
-    "rules/fact_lines.etale" "rules/settings.etale" "rules/positions.etale"
-    "rules/uses.etale" "rules/name_search.etale" "rules/name_steps.etale"
-    "rules/name_types.etale" "rules/path_types.etale" "rules/field_search.etale"
-    "rules/list_keys.etale" "rules/call_names.etale" "rules/call_inputs.etale"
-    "rules/values.etale" "rules/operands.etale" "rules/case_facts.etale"
-    "rules/case_ranges.etale" "rules/boundaries.etale" "rules/starts.etale"
-    "rules/multiples.etale" "rules/representatives.etale" "rules/case_tests.etale"
-    "rules/choice_tests.etale" "rules/case_walks.etale" "rules/case_answers.etale"
-    "rules/case_overlaps.etale" "rules/case_combinations.etale"
-    "rules/case_gaps.etale" "rules/case_values.etale" "rules/case_members.etale"
-    "rules/case_outputs.etale" "rules/case_divisors.etale" "rules/case_climbs.etale"
-    "rules/case_climb_steps.etale" "rules/case_member_walks.etale"
-    "rules/classes.etale" "rules/name_gaps.etale"
-    "rules/states.etale" "rules/reading.etale" "rules/line_ways.etale"
-    "rules/item_ways.etale" "rules/under_ways.etale" "rules/definition_ways.etale"
-    "rules/term_ways.etale" "rules/list_ways.etale" "rules/call_ways.etale"
-    "rules/content_ways.etale" "rules/fact_ways.etale" "rules/left_ways.etale"
-    "rules/right_ways.etale" "rules/contexts.etale" "rules/moves.etale"
-    "rules/line_shapes.etale" "rules/numbering.etale" "rules/text_types.etale"
-    "rules/item_ranks.etale" "rules/field_ranks.etale" "rules/list_ranks.etale"
-    "rules/paragraphs.etale" "rules/code_checks.etale" "rules/definition_forms.etale"
-    "rules/name_forms.etale" "rules/under_fields.etale" "rules/value_holds.etale"
-    "rules/term_holds.etale" "rules/list_holds.etale" "rules/list_values.etale"
-    "rules/value_wraps.etale" "rules/value_uses.etale" "rules/value_marks.etale"
-    "rules/comparisons.etale" "rules/value_checks.etale"
-    "rules/claim_values.etale" "rules/name_values.etale" "rules/definition_values.etale"
-    "rules/statements.etale" "rules/lookups.etale" "rules/look_steps.etale"
-    "rules/checks.etale" "rules/verdicts.etale" "rules/proofs.etale"
-    "rules/views.etale" "rules/view_results.etale" "rules/head_views.etale"
-    "rules/other_views.etale" "rules/premises.etale" "rules/premise_members.etale"
-    "rules/case_ways.etale" "rules/case_proofs.etale" "rules/case_ends.etale"
-    "rules/searches.etale" "rules/call_steps.etale" "rules/fixed_tests.etale"
-    "rules/member_tests.etale" "rules/fixed_values.etale" "rules/inside_values.etale"
-    "rules/same_values.etale" "rules/same_facts.etale" "rules/chains.etale"
-    "rules/field_steps.etale" "rules/remainder_steps.etale" "rules/calculation_steps.etale"
-    "rules/own_remainders.etale" "rules/step_results.etale" "rules/filter_steps.etale"
-    "rules/filter_ends.etale" "rules/where_ends.etale" "rules/end_items.etale"
-    "rules/count_steps.etale" "rules/citations.etale" "rules/cited_givens.etale"
-    "rules/citation_verdicts.etale" "rules/item_finds.etale" "rules/citation_names.etale"
-    "rules/unknown_heads.etale" "rules/induction.etale" "rules/half_tests.etale"
-    "rules/half_calls.etale" "rules/half_arguments.etale" "rules/half_givens.etale"
-    "rules/half_expected.etale" "rules/half_ends.etale" "rules/half_verdicts.etale"
-    "rules/instances.etale" "rules/trials.etale" "rules/evaluations.etale"
-    "rules/outcomes.etale" "rules/case_trials.etale" "rules/tried_claims.etale"
-    "rules/claim_kinds.etale" "rules/claim_kind_ends.etale" "rules/definition_uses.etale"
-    "rules/text_holders.etale" "rules/text_classes.etale" "rules/text_others.etale"
-    "rules/text_class_misses.etale" "rules/text_code_misses.etale"
-    "rules/text_reads.etale" "rules/text_steps.etale" "rules/text_positions.etale"
-    "rules/text_quotes.etale" "rules/text_quote_reads.etale"
-    "rules/text_numbers.etale" "rules/text_digits.etale" "rules/text_digit_runs.etale"
-    "rules/text_number_ends.etale" "rules/text_fractions.etale"
-    "rules/text_lists.etale" "rules/text_items.etale" "rules/text_item_ends.etale"
-    "rules/text_members.etale" "rules/text_type_reads.etale"
-    "rules/text_choices.etale" "rules/text_choice_members.etale"
-    "rules/text_choice_ends.etale" "rules/text_choice_steps.etale"
-    "rules/text_choice_outcomes.etale"
-    "rules/text_unread.etale"
-    "rules/text_sites.etale" "rules/text_choice_sites.etale" "rules/text_atom_kinds.etale"
-    "rules/text_member_shapes.etale" "rules/text_position_shapes.etale"
-    "rules/text_holder_shapes.etale" "rules/text_holder_ends.etale"
-    "rules/text_entry_steps.etale" "rules/text_walks.etale" "rules/text_walk_steps.etale"
-    "rules/text_seam_starts.etale" "rules/text_choice_rests.etale"
-    "rules/text_seam_ends.etale"
-    "rules/text_pairs.etale" "rules/text_runs_on.etale"
-    "rules/text_used.etale" "rules/text_instances.etale" "rules/text_places.etale"
-    "rules/text_ranges.etale" "rules/text_checks.etale" "rules/text_member_ends.etale"
-    "rules/text_nested.etale" "rules/text_list_used.etale" "rules/text_list_values.etale"
-    "rules/text_choice_values.etale" "rules/case_trial_ins.etale"
-    "rules/text_loops.etale" "rules/text_calculations.etale" "rules/text_wraps.etale"
-    "rules/text_spans.etale" "rules/text_span_ends.etale" "rules/text_filters.etale"
-    "rules/text_filter_steps.etale" "rules/text_where.etale" "rules/text_where_values.etale"
-    "rules/text_where_spans.etale" "rules/text_where_ins.etale" "rules/text_joins.etale"
-    "rules/text_join_steps.etale" "rules/text_in_lists.etale" "rules/text_in_list_ends.etale"
-    "rules/text_uniques.etale" "rules/text_orders.etale" "rules/text_alphabetical.etale"
-    "rules/text_alphabetical_steps.etale"
-    "rules/text_impossible.etale" "rules/text_impossible_ins.etale"
-    "rules/text_sizes.etale" "rules/text_size_steps.etale"
-    "rules/text_print_steps.etale" "rules/text_prints.etale"
-    "rules/text_print_numbers.etale" "rules/text_print_decimals.etale"
-    "rules/text_print_children.etale" "rules/text_print_ends.etale"
-    "rules/text_print_lists.etale"
-    "rules/shown_values.etale" "rules/shown_inputs.etale" "rules/shown_names.etale"))
+  ;; the rules every file is checked by: language.etale, at the top of the
+  ;; repo (ENGINE.md 5.3)
+  '("language.etale"))
 
 (define default-budget 10000000)
 

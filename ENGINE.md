@@ -1,8 +1,8 @@
 # Etale: the build
 
-Sections 5.1 to 5.6 of the plan: the chain from the seed, the engine, the rule files' part
-in it, the phases, what this workspace can do, and the test engine. The rule files
-themselves are described in rules/README.md (5.7). PLAN.md is the plan's core and says which
+Sections 5.1 to 5.6 of the plan: the chain from the seed, the engine, the rules' part in
+it, the phases, what this workspace can do, and the test engine. The rules themselves,
+language.etale, are described in RULES.md (5.7). PLAN.md is the plan's core and says which
 file holds each section.
 
 ## 5. The build
@@ -30,9 +30,9 @@ Underneath, an operating system loads and runs each program: Linux at first, lat
 operating system built from the same seed.
 
 What must be right: the seed, the operating system, the four tools' source, the engine's
-source, and the core rules, which check every rule file, themselves included (section 4).
+source, and the core rules, which check all of language.etale, themselves included (section 4).
 Nothing above the seed is trusted only because a person is expected to read it: the engine
-is checked against a second engine (phase 5), and every rule file by the core rules.
+is checked against a second engine (phase 5), and the rest of language.etale by the core rules.
 Everything else is a tool whose output the engine checks: fmt, a faster runner, the display, the graph view, an English
 rendering, the AI pane, and Claude.
 
@@ -80,9 +80,9 @@ stays small enough to read in full.
 8. Verdicts: accepted, with the result's printed text on standard output; or every refusal
    on the error output (3.9); then the exit value (3.10).
 
-### 5.3 The rule files
+### 5.3 The rules
 
-Etale's definition, written in the core's part of Etale (section 4), run by the engine. Each file rewrites forms
+Etale's definition, language.etale, written in the core's part of Etale (section 4), run by the engine. Each part rewrites forms
 into the core and checks them. Each form's rewrite should be short enough to check by reading.
 
 1. Forms: every block and line is a form of version 1, in the paragraph order and within the
@@ -107,14 +107,14 @@ Finding that a text has exactly one reading, splitting ranges into parts for cas
 the number checks of 3.9 all start as rules (chosen 25 November). The engine's atoms stay as
 section 4 has them: a value's field, a character at a place, and the number facts. A check
 moves into the engine only if phase 2 measures it as too slow, and then as a general routine
-over facts the rule files produce, so the engine still never learns a form. Reading is the
+over facts the rules produce, so the engine still never learns a form. Reading is the
 check most likely to move.
 
-Every file is checked by the whole set of rule files, always. A file never names its own
-rules, so nothing can opt out of a check, and the set's checksum is recorded with the engine's
+Every file is checked by the whole of language.etale, always. A file never names its own
+rules, so nothing can opt out of a check, and the file's checksum is recorded with the engine's
 (chosen 25 November).
 
-What the rule files see (chosen 25 November): the engine hands over the file being checked,
+What the rules see (chosen 25 November): the engine hands over the file being checked,
 and any text being read, as built-in types, the way Letter and Digit are built in. Each
 limit of 3.4 comes with its count as a field, so every limit is one impossible block. A field
 that does not apply, such as the line above the first line, is absent, and a rule that names
@@ -146,10 +146,10 @@ Input_Text were added on 26 November for phase 2, answering 7.4):
 - Input_Character, one for each character of a text being read: place, value (the character
   as a quoted text, or Newline), code (its code number), next (the character after it).
 
-A rule file may also give a starred part the type `Number` (any whole number) or `Text` (any
+A rule may also give a starred part the type `Number` (any whole number) or `Text` (any
 text). Only a starred part can have them, since they have no end; they let a value such as a
 representative of a range, or a quoted word's text, be handed to a call. They are names of
-the rule files only, like Line and Word, and no version 1 file sees them (chosen by Claude on
+language.etale only, like Line and Word, and no version 1 file sees them (chosen by Claude on
 26 November, to change at review).
 
 A line splits into words at spaces. A quoted text is one word, spaces and all. Each of `:`, `(`,
@@ -164,7 +164,7 @@ before a digit belongs to the number. So `(Stop... 1..)` is the words `(`, `Stop
 |---|---|---|
 | 0 | Corpus | the examples are in files, with a test list of section 6's texts and verdicts, and one file for each mistake listed there. Done 25 November: examples/ and tests/ |
 | 1 | Test engine | a short engine in the small Scheme below, on Chibi-Scheme, runs the frozen core (engine parts 3 to 8). It is a test bench, not part of the chain, and is deleted after phase 5. Done 26 November: test_engine/ (5.6) |
-| 2 | Etale as rules | the core rules accept every rule file, themselves included; every check has a test that makes it fire; and the rule files rewrite every example into the core and give section 6's verdicts on the test engine. This is the milestone: Etale defined in Etale, from a checked core |
+| 2 | Etale as rules | the core rules accept all of language.etale, themselves included; every check has a test that makes it fire; and language.etale's rules rewrite every example into the core and give section 6's verdicts on the test engine. This is the milestone: Etale defined in Etale, from a checked core |
 | 3 | Seed tools | in an empty system holding only the seed and the four tools' pinned sources, the seed builds the four tools, and a test program in assembly copies a file to its output and exits with a value |
 | 4 | The engine in assembly | built part by part, translated by hand from the test engine; each part gives the test engine's output on its tests |
 | 5 | Agreement | both engines give the same verdict on every example; the engine's checksum is recorded with the versions, and the test engine is deleted. Etale now runs from the seed |
@@ -187,9 +187,9 @@ whole words.
 
 Claude's suggestions, not chosen:
 
-- Before the test engine's rule loop is written, draft the two hardest rule files, names and
-  reading, to try the rule-file forms on real lines before the engine depends on them.
-- Reach the milestone with the first five rule files, then add the values file before phase 4.
+- Before the test engine's rule loop is written, draft the two hardest parts of the rules, names and
+  reading, to try the rules' forms on real lines before the engine depends on them.
+- Reach the milestone with the first five parts of the rules, then add the values part before phase 4.
   The value checks are the largest part of version 1 and need the rest working first.
 
 ### 5.5 What this workspace can do (checked 25 November)
@@ -220,7 +220,7 @@ chibi-scheme -h 1G -I test_engine -x small_scheme test_engine/engine.scm COMMAND
   (engine part 3).
 - `facts FILE [TYPE [TEXT]]` prints every built-in fact the rules see (part 4).
 - `check FILE [TYPE [TEXT]] [print NAME] [steps N] [rules RULE_FILE ...]` checks a file, and
-  a text read as TYPE, with the whole set of rule files or the ones named last. `print NAME`
+  a text read as TYPE, with language.etale or the rule files named last. `print NAME`
   names the text it is printed with, such as european (added 26 November; until then the
   rules print with `text`). A TYPE with no TEXT reads standard input. Verdicts and exit
   values are those of 3.10.
@@ -233,15 +233,16 @@ small_scheme.sld names the part of Scheme in 5.4. The engine runs with only thos
 a name outside them stops it before anything runs. `-h 1G` gives Chibi-Scheme a large heap
 from the start; without it the engine runs about half as fast.
 
-The engine's tests (test_engine/tests/test_list.txt, 283 tests on 3 December, all passing,
-every rule file among them) cover each part:
-the reader's refusals, and its tree of dates.etale; the limits of 3.4 as a rule file
-(rules/limits.etale, moved there on 26 November), which accepts the eight examples and every
-rule file, and refuses a file that breaks each limit at the right line; a walk up the lines
+The engine's tests (test_engine/tests/test_list.txt, all passing, language.etale among them)
+cover each part:
+the reader's refusals, and its tree of dates.etale; the limits of 3.4, the first part of
+language.etale, run alone (`rules language.etale through Type_Paragraph_Limit`), which
+accept the eight examples and language.etale itself, and refuse a file that breaks each limit
+at the right line; a walk up the lines
 through a type that calls itself one step on; numbers of up to 36 digits; a union tried
 member by member; a text printed back exactly; a refusal naming a line of the file and a line
-of the text; the step budget running out; and rule files the engine refuses. The whole set of
-rule files is the list `whole-rule-set` in engine.scm (5.7).
+of the text; the step budget running out; and rule files the engine refuses. `whole-rule-set` in
+engine.scm names language.etale (5.7).
 
 What the engine does, and Claude's choices in it, to change at review:
 
@@ -261,7 +262,7 @@ What the engine does, and Claude's choices in it, to change at review:
   calculation or a copy of a name or path (with `wrap_at` under it if any), and a call. A
   part is matched among the facts when its type is a built-in or rule type, a choice of
   them, or a choice of values such as `Bit: 0 | 1`; only a starred part may have a range. A
-  rule file uses whole numbers only, and the engine refuses a rule file that uses a name
+  rule uses whole numbers only, and the engine refuses a rule file that uses a name
   above its definition, a field its type does not have, or a call that does not give every
   starred part by name.
 - How the forms become the core: each match of a type's parts is a value of the type, made
@@ -294,12 +295,12 @@ What the engine does, and Claude's choices in it, to change at review:
 - Printing: when a text is accepted, the engine prints the `value` of every value of the rule
   type named Printed_Character, in the order of their `place`. A value is a text (its
   characters), a number (its digits, with a minus if it is below 0) or Newline. From
-  3 December Printed_Character is a type of rules/text_sizes.etale, and a `place` is the
+  3 December Printed_Character is a type of language.etale (its text_sizes part), and a `place` is the
   place of the value's first character in the printed text.
 - Skipping (2 December, answering 7.4): a refusal in a definition that uses, directly or
   through others, another definition with a refusal of its own is not reported, as 3.9
   says. Which definition uses which comes from the rule type named Definition_Use
-  (rules/definition_uses.etale): a definition uses another when one of its lines names it,
+  (the definition_uses part of language.etale): a definition uses another when one of its lines names it,
   as a type or a constant, so a claim uses the types of its parts and a claim it cites.
   Nothing in the rules depends on it (3.7); it is only how the engine reports. Five
   mistakes copied from a file with claims need it, such as cases_overlap, where both
@@ -333,7 +334,8 @@ What the engine does, and Claude's choices in it, to change at review:
   2,425 lines, counted the same way, and on 3 December, with what a refusal shows, about
   2,545.
 - The test list gains three kinds of line: `rules FILE ...` (the rule files for the tests
-  below it, none if no file follows), `steps N`, and `tree FILE TREE`; and three verdicts:
+  below it, none if no file follows; a file followed by `through NAME` is read only as far
+  as the type or constant NAME), `steps N`, and `tree FILE TREE`; and three verdicts:
   `ran out of steps`, `rule file refused at N`, and, for a text refused before any rule runs,
   `refused at N`, naming a line of the text. A text's line `TYPE TEXT printed as NAME FILE`
   checks the text with `print NAME` and compares what it prints with FILE (26 November).

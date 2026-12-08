@@ -1,7 +1,7 @@
 # The tests
 
-Section 6 of the plan: what each example must accept and refuse, and what the rule files
-give on the corpus. tests/test_list.txt holds every test with its verdict. PLAN.md is the
+Section 6 of the plan: what each example must accept and refuse, and what the rules give
+on the corpus. tests/test_list.txt holds every test with its verdict. PLAN.md is the
 plan's core and says which file holds each section.
 
 ## 6. The corpus: what each example must do
@@ -210,12 +210,12 @@ with, is open (7.3).
 - texts_choice_same_text: a list of marks, each `Letter | Digit | "x"`, refused at its line,
   since "x" is a Letter too.
 
-## What the rule files give on the corpus
+## What the rules give on the corpus
 
 What they give now: every line of the eight examples reads as its form, and every definition
 and fact is read. On the corpus, the eight examples are accepted, and section 6's three
 case-table mistakes are refused at their lines: dates_two_answers at 18, dates_no_answer at
-6, train_refund_cases_overlap at 55. Six mistakes were added for the rule files' own checks
+6, train_refund_cases_overlap at 55. Six mistakes were added for the rules' own checks
 and are refused at the right lines: a name not defined (names_undefined), a constant used one
 line above its definition (names_used_above), a path with two dots (names_two_dots), a gap in
 a range of cases (cases_gap), an overlap (cases_overlap), and a comparison that leaves one
@@ -326,7 +326,8 @@ walks being new work on every file with a text. Then the person said that a choi
 apart. So a choice now takes the member that reads furthest (items 25 and 27),
 texts_choice_runs_on became texts_choice_of_prefixes, accepted with its texts, and two
 refused files came, the same choice followed by "re" and a choice whose members read the
-same text (section 6). The corpus gives 125 passed, and the engine's own tests 283 passed.
+same text (section 6). The corpus gives 125 passed, and the engine's own tests 60 passed (283 until the rules
+became one file, language.etale, checked as one test in place of 223).
 The corpus takes about 3,730 seconds of one core, run as two halves side by side in 35 and
 28 minutes; dates.etale takes about 20 seconds, train.etale 24 and timetable.etale 20, and
 reading timetable.txt about 155, since every member of a choice is now tried.

@@ -4,7 +4,7 @@ Etale is an experimental typed language for geometric logic, written to be read 
 who reads English but does not program. It is to be checked by a small engine written by hand
 in assembly, built from a seed small enough to check by hand.
 
-The test engine runs (phase 1), and Etale's own rule files are under way (phase 2). Start
+The test engine runs (phase 1), and Etale's own rules, language.etale, are under way (phase 2). Start
 with PLAN.md: what Etale is for, where things stand, what comes next, and how work is done.
 It says which file holds the rest of the plan.
 
@@ -16,8 +16,8 @@ It says which file holds the rest of the plan.
 - tests/: the texts each example must accept or refuse, a copy of an example for each mistake
   it must refuse, and test_list.txt with every verdict; tests/README.md says what each
   example must do.
-- rules/: Etale's rule files, its definition of itself in Etale, run by the engine, and
-  rules/README.md describing them.
+- language.etale: Etale's rules, its definition of itself in Etale in one file that builds
+  up in order, run by the engine; RULES.md describes it part by part.
 - test_engine/: the test engine, in a small part of Scheme, and its own tests. It is a test
   bench, deleted once the engine in assembly agrees with it on every example.
 - LICENSE
