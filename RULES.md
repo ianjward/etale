@@ -484,7 +484,7 @@ The parts of language.etale in order, each by its first type or constant.
 | 67 | definition_forms | Definition_Form |
 | 68 | name_forms | Built_In_Choices |
 | 69 | under_fields | Given_Outside_A_Part |
-| 70 | value_holds | Held_Text |
+| 70 | value_holds | Text_Kind_Held |
 | 71 | term_holds | Term_Definition_Holds |
 | 72 | list_holds | Count_Holds |
 | 73 | list_values | Term_Definition_Is_List |
@@ -587,7 +587,7 @@ The parts of language.etale in order, each by its first type or constant.
 | 170 | text_holder_shapes | Ends_After |
 | 171 | text_holder_ends | Holder_Empty |
 | 172 | text_entry_steps | Max_Occurrence_Depth |
-| 173 | text_walks | Spot |
+| 173 | text_walks | Atom_In_Occurrence |
 | 174 | text_walk_steps | Ahead_Quote |
 | 175 | text_seam_starts | Choice_Seam_Before |
 | 176 | text_choice_rests | Choice_Rest |

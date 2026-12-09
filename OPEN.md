@@ -210,9 +210,9 @@ counts below are from the rules as they stood that day.
   changed to name the value as a constant first, as version 1 does. One-line definitions
   (197 lines), calculations in fields (151), `wrap_at` (12 parts) and starred parts with a
   range are version 1 forms, kept with version 1's limits (section 4).
-- Types with four starred fields, past the limit of three: Way and Last in the reading part,
-  and Gap_Walk, Input_Range, Instance, Trial, Statement, Digit_Run, Fraction_Run,
-  List_Through, Join_Walk, List_Print, Through and Seam. 254 calls give more than three
+- Types with four starred fields, past the limit of three: State_Table_Entry and
+  Last_State_Table_Entry in the reading part, and Gap_Walk, Input_Range, Instance, Trial,
+  Statement, Digit_Run, Fraction_Run, List_Through, Join_Walk, List_Print, Through and Seam. 254 calls give more than three
   inputs.
 - Checks with no test that makes them fire: at most three starred fields is one (tests/README.md
   says it was tried on a file of its own, which is not in tests/). The rest are not yet

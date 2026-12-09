@@ -2710,7 +2710,7 @@ Divisors_Clash:
   impossible:
     divisors.multiple divisible_by right.value
 
-Climb:
+Climbed_Value:
   read*: Case_Read
   value*: Number
 
@@ -2722,10 +2722,10 @@ Climb_Start:
   range: Input_Range
     given range.input is read.input
 
-  start: Climb(read: read, value: range.low)
+  start: Climbed_Value(read: read, value: range.low)
 
 Climb_Closed:
-  climb: Climb
+  climb: Climbed_Value
   range: Input_Range
     given range.input is climb.input
     given range.open is False
@@ -2736,7 +2736,7 @@ Climb_Closed:
   representative: Representative(input: input, value: value)
 
 Climb_Open:
-  climb: Climb
+  climb: Climbed_Value
   range: Input_Range
     given range.input is climb.input
     given range.open is True
@@ -2746,7 +2746,7 @@ Climb_Open:
   representative: Representative(input: input, value: value)
 
 Climb_Failure:
-  climb: Climb
+  climb: Climbed_Value
   representative: Representative
     given representative.input is climb.input
     given representative.value is climb.value
@@ -2762,7 +2762,7 @@ Climb_Failure:
   read: climb.read
 
 Climbed_Past_The_Range:
-  climb: Climb
+  climb: Climbed_Value
   range: Input_Range
     given range.input is climb.input
     given range.open is False
@@ -2777,12 +2777,12 @@ Climb_To_Value:
     given relation.text in "is" | ">="
   right: Right_Value
     given right.fact is failure.fact
-  climb: Climb
+  climb: Climbed_Value
     given climb is failure.climb
     given climb.value < right.value
 
   read: climb.read
-  next: Climb(read: read, value: right.value)
+  next: Climbed_Value(read: read, value: right.value)
 
 Climb_Past_Value:
   failure: Climb_Failure
@@ -2794,7 +2794,7 @@ Climb_Past_Value:
 
   read: failure.read
   past: right.value + One
-  next: Climb(read: read, value: past)
+  next: Climbed_Value(read: read, value: past)
 
 Climb_To_Range:
   failure: Climb_Failure
@@ -2804,12 +2804,12 @@ Climb_To_Range:
     given range.definition is fact.right
   low: Word
     given low is range.low
-  climb: Climb
+  climb: Climbed_Value
     given climb is failure.climb
     given climb.value < low.number
 
   read: climb.read
-  next: Climb(read: read, value: low.number)
+  next: Climbed_Value(read: read, value: low.number)
 
 Climb_To_Multiple:
   failure: Climb_Failure
@@ -2818,7 +2818,7 @@ Climb_To_Multiple:
     given relation.text is "divisible_by"
   right: Right_Value
     given right.fact is failure.fact
-  climb: Climb
+  climb: Climbed_Value
     given climb is failure.climb
 
   remainder: climb.value
@@ -2826,7 +2826,7 @@ Climb_To_Multiple:
   short: right.value - remainder
   multiple: climb.value + short
   read: climb.read
-  next: Climb(read: read, value: multiple)
+  next: Climbed_Value(read: read, value: multiple)
 
 Climb_By_One:
   failure: Climb_Failure
@@ -2835,7 +2835,7 @@ Climb_By_One:
     given relation.text is "not_divisible_by"
   right: Right_Value
     given right.fact is failure.fact
-  climb: Climb
+  climb: Climbed_Value
     given climb is failure.climb
   divisors: Case_Divisors
     given divisors.read is climb.read
@@ -2843,7 +2843,7 @@ Climb_By_One:
 
   above: climb.value + One
   read: climb.read
-  next: Climb(read: read, value: above)
+  next: Climbed_Value(read: read, value: above)
 
 Climbed_Past_A_Value:
   failure: Climb_Failure
@@ -2852,7 +2852,7 @@ Climbed_Past_A_Value:
     given relation.text in "is" | "<" | "<="
   right: Right_Value
     given right.fact is failure.fact
-  climb: Climb
+  climb: Climbed_Value
     given climb is failure.climb
 
   impossible:
@@ -2866,7 +2866,7 @@ Climbed_Past_A_Range:
     given range.definition is fact.right
   high: Word
     given high is range.high
-  climb: Climb
+  climb: Climbed_Value
     given climb is failure.climb
 
   impossible:
@@ -3093,7 +3093,7 @@ Operator: "operator"
 
 Final_Name: "final name"
 End_Name: "end name"
-Done: "done"
+Term_Complete: "term complete"
 List_Open: "list open"
 List_Item: "list item"
 Item_Dot: "item dot"
@@ -3154,550 +3154,550 @@ Next_Word:
   word*: Word
   class*: Text
 
-Way:
+State_Table_Entry:
   at*: Text
   after*: Text
   class*: Text
   to*: Text
 
-Last:
+Last_State_Table_Entry:
   at*: Text
   after*: Text
   class*: Text
   to*: Text
 
-  way: Way(at: at, after: after, class: class, to: to)
+  entry: State_Table_Entry(at: at, after: after, class: class, to: to)
 
 In_Top_Line:
   at: Top_Line
 
-  name: Last(at: at, after: "", class: "name", to: Top_Name)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Top_Name)
 
 In_Top_Name:
   at: Top_Name
 
-  colon: Last(at: at, after: "", class: ":", to: Top_Colon)
+  colon: Last_State_Table_Entry(at: at, after: "", class: ":", to: Top_Colon)
 
 In_Top_Colon:
   at: Top_Colon
 
-  false: Way(at: at, after: "", class: "False", to: Member)
-  true: Way(at: at, after: "False", class: "True", to: Member)
-  end: Way(at: at, after: "True", class: "end", to: Ended)
-  name: Way(at: at, after: "end", class: "name", to: Constant)
-  value: Way(at: at, after: "name", class: "number", to: After_Number)
-  quoted: Last(at: at, after: "number", class: "quoted", to: Member)
+  false: State_Table_Entry(at: at, after: "", class: "False", to: Member)
+  true: State_Table_Entry(at: at, after: "False", class: "True", to: Member)
+  end: State_Table_Entry(at: at, after: "True", class: "end", to: Ended)
+  name: State_Table_Entry(at: at, after: "end", class: "name", to: Constant)
+  value: State_Table_Entry(at: at, after: "name", class: "number", to: After_Number)
+  quoted: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Member)
 
 In_Constant:
   at: Constant
 
-  times: Way(at: at, after: "", class: "*", to: Operator)
-  plus: Way(at: at, after: "*", class: "+", to: Operator)
-  minus: Way(at: at, after: "+", class: "-", to: Operator)
-  divided: Way(at: at, after: "-", class: "/", to: Operator)
-  bar: Last(at: at, after: "/", class: "|", to: Bar)
+  times: State_Table_Entry(at: at, after: "", class: "*", to: Operator)
+  plus: State_Table_Entry(at: at, after: "*", class: "+", to: Operator)
+  minus: State_Table_Entry(at: at, after: "+", class: "-", to: Operator)
+  divided: State_Table_Entry(at: at, after: "-", class: "/", to: Operator)
+  bar: Last_State_Table_Entry(at: at, after: "/", class: "|", to: Bar)
 
 In_Item_Line:
   at: Item_Line
 
-  claim: Way(at: at, after: "", class: "claim", to: Fact)
-  block: Way(at: at, after: "claim", class: "impossible", to: Heading)
-  name: Way(at: at, after: "impossible", class: "name", to: Item_Name)
-  number: Way(at: at, after: "name", class: "number", to: Numbered)
-  ordered: Way(at: at, after: "number", class: "ordered", to: Ordered)
-  text: Last(at: at, after: "ordered", class: "text", to: Heading)
+  claim: State_Table_Entry(at: at, after: "", class: "claim", to: Fact)
+  block: State_Table_Entry(at: at, after: "claim", class: "impossible", to: Heading)
+  name: State_Table_Entry(at: at, after: "impossible", class: "name", to: Item_Name)
+  number: State_Table_Entry(at: at, after: "name", class: "number", to: Numbered)
+  ordered: State_Table_Entry(at: at, after: "number", class: "ordered", to: Ordered)
+  text: Last_State_Table_Entry(at: at, after: "ordered", class: "text", to: Heading)
 
 In_Item_Name:
   at: Item_Name
 
-  star: Way(at: at, after: "", class: "*", to: Starred)
-  colon: Last(at: at, after: "*", class: ":", to: Item_Colon)
+  star: State_Table_Entry(at: at, after: "", class: "*", to: Starred)
+  colon: Last_State_Table_Entry(at: at, after: "*", class: ":", to: Item_Colon)
 
 In_Starred:
   at: Starred
 
-  colon: Last(at: at, after: "", class: ":", to: Defining)
+  colon: Last_State_Table_Entry(at: at, after: "", class: ":", to: Defining)
 
 In_Item_Colon:
   at: Item_Colon
 
-  open: Way(at: at, after: "", class: "(", to: List_Open)
-  false: Way(at: at, after: "(", class: "False", to: Member)
-  true: Way(at: at, after: "False", class: "True", to: Member)
-  end: Way(at: at, after: "True", class: "end", to: Ended)
-  name: Way(at: at, after: "end", class: "name", to: After_Name)
-  value: Way(at: at, after: "name", class: "number", to: After_Number)
-  quoted: Last(at: at, after: "number", class: "quoted", to: Member)
+  open: State_Table_Entry(at: at, after: "", class: "(", to: List_Open)
+  false: State_Table_Entry(at: at, after: "(", class: "False", to: Member)
+  true: State_Table_Entry(at: at, after: "False", class: "True", to: Member)
+  end: State_Table_Entry(at: at, after: "True", class: "end", to: Ended)
+  name: State_Table_Entry(at: at, after: "end", class: "name", to: After_Name)
+  value: State_Table_Entry(at: at, after: "name", class: "number", to: After_Number)
+  quoted: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Member)
 
 In_Heading:
   at: Heading
 
-  colon: Last(at: at, after: "", class: ":", to: Line_End)
+  colon: Last_State_Table_Entry(at: at, after: "", class: ":", to: Line_End)
 
 In_Line_End:
   at: Line_End
 
-  end: Last(at: at, after: "", class: "end", to: Ended)
+  end: Last_State_Table_Entry(at: at, after: "", class: "end", to: Ended)
 
 In_Ordered:
   at: Ordered
 
-  by: Last(at: at, after: "", class: "by", to: Value)
+  by: Last_State_Table_Entry(at: at, after: "", class: "by", to: Value)
 
 In_Numbered:
   at: Numbered
 
-  dot: Last(at: at, after: "", class: ".", to: Content)
+  dot: Last_State_Table_Entry(at: at, after: "", class: ".", to: Content)
 
 In_Under_Field:
   at: Under_Field
 
-  false: Way(at: at, after: "", class: "False", to: Heading)
-  true: Way(at: at, after: "False", class: "True", to: Heading)
-  given: Way(at: at, after: "True", class: "given", to: Fact)
-  number: Way(at: at, after: "given", class: "number", to: Numeral)
-  ordered: Way(at: at, after: "number", class: "ordered", to: Ordered)
-  quoted: Way(at: at, after: "ordered", class: "quoted", to: Heading)
+  false: State_Table_Entry(at: at, after: "", class: "False", to: Heading)
+  true: State_Table_Entry(at: at, after: "False", class: "True", to: Heading)
+  given: State_Table_Entry(at: at, after: "True", class: "given", to: Fact)
+  number: State_Table_Entry(at: at, after: "given", class: "number", to: Numeral)
+  ordered: State_Table_Entry(at: at, after: "number", class: "ordered", to: Ordered)
+  quoted: State_Table_Entry(at: at, after: "ordered", class: "quoted", to: Heading)
 
-  unique: Way(at: at, after: "quoted", class: "unique", to: End_Name)
-  where: Way(at: at, after: "unique", class: "where", to: Fact)
-  wrap_at: Last(at: at, after: "where", class: "wrap_at", to: Value)
+  unique: State_Table_Entry(at: at, after: "quoted", class: "unique", to: End_Name)
+  where: State_Table_Entry(at: at, after: "unique", class: "where", to: Fact)
+  wrap_at: Last_State_Table_Entry(at: at, after: "where", class: "wrap_at", to: Value)
 
 In_Numeral:
   at: Numeral
 
-  dot: Way(at: at, after: "", class: ".", to: Call)
-  dots: Way(at: at, after: ".", class: "...", to: Call)
-  colon: Last(at: at, after: "...", class: ":", to: Line_End)
+  dot: State_Table_Entry(at: at, after: "", class: ".", to: Call)
+  dots: State_Table_Entry(at: at, after: ".", class: "...", to: Call)
+  colon: Last_State_Table_Entry(at: at, after: "...", class: ":", to: Line_End)
 
 In_Places:
   at: Places
 
-  number: Last(at: at, after: "", class: "number", to: Line_End)
+  number: Last_State_Table_Entry(at: at, after: "", class: "number", to: Line_End)
 
 In_Under_Text:
   at: Under_Text
 
-  number: Last(at: at, after: "", class: "number", to: Numbered)
+  number: Last_State_Table_Entry(at: at, after: "", class: "number", to: Numbered)
 
 In_Under_Claim:
   at: Under_Claim
 
-  number: Last(at: at, after: "", class: "number", to: Step)
+  number: Last_State_Table_Entry(at: at, after: "", class: "number", to: Step)
 
 In_Step:
   at: Step
 
-  dot: Last(at: at, after: "", class: ".", to: Step_Fact)
+  dot: Last_State_Table_Entry(at: at, after: "", class: ".", to: Step_Fact)
 
 In_Under_Loop:
   at: Under_Loop
 
-  until: Last(at: at, after: "", class: "until", to: Fact)
+  until: Last_State_Table_Entry(at: at, after: "", class: "until", to: Fact)
 
 In_Defining:
   at: Defining
 
-  open: Way(at: at, after: "", class: "(", to: List_Open)
-  false: Way(at: at, after: "(", class: "False", to: Member)
-  true: Way(at: at, after: "False", class: "True", to: Member)
-  name: Way(at: at, after: "True", class: "name", to: After_Name)
-  value: Way(at: at, after: "name", class: "number", to: After_Number)
-  quoted: Last(at: at, after: "number", class: "quoted", to: Member)
+  open: State_Table_Entry(at: at, after: "", class: "(", to: List_Open)
+  false: State_Table_Entry(at: at, after: "(", class: "False", to: Member)
+  true: State_Table_Entry(at: at, after: "False", class: "True", to: Member)
+  name: State_Table_Entry(at: at, after: "True", class: "name", to: After_Name)
+  value: State_Table_Entry(at: at, after: "name", class: "number", to: After_Number)
+  quoted: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Member)
 
 In_After_Name:
   at: After_Name
 
-  open: Way(at: at, after: "", class: "(", to: Call_Open)
-  times: Way(at: at, after: "(", class: "*", to: Operator)
-  plus: Way(at: at, after: "*", class: "+", to: Operator)
-  minus: Way(at: at, after: "+", class: "-", to: Operator)
-  dot: Way(at: at, after: "-", class: ".", to: Path_Dot)
-  divided: Way(at: at, after: ".", class: "/", to: Operator)
-  end: Way(at: at, after: "/", class: "end", to: Ended)
+  open: State_Table_Entry(at: at, after: "", class: "(", to: Call_Open)
+  times: State_Table_Entry(at: at, after: "(", class: "*", to: Operator)
+  plus: State_Table_Entry(at: at, after: "*", class: "+", to: Operator)
+  minus: State_Table_Entry(at: at, after: "+", class: "-", to: Operator)
+  dot: State_Table_Entry(at: at, after: "-", class: ".", to: Path_Dot)
+  divided: State_Table_Entry(at: at, after: ".", class: "/", to: Operator)
+  end: State_Table_Entry(at: at, after: "/", class: "end", to: Ended)
 
-  places: Way(at: at, after: "end", class: "places", to: Places)
-  bar: Last(at: at, after: "places", class: "|", to: Bar)
+  places: State_Table_Entry(at: at, after: "end", class: "places", to: Places)
+  bar: Last_State_Table_Entry(at: at, after: "places", class: "|", to: Bar)
 
 In_After_Number:
   at: After_Number
 
-  times: Way(at: at, after: "", class: "*", to: Operator)
-  plus: Way(at: at, after: "*", class: "+", to: Operator)
-  minus: Way(at: at, after: "+", class: "-", to: Operator)
-  range: Way(at: at, after: "-", class: "..", to: Range_Dots)
-  divided: Way(at: at, after: "..", class: "/", to: Operator)
-  end: Way(at: at, after: "/", class: "end", to: Ended)
+  times: State_Table_Entry(at: at, after: "", class: "*", to: Operator)
+  plus: State_Table_Entry(at: at, after: "*", class: "+", to: Operator)
+  minus: State_Table_Entry(at: at, after: "+", class: "-", to: Operator)
+  range: State_Table_Entry(at: at, after: "-", class: "..", to: Range_Dots)
+  divided: State_Table_Entry(at: at, after: "..", class: "/", to: Operator)
+  end: State_Table_Entry(at: at, after: "/", class: "end", to: Ended)
 
-  places: Way(at: at, after: "end", class: "places", to: Places)
-  bar: Last(at: at, after: "places", class: "|", to: Bar)
+  places: State_Table_Entry(at: at, after: "end", class: "places", to: Places)
+  bar: Last_State_Table_Entry(at: at, after: "places", class: "|", to: Bar)
 
 In_Member:
   at: Member
 
-  colon: Way(at: at, after: "", class: ":", to: Claim_Colon)
-  end: Way(at: at, after: ":", class: "end", to: Ended)
-  places: Way(at: at, after: "end", class: "places", to: Places)
-  bar: Last(at: at, after: "places", class: "|", to: Bar)
+  colon: State_Table_Entry(at: at, after: "", class: ":", to: Claim_Colon)
+  end: State_Table_Entry(at: at, after: ":", class: "end", to: Ended)
+  places: State_Table_Entry(at: at, after: "end", class: "places", to: Places)
+  bar: Last_State_Table_Entry(at: at, after: "places", class: "|", to: Bar)
 
 In_Bar:
   at: Bar
 
-  false: Way(at: at, after: "", class: "False", to: Member)
-  true: Way(at: at, after: "False", class: "True", to: Member)
-  name: Way(at: at, after: "True", class: "name", to: Member)
-  number: Way(at: at, after: "name", class: "number", to: Member)
-  quoted: Last(at: at, after: "number", class: "quoted", to: Member)
+  false: State_Table_Entry(at: at, after: "", class: "False", to: Member)
+  true: State_Table_Entry(at: at, after: "False", class: "True", to: Member)
+  name: State_Table_Entry(at: at, after: "True", class: "name", to: Member)
+  number: State_Table_Entry(at: at, after: "name", class: "number", to: Member)
+  quoted: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Member)
 
 In_Range_Dots:
   at: Range_Dots
 
-  colon: Way(at: at, after: "", class: ":", to: Claim_Colon)
-  end: Way(at: at, after: ":", class: "end", to: Ended)
-  number: Way(at: at, after: "end", class: "number", to: Done)
-  places: Last(at: at, after: "number", class: "places", to: Places)
+  colon: State_Table_Entry(at: at, after: "", class: ":", to: Claim_Colon)
+  end: State_Table_Entry(at: at, after: ":", class: "end", to: Ended)
+  number: State_Table_Entry(at: at, after: "end", class: "number", to: Term_Complete)
+  places: Last_State_Table_Entry(at: at, after: "number", class: "places", to: Places)
 
 In_Path_Dot:
   at: Path_Dot
 
-  name: Last(at: at, after: "", class: "name", to: After_Path)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: After_Path)
 
 In_After_Path:
   at: After_Path
 
-  times: Way(at: at, after: "", class: "*", to: Operator)
-  plus: Way(at: at, after: "*", class: "+", to: Operator)
-  minus: Way(at: at, after: "+", class: "-", to: Operator)
-  divided: Way(at: at, after: "-", class: "/", to: Operator)
-  end: Way(at: at, after: "/", class: "end", to: Ended)
-  places: Last(at: at, after: "end", class: "places", to: Places)
+  times: State_Table_Entry(at: at, after: "", class: "*", to: Operator)
+  plus: State_Table_Entry(at: at, after: "*", class: "+", to: Operator)
+  minus: State_Table_Entry(at: at, after: "+", class: "-", to: Operator)
+  divided: State_Table_Entry(at: at, after: "-", class: "/", to: Operator)
+  end: State_Table_Entry(at: at, after: "/", class: "end", to: Ended)
+  places: Last_State_Table_Entry(at: at, after: "end", class: "places", to: Places)
 
 In_Operator:
   at: Operator
 
-  name: Way(at: at, after: "", class: "name", to: Final_Name)
-  number: Last(at: at, after: "name", class: "number", to: Done)
+  name: State_Table_Entry(at: at, after: "", class: "name", to: Final_Name)
+  number: Last_State_Table_Entry(at: at, after: "name", class: "number", to: Term_Complete)
 
 In_Final_Name:
   at: Final_Name
 
-  dot: Way(at: at, after: "", class: ".", to: End_Name)
-  colon: Way(at: at, after: ".", class: ":", to: Claim_Colon)
-  end: Way(at: at, after: ":", class: "end", to: Ended)
-  places: Last(at: at, after: "end", class: "places", to: Places)
+  dot: State_Table_Entry(at: at, after: "", class: ".", to: End_Name)
+  colon: State_Table_Entry(at: at, after: ".", class: ":", to: Claim_Colon)
+  end: State_Table_Entry(at: at, after: ":", class: "end", to: Ended)
+  places: Last_State_Table_Entry(at: at, after: "end", class: "places", to: Places)
 
 In_End_Name:
   at: End_Name
 
-  name: Last(at: at, after: "", class: "name", to: Done)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Term_Complete)
 
-In_Done:
-  at: Done
+In_Term_Complete:
+  at: Term_Complete
 
-  colon: Way(at: at, after: "", class: ":", to: Claim_Colon)
-  end: Way(at: at, after: ":", class: "end", to: Ended)
-  places: Last(at: at, after: "end", class: "places", to: Places)
+  colon: State_Table_Entry(at: at, after: "", class: ":", to: Claim_Colon)
+  end: State_Table_Entry(at: at, after: ":", class: "end", to: Ended)
+  places: Last_State_Table_Entry(at: at, after: "end", class: "places", to: Places)
 
 In_List_Open:
   at: List_Open
 
-  name: Last(at: at, after: "", class: "name", to: List_Item)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: List_Item)
 
 In_List_Item:
   at: List_Item
 
-  close: Way(at: at, after: "", class: ")", to: List_Close)
-  dot: Way(at: at, after: ")", class: ".", to: Item_Dot)
-  dots: Last(at: at, after: ".", class: "...", to: List_Dots)
+  close: State_Table_Entry(at: at, after: "", class: ")", to: List_Close)
+  dot: State_Table_Entry(at: at, after: ")", class: ".", to: Item_Dot)
+  dots: Last_State_Table_Entry(at: at, after: ".", class: "...", to: List_Dots)
 
 In_Item_Dot:
   at: Item_Dot
 
-  name: Last(at: at, after: "", class: "name", to: List_Path)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: List_Path)
 
 In_List_Path:
   at: List_Path
 
-  close: Last(at: at, after: "", class: ")", to: List_Close)
+  close: Last_State_Table_Entry(at: at, after: "", class: ")", to: List_Close)
 
 In_List_Close:
   at: List_Close
 
-  dot: Way(at: at, after: "", class: ".", to: Use_Dot)
-  colon: Way(at: at, after: ".", class: ":", to: Claim_Colon)
-  end: Way(at: at, after: ":", class: "end", to: Ended)
-  places: Last(at: at, after: "end", class: "places", to: Places)
+  dot: State_Table_Entry(at: at, after: "", class: ".", to: Use_Dot)
+  colon: State_Table_Entry(at: at, after: ".", class: ":", to: Claim_Colon)
+  end: State_Table_Entry(at: at, after: ":", class: "end", to: Ended)
+  places: Last_State_Table_Entry(at: at, after: "end", class: "places", to: Places)
 
 In_Use_Dot:
   at: Use_Dot
 
-  use: Last(at: at, after: "", class: "list word", to: Done)
+  use: Last_State_Table_Entry(at: at, after: "", class: "list word", to: Term_Complete)
 
 In_List_Dots:
   at: List_Dots
 
-  number: Last(at: at, after: "", class: "number", to: List_Count)
+  number: Last_State_Table_Entry(at: at, after: "", class: "number", to: List_Count)
 
 In_List_Count:
   at: List_Count
 
-  close: Way(at: at, after: "", class: ")", to: Done)
-  range: Last(at: at, after: ")", class: "..", to: Count_Dots)
+  close: State_Table_Entry(at: at, after: "", class: ")", to: Term_Complete)
+  range: Last_State_Table_Entry(at: at, after: ")", class: "..", to: Count_Dots)
 
 In_Count_Dots:
   at: Count_Dots
 
-  close: Way(at: at, after: "", class: ")", to: Done)
-  number: Last(at: at, after: ")", class: "number", to: Bracket)
+  close: State_Table_Entry(at: at, after: "", class: ")", to: Term_Complete)
+  number: Last_State_Table_Entry(at: at, after: ")", class: "number", to: Bracket)
 
 In_Bracket:
   at: Bracket
 
-  close: Last(at: at, after: "", class: ")", to: Done)
+  close: Last_State_Table_Entry(at: at, after: "", class: ")", to: Term_Complete)
 
 In_Call_Open:
   at: Call_Open
 
-  name: Last(at: at, after: "", class: "name", to: Argument)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Argument)
 
 In_Argument:
   at: Argument
 
-  colon: Last(at: at, after: "", class: ":", to: Passing)
+  colon: Last_State_Table_Entry(at: at, after: "", class: ":", to: Passing)
 
 In_Passing:
   at: Passing
 
-  name: Last(at: at, after: "", class: "name", to: Passed)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Passed)
 
 In_Passed:
   at: Passed
 
-  close: Way(at: at, after: "", class: ")", to: Done)
-  comma: Way(at: at, after: ")", class: ",", to: Call_Open)
-  dot: Last(at: at, after: ",", class: ".", to: Passed_Dot)
+  close: State_Table_Entry(at: at, after: "", class: ")", to: Term_Complete)
+  comma: State_Table_Entry(at: at, after: ")", class: ",", to: Call_Open)
+  dot: Last_State_Table_Entry(at: at, after: ",", class: ".", to: Passed_Dot)
 
 In_Passed_Dot:
   at: Passed_Dot
 
-  name: Last(at: at, after: "", class: "name", to: Passed_Path)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Passed_Path)
 
 In_Passed_Path:
   at: Passed_Path
 
-  close: Way(at: at, after: "", class: ")", to: Done)
-  comma: Last(at: at, after: ")", class: ",", to: Call_Open)
+  close: State_Table_Entry(at: at, after: "", class: ")", to: Term_Complete)
+  comma: Last_State_Table_Entry(at: at, after: ")", class: ",", to: Call_Open)
 
 In_Call:
   at: Call
 
-  name: Last(at: at, after: "", class: "name", to: Call_Name)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Call_Name)
 
 In_Call_Name:
   at: Call_Name
 
-  open: Last(at: at, after: "", class: "(", to: Call_Open)
+  open: Last_State_Table_Entry(at: at, after: "", class: "(", to: Call_Open)
 
 In_Value:
   at: Value
 
-  name: Last(at: at, after: "", class: "name", to: Final_Name)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Final_Name)
 
 In_Content:
   at: Content
 
-  open: Way(at: at, after: "", class: "(", to: Content_Open)
-  name: Way(at: at, after: "(", class: "name", to: Content_Name)
-  quoted: Last(at: at, after: "name", class: "quoted", to: Done)
+  open: State_Table_Entry(at: at, after: "", class: "(", to: Content_Open)
+  name: State_Table_Entry(at: at, after: "(", class: "name", to: Content_Name)
+  quoted: Last_State_Table_Entry(at: at, after: "name", class: "quoted", to: Term_Complete)
 
 In_Content_Name:
   at: Content_Name
 
-  digits: Way(at: at, after: "", class: "digits", to: Places)
-  end: Last(at: at, after: "digits", class: "end", to: Ended)
+  digits: State_Table_Entry(at: at, after: "", class: "digits", to: Places)
+  end: Last_State_Table_Entry(at: at, after: "digits", class: "end", to: Ended)
 
 In_Content_Open:
   at: Content_Open
 
-  name: Last(at: at, after: "", class: "name", to: Content_Item)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Content_Item)
 
 In_Content_Item:
   at: Content_Item
 
-  close: Way(at: at, after: "", class: ")", to: Done)
-  dot: Way(at: at, after: ")", class: ".", to: Content_Dot)
-  dots: Last(at: at, after: ".", class: "...", to: List_Dots)
+  close: State_Table_Entry(at: at, after: "", class: ")", to: Term_Complete)
+  dot: State_Table_Entry(at: at, after: ")", class: ".", to: Content_Dot)
+  dots: Last_State_Table_Entry(at: at, after: ".", class: "...", to: List_Dots)
 
 In_Content_Dot:
   at: Content_Dot
 
-  name: Last(at: at, after: "", class: "name", to: Bracket)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Bracket)
 
 In_Claim_Colon:
   at: Claim_Colon
 
-  end: Last(at: at, after: "", class: "end", to: Ended)
+  end: Last_State_Table_Entry(at: at, after: "", class: "end", to: Ended)
 
 In_Fact:
   at: Fact
 
-  open: Way(at: at, after: "", class: "(", to: Left_Open)
-  false: Way(at: at, after: "(", class: "False", to: Left_Term)
-  true: Way(at: at, after: "False", class: "True", to: Left_Term)
-  name: Way(at: at, after: "True", class: "name", to: Left_Name)
-  number: Way(at: at, after: "name", class: "number", to: Left_Term)
-  text: Last(at: at, after: "number", class: "quoted", to: Left_Term)
+  open: State_Table_Entry(at: at, after: "", class: "(", to: Left_Open)
+  false: State_Table_Entry(at: at, after: "(", class: "False", to: Left_Term)
+  true: State_Table_Entry(at: at, after: "False", class: "True", to: Left_Term)
+  name: State_Table_Entry(at: at, after: "True", class: "name", to: Left_Name)
+  number: State_Table_Entry(at: at, after: "name", class: "number", to: Left_Term)
+  text: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Left_Term)
 
 In_Left_Name:
   at: Left_Name
 
-  dot: Way(at: at, after: "", class: ".", to: Left_Dot)
-  less: Way(at: at, after: ".", class: "<", to: After_Is)
-  at_most: Way(at: at, after: "<", class: "<=", to: After_Is)
-  more: Way(at: at, after: "<=", class: ">", to: After_Is)
-  at_least: Way(at: at, after: ">", class: ">=", to: After_Is)
-  divides: Way(at: at, after: ">=", class: "divides", to: Divisor)
-  in: Way(at: at, after: "divides", class: "in", to: After_In)
+  dot: State_Table_Entry(at: at, after: "", class: ".", to: Left_Dot)
+  less: State_Table_Entry(at: at, after: ".", class: "<", to: After_Is)
+  at_most: State_Table_Entry(at: at, after: "<", class: "<=", to: After_Is)
+  more: State_Table_Entry(at: at, after: "<=", class: ">", to: After_Is)
+  at_least: State_Table_Entry(at: at, after: ">", class: ">=", to: After_Is)
+  divides: State_Table_Entry(at: at, after: ">=", class: "divides", to: Divisor)
+  in: State_Table_Entry(at: at, after: "divides", class: "in", to: After_In)
 
-  is: Last(at: at, after: "in", class: "is", to: After_Is)
+  is: Last_State_Table_Entry(at: at, after: "in", class: "is", to: After_Is)
 
 In_Left_Dot:
   at: Left_Dot
 
-  name: Last(at: at, after: "", class: "name", to: Left_Term)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Left_Term)
 
 In_Left_Term:
   at: Left_Term
 
-  less: Way(at: at, after: "", class: "<", to: After_Is)
-  at_most: Way(at: at, after: "<", class: "<=", to: After_Is)
-  more: Way(at: at, after: "<=", class: ">", to: After_Is)
-  at_least: Way(at: at, after: ">", class: ">=", to: After_Is)
-  divides: Way(at: at, after: ">=", class: "divides", to: Divisor)
-  in: Way(at: at, after: "divides", class: "in", to: After_In)
-  is: Last(at: at, after: "in", class: "is", to: After_Is)
+  less: State_Table_Entry(at: at, after: "", class: "<", to: After_Is)
+  at_most: State_Table_Entry(at: at, after: "<", class: "<=", to: After_Is)
+  more: State_Table_Entry(at: at, after: "<=", class: ">", to: After_Is)
+  at_least: State_Table_Entry(at: at, after: ">", class: ">=", to: After_Is)
+  divides: State_Table_Entry(at: at, after: ">=", class: "divides", to: Divisor)
+  in: State_Table_Entry(at: at, after: "divides", class: "in", to: After_In)
+  is: Last_State_Table_Entry(at: at, after: "in", class: "is", to: After_Is)
 
 In_Left_Open:
   at: Left_Open
 
-  name: Last(at: at, after: "", class: "name", to: Left_Item)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Left_Item)
 
 In_Left_Item:
   at: Left_Item
 
-  close: Way(at: at, after: "", class: ")", to: Left_List)
-  dot: Last(at: at, after: ")", class: ".", to: Left_Field)
+  close: State_Table_Entry(at: at, after: "", class: ")", to: Left_List)
+  dot: Last_State_Table_Entry(at: at, after: ")", class: ".", to: Left_Field)
 
 In_Left_Field:
   at: Left_Field
 
-  name: Last(at: at, after: "", class: "name", to: Left_Path)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Left_Path)
 
 In_Left_Path:
   at: Left_Path
 
-  close: Last(at: at, after: "", class: ")", to: Left_List)
+  close: Last_State_Table_Entry(at: at, after: "", class: ")", to: Left_List)
 
 In_Left_List:
   at: Left_List
 
-  dot: Way(at: at, after: "", class: ".", to: Left_Use)
-  less: Way(at: at, after: ".", class: "<", to: After_Is)
-  at_most: Way(at: at, after: "<", class: "<=", to: After_Is)
-  more: Way(at: at, after: "<=", class: ">", to: After_Is)
-  at_least: Way(at: at, after: ">", class: ">=", to: After_Is)
-  divides: Way(at: at, after: ">=", class: "divides", to: Divisor)
-  in: Way(at: at, after: "divides", class: "in", to: After_In)
+  dot: State_Table_Entry(at: at, after: "", class: ".", to: Left_Use)
+  less: State_Table_Entry(at: at, after: ".", class: "<", to: After_Is)
+  at_most: State_Table_Entry(at: at, after: "<", class: "<=", to: After_Is)
+  more: State_Table_Entry(at: at, after: "<=", class: ">", to: After_Is)
+  at_least: State_Table_Entry(at: at, after: ">", class: ">=", to: After_Is)
+  divides: State_Table_Entry(at: at, after: ">=", class: "divides", to: Divisor)
+  in: State_Table_Entry(at: at, after: "divides", class: "in", to: After_In)
 
-  is: Last(at: at, after: "in", class: "is", to: After_Is)
+  is: Last_State_Table_Entry(at: at, after: "in", class: "is", to: After_Is)
 
 In_Left_Use:
   at: Left_Use
 
-  use: Last(at: at, after: "", class: "list word", to: Left_Term)
+  use: Last_State_Table_Entry(at: at, after: "", class: "list word", to: Left_Term)
 
 In_After_Is:
   at: After_Is
 
-  open: Way(at: at, after: "", class: "(", to: Right_Open)
-  false: Way(at: at, after: "(", class: "False", to: Done)
-  true: Way(at: at, after: "False", class: "True", to: Done)
-  name: Way(at: at, after: "True", class: "name", to: Final_Name)
-  number: Way(at: at, after: "name", class: "number", to: Done)
-  quoted: Last(at: at, after: "number", class: "quoted", to: Done)
+  open: State_Table_Entry(at: at, after: "", class: "(", to: Right_Open)
+  false: State_Table_Entry(at: at, after: "(", class: "False", to: Term_Complete)
+  true: State_Table_Entry(at: at, after: "False", class: "True", to: Term_Complete)
+  name: State_Table_Entry(at: at, after: "True", class: "name", to: Final_Name)
+  number: State_Table_Entry(at: at, after: "name", class: "number", to: Term_Complete)
+  quoted: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Term_Complete)
 
 In_Right_Open:
   at: Right_Open
 
-  name: Last(at: at, after: "", class: "name", to: Right_Item)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Right_Item)
 
 In_Right_Item:
   at: Right_Item
 
-  close: Way(at: at, after: "", class: ")", to: List_Close)
-  dot: Last(at: at, after: ")", class: ".", to: Item_Dot)
+  close: State_Table_Entry(at: at, after: "", class: ")", to: List_Close)
+  dot: Last_State_Table_Entry(at: at, after: ")", class: ".", to: Item_Dot)
 
 In_After_In:
   at: After_In
 
-  open: Way(at: at, after: "", class: "(", to: In_Open)
-  false: Way(at: at, after: "(", class: "False", to: In_Text)
-  true: Way(at: at, after: "False", class: "True", to: In_Text)
-  name: Way(at: at, after: "True", class: "name", to: Member)
-  number: Way(at: at, after: "name", class: "number", to: In_Number)
-  quoted: Last(at: at, after: "number", class: "quoted", to: In_Text)
+  open: State_Table_Entry(at: at, after: "", class: "(", to: In_Open)
+  false: State_Table_Entry(at: at, after: "(", class: "False", to: In_Text)
+  true: State_Table_Entry(at: at, after: "False", class: "True", to: In_Text)
+  name: State_Table_Entry(at: at, after: "True", class: "name", to: Member)
+  number: State_Table_Entry(at: at, after: "name", class: "number", to: In_Number)
+  quoted: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: In_Text)
 
 In_In_Number:
   at: In_Number
 
-  range: Way(at: at, after: "", class: "..", to: Range_Dots)
-  bar: Last(at: at, after: "..", class: "|", to: Bar)
+  range: State_Table_Entry(at: at, after: "", class: "..", to: Range_Dots)
+  bar: Last_State_Table_Entry(at: at, after: "..", class: "|", to: Bar)
 
 In_In_Text:
   at: In_Text
 
-  bar: Last(at: at, after: "", class: "|", to: Bar)
+  bar: Last_State_Table_Entry(at: at, after: "", class: "|", to: Bar)
 
 In_In_Open:
   at: In_Open
 
-  name: Last(at: at, after: "", class: "name", to: In_Item)
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: In_Item)
 
 In_In_Item:
   at: In_Item
 
-  close: Way(at: at, after: "", class: ")", to: Done)
-  dot: Last(at: at, after: ")", class: ".", to: Content_Dot)
+  close: State_Table_Entry(at: at, after: "", class: ")", to: Term_Complete)
+  dot: Last_State_Table_Entry(at: at, after: ")", class: ".", to: Content_Dot)
 
 In_Divisor:
   at: Divisor
 
-  name: Way(at: at, after: "", class: "name", to: Done)
-  number: Last(at: at, after: "name", class: "number", to: Done)
+  name: State_Table_Entry(at: at, after: "", class: "name", to: Term_Complete)
+  number: Last_State_Table_Entry(at: at, after: "name", class: "number", to: Term_Complete)
 
 In_Step_Fact:
   at: Step_Fact
 
-  open: Way(at: at, after: "", class: "(", to: Left_Open)
-  false: Way(at: at, after: "(", class: "False", to: Left_Term)
-  true: Way(at: at, after: "False", class: "True", to: Left_Term)
-  name: Way(at: at, after: "True", class: "name", to: Step_Name)
-  number: Way(at: at, after: "name", class: "number", to: Left_Term)
-  text: Last(at: at, after: "number", class: "quoted", to: Left_Term)
+  open: State_Table_Entry(at: at, after: "", class: "(", to: Left_Open)
+  false: State_Table_Entry(at: at, after: "(", class: "False", to: Left_Term)
+  true: State_Table_Entry(at: at, after: "False", class: "True", to: Left_Term)
+  name: State_Table_Entry(at: at, after: "True", class: "name", to: Step_Name)
+  number: State_Table_Entry(at: at, after: "name", class: "number", to: Left_Term)
+  text: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Left_Term)
 
 In_Step_Name:
   at: Step_Name
 
-  open: Way(at: at, after: "", class: "(", to: Call_Open)
-  dot: Way(at: at, after: "(", class: ".", to: Left_Dot)
-  less: Way(at: at, after: ".", class: "<", to: After_Is)
-  at_most: Way(at: at, after: "<", class: "<=", to: After_Is)
-  more: Way(at: at, after: "<=", class: ">", to: After_Is)
-  at_least: Way(at: at, after: ">", class: ">=", to: After_Is)
-  divides: Way(at: at, after: ">=", class: "divides", to: Divisor)
+  open: State_Table_Entry(at: at, after: "", class: "(", to: Call_Open)
+  dot: State_Table_Entry(at: at, after: "(", class: ".", to: Left_Dot)
+  less: State_Table_Entry(at: at, after: ".", class: "<", to: After_Is)
+  at_most: State_Table_Entry(at: at, after: "<", class: "<=", to: After_Is)
+  more: State_Table_Entry(at: at, after: "<=", class: ">", to: After_Is)
+  at_least: State_Table_Entry(at: at, after: ">", class: ">=", to: After_Is)
+  divides: State_Table_Entry(at: at, after: ">=", class: "divides", to: Divisor)
 
-  in: Way(at: at, after: "divides", class: "in", to: After_In)
-  is: Last(at: at, after: "in", class: "is", to: After_Is)
+  in: State_Table_Entry(at: at, after: "divides", class: "in", to: After_In)
+  is: Last_State_Table_Entry(at: at, after: "in", class: "is", to: After_Is)
 
 Lines_Context:
   holder*: Line
@@ -3785,9 +3785,9 @@ Lower_Reading:
 
 Move:
   next: Next_Word
-  way: Way
-    given way.at is next.state
-    given way.class is next.class
+  entry: State_Table_Entry
+    given entry.at is next.state
+    given entry.class is next.class
   word: Word
     given word is next.word
   after: Word
@@ -3795,39 +3795,39 @@ Move:
   class: Word_Class
     given class.word is after
 
-  moved: Next_Word(state: way.to, word: after, class: class.class)
+  moved: Next_Word(state: entry.to, word: after, class: class.class)
 
 Move_To_End:
   next: Next_Word
-  way: Way
-    given way.at is next.state
-    given way.class is next.class
+  entry: State_Table_Entry
+    given entry.at is next.state
+    given entry.class is next.class
   word: Word
     given word is next.word
   line: Line
     given line is word.line
     given word.place is line.word_count
 
-  moved: Next_Word(state: way.to, word: word, class: "end")
+  moved: Next_Word(state: entry.to, word: word, class: "end")
 
 Not_Listed:
   next: Next_Word
-  way: Way
-    given way.at is next.state
-    given next.class > way.after
-    given next.class < way.class
+  entry: State_Table_Entry
+    given entry.at is next.state
+    given next.class > entry.after
+    given next.class < entry.class
 
   impossible:
-    next.class < way.class
+    next.class < entry.class
 
 Above_The_Top:
   next: Next_Word
-  last: Last
-    given last.at is next.state
-    given next.class > last.class
+  last_entry: Last_State_Table_Entry
+    given last_entry.at is next.state
+    given next.class > last_entry.class
 
   impossible:
-    next.class > last.class
+    next.class > last_entry.class
 
 Colon_Outside_A_Claim:
   next: Next_Word
@@ -4730,16 +4730,16 @@ Cases_Outside_A_Choice:
   impossible:
     form.form > "range"
 
-Held_Text: "alphabetical" | "quoted" | "text"
-Held: Held_Text | "number" | "record" | "truth"
+Text_Kind_Held: "alphabetical" | "quoted" | "text"
+Kind_Held: Text_Kind_Held | "number" | "record" | "truth"
 
 Definition_Holds:
   definition*: Definition
-  holds*: Held
+  holds*: Kind_Held
 
 Term_Holds:
   term*: Term
-  holds*: Held
+  holds*: Kind_Held
 
 Type_Holds:
   type_line: Type_Line
@@ -12431,7 +12431,7 @@ Child_Occurrence:
   child: Occurrence(path: path, holder: holder, depth: depth)
   link: Occurrence_In(child: child, parent: parent, use: user)
 
-Spot:
+Atom_In_Occurrence:
   occurrence*: Occurrence
   atom*: Atom
 
@@ -12445,7 +12445,7 @@ Walk_Start:
   seam*: Seam
   side*: Text
 
-Walk_Origin: Spot | Walk_Start
+Walk_Origin: Atom_In_Occurrence | Walk_Start
 
 Walk_Done:
   origin*: Walk_Origin
@@ -12457,9 +12457,9 @@ Walk_Ahead:
   within*: Occurrence
   entry*: Entry
 
-Spot_From:
+Atom_In_Occurrence_From:
   origin*: Walk_Origin
-  spot*: Spot
+  atom_in_occurrence*: Atom_In_Occurrence
 
 Done_Next:
   done: Walk_Done
@@ -12495,8 +12495,8 @@ Ahead_Quote:
 
   origin: ahead.origin
   within: ahead.within
-  spot: Spot(occurrence: within, atom: atom)
-  from: Spot_From(origin: origin, spot: spot)
+  atom_in_occurrence: Atom_In_Occurrence(occurrence: within, atom: atom)
+  from: Atom_In_Occurrence_From(origin: origin, atom_in_occurrence: atom_in_occurrence)
 
 Ahead_Word:
   ahead: Walk_Ahead
@@ -12505,8 +12505,8 @@ Ahead_Word:
 
   origin: ahead.origin
   within: ahead.within
-  spot: Spot(occurrence: within, atom: atom)
-  from: Spot_From(origin: origin, spot: spot)
+  atom_in_occurrence: Atom_In_Occurrence(occurrence: within, atom: atom)
+  from: Atom_In_Occurrence_From(origin: origin, atom_in_occurrence: atom_in_occurrence)
 
 Ahead_Number_Atom:
   ahead: Walk_Ahead
@@ -12515,8 +12515,8 @@ Ahead_Number_Atom:
 
   origin: ahead.origin
   within: ahead.within
-  spot: Spot(occurrence: within, atom: atom)
-  from: Spot_From(origin: origin, spot: spot)
+  atom_in_occurrence: Atom_In_Occurrence(occurrence: within, atom: atom)
+  from: Atom_In_Occurrence_From(origin: origin, atom_in_occurrence: atom_in_occurrence)
 
 Ahead_Use:
   ahead: Walk_Ahead
@@ -12732,13 +12732,13 @@ Number_Item_End:
 
 Pair_Want:
   seam*: Pair_Seam
-  item*: Spot
-  follower*: Spot
+  item*: Atom_In_Occurrence
+  follower*: Atom_In_Occurrence
 
 Pair:
   seam*: Pair_Seam
-  item*: Spot
-  follower*: Spot
+  item*: Atom_In_Occurrence
+  follower*: Atom_In_Occurrence
 
 Pair_Start:
   item_start: Walk_Start
@@ -12746,31 +12746,31 @@ Pair_Start:
   follower_start: Walk_Start
     given follower_start.seam is item_start.seam
     given follower_start.side is "follower"
-  item_from: Spot_From
+  item_from: Atom_In_Occurrence_From
     given item_from.origin is item_start
-  follower_from: Spot_From
+  follower_from: Atom_In_Occurrence_From
     given follower_from.origin is follower_start
 
   seam: item_start.seam
-  item: item_from.spot
-  follower: follower_from.spot
+  item: item_from.atom_in_occurrence
+  follower: follower_from.atom_in_occurrence
   want: Pair_Want(seam: seam, item: item, follower: follower)
 
 Pair_Step:
   pair: Pair
-  item_from: Spot_From
+  item_from: Atom_In_Occurrence_From
     given item_from.origin is pair.item
-  follower_from: Spot_From
+  follower_from: Atom_In_Occurrence_From
     given follower_from.origin is pair.follower
 
   seam: pair.seam
-  item: item_from.spot
-  follower: follower_from.spot
+  item: item_from.atom_in_occurrence
+  follower: follower_from.atom_in_occurrence
   want: Pair_Want(seam: seam, item: item, follower: follower)
 
 Item_Reads:
   pair: Pair
-  item: Spot
+  item: Atom_In_Occurrence
     given item is pair.item
 
   within: item.occurrence
@@ -12779,7 +12779,7 @@ Item_Reads:
 
 Follower_Reads:
   pair: Pair
-  follower: Spot
+  follower: Atom_In_Occurrence
     given follower is pair.follower
 
   within: follower.occurrence
@@ -12788,9 +12788,9 @@ Follower_Reads:
 
 Same_Code_Pair:
   want: Pair_Want
-  item: Spot
+  item: Atom_In_Occurrence
     given item is want.item
-  follower: Spot
+  follower: Atom_In_Occurrence
     given follower is want.follower
   left: Atom_Code
     given left.atom is item.atom
@@ -12803,9 +12803,9 @@ Same_Code_Pair:
 
 Any_First_Pair:
   want: Pair_Want
-  item: Spot
+  item: Atom_In_Occurrence
     given item is want.item
-  follower: Spot
+  follower: Atom_In_Occurrence
     given follower is want.follower
   left: Atom_Any
     given left.atom is item.atom
@@ -12818,9 +12818,9 @@ Any_First_Pair:
 
 Any_Second_Pair:
   want: Pair_Want
-  item: Spot
+  item: Atom_In_Occurrence
     given item is want.item
-  follower: Spot
+  follower: Atom_In_Occurrence
     given follower is want.follower
   left: Atom_Class
     given left.atom is item.atom
@@ -12846,14 +12846,14 @@ Rest_Pair_Start:
   after: Walk_Start
     given after.seam is seam
     given after.side is "after"
-  item_from: Spot_From
+  item_from: Atom_In_Occurrence_From
     given item_from.origin is pair.item
-  follower_from: Spot_From
+  follower_from: Atom_In_Occurrence_From
     given follower_from.origin is after
 
   rest: Choice_Rest(seam: seam)
-  item: item_from.spot
-  follower: follower_from.spot
+  item: item_from.atom_in_occurrence
+  follower: follower_from.atom_in_occurrence
   want: Pair_Want(seam: rest, item: item, follower: follower)
 
 List_Runs_On:
@@ -15613,7 +15613,7 @@ Shown_Name:
 
 Climb_Name_Shown:
   refused: Climb_Ends
-  climb: Climb
+  climb: Climbed_Value
     given climb is refused.climb
   input_term: Input_Term
     given input_term.input is climb.input

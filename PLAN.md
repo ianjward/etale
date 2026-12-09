@@ -73,13 +73,15 @@ on rules nothing checks:
   quoted text or a number to name it as a constant first.
 - The core rules: the first part of language.etale, checking the whole file against the
   core's part, themselves included, with a mistake in tests/ for each of their checks. Then
-  the rest of the file is changed until the core rules accept it: Way and the other types
-  with four starred fields are split so no call gives more than three inputs.
+  the rest of the file is changed until the core rules accept it: State_Table_Entry and the
+  other types with four starred fields are split so no call gives more than three inputs.
 - Readable names (asked 8 December): rename language.etale's names, part by part, to say in
   full what they mean, now that a name may have any number of words and a line 100
   characters. The limits and the abbreviations are done (Max_ in place of Most_, and Gcd,
-  Lcm, Rep, Pos, Arg, Alpha, calc and ok spelled out); next are the short names that do
-  not say what they hold, such as Way, Last, Spot, Held, Done and Climb.
+  Lcm, Rep, Pos, Arg, Alpha, calc and ok spelled out), and so are the first short names:
+  State_Table_Entry and Last_State_Table_Entry (were Way and Last), Term_Complete (Done),
+  Atom_In_Occurrence (Spot), Kind_Held (Held) and Climbed_Value (Climb). Next are the
+  other short names that do not say what they hold.
 - A test for every check: walk language.etale for any refusal no file in tests/ makes fire,
   and add a mistake for each, starting with at most three starred fields.
 - The text checks of 3.9 not yet made: a type with exactly the same texts as another, and a
