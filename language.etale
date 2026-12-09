@@ -5558,25 +5558,25 @@ Statement_Pair:
     False:
       known is wanted
 
-Look:
+Statement_Search:
   wanted*: Statement
   start*: Line
   line*: Line
 
-Answer:
+Statement_Search_Result:
   wanted*: Statement
   start*: Line
   found*: True | False
 
-Look_Known:
-  look: Look
+Statement_Search_Compares:
+  look: Statement_Search
   known: Known_Line
     given known.line is look.line
 
   pair: Statement_Pair(known: known.statement, wanted: look.wanted)
 
-Look_Found:
-  look: Look
+Statement_Search_Found:
+  look: Statement_Search
   known: Known_Line
     given known.line is look.line
   pair: Statement_Pair
@@ -5584,10 +5584,10 @@ Look_Found:
     given pair.wanted is look.wanted
     given pair.differs is False
 
-  answer: Answer(wanted: look.wanted, start: look.start, found: True)
+  answer: Statement_Search_Result(wanted: look.wanted, start: look.start, found: True)
 
-Look_On:
-  look: Look
+Statement_Search_Goes_Up:
+  look: Statement_Search
   known: Known_Line
     given known.line is look.line
   pair: Statement_Pair
@@ -5597,7 +5597,7 @@ Look_On:
   line: Line
     given line is look.line
 
-  next: Look(wanted: look.wanted, start: look.start, line: line.above)
+  next: Statement_Search(wanted: look.wanted, start: look.start, line: line.above)
 
 Lower_Line:
   line: Line
@@ -5629,31 +5629,31 @@ Lower_Line:
       holder_head.class is "name"
       head.class > "given"
 
-Look_Past:
-  look: Look
+Statement_Search_Skips_Line:
+  look: Statement_Search
   line: Line
     given line is look.line
     given line.depth in Item_Depth | Under_Case_Depth
 
-  next: Look(wanted: look.wanted, start: look.start, line: line.above)
+  next: Statement_Search(wanted: look.wanted, start: look.start, line: line.above)
 
-Look_Past_Lower:
-  look: Look
+Statement_Search_Skips_Lower_Line:
+  look: Statement_Search
   lower: Lower_Line
     given lower.line is look.line
     given lower.known is False
   line: Line
     given line is look.line
 
-  next: Look(wanted: look.wanted, start: look.start, line: line.above)
+  next: Statement_Search(wanted: look.wanted, start: look.start, line: line.above)
 
-Look_End:
-  look: Look
+Statement_Search_Not_Found:
+  look: Statement_Search
   line: Line
     given line is look.line
     given line.depth is Type_Depth
 
-  answer: Answer(wanted: look.wanted, start: look.start, found: False)
+  answer: Statement_Search_Result(wanted: look.wanted, start: look.start, found: False)
 
 Record_Field:
   field: Field
@@ -6120,7 +6120,7 @@ Premise:
   wanted*: Statement
   start*: Line
 
-  look: Look(wanted: wanted, start: start, line: start)
+  look: Statement_Search(wanted: wanted, start: start, line: start)
 
 Premise_Met:
   wanted*: Statement
@@ -6129,7 +6129,7 @@ Premise_Met:
 
 Premise_Exact:
   premise: Premise
-  answer: Answer
+  answer: Statement_Search_Result
     given answer.wanted is premise.wanted
     given answer.start is premise.start
     given answer.found is True
@@ -6140,7 +6140,7 @@ Premise_Exact:
 
 Premise_Plain:
   premise: Premise
-  answer: Answer
+  answer: Statement_Search_Result
     given answer.wanted is premise.wanted
     given answer.start is premise.start
     given answer.found is False
@@ -6205,11 +6205,11 @@ Premise_Member_Look:
   right: value.value
   asked: Statement(owner: owner, left: left, word: "is", right: right)
   start: premise.start
-  look: Look(wanted: asked, start: start, line: start)
+  look: Statement_Search(wanted: asked, start: start, line: start)
 
 Premise_Member_Found:
   look: Premise_Member_Look
-  answer: Answer
+  answer: Statement_Search_Result
     given answer.wanted is look.asked
     given answer.start is look.start
     given answer.found is True
@@ -6222,7 +6222,7 @@ Premise_Member_Found:
 
 Premise_Member_Missed:
   look: Premise_Member_Look
-  answer: Answer
+  answer: Statement_Search_Result
     given answer.wanted is look.asked
     given answer.start is look.start
     given answer.found is False
@@ -7095,11 +7095,11 @@ Same_Value_Asked:
   right: check.right
   asked: Statement(owner: owner, left: left, word: "is", right: right)
   start: check.start
-  look: Look(wanted: asked, start: start, line: start)
+  look: Statement_Search(wanted: asked, start: start, line: start)
 
 Same_Value_Result:
   asked: Same_Value_Asked
-  answer: Answer
+  answer: Statement_Search_Result
     given answer.wanted is asked.asked
     given answer.start is asked.start
 
@@ -7175,11 +7175,11 @@ Same_Facts_Asked:
   right: check.right
   asked: Statement(owner: owner, left: left, word: word, right: right)
   start: check.start
-  look: Look(wanted: asked, start: start, line: start)
+  look: Statement_Search(wanted: asked, start: start, line: start)
 
 Same_Facts_Found:
   asked: Same_Facts_Asked
-  answer: Answer
+  answer: Statement_Search_Result
     given answer.wanted is asked.asked
     given answer.start is asked.start
     given answer.found is True
@@ -7189,7 +7189,7 @@ Same_Facts_Found:
 
 Same_Facts_Missed:
   asked: Same_Facts_Asked
-  answer: Answer
+  answer: Statement_Search_Result
     given answer.wanted is asked.asked
     given answer.start is asked.start
     given answer.found is False
@@ -7279,11 +7279,11 @@ Chain_Asked:
   right: check.right
   asked: Statement(owner: owner, left: left, word: "<=", right: right)
   start: check.start
-  look: Look(wanted: asked, start: start, line: start)
+  look: Statement_Search(wanted: asked, start: start, line: start)
 
 Chain_Found:
   asked: Chain_Asked
-  answer: Answer
+  answer: Statement_Search_Result
     given answer.wanted is asked.asked
     given answer.start is asked.start
     given answer.found is True
@@ -7292,7 +7292,7 @@ Chain_Found:
 
 Chain_Missed:
   asked: Chain_Asked
-  answer: Answer
+  answer: Statement_Search_Result
     given answer.wanted is asked.asked
     given answer.start is asked.start
     given answer.found is False
@@ -7607,11 +7607,11 @@ Taking_Away_Asked:
   owner: check.owner
   asked: Statement(owner: owner, left: left, word: ">=", right: right)
   start: check.start
-  look: Look(wanted: asked, start: start, line: start)
+  look: Statement_Search(wanted: asked, start: start, line: start)
 
 Taking_Away_Result:
   asked: Taking_Away_Asked
-  answer: Answer
+  answer: Statement_Search_Result
     given answer.wanted is asked.asked
     given answer.start is asked.start
 
@@ -7671,7 +7671,7 @@ Dividing_Asked:
   owner: check.owner
   asked: Statement(owner: owner, left: left, word: ">=", right: right)
   start: check.start
-  look: Look(wanted: asked, start: start, line: start)
+  look: Statement_Search(wanted: asked, start: start, line: start)
 
 Divisor_Asked:
   fit: Dividing_Fit
@@ -7689,7 +7689,7 @@ Divisor_Asked:
   owner: check.owner
   asked: Statement(owner: owner, left: left, word: ">=", right: right)
   start: check.start
-  look: Look(wanted: asked, start: start, line: start)
+  look: Statement_Search(wanted: asked, start: start, line: start)
 
 Own_Fit:
   calculation: Left_Calculation
@@ -7801,16 +7801,16 @@ Own_Asked:
   owner: check.owner
   asked: Statement(owner: owner, left: left, word: ">=", right: right)
   start: check.start
-  look: Look(wanted: asked, start: start, line: start)
+  look: Statement_Search(wanted: asked, start: start, line: start)
 
 Dividing_Result:
   asked: Dividing_Asked
   divisor_asked: Divisor_Asked
     given divisor_asked.fit is asked.fit
-  divided: Answer
+  divided: Statement_Search_Result
     given divided.wanted is asked.asked
     given divided.start is asked.start
-  divisor: Answer
+  divisor: Statement_Search_Result
     given divisor.wanted is divisor_asked.asked
     given divisor.start is asked.start
 
@@ -7829,7 +7829,7 @@ Dividing_Result:
 
 Own_Result:
   asked: Own_Asked
-  answer: Answer
+  answer: Statement_Search_Result
     given answer.wanted is asked.asked
     given answer.start is asked.start
 
@@ -10304,7 +10304,7 @@ Code_Past_End:
   at: text.length
   miss: Code_Miss(want: want, at: at)
 
-Reach:
+Furthest_Read:
   place*: Number
   line*: Line
 
@@ -10312,7 +10312,7 @@ Through:
   want*: Text_Want
   count*: Number
   end*: Number
-  reach*: Reach
+  reach*: Furthest_Read
 
   holder: want.holder
   start: want.place
@@ -10323,7 +10323,7 @@ Through_Start:
 
   place: want.place
   line: want.line
-  reach: Reach(place: place, line: line)
+  reach: Furthest_Read(place: place, line: line)
   made: Through(want: want, count: Zero, end: place, reach: reach)
 
 Position_Want:
@@ -10346,14 +10346,14 @@ Through_Wants:
 Position_Got:
   want*: Position_Want
   end*: Number
-  reach*: Reach
+  reach*: Furthest_Read
 
   position: want.position
   start: want.place
 
 Position_Failed:
   want*: Position_Want
-  reach*: Reach
+  reach*: Furthest_Read
 
   position: want.position
   start: want.place
@@ -10361,7 +10361,7 @@ Position_Failed:
 Holder_Got:
   want*: Text_Want
   end*: Number
-  reach*: Reach
+  reach*: Furthest_Read
 
   holder: want.holder
   start: want.place
@@ -10372,9 +10372,9 @@ Through_Next:
     given wanted.through is through
   got: Position_Got
     given got.want is wanted
-  before: Reach
+  before: Furthest_Read
     given before is through.reach
-  after: Reach
+  after: Furthest_Read
     given after is got.reach
     given after.place >= before.place
 
@@ -10389,9 +10389,9 @@ Through_Next_Behind:
     given wanted.through is through
   got: Position_Got
     given got.want is wanted
-  kept: Reach
+  kept: Furthest_Read
     given kept is through.reach
-  after: Reach
+  after: Furthest_Read
     given after is got.reach
     given after.place < kept.place
 
@@ -10402,7 +10402,7 @@ Through_Next_Behind:
 
 Holder_Failed:
   want*: Text_Want
-  reach*: Reach
+  reach*: Furthest_Read
 
   holder: want.holder
   start: want.place
@@ -10413,9 +10413,9 @@ Through_Fails:
     given wanted.through is through
   failed: Position_Failed
     given failed.want is wanted
-  before: Reach
+  before: Furthest_Read
     given before is through.reach
-  after: Reach
+  after: Furthest_Read
     given after is failed.reach
     given after.place >= before.place
 
@@ -10428,9 +10428,9 @@ Through_Fails_Behind:
     given wanted.through is through
   failed: Position_Failed
     given failed.want is wanted
-  kept: Reach
+  kept: Furthest_Read
     given kept is through.reach
-  after: Reach
+  after: Furthest_Read
     given after is failed.reach
     given after.place < kept.place
 
@@ -10599,7 +10599,7 @@ Quoted_Got:
 
   place: want.place
   line: want.line
-  reach: Reach(place: place, line: line)
+  reach: Furthest_Read(place: place, line: line)
   end: got.end
   read: Position_Got(want: want, end: end, reach: reach)
 
@@ -10615,7 +10615,7 @@ Quoted_Missed:
 
   place: failed.at
   line: want.line
-  reach: Reach(place: place, line: line)
+  reach: Furthest_Read(place: place, line: line)
   missed: Position_Failed(want: want, reach: reach)
 
 Class_Read_Want:
@@ -10637,7 +10637,7 @@ Class_Read:
 
   place: want.place
   line: want.line
-  reach: Reach(place: place, line: line)
+  reach: Furthest_Read(place: place, line: line)
   end: place + One
   read: Position_Got(want: want, end: end, reach: reach)
 
@@ -10653,7 +10653,7 @@ Class_Read_Missed:
 
   place: miss.at
   line: want.line
-  reach: Reach(place: place, line: line)
+  reach: Furthest_Read(place: place, line: line)
   missed: Position_Failed(want: want, reach: reach)
 
 Max_Count_For_An_Open_Range: 1000
@@ -10945,7 +10945,7 @@ Number_Position_Got:
 
   place: wanted.place
   line: wanted.line
-  reach: Reach(place: place, line: line)
+  reach: Furthest_Read(place: place, line: line)
   end: got.end
   read: Position_Got(want: wanted, end: end, reach: reach)
 
@@ -10959,7 +10959,7 @@ Number_Position_Failed:
 
   place: failed.at
   line: wanted.line
-  reach: Reach(place: place, line: line)
+  reach: Furthest_Read(place: place, line: line)
   missed: Position_Failed(want: wanted, reach: reach)
 
 Fraction_Run:
@@ -11108,7 +11108,7 @@ List_Through:
   want*: Position_Want
   count*: Number
   end*: Number
-  reach*: Reach
+  reach*: Furthest_Read
 
   position: want.position
   start: want.place
@@ -11122,7 +11122,7 @@ List_Start:
 
   at: want.place
   line: want.line
-  reach: Reach(place: at, line: line)
+  reach: Furthest_Read(place: at, line: line)
   made: List_Through(want: want, count: Zero, end: at, reach: reach)
 
 Item_Want:
@@ -11140,27 +11140,27 @@ Item_Wanted:
 
   want: Item_Want(through: through)
 
-Item_Got:
+Item_Read:
   want*: Item_Want
   end*: Number
-  reach*: Reach
+  reach*: Furthest_Read
 
   position: want.position
   start: want.place
 
 Item_Failed:
   want*: Item_Want
-  reach*: Reach
+  reach*: Furthest_Read
 
 List_Next:
   through: List_Through
   wanted: Item_Want
     given wanted.through is through
-  got: Item_Got
+  got: Item_Read
     given got.want is wanted
-  before: Reach
+  before: Furthest_Read
     given before is through.reach
-  after: Reach
+  after: Furthest_Read
     given after is got.reach
     given after.place >= before.place
 
@@ -11173,11 +11173,11 @@ List_Next_Behind:
   through: List_Through
   wanted: Item_Want
     given wanted.through is through
-  got: Item_Got
+  got: Item_Read
     given got.want is wanted
-  kept: Reach
+  kept: Furthest_Read
     given kept is through.reach
-  after: Reach
+  after: Furthest_Read
     given after is got.reach
     given after.place < kept.place
 
@@ -11188,7 +11188,7 @@ List_Next_Behind:
 
 List_Ended:
   through*: List_Through
-  reach*: Reach
+  reach*: Furthest_Read
 
 List_Ends:
   through: List_Through
@@ -11196,9 +11196,9 @@ List_Ends:
     given wanted.through is through
   failed: Item_Failed
     given failed.want is wanted
-  before: Reach
+  before: Furthest_Read
     given before is through.reach
-  after: Reach
+  after: Furthest_Read
     given after is failed.reach
     given after.place >= before.place
 
@@ -11210,9 +11210,9 @@ List_Ends_Behind:
     given wanted.through is through
   failed: Item_Failed
     given failed.want is wanted
-  kept: Reach
+  kept: Furthest_Read
     given kept is through.reach
-  after: Reach
+  after: Furthest_Read
     given after is failed.reach
     given after.place < kept.place
 
@@ -11278,9 +11278,9 @@ Class_Item_Got:
 
   place: want.place
   line: want.line
-  reach: Reach(place: place, line: line)
+  reach: Furthest_Read(place: place, line: line)
   end: place + One
-  got: Item_Got(want: want, end: end, reach: reach)
+  got: Item_Read(want: want, end: end, reach: reach)
 
 Class_Item_Missed:
   want: Item_Want
@@ -11296,7 +11296,7 @@ Class_Item_Missed:
 
   place: miss.at
   line: want.line
-  reach: Reach(place: place, line: line)
+  reach: Furthest_Read(place: place, line: line)
   failed: Item_Failed(want: want, reach: reach)
 
 Type_Item_Want:
@@ -11328,7 +11328,7 @@ Type_Item_Got:
 
   end: got.end
   reach: got.reach
-  item: Item_Got(want: want, end: end, reach: reach)
+  item: Item_Read(want: want, end: end, reach: reach)
 
 Type_Item_Failed:
   want: Item_Want
@@ -11492,11 +11492,11 @@ Type_Member_Try:
 Member_Got:
   try*: Choice_Try
   end*: Number
-  reach*: Reach
+  reach*: Furthest_Read
 
 Member_Missed:
   try*: Choice_Try
-  reach*: Reach
+  reach*: Furthest_Read
 
 Quoted_Member_Got:
   try: Choice_Try
@@ -11508,7 +11508,7 @@ Quoted_Member_Got:
 
   place: try.place
   line: try.line
-  reach: Reach(place: place, line: line)
+  reach: Furthest_Read(place: place, line: line)
   end: got.end
   made: Member_Got(try: try, end: end, reach: reach)
 
@@ -11522,7 +11522,7 @@ Quoted_Member_Missed:
 
   place: failed.at
   line: try.line
-  reach: Reach(place: place, line: line)
+  reach: Furthest_Read(place: place, line: line)
   made: Member_Missed(try: try, reach: reach)
 
 Class_Member_Got:
@@ -11536,7 +11536,7 @@ Class_Member_Got:
 
   place: try.place
   line: try.line
-  reach: Reach(place: place, line: line)
+  reach: Furthest_Read(place: place, line: line)
   end: place + One
   made: Member_Got(try: try, end: end, reach: reach)
 
@@ -11553,7 +11553,7 @@ Class_Member_Missed:
 
   place: miss.at
   line: try.line
-  reach: Reach(place: place, line: line)
+  reach: Furthest_Read(place: place, line: line)
   made: Member_Missed(try: try, reach: reach)
 
 Type_Member_Got:
@@ -11590,16 +11590,16 @@ Type_Member_Missed:
 Choice_Got:
   read*: Choice_Read
   end*: Number
-  reach*: Reach
+  reach*: Furthest_Read
 
 Choice_Failed:
   read*: Choice_Read
-  reach*: Reach
+  reach*: Furthest_Read
 
 Choice_Scan:
   try*: Choice_Try
   end*: Number
-  reach*: Reach
+  reach*: Furthest_Read
 
 Scan_Starts_Got:
   got: Member_Got
@@ -11659,9 +11659,9 @@ Scan_Got_Further:
   scan: Choice_Scan
     given scan.try is before
     given scan.end < got.end
-  kept: Reach
+  kept: Furthest_Read
     given kept is scan.reach
-  after: Reach
+  after: Furthest_Read
     given after is got.reach
     given after.place >= kept.place
 
@@ -11678,9 +11678,9 @@ Scan_Further_Behind:
   scan: Choice_Scan
     given scan.try is before
     given scan.end < got.end
-  kept: Reach
+  kept: Furthest_Read
     given kept is scan.reach
-  after: Reach
+  after: Furthest_Read
     given after is got.reach
     given after.place < kept.place
 
@@ -11697,9 +11697,9 @@ Scan_Got_Shorter:
   scan: Choice_Scan
     given scan.try is before
     given scan.end >= got.end
-  kept: Reach
+  kept: Furthest_Read
     given kept is scan.reach
-  after: Reach
+  after: Furthest_Read
     given after is got.reach
     given after.place >= kept.place
 
@@ -11716,9 +11716,9 @@ Scan_Shorter_Behind:
   scan: Choice_Scan
     given scan.try is before
     given scan.end >= got.end
-  kept: Reach
+  kept: Furthest_Read
     given kept is scan.reach
-  after: Reach
+  after: Furthest_Read
     given after is got.reach
     given after.place < kept.place
 
@@ -11734,9 +11734,9 @@ Scan_Missed:
     given before.next_index is try.index
   scan: Choice_Scan
     given scan.try is before
-  kept: Reach
+  kept: Furthest_Read
     given kept is scan.reach
-  after: Reach
+  after: Furthest_Read
     given after is missed.reach
     given after.place >= kept.place
 
@@ -11752,9 +11752,9 @@ Scan_Missed_Behind:
     given before.next_index is try.index
   scan: Choice_Scan
     given scan.try is before
-  kept: Reach
+  kept: Furthest_Read
     given kept is scan.reach
-  after: Reach
+  after: Furthest_Read
     given after is missed.reach
     given after.place < kept.place
 
@@ -11781,7 +11781,7 @@ Choice_Item_Got:
 
   end: got.end
   reach: got.reach
-  made: Item_Got(want: want, end: end, reach: reach)
+  made: Item_Read(want: want, end: end, reach: reach)
 
 Choice_Position_Failed:
   failed: Choice_Failed
@@ -11804,7 +11804,7 @@ Choice_Item_Failed:
   made: Item_Failed(want: want, reach: reach)
 
 Text_Unread:
-  reach: Reach
+  reach: Furthest_Read
   root: Text_Root
   failed: Holder_Failed
     given failed.holder is root.holder
@@ -11816,7 +11816,7 @@ Text_Unread:
     failed.start is One
 
 Text_Stops:
-  reach: Reach
+  reach: Furthest_Read
   got: Holder_Got
     given got.reach is reach
     given got.start is One
@@ -11834,7 +11834,7 @@ Text_Ends_Early:
     given got.start is One
   root: Text_Root
     given root.holder is got.holder
-  reach: Reach
+  reach: Furthest_Read
     given reach is got.reach
     given reach.place < got.end
   character: Input_Character
@@ -13318,7 +13318,7 @@ Used_List_End:
   start: Used_List_Through(through: through, whole: whole)
 
 Used_Item:
-  got*: Item_Got
+  got*: Item_Read
   whole*: Holder_Got
   place*: Number
 
@@ -13332,7 +13332,7 @@ Used_List_Step:
     given before.next_count is through.count
   wanted: Item_Want
     given wanted.through is before
-  got: Item_Got
+  got: Item_Read
     given got.want is wanted
 
   whole: used.whole
@@ -13351,7 +13351,7 @@ List_Value:
 
 Used_Type_Item:
   used: Used_Item
-  got: Item_Got
+  got: Item_Read
     given got is used.got
   listed: List_Position
     given listed.position is got.position

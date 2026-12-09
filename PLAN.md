@@ -80,8 +80,11 @@ on rules nothing checks:
   characters. The limits and the abbreviations are done (Max_ in place of Most_, and Gcd,
   Lcm, Rep, Pos, Arg, Alpha, calc and ok spelled out), and so are the first short names:
   State_Table_Entry and Last_State_Table_Entry (were Way and Last), Term_Complete (Done),
-  Atom_In_Occurrence (Spot), Kind_Held (Held) and Climbed_Value (Climb). Next are the
-  other short names that do not say what they hold.
+  Atom_In_Occurrence (Spot), Kind_Held (Held), Climbed_Value (Climb), Furthest_Read
+  (Reach), Item_Read (Item_Got), and Statement_Search with its result and steps (Look,
+  Answer and the Look_ types). Next: Pair, Joint, Trial, Term_Ask, the Gap_ walk types,
+  Is_Half and No_Half, Own_Fit, Viewed and Any_View, and the reading states named only by
+  a word, such as Value, Call, Fact and Member.
 - A test for every check: walk language.etale for any refusal no file in tests/ makes fire,
   and add a mistake for each, starting with at most three starred fields.
 - The text checks of 3.9 not yet made: a type with exactly the same texts as another, and a

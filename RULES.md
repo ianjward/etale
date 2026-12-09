@@ -558,7 +558,7 @@ The parts of language.etale in order, each by its first type or constant.
 | 141 | text_others | Control_Code |
 | 142 | text_class_misses | Class_Want |
 | 143 | text_code_misses | Code_Want |
-| 144 | text_reads | Reach |
+| 144 | text_reads | Furthest_Read |
 | 145 | text_steps | Through_Next |
 | 146 | text_positions | Position_Content |
 | 147 | text_quotes | Quote_Want |
