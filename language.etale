@@ -1,42 +1,34 @@
-Most_Line_Characters: 70
-Deepest_Indentation: 3
-Most_Name_Words: 4
-Most_Union_Choices: 7
-Most_Paragraph_Items: 7
-Most_Type_Paragraphs: 7
+Max_Characters_In_A_Line: 100
+Max_Indentation_Steps: 3
+Max_Choices_In_A_Union: 7
+Max_Items_In_A_Paragraph: 7
+Max_Paragraphs_In_A_Type: 7
 
-Most_Lines_Under: 7
+Max_Lines_Under_A_Line: 7
 Item_Depth: 1
 
 Line_Limits:
   line: Line
 
   impossible:
-    line.length > Most_Line_Characters
+    line.length > Max_Characters_In_A_Line
   impossible:
-    line.depth > Deepest_Indentation
+    line.depth > Max_Indentation_Steps
   impossible:
-    line.choice_count > Most_Union_Choices
+    line.choice_count > Max_Choices_In_A_Union
 
 Under_A_Line_Limit:
   line: Line
     given line.depth > Item_Depth
 
   impossible:
-    line.place > Most_Lines_Under
-
-Name_Limit:
-  word: Word
-    given word.kind is "name"
-
-  impossible:
-    word.name_word_count > Most_Name_Words
+    line.place > Max_Lines_Under_A_Line
 
 Paragraph_Limit:
   paragraph: Paragraph
 
   impossible:
-    paragraph.item_count > Most_Paragraph_Items
+    paragraph.item_count > Max_Items_In_A_Paragraph
 
 Type_Paragraph_Limit:
   paragraph: Paragraph
@@ -44,7 +36,7 @@ Type_Paragraph_Limit:
     given type_line is paragraph.holder
 
   impossible:
-    paragraph.place > Most_Type_Paragraphs
+    paragraph.place > Max_Paragraphs_In_A_Type
 
 Term_Kind: "number" | "quoted" | "name" | "path" | "list" | "list use"
 List_Use: "count" | "sum" | "min" | "max" | "first" | "last"
@@ -1207,12 +1199,12 @@ Input_Missing:
   impossible:
     search.differs is True
 
-Rep_Value: Number | Text | True | False
+Representative_Value: Number | Text | True | False
 Zero: 0
 
 Word_Value:
   word*: Word
-  value*: Rep_Value
+  value*: Representative_Value
 
 Number_Word:
   word: Word
@@ -1414,7 +1406,7 @@ Count_Input:
 
 Right_Value:
   fact*: Case_Fact
-  value*: Rep_Value
+  value*: Representative_Value
 
 Word_Right:
   fact: Case_Fact
@@ -1611,7 +1603,7 @@ Open_Start:
 
 Representative:
   input*: Case_Input
-  value*: Rep_Value
+  value*: Representative_Value
 
   field: input.field
   key: input.key
@@ -1619,7 +1611,7 @@ Representative:
 Start_Representative:
   start: Start
 
-  rep: Representative(input: start.input, value: start.value)
+  representative: Representative(input: start.input, value: start.value)
 
 Candidate:
   input*: Case_Input
@@ -1635,12 +1627,12 @@ One_Multiple:
 
   multiple: Multiple(input: range.input, value: One)
 
-Lcm_Question:
+Least_Common_Multiple_Question:
   input*: Case_Input
   multiple*: Number
   divisor*: Number
 
-Lcm_Ask:
+Least_Common_Multiple_Ask:
   multiple: Multiple
   link: Fact_Input
     given link.input is multiple.input
@@ -1655,33 +1647,33 @@ Lcm_Ask:
   input: multiple.input
   low: multiple.value
   divisor: right.value
-  ask: Lcm_Question(input: input, multiple: low, divisor: divisor)
+  ask: Least_Common_Multiple_Question(input: input, multiple: low, divisor: divisor)
 
-Gcd:
-  question*: Lcm_Question
+Greatest_Common_Divisor:
+  question*: Least_Common_Multiple_Question
   dividend*: Number
   divisor*: Number
 
   rest: dividend
     wrap_at divisor
-  next: Gcd(question: question, dividend: divisor, divisor: rest)
+  next: Greatest_Common_Divisor(question: question, dividend: divisor, divisor: rest)
 
-Gcd_Start:
-  question: Lcm_Question
+Greatest_Common_Divisor_Start:
+  question: Least_Common_Multiple_Question
 
   dividend: question.multiple
   divisor: question.divisor
-  first: Gcd(question: question, dividend: dividend, divisor: divisor)
+  first: Greatest_Common_Divisor(question: question, dividend: dividend, divisor: divisor)
 
-Gcd_End:
-  gcd: Gcd
-    given gcd.divisor is 0
-  question: Lcm_Question
-    given question is gcd.question
+Greatest_Common_Divisor_End:
+  greatest_common_divisor: Greatest_Common_Divisor
+    given greatest_common_divisor.divisor is 0
+  question: Least_Common_Multiple_Question
+    given question is greatest_common_divisor.question
 
   product: question.multiple * question.divisor
-  lcm: product / gcd.dividend
-  multiple: Multiple(input: question.input, value: lcm)
+  least_common_multiple: product / greatest_common_divisor.dividend
+  multiple: Multiple(input: question.input, value: least_common_multiple)
 
 Multiple_Step:
   start: Start
@@ -1722,7 +1714,7 @@ Closed_Step_Representative:
     given range.open is False
     given range.high >= step.value
 
-  rep: Representative(input: step.input, value: step.value)
+  representative: Representative(input: step.input, value: step.value)
 
 Open_Step_Representative:
   step: Candidate
@@ -1730,7 +1722,7 @@ Open_Step_Representative:
     given range.input is step.input
     given range.open is True
 
-  rep: Representative(input: step.input, value: step.value)
+  representative: Representative(input: step.input, value: step.value)
 
 Choice_Representative:
   input: Case_Input
@@ -1746,7 +1738,7 @@ Choice_Representative:
   word_value: Word_Value
     given word_value.word is member.word
 
-  rep: Representative(input: input, value: word_value.value)
+  representative: Representative(input: input, value: word_value.value)
 
 Named_Choice:
   input*: Case_Input
@@ -1760,7 +1752,7 @@ Named_Choice:
   word_value: Word_Value
     given word_value.word is member.word
 
-  rep: Representative(input: input, value: word_value.value)
+  representative: Representative(input: input, value: word_value.value)
 
 Named_Choice_Input:
   input: Case_Input
@@ -1779,24 +1771,24 @@ Named_Choice_Input:
 
 Fact_Result:
   fact*: Case_Fact
-  rep*: Representative
+  representative*: Representative
   holds*: True | False
 
 Other_Below:
   link: Fact_Input
-  rep: Representative
-    given rep.field is link.field
-    given rep.key < link.key
+  representative: Representative
+    given representative.field is link.field
+    given representative.key < link.key
 
-  result: Fact_Result(fact: link.fact, rep: rep, holds: True)
+  result: Fact_Result(fact: link.fact, representative: representative, holds: True)
 
 Other_Above:
   link: Fact_Input
-  rep: Representative
-    given rep.field is link.field
-    given rep.key > link.key
+  representative: Representative
+    given representative.field is link.field
+    given representative.key > link.key
 
-  result: Fact_Result(fact: link.fact, rep: rep, holds: True)
+  result: Fact_Result(fact: link.fact, representative: representative, holds: True)
 
 Is_Test:
   link: Fact_Input
@@ -1807,24 +1799,24 @@ Is_Test:
     given relation.text is "is"
   right: Right_Value
     given right.fact is fact
-  rep: Representative
-    given rep.input is link.input
+  representative: Representative
+    given representative.input is link.input
 
   holds: True | False
     True:
-      rep.value is right.value
+      representative.value is right.value
     False:
-      rep.value < right.value
+      representative.value < right.value
     False:
-      rep.value > right.value
+      representative.value > right.value
     False:
-      rep.value is True
+      representative.value is True
       right.value is False
     False:
-      rep.value is False
+      representative.value is False
       right.value is True
 
-  result: Fact_Result(fact: fact, rep: rep, holds: holds)
+  result: Fact_Result(fact: fact, representative: representative, holds: holds)
 
 Below_Test:
   link: Fact_Input
@@ -1835,24 +1827,24 @@ Below_Test:
     given relation.text in "<" | "<="
   right: Right_Value
     given right.fact is fact
-  rep: Representative
-    given rep.input is link.input
+  representative: Representative
+    given representative.input is link.input
 
   holds: True | False
     True:
       relation.text is "<"
-      rep.value < right.value
+      representative.value < right.value
     True:
       relation.text is "<="
-      rep.value <= right.value
+      representative.value <= right.value
     False:
       relation.text is "<"
-      rep.value >= right.value
+      representative.value >= right.value
     False:
       relation.text is "<="
-      rep.value > right.value
+      representative.value > right.value
 
-  result: Fact_Result(fact: fact, rep: rep, holds: holds)
+  result: Fact_Result(fact: fact, representative: representative, holds: holds)
 
 Above_Test:
   link: Fact_Input
@@ -1863,24 +1855,24 @@ Above_Test:
     given relation.text in ">" | ">="
   right: Right_Value
     given right.fact is fact
-  rep: Representative
-    given rep.input is link.input
+  representative: Representative
+    given representative.input is link.input
 
   holds: True | False
     True:
       relation.text is ">"
-      rep.value > right.value
+      representative.value > right.value
     True:
       relation.text is ">="
-      rep.value >= right.value
+      representative.value >= right.value
     False:
       relation.text is ">"
-      rep.value <= right.value
+      representative.value <= right.value
     False:
       relation.text is ">="
-      rep.value < right.value
+      representative.value < right.value
 
-  result: Fact_Result(fact: fact, rep: rep, holds: holds)
+  result: Fact_Result(fact: fact, representative: representative, holds: holds)
 
 Division_Test:
   link: Fact_Input
@@ -1891,24 +1883,24 @@ Division_Test:
     given relation.text in Division_Word
   right: Right_Value
     given right.fact is fact
-  rep: Representative
-    given rep.input is link.input
+  representative: Representative
+    given representative.input is link.input
 
   holds: True | False
     True:
       relation.text is "divisible_by"
-      rep.value divisible_by right.value
+      representative.value divisible_by right.value
     True:
       relation.text is "not_divisible_by"
-      rep.value not_divisible_by right.value
+      representative.value not_divisible_by right.value
     False:
       relation.text is "divisible_by"
-      rep.value not_divisible_by right.value
+      representative.value not_divisible_by right.value
     False:
       relation.text is "not_divisible_by"
-      rep.value divisible_by right.value
+      representative.value divisible_by right.value
 
-  result: Fact_Result(fact: fact, rep: rep, holds: holds)
+  result: Fact_Result(fact: fact, representative: representative, holds: holds)
 
 Range_Test:
   link: Fact_Input
@@ -1920,19 +1912,19 @@ Range_Test:
     given low is range.low
   high: Word
     given high is range.high
-  rep: Representative
-    given rep.input is link.input
+  representative: Representative
+    given representative.input is link.input
 
   holds: True | False
     True:
-      rep.value >= low.number
-      rep.value <= high.number
+      representative.value >= low.number
+      representative.value <= high.number
     False:
-      rep.value < low.number
+      representative.value < low.number
     False:
-      rep.value > high.number
+      representative.value > high.number
 
-  result: Fact_Result(fact: fact, rep: rep, holds: holds)
+  result: Fact_Result(fact: fact, representative: representative, holds: holds)
 
 Open_Range_Test:
   link: Fact_Input
@@ -1942,16 +1934,16 @@ Open_Range_Test:
     given range.definition is fact.right
   low: Word
     given low is range.low
-  rep: Representative
-    given rep.input is link.input
+  representative: Representative
+    given representative.input is link.input
 
   holds: True | False
     True:
-      rep.value >= low.number
+      representative.value >= low.number
     False:
-      rep.value < low.number
+      representative.value < low.number
 
-  result: Fact_Result(fact: fact, rep: rep, holds: holds)
+  result: Fact_Result(fact: fact, representative: representative, holds: holds)
 
 Member_Check:
   link: Fact_Input
@@ -1965,26 +1957,26 @@ Member_Check:
     given member.start is definition.start
   word_value: Word_Value
     given word_value.word is member.word
-  rep: Representative
-    given rep.input is link.input
+  representative: Representative
+    given representative.input is link.input
 
   differs: True | False
     True:
-      rep.value < word_value.value
+      representative.value < word_value.value
     True:
-      rep.value > word_value.value
+      representative.value > word_value.value
     False:
-      rep.value is word_value.value
+      representative.value is word_value.value
 
 Choice_Hit:
   check: Member_Check
     given check.differs is False
 
-  result: Fact_Result(fact: check.fact, rep: check.rep, holds: True)
+  result: Fact_Result(fact: check.fact, representative: check.representative, holds: True)
 
 Miss_Through:
   fact*: Case_Fact
-  rep*: Representative
+  representative*: Representative
   place*: 1..
 
   next_place: place + One
@@ -1996,21 +1988,21 @@ Miss_First:
     given member is check.member
     given member.place is One
 
-  through: Miss_Through(fact: check.fact, rep: check.rep, place: One)
+  through: Miss_Through(fact: check.fact, representative: check.representative, place: One)
 
 Miss_Next:
   through: Miss_Through
   check: Member_Check
     given check.fact is through.fact
-    given check.rep is through.rep
+    given check.representative is through.representative
     given check.differs is True
   member: Choice_Word
     given member is check.member
     given member.place is through.next_place
 
   fact: through.fact
-  rep: through.rep
-  next: Miss_Through(fact: fact, rep: rep, place: member.place)
+  representative: through.representative
+  next: Miss_Through(fact: fact, representative: representative, place: member.place)
 
 Miss_End:
   through: Miss_Through
@@ -2022,11 +2014,11 @@ Miss_End:
     given end is choice.end
     given end.place is through.place
 
-  result: Fact_Result(fact: fact, rep: through.rep, holds: False)
+  result: Fact_Result(fact: fact, representative: through.representative, holds: False)
 
 Case_Failure:
   case*: Case
-  rep*: Representative
+  representative*: Representative
 
 Case_Fails:
   result: Fact_Result
@@ -2034,11 +2026,11 @@ Case_Fails:
   fact: Case_Fact
     given fact is result.fact
 
-  failure: Case_Failure(case: fact.case, rep: result.rep)
+  failure: Case_Failure(case: fact.case, representative: result.representative)
 
 Hold_Through:
   case*: Case
-  rep*: Representative
+  representative*: Representative
   place*: 1..
 
   next_place: place + One
@@ -2050,12 +2042,12 @@ Hold_First:
     given fact is result.fact
     given fact.place is One
 
-  through: Hold_Through(case: fact.case, rep: result.rep, place: One)
+  through: Hold_Through(case: fact.case, representative: result.representative, place: One)
 
 Hold_Next:
   through: Hold_Through
   result: Fact_Result
-    given result.rep is through.rep
+    given result.representative is through.representative
     given result.holds is True
   fact: Case_Fact
     given fact is result.fact
@@ -2063,8 +2055,8 @@ Hold_Next:
     given fact.place is through.next_place
 
   case: through.case
-  rep: through.rep
-  next: Hold_Through(case: case, rep: rep, place: fact.place)
+  representative: through.representative
+  next: Hold_Through(case: case, representative: representative, place: fact.place)
 
 Joint:
   upper*: Case
@@ -2076,9 +2068,9 @@ Joint:
 Both_Hold:
   upper*: Case
   lower*: Case
-  rep*: Representative
+  representative*: Representative
 
-  input: rep.input
+  input: representative.input
 
 Joint_Maker:
   upper: Case
@@ -2088,7 +2080,7 @@ Joint_Maker:
     given upper_hold.case is upper
     given upper_hold.place is upper_line.under_count
   lower_hold: Hold_Through
-    given lower_hold.rep is upper_hold.rep
+    given lower_hold.representative is upper_hold.representative
   lower: Case
     given lower is lower_hold.case
     given lower.field is upper.field
@@ -2096,11 +2088,11 @@ Joint_Maker:
     given lower_line is lower.line
     given lower_line.number > upper_line.number
     given lower_line.under_count is lower_hold.place
-  rep: Representative
-    given rep is upper_hold.rep
+  representative: Representative
+    given representative is upper_hold.representative
 
-  joint: Joint(upper: upper, lower: lower, input: rep.input)
-  both: Both_Hold(upper: upper, lower: lower, rep: rep)
+  joint: Joint(upper: upper, lower: lower, input: representative.input)
+  both: Both_Hold(upper: upper, lower: lower, representative: representative)
 
 Upper_Through:
   upper*: Case
@@ -2268,7 +2260,7 @@ Failed_Now:
     given case.place is through.next_place
   failure: Case_Failure
     given failure.case is case
-    given failure.rep is through.representative
+    given failure.representative is through.representative
 
   step: through.step
   place: through.next_place
@@ -2286,7 +2278,7 @@ Failed_Not:
     given case_line is case.line
   hold: Hold_Through
     given hold.case is case
-    given hold.rep is through.representative
+    given hold.representative is through.representative
     given hold.place is case_line.under_count
 
   step: through.step
@@ -2676,15 +2668,15 @@ Divisor_Take:
     given fact is look.fact
   right: Right_Value
     given right.fact is fact
-  question: Lcm_Question
+  question: Least_Common_Multiple_Question
     given question.input is read.input
     given question.multiple is walk.multiple
     given question.divisor is right.value
-  found: Gcd_End
+  found: Greatest_Common_Divisor_End
     given found.question is question
 
   place: fact.place
-  multiple: found.lcm
+  multiple: found.least_common_multiple
   next: Divisor_Walk(read: read, place: place, multiple: multiple)
 
 Case_Divisors:
@@ -2741,7 +2733,7 @@ Climb_Closed:
 
   input: climb.input
   value: climb.value
-  rep: Representative(input: input, value: value)
+  representative: Representative(input: input, value: value)
 
 Climb_Open:
   climb: Climb
@@ -2751,15 +2743,15 @@ Climb_Open:
 
   input: climb.input
   value: climb.value
-  rep: Representative(input: input, value: value)
+  representative: Representative(input: input, value: value)
 
 Climb_Failure:
   climb: Climb
-  rep: Representative
-    given rep.input is climb.input
-    given rep.value is climb.value
+  representative: Representative
+    given representative.input is climb.input
+    given representative.value is climb.value
   result: Fact_Result
-    given result.rep is rep
+    given result.representative is representative
     given result.holds is False
   fact: Case_Fact
     given fact is result.fact
@@ -2927,12 +2919,12 @@ Member_Fails:
     given member.place is walk.next_place
   word_value: Word_Value
     given word_value.word is member.word
-  rep: Representative
-    given rep.input is read.input
-    given rep.value is word_value.value
+  representative: Representative
+    given representative.input is read.input
+    given representative.value is word_value.value
   failure: Case_Failure
     given failure.case is read.case
-    given failure.rep is rep
+    given failure.representative is representative
 
   place: member.place
   next: Fail_Through(read: read, definition: definition, place: place)
@@ -4482,7 +4474,7 @@ Text_Alone:
   impossible:
     paragraph.item_count > One
 
-Most_Inputs: 3
+Max_Starred_Inputs: 3
 
 Raw_Number_Left:
   calculation: Calculation_Definition
@@ -4505,7 +4497,7 @@ Raw_Number_Right:
 Too_Many_Inputs:
   line: Line
     given line.depth is Item_Depth
-    given line.place > Most_Inputs
+    given line.place > Max_Starred_Inputs
   second: Word
     given second.line is line
     given second.place is Second_Place
@@ -4514,7 +4506,7 @@ Too_Many_Inputs:
     given mark.class is "*"
 
   impossible:
-    line.place > Most_Inputs
+    line.place > Max_Starred_Inputs
 
 Built_In_Named:
   word: Word
@@ -5269,8 +5261,8 @@ Million: 1000000
 
 Fact_Value:
   kind*: Text
-  main*: Rep_Value
-  detail*: Rep_Value
+  main*: Representative_Value
+  detail*: Representative_Value
 
 Term_Value:
   term*: Term
@@ -7563,34 +7555,34 @@ Left_Calculation:
   second_name: second_word.text
 
 Taking_Away_Fit:
-  calc: Left_Calculation
+  calculation: Left_Calculation
   shape: Way_Shape
-    given shape.check is calc.check
+    given shape.check is calculation.check
     given shape.way is By_Taking_Away
     given shape.applies is True
   check: Fact_Check
-    given check is calc.check
+    given check is calculation.check
   right: Fact_Value
     given right is check.right
 
   fits: True | False
     True:
-      calc.operator_text is "-"
-      calc.first_kind is "name"
-      calc.first_name is right.detail
-      calc.second_kind is "name"
+      calculation.operator_text is "-"
+      calculation.first_kind is "name"
+      calculation.first_name is right.detail
+      calculation.second_kind is "name"
     False:
-      calc.operator_text < "-"
+      calculation.operator_text < "-"
     False:
-      calc.operator_text > "-"
+      calculation.operator_text > "-"
     False:
-      calc.first_kind in "number" | "path"
+      calculation.first_kind in "number" | "path"
     False:
-      calc.second_kind in "number" | "path"
+      calculation.second_kind in "number" | "path"
     False:
-      calc.first_name < right.detail
+      calculation.first_name < right.detail
     False:
-      calc.first_name > right.detail
+      calculation.first_name > right.detail
 
 Taking_Away_Unfit:
   fit: Taking_Away_Fit
@@ -7602,13 +7594,13 @@ Taking_Away_Unfit:
 Taking_Away_Asked:
   fit: Taking_Away_Fit
     given fit.fits is True
-  calc: Left_Calculation
-    given calc is fit.calc
+  calculation: Left_Calculation
+    given calculation is fit.calculation
   check: Fact_Check
     given check is fit.check
 
-  head: calc.head
-  name: calc.second_name
+  head: calculation.head
+  name: calculation.second_name
   left: Fact_Value(kind: "path", main: head, detail: name)
   right: Fact_Value(kind: "number", main: 0, detail: "")
 
@@ -7628,34 +7620,34 @@ Taking_Away_Result:
   result: Way_Result(check: check, way: By_Taking_Away, holds: holds)
 
 Dividing_Fit:
-  calc: Left_Calculation
+  calculation: Left_Calculation
   shape: Way_Shape
-    given shape.check is calc.check
+    given shape.check is calculation.check
     given shape.way is By_Dividing
     given shape.applies is True
   check: Fact_Check
-    given check is calc.check
+    given check is calculation.check
   right: Fact_Value
     given right is check.right
 
   fits: True | False
     True:
-      calc.operator_text is "/"
-      calc.first_kind is "name"
-      calc.first_name is right.detail
-      calc.second_kind is "name"
+      calculation.operator_text is "/"
+      calculation.first_kind is "name"
+      calculation.first_name is right.detail
+      calculation.second_kind is "name"
     False:
-      calc.operator_text < "/"
+      calculation.operator_text < "/"
     False:
-      calc.operator_text > "/"
+      calculation.operator_text > "/"
     False:
-      calc.first_kind in "number" | "path"
+      calculation.first_kind in "number" | "path"
     False:
-      calc.second_kind in "number" | "path"
+      calculation.second_kind in "number" | "path"
     False:
-      calc.first_name < right.detail
+      calculation.first_name < right.detail
     False:
-      calc.first_name > right.detail
+      calculation.first_name > right.detail
 
 Dividing_Unfit:
   fit: Dividing_Fit
@@ -7666,13 +7658,13 @@ Dividing_Unfit:
 Dividing_Asked:
   fit: Dividing_Fit
     given fit.fits is True
-  calc: Left_Calculation
-    given calc is fit.calc
+  calculation: Left_Calculation
+    given calculation is fit.calculation
   check: Fact_Check
     given check is fit.check
 
-  head: calc.head
-  name: calc.first_name
+  head: calculation.head
+  name: calculation.first_name
   left: Fact_Value(kind: "path", main: head, detail: name)
   right: Fact_Value(kind: "number", main: 0, detail: "")
 
@@ -7684,13 +7676,13 @@ Dividing_Asked:
 Divisor_Asked:
   fit: Dividing_Fit
     given fit.fits is True
-  calc: Left_Calculation
-    given calc is fit.calc
+  calculation: Left_Calculation
+    given calculation is fit.calculation
   check: Fact_Check
     given check is fit.check
 
-  head: calc.head
-  name: calc.second_name
+  head: calculation.head
+  name: calculation.second_name
   left: Fact_Value(kind: "path", main: head, detail: name)
   right: Fact_Value(kind: "number", main: Million, detail: "")
 
@@ -7700,27 +7692,27 @@ Divisor_Asked:
   look: Look(wanted: asked, start: start, line: start)
 
 Own_Fit:
-  calc: Left_Calculation
+  calculation: Left_Calculation
   shape: Way_Shape
-    given shape.check is calc.check
+    given shape.check is calculation.check
     given shape.way is By_Multiple
     given shape.applies is True
 
-  check: calc.check
+  check: calculation.check
 
   fits: True | False
     True:
-      calc.operator_text is "-"
-      calc.first_kind is "name"
-      calc.second_kind is "name"
+      calculation.operator_text is "-"
+      calculation.first_kind is "name"
+      calculation.second_kind is "name"
     False:
-      calc.operator_text < "-"
+      calculation.operator_text < "-"
     False:
-      calc.operator_text > "-"
+      calculation.operator_text > "-"
     False:
-      calc.first_kind in "number" | "path"
+      calculation.first_kind in "number" | "path"
     False:
-      calc.second_kind in "number" | "path"
+      calculation.second_kind in "number" | "path"
 
 Own_Unfit:
   fit: Own_Fit
@@ -7732,17 +7724,17 @@ Own_Unfit:
 Own_Remainder_Field:
   fit: Own_Fit
     given fit.fits is True
-  calc: Left_Calculation
-    given calc is fit.calc
+  calculation: Left_Calculation
+    given calculation is fit.calculation
   field: Field
-    given field.type_line is calc.type_line
-    given field.text is calc.second_name
+    given field.type_line is calculation.type_line
+    given field.text is calculation.second_name
   form: Definition_Form
     given form.definition is field.definition
   line: Line
     given line is field.line
 
-  check: calc.check
+  check: calculation.check
 
   copied: True | False
     True:
@@ -7773,18 +7765,18 @@ Own_Remainder_Copy:
     given term is reading.term
   word: Word
     given word is term.first
-  calc: Left_Calculation
-    given calc is owned.calc
+  calculation: Left_Calculation
+    given calculation is owned.calculation
 
-  check: calc.check
+  check: calculation.check
 
   same: True | False
     True:
-      word.text is calc.first_name
+      word.text is calculation.first_name
     False:
-      word.text < calc.first_name
+      word.text < calculation.first_name
     False:
-      word.text > calc.first_name
+      word.text > calculation.first_name
 
 Own_Other_Copy:
   copy: Own_Remainder_Copy
@@ -7796,13 +7788,13 @@ Own_Other_Copy:
 Own_Asked:
   copy: Own_Remainder_Copy
     given copy.same is True
-  calc: Left_Calculation
-    given calc is copy.calc
+  calculation: Left_Calculation
+    given calculation is copy.calculation
   check: Fact_Check
     given check is copy.check
 
-  head: calc.head
-  name: calc.first_name
+  head: calculation.head
+  name: calculation.first_name
   left: Fact_Value(kind: "path", main: head, detail: name)
   right: Fact_Value(kind: "number", main: Million, detail: "")
 
@@ -8824,7 +8816,7 @@ Half_Candidate:
 Half_Piece:
   test*: Half_Test
   piece*: Claim_Piece..Given_Piece
-  ok*: True | False
+  matches*: True | False
 
 Half_Claim:
   at: Item_At
@@ -8872,7 +8864,7 @@ Half_Claim_Same:
     False:
       rights.differs is True
 
-  piece: Half_Piece(test: test, piece: Claim_Piece, ok: same)
+  piece: Half_Piece(test: test, piece: Claim_Piece, matches: same)
 
 Half_Claim_Missing:
   missing: Item_Missing
@@ -8880,7 +8872,7 @@ Half_Claim_Missing:
   test: Half_Test
     given test.type_line is missing.type_line
 
-  piece: Half_Piece(test: test, piece: Claim_Piece, ok: False)
+  piece: Half_Piece(test: test, piece: Claim_Piece, matches: False)
 
 Half_Call:
   test: Half_Test
@@ -8907,7 +8899,7 @@ Half_Not_Called:
     given found.called is False
 
   test: found.test
-  piece: Half_Piece(test: test, piece: Call_Piece, ok: False)
+  piece: Half_Piece(test: test, piece: Call_Piece, matches: False)
 
 Half_Call_Missing:
   test: Half_Test
@@ -8915,7 +8907,7 @@ Half_Call_Missing:
     given missing.type_line is test.type_line
     given missing.name is test.item_name
 
-  piece: Half_Piece(test: test, piece: Call_Piece, ok: False)
+  piece: Half_Piece(test: test, piece: Call_Piece, matches: False)
 
 Half_Callee:
   found: Half_Call
@@ -8946,7 +8938,7 @@ Half_Other_Callee:
     given callee.same is False
 
   test: callee.test
-  piece: Half_Piece(test: test, piece: Call_Piece, ok: False)
+  piece: Half_Piece(test: test, piece: Call_Piece, matches: False)
 
 Call_Match:
   test*: Half_Test
@@ -8968,11 +8960,11 @@ Half_Match_Start:
   call: callee.call
   match: Call_Match(test: test, loop: loop_call, call: call)
 
-Arg_Walk:
+Argument_Walk:
   match*: Call_Match
   word*: Word
 
-Arg_Walk_Start:
+Argument_Walk_Start:
   match: Call_Match
   loop: Call_Definition
     given loop is match.loop
@@ -8980,10 +8972,10 @@ Arg_Walk_Start:
     given open is loop.open
 
   word: open.next
-  walk: Arg_Walk(match: match, word: word)
+  walk: Argument_Walk(match: match, word: word)
 
-Arg_Check:
-  walk: Arg_Walk
+Argument_Check:
+  walk: Argument_Walk
   match: Call_Match
     given match is walk.match
   loop: Call_Definition
@@ -9020,8 +9012,8 @@ Arg_Check:
   value: half_value.value
   back: Back_View(value: value, owner: owner)
 
-Arg_Seen:
-  check: Arg_Check
+Argument_Seen:
+  check: Argument_Check
   seen: Viewed
     given seen.view is check.back
   loop_value: Term_Value
@@ -9029,59 +9021,59 @@ Arg_Seen:
 
   pair: Value_Pair(one: seen.value, other: loop_value.value)
 
-Arg_Next:
-  seen: Arg_Seen
+Argument_Next:
+  seen: Argument_Seen
   pair: Value_Pair
     given pair is seen.pair
     given pair.differs is False
-  check: Arg_Check
+  check: Argument_Check
     given check is seen.check
   after: Word
     given after is check.loop_after
     given after.text is ","
 
   match: check.match
-  next: Arg_Walk(match: match, word: after.next)
+  next: Argument_Walk(match: match, word: after.next)
 
-Arg_Last:
-  seen: Arg_Seen
+Argument_Last:
+  seen: Argument_Seen
   pair: Value_Pair
     given pair is seen.pair
     given pair.differs is False
-  check: Arg_Check
+  check: Argument_Check
     given check is seen.check
   after: Word
     given after is check.loop_after
     given after.text is ")"
 
   test: check.test
-  piece: Half_Piece(test: test, piece: Call_Piece, ok: True)
+  piece: Half_Piece(test: test, piece: Call_Piece, matches: True)
 
-Arg_Differs:
-  seen: Arg_Seen
+Argument_Differs:
+  seen: Argument_Seen
   pair: Value_Pair
     given pair is seen.pair
     given pair.differs is True
-  check: Arg_Check
+  check: Argument_Check
     given check is seen.check
 
   test: check.test
-  piece: Half_Piece(test: test, piece: Call_Piece, ok: False)
+  piece: Half_Piece(test: test, piece: Call_Piece, matches: False)
 
-Arg_Blocked:
-  check: Arg_Check
+Argument_Blocked:
+  check: Argument_Check
   blocked: View_Blocked
     given blocked.view is check.back
 
   test: check.test
-  piece: Half_Piece(test: test, piece: Call_Piece, ok: False)
+  piece: Half_Piece(test: test, piece: Call_Piece, matches: False)
 
 Half_Before:
   test*: Half_Test
   name*: Text
 
 Half_Before_Found:
-  check: Arg_Check
+  check: Argument_Check
   other: Back_Other
     given other.view is check.back
     given other.other is True
@@ -9134,7 +9126,7 @@ Half_Givens_Done:
     given line.depth is Type_Depth
 
   test: walk.test
-  piece: Half_Piece(test: test, piece: Given_Piece, ok: True)
+  piece: Half_Piece(test: test, piece: Given_Piece, matches: True)
 
 Hypothesis:
   before: Half_Before
@@ -9256,7 +9248,7 @@ Half_First_Given:
     given test is seen.test
     given test.half is First_Half
 
-  piece: Half_Piece(test: test, piece: Given_Piece, ok: False)
+  piece: Half_Piece(test: test, piece: Given_Piece, matches: False)
 
 Given_Against_Hypothesis:
   seen: Half_Given_Seen
@@ -9320,7 +9312,7 @@ Given_Neither:
     given until_pair.differs is True
 
   test: hypothesis.test
-  piece: Half_Piece(test: test, piece: Given_Piece, ok: False)
+  piece: Half_Piece(test: test, piece: Given_Piece, matches: False)
 
 Given_Without_Until:
   hypothesis: Given_Against_Hypothesis
@@ -9338,26 +9330,26 @@ Given_Without_Until:
     given loop_line is loop.line
     given loop_line.under_count is 0
 
-  piece: Half_Piece(test: test, piece: Given_Piece, ok: False)
+  piece: Half_Piece(test: test, piece: Given_Piece, matches: False)
 
 Is_Half:
   claim_piece: Half_Piece
     given claim_piece.piece is Claim_Piece
-    given claim_piece.ok is True
+    given claim_piece.matches is True
   call_piece: Half_Piece
     given call_piece.test is claim_piece.test
     given call_piece.piece is Call_Piece
-    given call_piece.ok is True
+    given call_piece.matches is True
   given_piece: Half_Piece
     given given_piece.test is claim_piece.test
     given given_piece.piece is Given_Piece
-    given given_piece.ok is True
+    given given_piece.matches is True
 
   test: claim_piece.test
 
 Half_Walk_On:
   piece: Half_Piece
-    given piece.ok is False
+    given piece.matches is False
   test: Half_Test
     given test is piece.test
   type_line: Type_Line
@@ -9421,7 +9413,7 @@ Instance:
   path*: Number
   type*: Type_Line
 
-Evaluated: Rep_Value | Instance
+Evaluated: Representative_Value | Instance
 
 Instance_Value:
   instance*: Instance
@@ -10083,7 +10075,7 @@ Inner_Type_Use:
   use: Type_Use
   line: Line
     given line is use.line
-    given line.depth in Item_Depth..Deepest_Indentation
+    given line.depth in Item_Depth..Max_Indentation_Steps
   paragraph: Paragraph
     given paragraph is line.paragraph
 
@@ -10104,7 +10096,7 @@ Inner_Constant_Use:
   use: Constant_Use
   line: Line
     given line is use.line
-    given line.depth in Item_Depth..Deepest_Indentation
+    given line.depth in Item_Depth..Max_Indentation_Steps
   paragraph: Paragraph
     given paragraph is line.paragraph
 
@@ -10664,7 +10656,7 @@ Class_Read_Missed:
   reach: Reach(place: place, line: line)
   missed: Position_Failed(want: want, reach: reach)
 
-Most_Digits: 1000
+Max_Count_For_An_Open_Range: 1000
 
 Number_Position:
   position*: Position
@@ -10697,8 +10689,8 @@ Choice_Number_Position:
 
 Digit_Limit:
   position*: Position
-  least*: Number
-  most*: Number
+  min*: Number
+  max*: Number
 
 Plain_Digit_Limit:
   plain: Plain_Position
@@ -10706,8 +10698,8 @@ Plain_Digit_Limit:
     given number_position.position is plain.position
 
   position: plain.position
-  most: Most_Digits
-  limit: Digit_Limit(position: position, least: One, most: most)
+  maximum: Max_Count_For_An_Open_Range
+  limit: Digit_Limit(position: position, min: One, max: maximum)
 
 Exact_Digit_Limit:
   exact: Digits_Position
@@ -10718,7 +10710,7 @@ Exact_Digit_Limit:
 
   position: exact.position
   count: digits.number
-  limit: Digit_Limit(position: position, least: count, most: count)
+  limit: Digit_Limit(position: position, min: count, max: count)
 
 Zero_Code: 48
 Ten: 10
@@ -10793,7 +10785,7 @@ Digit_Run_Want:
   run: Digit_Run
   limit: Digit_Limit
     given limit.position is run.position
-    given limit.most > run.count
+    given limit.max > run.count
 
   at: run.at
   wanted: Class_Want(class: "Digit", place: at)
@@ -10802,7 +10794,7 @@ Digit_Run_Next:
   run: Digit_Run
   limit: Digit_Limit
     given limit.position is run.position
-    given limit.most > run.count
+    given limit.max > run.count
   character: Input_Character
     given character.place is run.at
     given character.code in Digit_Code
@@ -10821,8 +10813,8 @@ Digits_Ended:
   run: Digit_Run
   limit: Digit_Limit
     given limit.position is run.position
-    given limit.most > run.count
-    given limit.least <= run.count
+    given limit.max > run.count
+    given limit.min <= run.count
   wanted: Class_Want
     given wanted.class is "Digit"
     given wanted.place is run.at
@@ -10835,7 +10827,7 @@ Digits_Full:
   run: Digit_Run
   limit: Digit_Limit
     given limit.position is run.position
-    given limit.most is run.count
+    given limit.max is run.count
 
   ended: Digit_Run_End(run: run)
 
@@ -10847,7 +10839,7 @@ Digits_Too_Few:
   run: Digit_Run
   limit: Digit_Limit
     given limit.position is run.position
-    given limit.least > run.count
+    given limit.min > run.count
   wanted: Class_Want
     given wanted.class is "Digit"
     given wanted.place is run.at
@@ -10872,7 +10864,7 @@ Exact_End:
     given run is ended.run
   limit: Digit_Limit
     given limit.position is run.position
-    given limit.most < Most_Digits
+    given limit.max < Max_Count_For_An_Open_Range
 
   want: run.want
   end: run.at
@@ -10885,7 +10877,7 @@ Point_Wants:
     given run is ended.run
   limit: Digit_Limit
     given limit.position is run.position
-    given limit.most is Most_Digits
+    given limit.max is Max_Count_For_An_Open_Range
 
   at: run.at
   wanted: Code_Want(code: Point_Code, place: at)
@@ -10896,7 +10888,7 @@ Point_Missing:
     given run is ended.run
   limit: Digit_Limit
     given limit.position is run.position
-    given limit.most is Most_Digits
+    given limit.max is Max_Count_For_An_Open_Range
   wanted: Code_Want
     given wanted.code is Point_Code
     given wanted.place is run.at
@@ -10914,7 +10906,7 @@ Point_Found:
     given run is ended.run
   limit: Digit_Limit
     given limit.position is run.position
-    given limit.most is Most_Digits
+    given limit.max is Max_Count_For_An_Open_Range
   point: Input_Character
     given point.place is run.at
     given point.code is Point_Code
@@ -10928,7 +10920,7 @@ Fraction_Missing:
     given run is ended.run
   limit: Digit_Limit
     given limit.position is run.position
-    given limit.most is Most_Digits
+    given limit.max is Max_Count_For_An_Open_Range
   point: Input_Character
     given point.place is run.at
     given point.code is Point_Code
@@ -10988,7 +10980,7 @@ Fraction_Begins:
     given run is ended.run
   limit: Digit_Limit
     given limit.position is run.position
-    given limit.most is Most_Digits
+    given limit.max is Max_Count_For_An_Open_Range
   point: Input_Character
     given point.place is run.at
     given point.code is Point_Code
@@ -11069,8 +11061,8 @@ Field_List_Position:
 
 List_Limit:
   position*: Position
-  least*: Number
-  most*: Number
+  min*: Number
+  max*: Number
 
 Number_Count_Limit:
   listed: List_Position
@@ -11084,7 +11076,7 @@ Number_Count_Limit:
 
   position: listed.position
   count: number.number
-  limit: List_Limit(position: position, least: count, most: count)
+  limit: List_Limit(position: position, min: count, max: count)
 
 Range_Count_Limit:
   listed: List_Position
@@ -11096,9 +11088,9 @@ Range_Count_Limit:
     given high is range.high
 
   position: listed.position
-  least: low.number
-  most: high.number
-  limit: List_Limit(position: position, least: least, most: most)
+  minimum: low.number
+  maximum: high.number
+  limit: List_Limit(position: position, min: minimum, max: maximum)
 
 Open_Count_Limit:
   listed: List_Position
@@ -11108,9 +11100,9 @@ Open_Count_Limit:
     given low is range.low
 
   position: listed.position
-  least: low.number
-  most: Most_Digits
-  limit: List_Limit(position: position, least: least, most: most)
+  minimum: low.number
+  maximum: Max_Count_For_An_Open_Range
+  limit: List_Limit(position: position, min: minimum, max: maximum)
 
 List_Through:
   want*: Position_Want
@@ -11144,7 +11136,7 @@ Item_Wanted:
   through: List_Through
   limit: List_Limit
     given limit.position is through.position
-    given limit.most > through.count
+    given limit.max > through.count
 
   want: Item_Want(through: through)
 
@@ -11232,7 +11224,7 @@ List_Stop:
     given through is ended.through
   limit: List_Limit
     given limit.position is through.position
-    given limit.least <= through.count
+    given limit.min <= through.count
 
   want: through.want
   end: through.end
@@ -11245,7 +11237,7 @@ List_Short:
     given through is ended.through
   limit: List_Limit
     given limit.position is through.position
-    given limit.least > through.count
+    given limit.min > through.count
 
   want: through.want
   reach: ended.reach
@@ -11255,7 +11247,7 @@ List_Full:
   through: List_Through
   limit: List_Limit
     given limit.position is through.position
-    given limit.most is through.count
+    given limit.max is through.count
 
   want: through.want
   end: through.end
@@ -12117,32 +12109,32 @@ Type_Position_Shape:
   start: Member_First(position: at, member: Zero, entry: user)
   end: Member_Last(position: at, member: Zero, entry: user)
 
-Pos_First:
+Position_First:
   position*: Position
   entry*: Entry
 
-Pos_Last:
+Position_Last:
   position*: Position
   entry*: Entry
 
-Pos_Empty:
+Position_Empty:
   position*: Position
 
-Member_Pos_First:
+Member_Position_First:
   first: Member_First
 
   at: first.position
   entry: first.entry
-  made: Pos_First(position: at, entry: entry)
+  made: Position_First(position: at, entry: entry)
 
-Member_Pos_Last:
+Member_Position_Last:
   last: Member_Last
 
   at: last.position
   entry: last.entry
-  made: Pos_Last(position: at, entry: entry)
+  made: Position_Last(position: at, entry: entry)
 
-Number_Pos_Shape:
+Number_Position_Shape:
   number: Number_Position
   sign: Number_Atom
     given sign.position is number.position
@@ -12155,23 +12147,23 @@ Number_Pos_Shape:
     given fraction.role is "fraction"
 
   at: number.position
-  first_sign: Pos_First(position: at, entry: sign)
-  first_digit: Pos_First(position: at, entry: digit)
-  last_digit: Pos_Last(position: at, entry: digit)
-  last_fraction: Pos_Last(position: at, entry: fraction)
+  first_sign: Position_First(position: at, entry: sign)
+  first_digit: Position_First(position: at, entry: digit)
+  last_digit: Position_Last(position: at, entry: digit)
+  last_fraction: Position_Last(position: at, entry: fraction)
 
-Empty_List_Pos:
+Empty_List_Position:
   limit: List_Limit
-    given limit.least is Zero
+    given limit.min is Zero
 
   at: limit.position
-  made: Pos_Empty(position: at)
+  made: Position_Empty(position: at)
 
-Empty_Member_Pos:
+Empty_Member_Position:
   empty: Member_Empty
 
   at: empty.position
-  made: Pos_Empty(position: at)
+  made: Position_Empty(position: at)
 
 Position_Place:
   position: Position
@@ -12198,7 +12190,7 @@ Next_Position:
 
 Skip_Empty:
   reach: Reach_After
-  empty: Pos_Empty
+  empty: Position_Empty
     given empty.position is reach.to
   place: Position_Place
     given place.position is reach.to
@@ -12221,7 +12213,7 @@ Last_Ends:
 
 Empty_Ends:
   ends: Ends_After
-  empty: Pos_Empty
+  empty: Position_Empty
     given empty.position is ends.position
   place: Position_Place
     given place.position is ends.position
@@ -12244,7 +12236,7 @@ First_Starts:
 
 Empty_Starts:
   starts: Starts_Before
-  empty: Pos_Empty
+  empty: Position_Empty
     given empty.position is starts.position
   place: Position_Place
     given place.position is starts.position
@@ -12268,7 +12260,7 @@ Holder_Empty:
 
 Holder_First_Find:
   starts: Starts_Before
-  first: Pos_First
+  first: Position_First
     given first.position is starts.position
   position: Position
     given position is starts.position
@@ -12279,7 +12271,7 @@ Holder_First_Find:
 
 Holder_Last_Find:
   ends: Ends_After
-  last: Pos_Last
+  last: Position_Last
     given last.position is ends.position
   position: Position
     given position is ends.position
@@ -12292,7 +12284,7 @@ Holder_Empty_Find:
   starts: Starts_Before
   ends: Ends_After
     given ends.position is starts.position
-  empty: Pos_Empty
+  empty: Position_Empty
     given empty.position is starts.position
   position: Position
     given position is starts.position
@@ -12316,9 +12308,9 @@ Entry_Next:
 
 Sequence_Next:
   reach: Reach_After
-  last: Pos_Last
+  last: Position_Last
     given last.position is reach.from
-  first: Pos_First
+  first: Position_First
     given first.position is reach.to
   position: Position
     given position is reach.from
@@ -12330,7 +12322,7 @@ Sequence_Next:
 
 List_Loop:
   limit: List_Limit
-    given limit.most > One
+    given limit.max > One
   last: Member_Last
     given last.position is limit.position
   first: Member_First
@@ -12343,7 +12335,7 @@ List_Loop:
   to: first.entry
   made: Entry_Next(holder: holder, from: from, to: to)
 
-Most_Occurrence_Depth: 8
+Max_Occurrence_Depth: 8
 
 Quote_Next_Entry:
   site: Site_Member
@@ -12376,7 +12368,7 @@ Number_Sign_Edge:
 
 Number_Digit_Edge:
   limit: Digit_Limit
-    given limit.most > One
+    given limit.max > One
   digit: Number_Atom
     given digit.position is limit.position
     given digit.role is "digit"
@@ -12388,7 +12380,7 @@ Number_Digit_Edge:
 
 Number_Point_Edges:
   limit: Digit_Limit
-    given limit.most is Most_Digits
+    given limit.max is Max_Count_For_An_Open_Range
   digit: Number_Atom
     given digit.position is limit.position
     given digit.role is "digit"
@@ -12428,7 +12420,7 @@ Occurrence_In:
 
 Child_Occurrence:
   parent: Occurrence
-    given parent.depth < Most_Occurrence_Depth
+    given parent.depth < Max_Occurrence_Depth
   user: Holder_Use
     given user.site is parent.holder
 
@@ -12554,7 +12546,7 @@ Ahead_Empty_Use:
 
 List_Seam:
   limit: List_Limit
-    given limit.least < limit.most
+    given limit.min < limit.max
   position: Position
     given position is limit.position
   within: Occurrence
@@ -12565,7 +12557,7 @@ List_Seam:
 
 Number_Seam:
   limit: Digit_Limit
-    given limit.most is Most_Digits
+    given limit.max is Max_Count_For_An_Open_Range
   position: Position
     given position is limit.position
   within: Occurrence
@@ -12656,7 +12648,7 @@ Follower_After:
     given seam.first is Zero
   reach: Reach_After
     given reach.from is seam.site
-  first: Pos_First
+  first: Position_First
     given first.position is reach.to
 
   within: seam.within
@@ -13037,7 +13029,7 @@ Text_Only_Instance:
   instance: Instance(from: text, index: index, path: path, type: type)
   link: Read_Instance(whole: whole, instance: instance)
 
-Most_Places: 6
+Max_Decimal_Places: 6
 
 Field_Place_Count:
   field*: Field
@@ -13080,7 +13072,7 @@ Ten_Power_Start:
 
 Ten_Power_Step:
   power: Ten_Power
-    given power.exponent < Most_Places
+    given power.exponent < Max_Decimal_Places
 
   exponent: power.next_exponent
   value: power.next_power
@@ -14712,7 +14704,7 @@ Item_Out_Of_Order:
 Upper_Offset: 64
 Lower_Offset: 96
 
-Alpha_Rank:
+Alphabetical_Rank:
   character*: Input_Character
   rank*: Number
 
@@ -14722,23 +14714,23 @@ Space_Rank:
   character: Input_Character
     given character.value is " "
 
-  rank: Alpha_Rank(character: character, rank: Zero)
+  rank: Alphabetical_Rank(character: character, rank: Zero)
 
 Upper_Rank:
   character: Input_Character
     given character.code in Upper_Code
 
   rank: character.code - Upper_Offset
-  made: Alpha_Rank(character: character, rank: rank)
+  made: Alphabetical_Rank(character: character, rank: rank)
 
 Lower_Rank:
   character: Input_Character
     given character.code in Lower_Code
 
   rank: character.code - Lower_Offset
-  made: Alpha_Rank(character: character, rank: rank)
+  made: Alphabetical_Rank(character: character, rank: rank)
 
-Alpha_Pair:
+Alphabetical_Pair:
   pair: Order_Pair
   one: Instance
     given one is pair.one
@@ -14747,7 +14739,7 @@ Alpha_Pair:
 
   compare: Span_Compare(one: one, other: other)
 
-Alpha_Walk:
+Alphabetical_Walk:
   compare*: Span_Compare
   done*: Number
 
@@ -14755,70 +14747,70 @@ Alpha_Walk:
   other_at: compare.other_start + done
   next_done: done + One
 
-Alpha_Walk_Start:
-  alpha: Alpha_Pair
+Alphabetical_Walk_Start:
+  alphabetical: Alphabetical_Pair
 
-  compare: alpha.compare
-  walk: Alpha_Walk(compare: compare, done: Zero)
+  compare: alphabetical.compare
+  walk: Alphabetical_Walk(compare: compare, done: Zero)
 
-Alpha_Later_First:
+Alphabetical_Later_First:
   compare*: Span_Compare
 
-Alpha_Walk_Step:
-  walk: Alpha_Walk
+Alphabetical_Walk_Step:
+  walk: Alphabetical_Walk
   compare: Span_Compare
     given compare is walk.compare
     given compare.one_length > walk.done
     given compare.other_length > walk.done
-  one_rank: Alpha_Rank
+  one_rank: Alphabetical_Rank
     given one_rank.place is walk.one_at
-  other_rank: Alpha_Rank
+  other_rank: Alphabetical_Rank
     given other_rank.place is walk.other_at
     given other_rank.rank is one_rank.rank
 
   done: walk.next_done
-  next: Alpha_Walk(compare: compare, done: done)
+  next: Alphabetical_Walk(compare: compare, done: done)
 
-Alpha_Rank_Before:
-  walk: Alpha_Walk
+Alphabetical_Rank_Before:
+  walk: Alphabetical_Walk
   compare: Span_Compare
     given compare is walk.compare
     given compare.one_length > walk.done
     given compare.other_length > walk.done
-  one_rank: Alpha_Rank
+  one_rank: Alphabetical_Rank
     given one_rank.place is walk.one_at
-  other_rank: Alpha_Rank
+  other_rank: Alphabetical_Rank
     given other_rank.place is walk.other_at
     given other_rank.rank < one_rank.rank
 
-  first: Alpha_Later_First(compare: compare)
+  first: Alphabetical_Later_First(compare: compare)
 
-Alpha_Prefix_Before:
-  walk: Alpha_Walk
+Alphabetical_Prefix_Before:
+  walk: Alphabetical_Walk
   compare: Span_Compare
     given compare is walk.compare
     given compare.other_length is walk.done
     given compare.one_length > walk.done
 
-  first: Alpha_Later_First(compare: compare)
+  first: Alphabetical_Later_First(compare: compare)
 
-Alpha_Out_Of_Order:
+Alphabetical_Out_Of_Order:
   order: Order_Line
   ordered: Ordered_List_Field
     given ordered.order is order
   pair: Order_Pair
     given pair.ordered is ordered
-  alpha: Alpha_Pair
-    given alpha.pair is pair
-  first: Alpha_Later_First
-    given first.compare is alpha.compare
+  alphabetical: Alphabetical_Pair
+    given alphabetical.pair is pair
+  first: Alphabetical_Later_First
+    given first.compare is alphabetical.compare
   item: Instance
     given item is pair.item
   character: Input_Character
     given character.place is item.index
 
   impossible:
-    first.compare is alpha.compare
+    first.compare is alphabetical.compare
 
 Impossible_Try:
   instance*: Instance
@@ -15149,7 +15141,7 @@ Number_Print:
 
   value: held.value
   field: held.field
-  digits: limit.least
+  digits: limit.min
   offset: step.offset
   at: step.at
   frame: step.frame
@@ -15465,7 +15457,7 @@ Shown_Refusal: Two_Answers | No_Answer | Tried_Fails
 Named_Value:
   place*: Number
   name*: Term | Word
-  value*: Rep_Value
+  value*: Representative_Value
 
 Shown_Value:
   refused*: Shown_Refusal
@@ -15550,9 +15542,9 @@ Upper_Read_Shown:
   input_term: Input_Term
     given input_term.input is both.input
 
-  rep: both.rep
+  representative: both.representative
   term: input_term.term
-  named: Named_Value(place: rep.key, name: term, value: rep.value)
+  named: Named_Value(place: representative.key, name: term, value: representative.value)
   shown: Shown_Value(refused: refused, named: named)
 
 Lower_Read_Shown:
@@ -15568,9 +15560,9 @@ Lower_Read_Shown:
   input_term: Input_Term
     given input_term.input is both.input
 
-  rep: both.rep
+  representative: both.representative
   term: input_term.term
-  named: Named_Value(place: rep.key, name: term, value: rep.value)
+  named: Named_Value(place: representative.key, name: term, value: representative.value)
   shown: Shown_Value(refused: refused, named: named)
 
 Gap_Back:
@@ -15582,13 +15574,13 @@ Gap_Last:
   through: Gap_Walk
     given through is refused.through
     given through.failed is refused.every_case
-  rep: Representative
-    given rep is through.representative
+  representative: Representative
+    given representative is through.representative
   input_term: Input_Term
-    given input_term.input is rep.input
+    given input_term.input is representative.input
 
   term: input_term.term
-  named: Named_Value(place: rep.key, name: term, value: rep.value)
+  named: Named_Value(place: representative.key, name: term, value: representative.value)
   shown: Shown_Value(refused: refused, named: named)
   combination: through.combination
   back: Gap_Back(refused: refused, combination: combination)
@@ -15599,14 +15591,14 @@ Gap_Step:
     given end.combination is back.combination
   through: Gap_Walk
     given through is end.through
-  rep: Representative
-    given rep is through.representative
+  representative: Representative
+    given representative is through.representative
   input_term: Input_Term
-    given input_term.input is rep.input
+    given input_term.input is representative.input
 
   refused: back.refused
   term: input_term.term
-  named: Named_Value(place: rep.key, name: term, value: rep.value)
+  named: Named_Value(place: representative.key, name: term, value: representative.value)
   shown: Shown_Value(refused: refused, named: named)
   combination: through.combination
   next: Gap_Back(refused: refused, combination: combination)

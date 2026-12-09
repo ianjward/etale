@@ -415,7 +415,7 @@ The parts of language.etale in order, each by its first type or constant.
 
 | | Part | First line |
 |---|---|---|
-| 1 | limits | Most_Line_Characters |
+| 1 | limits | Max_Characters_In_A_Line |
 | 2 | terms | Term_Kind |
 | 3 | definitions | One |
 | 4 | compounds | Operator_Word |
@@ -434,7 +434,7 @@ The parts of language.etale in order, each by its first type or constant.
 | 17 | list_keys | Setting_Key |
 | 18 | call_names | Called_Type |
 | 19 | call_inputs | Input_Search |
-| 20 | values | Rep_Value |
+| 20 | values | Representative_Value |
 | 21 | operands | Operand |
 | 22 | case_facts | Use_Code |
 | 23 | case_ranges | Constant_Right |
@@ -480,7 +480,7 @@ The parts of language.etale in order, each by its first type or constant.
 | 63 | field_ranks | Ranges |
 | 64 | list_ranks | Bare_List |
 | 65 | paragraphs | Rank_Pair |
-| 66 | code_checks | Most_Inputs |
+| 66 | code_checks | Max_Starred_Inputs |
 | 67 | definition_forms | Definition_Form |
 | 68 | name_forms | Built_In_Choices |
 | 69 | under_fields | Given_Outside_A_Part |
@@ -539,7 +539,7 @@ The parts of language.etale in order, each by its first type or constant.
 | 122 | induction | First_Half |
 | 123 | half_tests | Claim_Piece |
 | 124 | half_calls | Half_Not_Called |
-| 125 | half_arguments | Arg_Walk_Start |
+| 125 | half_arguments | Argument_Walk_Start |
 | 126 | half_givens | Half_Before |
 | 127 | half_expected | Hypothesis |
 | 128 | half_ends | Given_Against_Hypothesis |
@@ -563,7 +563,7 @@ The parts of language.etale in order, each by its first type or constant.
 | 146 | text_positions | Position_Content |
 | 147 | text_quotes | Quote_Want |
 | 148 | text_quote_reads | Quote_Miss |
-| 149 | text_numbers | Most_Digits |
+| 149 | text_numbers | Max_Count_For_An_Open_Range |
 | 150 | text_digits | Zero_Code |
 | 151 | text_digit_runs | Digit_Run_Want |
 | 152 | text_number_ends | Exact_End |
@@ -583,10 +583,10 @@ The parts of language.etale in order, each by its first type or constant.
 | 166 | text_choice_sites | Choice_Item_Site |
 | 167 | text_atom_kinds | Digit_Atom |
 | 168 | text_member_shapes | Quoted_Member_Shape |
-| 169 | text_position_shapes | Member_Pos_Last |
+| 169 | text_position_shapes | Member_Position_Last |
 | 170 | text_holder_shapes | Ends_After |
 | 171 | text_holder_ends | Holder_Empty |
-| 172 | text_entry_steps | Most_Occurrence_Depth |
+| 172 | text_entry_steps | Max_Occurrence_Depth |
 | 173 | text_walks | Spot |
 | 174 | text_walk_steps | Ahead_Quote |
 | 175 | text_seam_starts | Choice_Seam_Before |
@@ -596,7 +596,7 @@ The parts of language.etale in order, each by its first type or constant.
 | 179 | text_runs_on | List_Runs_On |
 | 180 | text_used | Used_Whole |
 | 181 | text_instances | Read_Instance |
-| 182 | text_places | Most_Places |
+| 182 | text_places | Max_Decimal_Places |
 | 183 | text_ranges | Read_Number |
 | 184 | text_checks | Wrong_Places |
 | 185 | text_member_ends | Not_In_Choice |
@@ -623,7 +623,7 @@ The parts of language.etale in order, each by its first type or constant.
 | 206 | text_uniques | Unique_Item_Key |
 | 207 | text_orders | Path_Order_Inner |
 | 208 | text_alphabetical | Upper_Offset |
-| 209 | text_alphabetical_steps | Alpha_Later_First |
+| 209 | text_alphabetical_steps | Alphabetical_Later_First |
 | 210 | text_impossible | Impossible_Try |
 | 211 | text_impossible_ins | Impossible_In_Fact |
 | 212 | text_sizes | Printed |

@@ -114,9 +114,11 @@ proves exact needs no `places`.
 - Limits, each one a refusal: at most 7 items in a paragraph (an item is a line one step
   under the type's name, with the lines under it), 7 paragraphs in a type, 7 cases in a
   field, 7 choices in a union, 7 one-line definitions together, 7 lines directly under any
-  line in a type; at most 70 characters in a line, indentation 3 steps deep, and 4 words in
-  a name. A file may hold any number of types (decided 8 December, so that Etale's rules are
-  one file, language.etale, that builds up in order).
+  line in a type; at most 100 characters in a line, so a call with long names still fits on
+  one line, and indentation 3 steps deep. A file may hold any number of types, so that
+  Etale's rules are one file, language.etale, that builds up in order, and a name any number
+  of words, so a name can say in full what it means, as Max_Characters_In_A_Line does (all
+  three decided 8 December).
 
 ### 3.5 Characters (decided 25 November)
 

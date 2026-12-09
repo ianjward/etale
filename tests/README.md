@@ -326,8 +326,9 @@ walks being new work on every file with a text. Then the person said that a choi
 apart. So a choice now takes the member that reads furthest (items 25 and 27),
 texts_choice_runs_on became texts_choice_of_prefixes, accepted with its texts, and two
 refused files came, the same choice followed by "re" and a choice whose members read the
-same text (section 6). The corpus gives 125 passed, and the engine's own tests 60 passed (283 until the rules
-became one file, language.etale, checked as one test in place of 223).
+same text (section 6). The corpus gives 125 passed, and the engine's own tests 59 passed (283 until the rules
+became one file, language.etale, checked as one test in place of 223, and the limits on
+types in a file and words in a name were dropped).
 The corpus takes about 3,730 seconds of one core, run as two halves side by side in 35 and
 28 minutes; dates.etale takes about 20 seconds, train.etale 24 and timetable.etale 20, and
 reading timetable.txt about 155, since every member of a choice is now tried.

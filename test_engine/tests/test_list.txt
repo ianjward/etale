@@ -24,7 +24,6 @@ examples/trip.etale accepted
 examples/xor.etale accepted
 test_engine/tests/line_too_long.etale refused at 2
 test_engine/tests/too_deep.etale refused at 5
-test_engine/tests/long_name.etale refused at 1
 test_engine/tests/too_many_choices.etale refused at 1
 test_engine/tests/too_many_lines_under.etale refused at 19
 test_engine/tests/too_many_items.etale refused at 2
