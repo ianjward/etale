@@ -44,9 +44,9 @@ The project's aims, and where each one stands:
 - Decided: the forms of version 1 (the eight files in examples/), the five decisions of
   25 November (characters, input and output, checks, self-reference, induction), how a
   claim's steps follow and how induction is written (1 and 2 December), how texts are read
-  and the seams between their parts (3 December), the frozen core, and the route: a small
-  engine written by hand in assembly on the stage0-posix seed. The language is in
-  LANGUAGE.md, the route in ENGINE.md.
+  and the seams between their parts (3 December), that every part is typed by a name
+  (11 December), the frozen core, and the route: a small engine written by hand in assembly
+  on the stage0-posix seed. The language is in LANGUAGE.md, the route in ENGINE.md.
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
   it reads every example and runs rules written in the core's part of Etale.
@@ -107,6 +107,11 @@ on rules nothing checks:
   file slower, those with no claims too, since every fact now gets a statement and every
   pass looks at more rules. Reading texts and checking seams (items 25 and 27) slow every
   file with a text: reading timetable.txt takes about 155 seconds. The same fix applies.
+- Named parts (decided 11 December, 3.9): give every part a named type in the six examples
+  with bare ranges or choices on parts (all but xor and trip), in the mistakes in tests/ that
+  copy them (78 files) and the verdict lines that shift, and in language.etale's own parts;
+  add a mistake for a part with a bare range; write the check; and update the lines
+  LANGUAGE.md quotes from the examples.
 
 ## 10. The repo, and how work is done
 

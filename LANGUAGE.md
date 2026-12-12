@@ -256,6 +256,13 @@ How the code is written (the forms parts of language.etale, 5.7):
   path and a list vary. A list is never one value: it is not added or compared, and has no
   `places` and no `wrap_at`.
 - No raw numbers in calculations: a number in a calculation is a named constant.
+- No bare ranges or choices on parts (decided 11 December): every part, starred or read from
+  a text, is typed by a name, as in `year: Year` with `Year: 0..9999` above it, so the plain
+  way to write a part is a type that says what it is. `places` goes on the named line, as in
+  `Price: 0..9999.99 places 2`. A field worked out by cases or a calculation keeps its range
+  or choice, and so do a list's count and a range in a fact. Not yet true on 11 December:
+  the examples, the tests that copy them and language.etale still give parts bare ranges and
+  choices (section 2).
 - At most three starred fields in a type.
 - A list item cannot be the empty text.
 
@@ -303,7 +310,9 @@ Texts (the texts parts):
   the name. A list item or a member that can be empty is refused too, since it can always
   be read. The check follows both formattings a character at a time, through every type
   they use and back out to the place each was used from, to the end of the text.
-- A type with exactly the same texts as another.
+- A type with exactly the same texts as another. This covers one-line ranges and choices too,
+  so two lines that give the same values are refused; names that share values go on one line
+  (section 8).
 - A printed text that does not read back to the same value in exactly one way.
 - Without nesting, a type's texts are built from unions, sequences and lists of simpler
   types, so these checks can be exact.

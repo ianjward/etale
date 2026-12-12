@@ -221,6 +221,17 @@ counts below are from the rules as they stood that day.
   exactly what it should. That needs claims about the rules themselves; for now "checked"
   means keeping to the core's forms and limits, with a test for every check.
 
+### 7.10 Found while naming parts (11 December)
+
+- A type that asks for its partners. A limit that depends on other fields, such as a day that
+  must fit its month and year, could live in a type of its own whose starred fields are those
+  partners: a Day_Of_Month with starred `year` and `month`, its `day` typed by a name, and the
+  limit in an impossible block. A record would make one with a call, as in
+  `Day_Of_Month(year: year, month: month)`. The limit then has one home, and the record says
+  which fields it pairs. Liked on 11 December, not decided. No example yet makes a single
+  field with a call and reads the rest of it from the text: Trip and Bank_Account do that
+  only inside loops.
+
 ## 8. Later
 
 Nothing here is in version 1. "After the GUI" waits until the GUI works; "later" has no time
@@ -245,6 +256,16 @@ Forms and data:
 - Type intersection, one text read as two types at once. Not decided.
 - Reachability: the rule loop can work it out, but no form lets a file state it. Not decided.
 - Reading a list from its last item, and the levels of isomorphism. Not decided.
+- Names that share values (decided 11 December). Types with the same values go on one line,
+  their names joined by `|`, at most 7, as in `Minute|Second: 0..59`. The names are one type:
+  a value goes wherever it fits, as now, and the check that refuses a type with exactly the
+  same texts as another does not apply between them. Past 7, a line whose definition is only
+  a type's name gives more names for that type, as in `Volume|Storage_Used: Percent`. It may
+  name only a type whose own line holds the values, and only once that line has 7 names, so
+  each set of names is written one way; a further line likewise waits until the one before it
+  has 7 (Claude's reading, to change at review). Names always come before the colon, never
+  `0..59: Minute | Second`, and are never indented under a line. Enters version 1 when an
+  example needs it.
 
 Reuse and organizing code:
 
@@ -323,7 +344,11 @@ The larger goals:
 - Other languages: their values checked at boundaries, and the checker as a library. Later.
 
 Decided against: confidentiality (proven physical paths are preferred to encryption);
-warnings (every check refuses); grapheme clusters in the engine.
+warnings (every check refuses); grapheme clusters in the engine; ranges written as `0_to_59`
+(11 December: it changes no meaning, every range would change, and `to` is already a field
+name); limits declared on types and applied to every record whose fields include those types
+(11 December: a record's limits would come from lines it never names, where a type that asks
+for its partners, 7.10, keeps a limit in one place).
 
 ## 9. Tried and retired
 
