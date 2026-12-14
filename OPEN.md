@@ -47,7 +47,8 @@ Each was a place where two decided things disagree, or a form was missing. All a
 - In a `where` fact, `Stop.station` names the list's item, or the type the line is in. If a
   type ever filters a list of its own type, it could mean either. No example does this.
 - Whether `min` and `max` earn their words.
-- Whether `digits` goes on its own line under a text position.
+- Settled for the scheme of 7.11 (14 December): `digits` goes on a line under a number's
+  named type, so a text position never takes it.
 - Whether a second text, such as `european`, also reads, or only prints. Version 1 only prints
   it.
 - Rounding to a unit that is not a place, such as 0.05, is written in two fields for now: a
@@ -253,18 +254,25 @@ Chosen on 14 December:
 - Loops use `first:` and `then:` in place of `1.` and `2...`, with `until:` under `then:`.
   `first` already means a list's first item; `next` is a field of Word, so it is not free.
 - Lists go in square brackets, where they are declared and where they are used:
-  `stops: [Stop 1..]`, `late_stops: [stops]`, `index_stations: [index.station]`. Round
-  brackets then mean only a call, and no `...` is left in the language.
+  `stops: [Stop]`, `late_stops: [stops]`, `index_stations: [index.station]`. Round brackets
+  then mean only a call, and no `...` is left in the language.
+- A list's count is a line under it, beside its other limits: `stops: [Stop]` with
+  `count: 1..` under it, then `unique: station`.
+- A list in a text is named first, so a text's positions are only names, quoted texts and
+  lists used: `Sku_Letters: [Letter]` with `count: 3` under it, then
+  `Sku: Sku_Letters, "-", Sku_Digits`.
+- `digits` and `places` are lines under the type or field they limit: `Year: 0..9999` with
+  `digits: 4` under it, `Price: 0..9999.99` with `places: 2`, and a worked-out value's
+  `places: 1` under its calculation. A number then has one width in every text it is in.
 - Starred inputs keep `*`.
 
-In the scheme, but not yet chosen one by one: `given` goes, and a part is narrowed by a
-`where:` line under it, as a list is; the words that start a line under a field take a colon
-(`where:`, `wrap_at:`, `unique:`, `ordered_by:`, `until:`); a list word comes before its list
-(`count [late_stops] in 1..`); and the facts of a case or an `impossible:` block, and the
-positions of a text, go on one line when they fit
-(`text: hour digits 2, ":", minute digits 2`), so a type that is only a text is one line
-(`Sku: [Letter 3], "-", [Digit 4]`). Written this way, with every part typed by a name (3.9),
-the eight examples go from 463 lines to 357.
+So every limit is a line under the thing it limits. In the scheme, but not yet chosen one by
+one: `given` goes, and a part is narrowed by a `where:` line under it, as a list is; the words
+that start a line under a field take a colon (`where:`, `wrap_at:`, `unique:`, `ordered_by:`,
+`until:`); a list word comes before its list (`count [late_stops] in 1..`); and the facts of a
+case or an `impossible:` block, and the positions of a text, go on one line when they fit
+(`text: year, "-", month, "-", day`). Written this way, with every part typed by a name (3.9),
+the eight examples go from 463 lines to 394.
 
 Still open:
 
@@ -275,10 +283,10 @@ Still open:
 - Entries go on the line whenever they fit, or where the writer puts them.
 - A list word comes before its list, or after it as in version 1 (`[late_stops].count`),
   which the brackets allow again.
+- Whether a list with no `count:` line takes any number of items, or every list needs one, as
+  in version 1.
 - A claim's steps are lines under `claim:`, with no numbers.
 - `ordered by` is written `ordered_by:`, so that a head is one word.
-- `places` and `digits` stay as words after their entry, while `where:`, `wrap_at:`,
-  `unique:` and `ordered_by:` start lines under a field (and see `digits` in 7.3).
 
 The scheme enters version 1 as a change to the examples (3.1), with the tests that copy them,
 language.etale's reading tables and the test engine's reader.
