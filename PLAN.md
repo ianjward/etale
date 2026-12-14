@@ -112,6 +112,10 @@ on rules nothing checks:
   copy them (78 files) and the verdict lines that shift, and in language.etale's own parts;
   add a mistake for a part with a bare range; write the check; and update the lines
   LANGUAGE.md quotes from the examples.
+- One scheme for every line (OPEN.md 7.11): calls keep their brackets, loops use `first:`
+  and `then:`, and lists go in square brackets (chosen 14 December); the rest of the scheme
+  is open. It enters version 1 as a change to the examples, and it changes the forms the core
+  rules are written in, so where it falls in this order is not decided.
 
 ## 10. The repo, and how work is done
 

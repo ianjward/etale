@@ -232,6 +232,57 @@ counts below are from the rules as they stood that day.
   field with a call and reads the rest of it from the text: Trip and Bank_Account do that
   only inside loops.
 
+### 7.11 One scheme for every line (14 December)
+
+Version 1's lines come in 17 kinds: one-line definitions and fields; heads with lines under
+them (a type, `impossible:`, `text:`, a case); six words that start a line with no colon
+(`where`, `given`, `wrap_at`, `unique`, `ordered by`, `until`); numbered text positions, claim
+steps and loop lines; the claim line; and fact lines. The person found this the bigger issue
+with the forms: they are not one scheme. The scheme talked through on 14 December:
+
+- Every line is a head, a colon, then its entries, separated by commas. Entries that do not
+  fit on the line go on lines under the head, one a line.
+- A head is a name being defined (or names that share values, joined by `|`), a word, or a
+  case's value.
+- A fact is a list of words, as now (3.1).
+
+Chosen on 14 December:
+
+- Calls keep their brackets: `ab: Xor(left: a, right: b)`. A bracket holds a smaller list in
+  the same shape, so a call is a line inside a line, the only nesting left on a line.
+- Loops use `first:` and `then:` in place of `1.` and `2...`, with `until:` under `then:`.
+  `first` already means a list's first item; `next` is a field of Word, so it is not free.
+- Lists go in square brackets, where they are declared and where they are used:
+  `stops: [Stop 1..]`, `late_stops: [stops]`, `index_stations: [index.station]`. Round
+  brackets then mean only a call, and no `...` is left in the language.
+- Starred inputs keep `*`.
+
+In the scheme, but not yet chosen one by one: `given` goes, and a part is narrowed by a
+`where:` line under it, as a list is; the words that start a line under a field take a colon
+(`where:`, `wrap_at:`, `unique:`, `ordered_by:`, `until:`); a list word comes before its list
+(`count [late_stops] in 1..`); and the facts of a case or an `impossible:` block, and the
+positions of a text, go on one line when they fit
+(`text: hour digits 2, ":", minute digits 2`), so a type that is only a text is one line
+(`Sku: [Letter 3], "-", [Digit 4]`). Written this way, with every part typed by a name (3.9),
+the eight examples go from 463 lines to 357.
+
+Still open:
+
+- A part's `where:` facts name the part (`stop.delay_minutes`) or use bare names
+  (`delay_minutes`). Bare names need a rule for a name that both the part and the type have,
+  as in language.etale's `last.line is line` (about 600 of its 3,584 facts), and a way to
+  state a fact about the part itself, as in `stop in [train.stops]` (1,051 of them).
+- Entries go on the line whenever they fit, or where the writer puts them.
+- A list word comes before its list, or after it as in version 1 (`[late_stops].count`),
+  which the brackets allow again.
+- A claim's steps are lines under `claim:`, with no numbers.
+- `ordered by` is written `ordered_by:`, so that a head is one word.
+- `places` and `digits` stay as words after their entry, while `where:`, `wrap_at:`,
+  `unique:` and `ordered_by:` start lines under a field (and see `digits` in 7.3).
+
+The scheme enters version 1 as a change to the examples (3.1), with the tests that copy them,
+language.etale's reading tables and the test engine's reader.
+
 ## 8. Later
 
 Nothing here is in version 1. "After the GUI" waits until the GUI works; "later" has no time
@@ -348,7 +399,9 @@ warnings (every check refuses); grapheme clusters in the engine; ranges written 
 (11 December: it changes no meaning, every range would change, and `to` is already a field
 name); limits declared on types and applied to every record whose fields include those types
 (11 December: a record's limits would come from lines it never names, where a type that asks
-for its partners, 7.10, keeps a limit in one place).
+for its partners, 7.10, keeps a limit in one place); a list marked by `(s)` after its type,
+which reads as a call (`Leg(s)` above `Leg(from: start, network: network)`), or by `*` after
+its name, which already marks a starred input (14 December, 7.11).
 
 ## 9. Tried and retired
 
