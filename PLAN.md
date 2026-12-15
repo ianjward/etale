@@ -113,9 +113,10 @@ on rules nothing checks:
   add a mistake for a part with a bare range; write the check; and update the lines
   LANGUAGE.md quotes from the examples.
 - One scheme for every line (OPEN.md 7.11): calls keep their brackets, loops use `first:`
-  and `then:`, lists go in square brackets and are named first inside a text, a list's count
-  is a `count:` line under it, a number's places are shown in its range, and its width in a
-  text is a `text_length:` line under its type (chosen 14 and 15 December); the rest of the
+  and `then:`, square brackets hold every run of items in order (lists and texts), a list in
+  a text is named first, a list's count is a `count:` line under it, a number's places are
+  shown in its range, and its width in a text is a `text_length:` line under its type
+  (chosen 14 and 15 December); the rest of the
   scheme is open. It enters version 1 as a change to the examples, and it changes the forms
   the core rules are written in, so where it falls in this order is not decided.
 - Reading misreads a `digits` of 1,000 or more, and caps every number at 1,000 digits

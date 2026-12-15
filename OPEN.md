@@ -253,14 +253,19 @@ Chosen on 14 and 15 December:
   the same shape, so a call is a line inside a line, the only nesting left on a line.
 - Loops use `first:` and `then:` in place of `1.` and `2...`, with `until:` under `then:`.
   `first` already means a list's first item; `next` is a field of Word, so it is not free.
-- Lists go in square brackets, where they are declared and where they are used:
-  `stops: [Stop]`, `late_stops: [stops]`, `index_stations: [index.station]`. Round brackets
-  then mean only a call, and no `...` is left in the language.
+- Square brackets hold every run of items in order: a field that is a list
+  (`late_stops: [stops]`, `index_stations: [index.station]`), a type repeated as many times
+  as its `count:` line says (`stops: [Stop]`), and positions in order, in a type that is only
+  a text and on every `text:` line (`Spaced_Letter: [" ", Letter]`,
+  `text: [station, " ", due, " +", delay_minutes, Newline]`). Inside brackets a comma means
+  "followed by"; in a case or a `where:` it means "and". Round brackets then mean only a
+  call, and no `...` is left in the language (14 and 15 December).
 - A list's count is a line under it, beside its other limits: `stops: [Stop]` with
-  `count: 1..` under it, then `unique: station`.
-- A list in a text is named first, so a text's positions are only names, quoted texts and
-  lists used: `Sku_Letters: [Letter]` with `count: 3` under it, then
-  `Sku: Sku_Letters, "-", Sku_Digits`.
+  `count: 1..` under it, then `unique: station`. Without a `count:` line, each entry appears
+  once, so `[Letter]` alone is one letter, and anything that repeats says its count
+  (15 December).
+- A list in a text is named first: `Sku_Letters: [Letter]` with `count: 3` under it, then
+  `Sku: [Sku_Letters, "-", Sku_Digits]`.
 - A number's places are shown in its range, since they are part of its values and round
   them: `Price: 0.00..9999.99`. A worked-out value that needs places takes a range on a line
   under it, which the engine also checks: `average_delay: total_delay / stop_count` with
@@ -278,8 +283,8 @@ part is narrowed by a `where:` line under it, as a list is; the words that start
 a field take a colon (`where:`, `wrap_at:`, `unique:`, `ordered_by:`, `until:`); a list word
 comes before its list (`count [late_stops] in 1..`); and the facts of a case or an
 `impossible:` block, and the positions of a text, go on one line when they fit
-(`text: year, "-", month, "-", day`). Written this way, with every part typed by a name (3.9),
-the eight examples go from 463 lines to 393.
+(`text: [year, "-", month, "-", day]`). Written this way, with every part typed by a name
+(3.9), the eight examples go from 463 lines to 393.
 
 Still open:
 
@@ -290,8 +295,11 @@ Still open:
 - Entries go on the line whenever they fit, or where the writer puts them.
 - A list word comes before its list, or after it as in version 1 (`[late_stops].count`),
   which the brackets allow again.
-- Whether a list with no `count:` line takes any number of items, or every list needs one, as
-  in version 1.
+- A field that is a list, inside a text's brackets: written by its name alone, so that
+  brackets never go inside brackets (3.7), as in
+  `text: [starting_balance, Newline, transactions]`, or in brackets of its own,
+  `[starting_balance, Newline, [transactions]]`, which nests them. Six text lines in the
+  examples hold a list.
 - A claim's steps are lines under `claim:`, with no numbers.
 - `ordered by` is written `ordered_by:`, so that a head is one word.
 - Whether `text_length` also fixes the width of a number with places, so a length of 7 writes
