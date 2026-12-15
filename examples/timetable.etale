@@ -45,8 +45,8 @@ Stop:
   due: Time
   delay_minutes: Delay_Minutes
 
-  arrives: due.minutes_since_midnight + delay_minutes
-    wrap_at: Minutes_Per_Day
+  due_plus_delay: due.minutes_since_midnight + delay_minutes
+  arrives: due_plus_delay % Minutes_Per_Day
 
   status: "on time" | "late" | "very late"
     "late": delay_minutes in 2..9

@@ -95,22 +95,24 @@ checked core, since every check built before it rests on rules nothing checks:
   on each example).
 - Catch up with the examples' forms (LANGUAGE.md 3.3). language.etale's reading parts are
   rewritten for the one scheme rather than patched: the list of which head may sit under
-  which is the layout check, the states read only what is inside an entry, and the
-  numbering and text_types parts go; states and lines are counted before and after. Its
-  later parts use the new lines (named parts, places in a range, `in:` and `text_length:`
-  lines in place of `places` and `digits`, square brackets with `count:`, `first:`, `then:`
-  and `until:` under the list, `where:` on parts, `each` in a filter, `step:` lines,
-  second texts named `text_`, facts joined by commas, list words after square brackets). Each mistake in tests/ that copies an example (80 of 87 differ
-  from one by three lines or fewer) is kept as the example and the lines it changes, made
-  into a file when the test runs, so a change of form touches the eight examples and not
-  every copy; the others are rewritten by a throwaway script that is not committed, and the
-  verdict lines that shift are set again. A mistake for a part with a bare range is added,
-  with its check, and a text for a range whose two ends show different places. Then the
-  full corpus passes again.
+  which is the layout check, the states read only what is inside an entry, and the numbering
+  and text_types parts go; states and lines are counted before and after. Its later parts
+  use the new lines (named parts, places in a range, `in:` and `text_length:` lines in place
+  of `places` and `digits`, square brackets with `count:`, `first:`, `then:` and `until:`
+  under the list, `where:` on parts, `each` in a filter, `step:` lines, second texts named
+  `text_`, `%` in place of `wrap_at:`, facts joined by commas, list words after square
+  brackets). Each mistake in tests/
+  that copies an example (80 of 87 differ from one by three lines or fewer) is kept as the
+  example and the lines it changes, made into a file when the test runs, so a change of form
+  touches the eight examples and not every copy; the others are rewritten by a throwaway
+  script that is not committed, and the verdict lines that shift are set again. A mistake
+  for a part with a bare range is added, with its check, and a text for a range whose two
+  ends show different places. Then the full corpus passes again.
 - language.etale's own lines move to the new forms, once its fields named with reserved
   words have other names (OPEN.md 7.12), by a throwaway script, with the test engine's
-  reader of rule files: its 3,584 `given` lines become `where:` lines, and 515 of its 520
-  case and `impossible:` lines take their facts onto one line, about 650 lines fewer.
+  reader of rule files: its 3,584 `given` lines become `where:` lines, its 12 `wrap_at` lines
+  `%` calculations, and 515 of its 520 case and `impossible:` lines take their facts onto one
+  line, about 650 lines fewer.
 - Once these are done and the open questions of the one scheme are settled (OPEN.md 7.11):
   how a person takes in a file at a scale above a type, such as language.etale's 223 parts,
   which exist only in RULES.md's table, since Etale has no headings.

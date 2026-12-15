@@ -259,7 +259,7 @@ Names that share values, on one head joined by `|`, are later work (section 8). 
 - Whether the engine can show that a worked-out value stays in its `in:` range when each
   term's own range is not enough: `average_delay` stays in 0.0..120.0 only because its total
   is at most 120 for each stop it counts.
-- The 246 fields of language.etale named with words that 3.6 reserves (7.12) would each start
+- The 245 fields of language.etale named with words that 3.6 reserves (7.12) would each start
   a line the way the head word does: `claim: Claim_Item` reads like a claim. They need other
   names before language.etale moves to the scheme.
 - Claude's choices in the examples, to change at review (15 December): the names given to
@@ -285,14 +285,10 @@ Found on 15 December, each with Claude's suggestion, shown to the person and not
 - `ordered_by:` under a list asks that its items come in that order; under a type that is
   only a text it says how two such texts compare (`ordered_by: Alphabetical`). Suggestion:
   another word for the second, such as `compared_by:`.
-- `wrap_at:` changes the value of the field it is under: `left_over: number` with
-  `wrap_at: divided_by` is not the number. The person wants it written as an operation on the
-  field's line, plainly one: `left_over: number wrap_at divided_by` reads like three names,
-  since `divided_by` is a field. Suggestion: `%` beside `+ - * /`, so
-  `left_over: number % divided_by`, and `arrives: due_plus_delay % Minutes_Per_Day` with
-  `due_plus_delay: due.minutes_since_midnight + delay_minutes` above it; or the word `mod`.
-  `in:` rounds a value too, but the rounding follows from its range's places, so it stays a
-  limit.
+- Whether a field worked out by cases may read at most three fields, as a type has at most
+  three starred fields (asked 15 December). Nothing limits it today: the examples' case
+  tables read at most two, and 10 of language.etale's 108 read more than three. A limit would
+  also keep a case's line short.
 - A second text's name starts with `text_`, as `text_length:` does, though that sits only
   under a number's range. Whether `text_length` needs another name so the two do not look
   alike.
@@ -307,11 +303,11 @@ Found on 15 December, each with Claude's suggestion, shown to the person and not
   a refusal for a width of 1,000 or more, or a mark for "no set width" that is not a number.
   Version 1 has `text_length:` in place of `digits` from 15 December, and reading it will
   need the same fix.
-- language.etale names 246 fields with words that 3.6 reserves: `count` 52, `first` 48,
+- language.etale names 245 fields with words that 3.6 reserves: `count` 52, `first` 48,
   `last` 38, `step` 33, `claim` 31, `text` 16, `until` 6, `unique` 4, `in` 4, `is` 4,
-  `where` 2, `sum` 2, `min` 2, `max` 2, `previous` 1 and `wrap_at` 1 (counted again on
-  15 December against 3.6's words as they are now, `step` among them). Nothing checks it,
-  since the core rules are not written yet (7.9).
+  `where` 2, `sum` 2, `min` 2, `max` 2 and `previous` 1 (counted again on 15 December against
+  3.6's words as they are now, with `step` and without `wrap_at`). Nothing checks it, since
+  the core rules are not written yet (7.9).
 
 ## 8. Later
 

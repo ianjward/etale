@@ -86,7 +86,6 @@ Under a field or a one-line definition, a word, a colon and one entry:
   `where:` that ties two parts together goes under the later one. Neither refuses anything;
   only `impossible:` does. In version 1 files only claim types narrow their parts;
   language.etale does too.
-- `wrap_at:` and a divisor: `wrap_at: Minutes_Per_Day`.
 - `unique:` and a field of the list's items: `unique: station`. `ordered_by:` and a path or
   an order: `ordered_by: due.minutes_since_midnight`, `ordered_by: Alphabetical`.
 - `in:` and a range, under a worked-out value that needs places:
@@ -101,7 +100,7 @@ Under a field or a one-line definition, a word, a colon and one entry:
   range, or a name of one, as `out: Bit`; `count:` only under a list declared; `where:` only
   under a list used or a part, never under a value worked out; `unique:` and `ordered_by:`
   only under a list, declared or used, and `ordered_by:` also under a type that is only a
-  text; `wrap_at:` and `in:` only under a value worked out; `text_length:` only under a
+  text; `in:` only under a value worked out; `text_length:` only under a
   number's range; a loop only under a list declared; and `step:` only under `claim:`. Beside
   cases, nothing.
 
@@ -125,7 +124,10 @@ Definitions:
   brackets a comma means "followed by"; in a case it means "and". Inside a text's brackets a
   field that is a list is written by its name alone, so brackets never go inside brackets
   (3.7): `text: [starting_balance, Newline, transactions]`.
-- One of `+ - * /` between two values. A path with one dot.
+- One of `+ - * /` or `%` between two values, one a line: `%` gives what is left over
+  after dividing, so a value wraps round, as `arrives: due_plus_delay % Minutes_Per_Day`
+  does at midnight (chosen 15 December, in place of a `wrap_at:` line under the field). A
+  path with one dot.
 
 Facts: `is`, `in` (a choice, a range or a list), `divisible_by`, `not_divisible_by`, `<`,
 `<=`, `>`, `>=`. A filter's `where:` fact names the item as `each` and the value the line is
@@ -144,8 +146,8 @@ count still caps the list. A list read from a text has no `until:`: the text end
 
 Numbers: a minus right before a number belongs to it. A value read from a text has exactly
 its range's places. A worked-out value that needs places has an `in:` line and rounds to its
-range's places, a tie to the even one. `wrap_at:` also gives a remainder (`left_over: number`
-with `wrap_at: divided_by`). A quotient the engine proves exact needs no `in:` line. A
+range's places, a tie to the even one. `%` gives a remainder too:
+`left_over: number % divided_by`. A quotient the engine proves exact needs no `in:` line. A
 number's width in a text is a `text_length:` line under its type: `Month: 1..12` with
 `text_length: 2` under it, so February is written 02. Zeros in front never change a value,
 so the width belongs to the text, not the range. It counts every character of the number's
@@ -200,13 +202,13 @@ text, and a number has one width in every text it is in (15 December).
 ### 3.6 Reserved words and built-in names
 
 - Words: `claim`, `step`, `impossible`, `text`, `where`, `first`, `then`, `until`,
-  `previous`, `last`, `count`, `sum`, `min`, `max`, `unique`, `ordered_by`, `wrap_at`, `in`,
+  `previous`, `last`, `count`, `sum`, `min`, `max`, `unique`, `ordered_by`, `in`,
   `text_length`, `is`, `divisible_by`, `not_divisible_by`.
 - Names: `True`, `False`, `Letter`, `Digit`, `Newline`, `each` (the item a filter looks at),
   and the order `Alphabetical`.
 - Characters: `:`, `|`, `..`, `.`, `( )` around a call's inputs, `[ ]` around a run of items,
   `,` between a call's inputs, items in square brackets and a case's facts, `"`, `*` after a
-  starred field's name, `+ - * /`, `< <= > >=`, a minus before a number, and a point in a
+  starred field's name, `+ - * / %`, `< <= > >=`, a minus before a number, and a point in a
   decimal.
 - Alphabetical is built in (chosen 25 November) and written in language.etale, since no form
   reaches the character at each place of a name. Two names compare at the first place where
@@ -252,7 +254,7 @@ text, and a number has one width in every text it is in (15 December).
     2. chain: from `a <= b` and `b <= c`, `a <= c`;
     3. range: a field is at least the low end of its range, so `division.divided_by >= 1`
        from `divided_by*: Positive_Number` with `Positive_Number: 1..`;
-    4. remainder: a `wrap_at:` remainder is 0 or more;
+    4. remainder: a remainder from `%` is 0 or more;
     5. taking away: `x - y` is no more than `x` when `y` is 0 or more;
     6. a number less its own remainder is 0 or more, when the number is 1 or more;
     7. dividing: `x / y` is no more than `x` when `x` is 0 or more and `y` is 1 or more.
@@ -307,19 +309,18 @@ How the code is written (the forms parts of language.etale, 5.7):
 
 - Arithmetic and `<`, `<=`, `>`, `>=` only on numbers. A calculation gives a number, never a
   text or a record. Two texts compared with `<` must use the same order.
-- `<` and the like between two values are refused when either one wraps, unless the other
-  is a fixed value: a constant cannot wrap, so the timetable's `arrives < Day_Starts` is
-  allowed (chosen 25 November).
+- `<` and the like between two values are refused when either one wraps, as a value worked
+  out with `%` does, unless the other is a fixed value: a constant cannot wrap, so the
+  timetable's `arrives < Day_Starts` is allowed (chosen 25 November).
 - What these cover (Claude's reading, 30 November, to change at review). Arithmetic is a
-  calculation, `.sum`, `divisible_by` and `not_divisible_by`, `in` a range, and the divisor
-  after `wrap_at:`. A comparison is `<`, `<=`, `>` or `>=`, and `.min`, `.max` and
+  calculation, `.sum`, `divisible_by` and `not_divisible_by`, and `in` a range. A comparison is `<`, `<=`, `>` or `>=`, and `.min`, `.max` and
   `ordered_by:`, which compare a list's items with each other, so their values must not wrap.
   A text is in an order when its type is ordered, as the timetable's Station_Name is by
   Alphabetical, the one order version 1 has. A quoted text may be compared with such a
   text, but not with another quoted text, and a choice of quoted texts, such as a stop's
   status, is in no order. A fixed value is a number, a quoted text or a constant; a field, a
   path and a list vary. A list is never one value: it is not added or compared, and has no
-  `in:` and no `wrap_at:`.
+  `in:`.
 - No raw numbers in calculations: a number in a calculation is a named constant.
 - No bare ranges or choices on parts (decided 11 December): every part, starred or read from
   a text, is typed by a name, as in `year: Year` with `Year: 0..9999` above it, so the plain
@@ -339,7 +340,7 @@ Values (the values parts, using induction for claims about whole lists):
   of their type, so the bank account's `previous.balance_after`, which every Transaction keeps
   at 0 or more, fits `balance_before*: Balance` with `Balance: 0..` (chosen 25 November).
 - A rule that never refuses.
-- A `wrap_at:` that never wraps.
+- A `%` that never wraps.
 - A type no value can have: whatever it reads from a text or is given by a call, its ranges,
   cases, `where:` lines and impossible lines leave nothing. This covers a text shape no text
   can match, a type no call could make, and a claim whose `where:` lines leave nothing, which
@@ -437,8 +438,8 @@ change at review):
   one: the call's line, a field's or a loop's (30 November).
 - A value that arithmetic or a comparison cannot use, and a path whose first name is not a
   record: the line it is used on, a calculation's, a fact's, a list use's or an
-  `ordered_by:` line. `in:` or `wrap_at:` on a value that is not a number, or on a list: that
-  line (30 November; `in:` from 15 December).
+  `ordered_by:` line. `in:` on a value that is not a number, or on a list: that line
+  (30 November; `in:` from 15 December).
 - A refused text names two lines: the line of the Etale file that refused it (a part's line,
   for its range; a list's `count:` line; a `unique:` or `ordered_by:` line; or an
   `impossible:` line), and the line of the text where the refused value starts. For
@@ -549,8 +550,8 @@ The core's part keeps every check of 3.4 and every check of 3.9 on how code is w
 among them at most three starred fields in a type, except where it differs from version 1
 on purpose: the two differences above. A call's inputs are names or paths, as in version 1:
 a quoted text or a number is named as a constant first (`Colon: ":"`, then `class: Colon`)
-(decided 4 December). One-line definitions, calculations and `wrap_at:` are version 1 forms,
-so the core keeps them with version 1's limits. Not yet true on 4 December: no core rules
+(decided 4 December). One-line definitions and calculations, `%` among them, are version 1
+forms, so the core keeps them with version 1's limits. Not yet true on 4 December: no core rules
 exist, and language.etale does not yet keep to this (7.9). Nor, from 15 December, to the
 one scheme for every line: language.etale is still written in the forms before it, with
 `given` lines on a part, starred parts with a range, the words under a field without a

@@ -5,8 +5,7 @@ Division:
   number*: Positive_Number
   divided_by*: Positive_Number
 
-  left_over: number
-    wrap_at: divided_by
+  left_over: number % divided_by
   number_without_left_over: number - left_over
   result: number_without_left_over / divided_by
 
