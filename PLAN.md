@@ -50,7 +50,7 @@ The project's aims, and where each one stands:
   in LANGUAGE.md, the route in ENGINE.md.
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
-  it reads the examples as they were before 15 December, and runs rules written in the core's
+  it reads the examples in the forms of 15 December, and runs rules written in the core's
   part of Etale.
 - Under way: Etale's own rules, language.etale (phase 2, from 26 November, 5.7). They read
   every line of the examples as its form, and check the layout and limits, names, paths and calls,
@@ -85,22 +85,22 @@ built before it rests on rules nothing checks:
   of `places` and `digits`, square brackets with `count:`, `first:`, `then:` and `until:`
   under the list, `where:` on parts, `each` in a filter, `step:` lines, second texts named
   `text_`, `%` in place of `wrap_at:`, `compared_by:` for a text type's order, facts joined
-  by commas, list words after square brackets). Each mistake in tests/
-  that copies an example (80 of 87 differ from one by three lines or fewer) is kept as the
-  example and the lines it changes, made into a file when the test runs, so a change of form
-  touches the eight examples and not every copy; the others are rewritten by a throwaway
-  script that is not committed, and the verdict lines that shift are set again. A mistake
-  for a part with a bare range is added, with its check, and a text for a range whose two
-  ends show different places. Then the full corpus passes again.
+  by commas, list words after square brackets). Each mistake in tests/ that copies an
+  example (80 of 87 differ from one by three lines or fewer) is kept as the example and the
+  lines it changes, made into a file when the test runs, so a change of form touches the
+  eight examples and not every copy; the others are rewritten by a throwaway script that is
+  not committed, and the verdict lines that shift are set again. A mistake for a part with a
+  bare range is added, with its check, and a text for a range whose two ends show different
+  places. Then the full corpus passes again.
 - language.etale's own lines move to the new forms, once its fields named with reserved
   words have other names (OPEN.md 7.12), by a throwaway script, with the test engine's
   reader of rule files: its 3,584 `given` lines become `where:` lines, its 12 `wrap_at` lines
   `%` calculations, and 515 of its 520 case and `impossible:` lines take their facts onto one
   line, about 650 lines fewer; the other 5 are split, and the limits part's indentation
   limit becomes 2.
-- Once these are done and the open questions of the one scheme are settled (OPEN.md 7.11):
-  how a person takes in a file at a scale above a type, such as language.etale's 223 parts,
-  which exist only in RULES.md's table, since Etale has no headings.
+- Once these two are done (asked 15 December): how a person takes in a file at a scale above
+  a type, such as language.etale's 223 parts, which exist only in RULES.md's table, since
+  Etale has no headings.
 - The core's forms, settled 4 December (section 4): language.etale keeps to version 1's
   forms and limits but for the two differences on purpose. Change the 322 calls that give a
   quoted text or a number to name it as a constant first.
@@ -202,9 +202,10 @@ How work is done:
   session reads it: what is done leaves the list of what comes next, and its details go into
   the file for its topic.
 - Tests: Chibi-Scheme is built in each session (5.5). While working, run only the tests for
-  what changed, from a short test list or with `check` on one file. Run the full corpus once,
-  at the end, in the background, as two halves side by side: it takes about two and a half
-  hours of one core (5.6). Long output, such as `made`'s, goes to a file, and only the lines needed are read.
+  what changed, from a short test list or with `check` on one file. Run the full corpus
+  once, at the end, in the background, as two halves side by side: it takes about two and a
+  half hours of one core (5.6). Long output, such as `made`'s, goes to a file, and only the
+  lines needed are read.
 - The claude.ai project holds a copy of this file and of the examples, uploaded from the
   repo's files whenever they change, never retyped. The repo is the master copy. The
   project's 92 older docs (16 October to 25 November) were deleted on 25 November; what was
