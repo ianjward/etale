@@ -73,20 +73,10 @@ The project's aims, and where each one stands:
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10), and OPEN.md lists what was tried and retired (section 9).
 
-Next, in this order (the first five chosen 15 December). The speedup comes first, since it
-is checked against the corpus at commit 7ef66de, which only the reader as it is can read;
-then catching up with the new forms, since until then no change can be tested; then the
-checked core, since every check built before it rests on rules nothing checks:
+Next, in this order (the first four chosen 15 December). The reader and catching up with the
+new forms come first, since until then no change can be tested; then the checked core, since
+every check built before it rests on rules nothing checks:
 
-- Speed: match only what is new at every step (semi-naive matching) in the test engine,
-  checked against the corpus at commit 7ef66de: every verdict the same, in less time. Today a
-  rule whose only new input is new elements of its first step's type runs on those alone
-  (5.6), but a walk still takes a pass for each step, since a type's call is a rule of its
-  own, and a rule with more than one thing new matches every value again. It changes how the
-  engine runs rules, not what they mean. The claims' 59 parts made every file slower, those
-  with no claims too, since every fact gets a statement and every pass looks at more rules;
-  reading texts and checking seams slow every file with a text. Reading timetable.txt takes
-  about 155 seconds, and the full corpus about an hour of one core.
 - The reader: it takes `[` and `]` as words of their own, and hands the rules each line's
   head and entries as built-in facts, as it hands over words (5.3). Every line has one shape,
   as every Lisp form is a list, so splitting a line at its one colon and at its commas
@@ -219,8 +209,8 @@ How work is done:
   the file for its topic.
 - Tests: Chibi-Scheme is built in each session (5.5). While working, run only the tests for
   what changed, from a short test list or with `check` on one file. Run the full corpus once,
-  at the end, in the background, as two halves side by side: it takes about an hour of one
-  core. Long output, such as `made`'s, goes to a file, and only the lines needed are read.
+  at the end, in the background, as two halves side by side: it takes about two and a half
+  hours of one core (5.6). Long output, such as `made`'s, goes to a file, and only the lines needed are read.
 - The claude.ai project holds a copy of this file and of the examples, uploaded from the
   repo's files whenever they change, never retyped. The repo is the master copy. The
   project's 92 older docs (16 October to 25 November) were deleted on 25 November; what was

@@ -700,30 +700,37 @@
 ;;; Part 4: the file as facts
 ;;;
 ;;; The facts the rules match are kept in a store:
-;;;   (next-id types elements made refusals steps budget added index changes)
+;;;   (next-id types elements made refusals steps budget added index changes
+;;;    changed)
 ;;; types:    for each type, how many elements it has, and their ids, newest
 ;;;           first, in a keyed tree
 ;;; elements: for each id, its type and its fields; a field may hold more
-;;;           than one value
+;;;           than one value, each with its stamp
 ;;; made:     for each type, each value a rule made, found by its parts, so
 ;;;           that it is made only once; a keyed tree
 ;;; refusals: each refusal found
 ;;; steps:    the steps counted so far, and budget the most allowed
 ;;; added:    how many facts have been added, so the rule loop sees when a
-;;;           pass adds nothing new
+;;;           pass adds nothing new; a fact's stamp is this count once it is
+;;;           added, so a rule can tell the facts added since it last
+;;;           started (part 5), as it tells new elements by their ids
 ;;; index:    for each type and field a rule looks elements up by (given
 ;;;           word.line is line), the elements with each value in that
-;;;           field, newest first, so such a part is found without looking
-;;;           at every element of its type; a keyed tree
+;;;           field, newest first, each with its stamp, so such a part is
+;;;           found without looking at every element of its type; a keyed
+;;;           tree
 ;;; changes:  when, counted in facts added, each type last got a new element
 ;;;           and each field a new value, so the rule loop runs again only
 ;;;           the rules that read something new; a keyed tree
+;;; changed:  each of those changes as (stamp . key), newest first, so the
+;;;           rule loop finds what a rule changed while it ran
 
 (define (empty-store budget indexed)
   ;; indexed: the (type field) pairs the rules look elements up by
   (list 0 '() '() '() '() 0 budget 0
         (let loop ((pairs indexed) (index '()))
           (if (null? pairs) index (loop (cdr pairs) (keyed-store index (car pairs) '()))))
+        '()
         '()))
 (define (store-next-id store) (item-at store 0))
 (define (store-types store) (item-at store 1))
@@ -735,11 +742,21 @@
 (define (store-added store) (item-at store 7))
 (define (store-index store) (item-at store 8))
 (define (store-changes store) (item-at store 9))
+(define (store-changed store) (item-at store 10))
 
 (define (stamp-change store key)
   ;; key is (element Type), (field name), or (field-of Type name) for a field
   ;; of one type
-  (replace-at store 9 (keyed-store (store-changes store) key (store-added store))))
+  (replace-at (replace-at store 9 (keyed-store (store-changes store) key (store-added store)))
+              10 (cons (cons (store-added store) key) (store-changed store))))
+
+(define (keys-changed-since store stamp)
+  ;; the keys changed after stamp, each once
+  (let loop ((changed (store-changed store)) (keys '()))
+    (if (or (null? changed) (<= (car (car changed)) stamp))
+        keys
+        (loop (cdr changed) (if (member (cdr (car changed)) keys) keys
+                                (cons (cdr (car changed)) keys))))))
 
 (define (hashed-change-stamp store key hash)
   ;; when, counted in facts added, key last changed, or -1; hash is the
@@ -836,21 +853,24 @@
          (bucket (if (null? found) '() (car found))))
     (tree-store tree hash (set-entry bucket key item))))
 
-(define (index-add index type field value id)
-  ;; the index with id under value, if the rules look up type by field
+(define (index-add index type field value id stamp)
+  ;; the index with id under value, and the stamp of when it was put there,
+  ;; if the rules look up type by field
   (let ((values (keyed-find index (list type field))))
     (if values
         (keyed-store index (list type field)
                      (bucket-store values (list value)
-                                   (cons id (let ((ids (bucket-find values (list value))))
-                                              (if ids ids '())))))
+                                   (cons (cons id stamp)
+                                         (let ((entries (bucket-find values (list value))))
+                                           (if entries entries '())))))
         index)))
 
 (define (store-indexed store type field value)
-  ;; the ids of the elements of type with value in field, newest first
+  ;; the elements of type with value in field, newest first, each as
+  ;; (id . stamp)
   (let ((values (keyed-find (store-index store) (list type field))))
     (if values
-        (let ((ids (bucket-find values (list value)))) (if ids ids '()))
+        (let ((entries (bucket-find values (list value)))) (if entries entries '()))
         '())))
 
 (define (store-elements-of store type)
@@ -869,10 +889,13 @@
 
 (define (store-new-element store type fields)
   ;; a new element with these fields, each given as (name value);
-  ;; returns (cons store element)
+  ;; returns (cons store element). A record is (type fields stamps): stamps
+  ;; gives each field's values the facts added once each was (part 5)
   (let* ((id (store-next-id store))
-         (record (list type (map (lambda (field) (cons (car field) (list (second field))))
-                                 fields)))
+         (stamp (+ 1 (store-added store)))
+         (record (list type
+                       (map (lambda (field) (cons (car field) (list (second field)))) fields)
+                       (map (lambda (field) (cons (car field) (list stamp))) fields)))
          (store (replace-at store 0 (+ id 1)))
          (store (replace-at store 1 (add-to-types (store-types store) type id)))
          (store (replace-at store 2 (tree-store (store-elements store) id record)))
@@ -884,7 +907,7 @@
                                       index
                                       (loop (cdr fields)
                                             (index-add index type (car (car fields))
-                                                       (second (car fields)) id))))))))
+                                                       (second (car fields)) id stamp))))))))
     (cons (stamp-change (count-added (count-step store)) (list 'element type))
           (make-element id))))
 
@@ -897,23 +920,32 @@
 (define (store-field-values store element field)
   (entry-value (store-fields store element) field '()))
 
+(define (store-field-stamps store element field)
+  ;; when each of the field's values was added, in the order of its values
+  (entry-value (third (store-record store element)) field '()))
+
 (define (store-add-field store element field value)
   (let* ((record (store-record store element))
          (values (entry-value (second record) field '())))
     (if (member value values)
         store
-        (let ((store (replace-at store 2
-                                 (tree-store (store-elements store) (element-id element)
-                                             (list (car record)
-                                                   (set-entry (second record) field
-                                                              (append values (list value))))))))
+        (let* ((stamp (+ 1 (store-added store)))
+               (store (replace-at store 2
+                                  (tree-store (store-elements store) (element-id element)
+                                              (list (car record)
+                                                    (set-entry (second record) field
+                                                               (append values (list value)))
+                                                    (set-entry (third record) field
+                                                               (append (entry-value (third record)
+                                                                                    field '())
+                                                                       (list stamp))))))))
           (stamp-change
            (stamp-change
             (count-added
              (if (null? (store-index store))
                  store
                  (replace-at store 8 (index-add (store-index store) (car record) field value
-                                                (element-id element)))))
+                                                (element-id element) stamp))))
             (list 'field field))
            (list 'field-of (car record) field))))))
 
@@ -2004,39 +2036,45 @@
                                       (type-info-name info)))))))
 
 (define (sequent source state conclusion)
-  ;; (sequent source steps conclusion reads first-type hashes): reads are the
+  ;; (sequent source steps conclusion reads readers hashes): reads are the
   ;; types whose new elements, and the fields whose new values, could give
-  ;; the rule a new match, and hashes their keys' hashes; first-type is the
-  ;; type its first step goes through when no later step goes through it
-  ;; too, or #f, so that the rule can run on that type's new elements only
+  ;; the rule a new match, and hashes their keys' hashes; readers are the
+  ;; steps that read facts, so that a run can match only what is new
   ;; (part 5)
   (let* ((steps (reverse (state-steps state))) (reads (steps-read steps)))
-    (list 'sequent source steps conclusion reads (only-first-type steps)
+    (list 'sequent source steps conclusion reads (step-readers steps)
           (map (lambda (key) (hash-symbols key 0)) reads))))
 
-(define (only-first-type steps)
-  (if (and (not (null? steps)) (equal? (car (car steps)) 'each-of-type)
-           (not (member (list 'element (third (car steps))) (steps-read (cdr steps)))))
-      (third (car steps))
-      #f))
+(define (step-keys step)
+  ;; the keys whose changes could give a step new facts to match
+  (let ((kind (car step)))
+    (cond ((equal? kind 'each-of-type) (list (list 'element (third step))))
+          ((equal? kind 'each-of-types)
+           (map (lambda (type) (list 'element type)) (third step)))
+          ((equal? kind 'each-indexed)
+           (list (list 'element (third step)) (list 'field-of (third step) (fourth step))))
+          ((equal? kind 'each-field)
+           ;; a field of a known type, or of any type
+           (list (if (fifth step)
+                     (list 'field-of (fifth step) (fourth step))
+                     (list 'field (fourth step)))))
+          (else '()))))
 
 (define (steps-read steps)
-  (without-repeats
-   (join-lists
-    (map (lambda (step)
-           (let ((kind (car step)))
-             (cond ((equal? kind 'each-of-type) (list (list 'element (third step))))
-                   ((equal? kind 'each-of-types)
-                    (map (lambda (type) (list 'element type)) (third step)))
-                   ((equal? kind 'each-indexed)
-                    (list (list 'element (third step)) (list 'field-of (third step) (fourth step))))
-                   ((equal? kind 'each-field)
-                    ;; a field of a known type, or of any type
-                    (list (if (fifth step)
-                              (list 'field-of (fifth step) (fourth step))
-                              (list 'field (fourth step)))))
-                   (else '()))))
-         steps))))
+  (without-repeats (join-lists (map step-keys steps))))
+
+(define (step-readers steps)
+  ;; each step that reads facts, as (place keys hashes), its place counted
+  ;; from 0
+  (let loop ((steps steps) (place 0) (readers '()))
+    (if (null? steps)
+        (reverse readers)
+        (let ((keys (step-keys (car steps))))
+          (loop (cdr steps) (+ place 1)
+                (if (null? keys)
+                    readers
+                    (cons (list place keys (map (lambda (key) (hash-symbols key 0)) keys))
+                          readers)))))))
 
 (define (made-sequent info source context)
   ;; there exists: a value of a type with no starred parts for each match
@@ -2248,21 +2286,33 @@
         (else
          (let* ((step (car steps)) (kind (car step)) (later (cdr steps)))
            (cond ((equal? kind 'each-of-type)
-                  (match-elements-of-type (second step) (third step) later environment store finish))
+                  (let ((window (step-window step 3)))
+                    (if window
+                        (match-window-of-type (second step) (third step) window later
+                                              environment store finish)
+                        (match-elements-of-type (second step) (third step) later environment
+                                                store finish))))
                  ((equal? kind 'each-of-types)
-                  (match-elements-of-types (second step) (third step) later environment store finish))
+                  (match-elements-of-types (second step) (third step) (step-window step 3)
+                                           later environment store finish))
                  ((equal? kind 'each-indexed)
-                  (match-ids (second step)
-                             (store-indexed store (third step) (fourth step)
-                                            (lookup environment (fifth step)))
-                             later environment store finish))
+                  (match-entries (second step)
+                                 (entries-in-window (store-indexed store (third step) (fourth step)
+                                                                   (lookup environment (fifth step)))
+                                                    (step-window step 5))
+                                 later environment store finish))
                  ((equal? kind 'each-value)
                   (match-values (second step) (third step) later environment store finish))
                  ((equal? kind 'each-field)
-                  (let ((owner (lookup environment (third step))))
+                  (let ((owner (lookup environment (third step))) (window (step-window step 5)))
                     (if (element-value? owner)
                         (match-each-value (second step)
-                                          (store-field-values store owner (fourth step))
+                                          (if window
+                                              (values-in-window
+                                               (store-field-values store owner (fourth step))
+                                               (store-field-stamps store owner (fourth step))
+                                               window)
+                                              (store-field-values store owner (fourth step)))
                                           later environment store finish)
                         store)))
                  ((equal? kind 'bind)
@@ -2319,13 +2369,89 @@
                               store finish)
                  finish)))
 
-(define (match-elements-of-types variable types later environment store finish)
+(define (match-elements-of-types variable types window later environment store finish)
   (if (null? types)
       store
-      (match-elements-of-types variable (cdr types) later environment
-                               (match-elements-of-type variable (car types) later environment
-                                                       store finish)
+      (match-elements-of-types variable (cdr types) window later environment
+                               (if window
+                                   (match-window-of-type variable (car types) window later
+                                                         environment store finish)
+                                   (match-elements-of-type variable (car types) later
+                                                           environment store finish))
                                finish)))
+
+;;; Windows (part 5). When a rule runs again, a step that reads facts may
+;;; take only some of them: the old ones, added before the rule last
+;;; started, or the new ones, added since. A window is (old stamp first-id)
+;;; or (new stamp first-id): stamp is the facts added when the rule last
+;;; started, and first-id the first id an element made since then has.
+
+(define (step-window step size)
+  ;; the window after a step's own size items, or #f for every fact
+  (let ((rest (drop step size))) (if (null? rest) #f (car rest))))
+
+(define (with-window step window) (append step (list window)))
+
+(define (old-window? window) (equal? (first-of window) 'old))
+
+(define (match-window-of-type variable type window later environment store finish)
+  ;; old: the elements made before the rule last started; new: those made
+  ;; since, then any made while matching, until no more are made
+  (if (old-window? window)
+      (match-ids variable (ids-before (store-elements-of store type) (third window))
+                 later environment store finish)
+      (let loop ((ids (ids-from (store-elements-of store type) (third window)))
+                 (seen (store-count-of store type))
+                 (store store))
+        (let* ((store (match-ids variable ids later environment store finish))
+               (now (store-count-of store type)))
+          (if (and (> now seen) (not (store-out-of-steps? store)))
+              (loop (take (store-elements-of store type) (- now seen)) now store)
+              store)))))
+
+(define (ids-from ids first-id)
+  ;; of ids, newest first, those of first-id or more
+  (if (or (null? ids) (< (car ids) first-id))
+      '()
+      (cons (car ids) (ids-from (cdr ids) first-id))))
+
+(define (ids-before ids first-id)
+  (if (or (null? ids) (< (car ids) first-id)) ids (ids-before (cdr ids) first-id)))
+
+(define (entries-in-window entries window)
+  ;; entries (id . stamp), newest first
+  (cond ((not window) entries)
+        ((old-window? window) (entries-before entries (second window)))
+        (else (entries-since entries (second window)))))
+
+(define (entries-since entries stamp)
+  (if (or (null? entries) (<= (cdr (car entries)) stamp))
+      '()
+      (cons (car entries) (entries-since (cdr entries) stamp))))
+
+(define (entries-before entries stamp)
+  (if (or (null? entries) (<= (cdr (car entries)) stamp))
+      entries
+      (entries-before (cdr entries) stamp)))
+
+(define (match-entries variable entries later environment store finish)
+  (if (or (null? entries) (store-out-of-steps? store))
+      store
+      (match-entries variable (cdr entries) later environment
+                     (match-steps later
+                                  (cons (cons variable (make-element (car (car entries))))
+                                        environment)
+                                  store finish)
+                     finish)))
+
+(define (values-in-window values stamps window)
+  ;; a field's values, oldest first, with the stamp of each
+  (cond ((null? values) '())
+        ((if (old-window? window)
+             (<= (car stamps) (second window))
+             (> (car stamps) (second window)))
+         (cons (car values) (values-in-window (cdr values) (cdr stamps) window)))
+        (else (values-in-window (cdr values) (cdr stamps) window))))
 
 (define (match-values variable values later environment store finish)
   ;; part 6, union: each member is a branch of the match, and each branch
@@ -2471,73 +2597,139 @@
 ;;; rule files, until a whole pass adds nothing new or the steps run out. A
 ;;; rule runs again only when something it reads has changed since it last
 ;;; started: facts are only ever added, so with nothing new to read it can
-;;; find no new match. And when the only thing new is elements of the type
-;;; its first step goes through, it runs on those new elements only: every
-;;; match with an older one was found when the rule last ran.
+;;; find no new match. And when it runs again it matches only what is new
+;;; (semi-naive matching): every match whose facts were all there when it
+;;; last started was found then. So the run goes once through each step
+;;; that reads facts and has new ones, taking at that step only the facts
+;;; added since the rule last started, at the steps above it only the facts
+;;; from before, and at the steps below it every fact. A new match is found
+;;; at the first of its steps whose fact is new, so it is found once, and a
+;;; match a run misses because a fact was added while the rule was running
+;;; is found on its next run, when that fact is new.
+
+;;; A pass does not look at every rule. The first pass visits every rule in
+;;; order; after that a rule is visited only when something it reads changed
+;;; while another rule ran, found from the changes that rule made. A rule
+;;; that changes something read by a rule later in the order wakes it in the
+;;; same pass, and one at its place or earlier in the next pass, so the rules
+;;; run in the same order as when every pass looked at every rule.
 
 (define (run-rules program store)
-  (let pass ((store store)
-             (started (map (lambda (sequent) (cons -1 0)) (program-sequents program))))
-    (let* ((before (store-added store))
-           (result (run-sequents (program-sequents program) started store program '()))
-           (store (car result)))
-      (if (or (store-out-of-steps? store) (= before (store-added store)))
+  ;; the rules, and when each last started, are kept in trees keyed by
+  ;; their places in the rule files
+  (let* ((sequents (program-sequents program))
+         (rules (places-tree sequents))
+         (readers (readers-by-key sequents)))
+    (let pass ((store store)
+               (started (places-tree (map (lambda (sequent) (cons -1 0)) sequents)))
+               (places (places-from 0 (length sequents)))
+               (every-place #t))
+      (if (or (null? places) (store-out-of-steps? store))
           store
-          (pass store (cdr result))))))
+          (let ((result (run-pass places every-place '() rules readers started store program)))
+            (pass (first-of result) (second result) (third result) #f))))))
 
-(define (run-sequents sequents started store program now-started)
-  ;; started: for each rule, the facts added when it last started, or -1,
-  ;; and how many elements its first step's type had when it last finished;
-  ;; returns (cons store started)
-  (cond ((null? sequents) (cons store (reverse now-started)))
-        ((or (store-out-of-steps? store)
-             (not (reads-something-new? (car sequents) (car (car started)) store)))
-         (run-sequents (cdr sequents) (cdr started) store program (cons (car started) now-started)))
-        (else
-         (let ((ran (run-sequent (car sequents) (car started) store program)))
-           (run-sequents (cdr sequents) (cdr started) ran program
-                         (cons (cons (store-added store) (first-type-count (car sequents) ran))
-                               now-started))))))
+(define (run-pass places every-place next rules readers started store program)
+  ;; places: the places to visit in this pass, in order; every-place: whether
+  ;; it holds them all, so a rule woken later in the pass is visited anyway;
+  ;; next: the places woken for the next pass. started: for each rule,
+  ;; (stamp . first-id) when it last started: the facts added then, or -1
+  ;; for a rule not yet run, and the id the next element made was to have.
+  ;; Returns (store started next)
+  (if (or (null? places) (store-out-of-steps? store))
+      (list store started next)
+      (let* ((place (car places))
+             (sequent (car (tree-find rules place)))
+             (start (car (tree-find started place))))
+        (if (not (reads-something-new? sequent (car start) store))
+            (run-pass (cdr places) every-place next rules readers started store program)
+            (let* ((ran (run-sequent sequent start store program))
+                   (woken (places-reading (keys-changed-since ran (store-added store)) readers)))
+              (run-pass (if every-place
+                            (cdr places)
+                            (merge-places (cdr places) (keep (lambda (other) (> other place)) woken)))
+                        every-place
+                        (merge-places next (keep (lambda (other) (<= other place)) woken))
+                        rules readers
+                        (tree-store started place (cons (store-added store) (store-next-id store)))
+                        ran program))))))
+
+(define (places-tree items)
+  ;; a tree holding each item under its place, counted from 0
+  (let loop ((items items) (place 0) (tree '()))
+    (if (null? items) tree (loop (cdr items) (+ place 1) (tree-store tree place (car items))))))
+
+(define (places-from first count)
+  (if (= count 0) '() (cons first (places-from (+ first 1) (- count 1)))))
+
+(define (readers-by-key sequents)
+  ;; a keyed tree giving each key the places of the rules that read it, in
+  ;; order
+  (let loop ((sequents (reverse sequents)) (place (- (length sequents) 1)) (readers '()))
+    (if (null? sequents)
+        readers
+        (loop (cdr sequents) (- place 1)
+              (let add ((keys (fifth (car sequents))) (readers readers))
+                (if (null? keys)
+                    readers
+                    (add (cdr keys)
+                         (keyed-store readers (car keys)
+                                      (cons place (let ((places (keyed-find readers (car keys))))
+                                                    (if places places '())))))))))))
+
+(define (places-reading keys readers)
+  (if (null? keys)
+      '()
+      (merge-places (let ((places (keyed-find readers (car keys)))) (if places places '()))
+                    (places-reading (cdr keys) readers))))
+
+(define (merge-places left right)
+  ;; two lists of places in order, as one, each place once
+  (cond ((null? left) right)
+        ((null? right) left)
+        ((< (car left) (car right)) (cons (car left) (merge-places (cdr left) right)))
+        ((< (car right) (car left)) (cons (car right) (merge-places left (cdr right))))
+        (else (cons (car left) (merge-places (cdr left) (cdr right))))))
 
 (define (reads-something-new? sequent started store)
   (or (< started 0)
       (any-of-two (lambda (key hash) (> (hashed-change-stamp store key hash) started))
                   (fifth sequent) (seventh sequent))))
 
-(define (first-type-count sequent store)
-  ;; how many elements the rule's first-type has, or 0
-  (if (sixth sequent) (store-count-of store (sixth sequent)) 0))
-
-(define (only-new-first? sequent started store)
-  ;; whether only new elements of the rule's first-type can give it a new
-  ;; match: it has run before, and nothing else it reads has changed since
-  ;; it last started
-  (and (>= (car started) 0)
-       (sixth sequent)
-       (let ((first-key (list 'element (sixth sequent))))
-         (all-of-two (lambda (key hash)
-                       (or (equal? key first-key)
-                           (<= (hashed-change-stamp store key hash) (car started))))
-                     (fifth sequent) (seventh sequent)))))
-
 (define (run-sequent sequent started store program)
   (let ((steps (third sequent))
         (finish (lambda (environment store)
                   (apply-conclusion (fourth sequent) (second sequent) environment store program))))
-    (if (only-new-first? sequent started store)
-        (match-new-elements (second (car steps)) (third (car steps)) (cdr steps) store finish
-                            (cdr started))
-        (match-steps steps '() store finish))))
+    (if (< (car started) 0)
+        (match-steps steps '() store finish)
+        (match-what-is-new steps (sixth sequent) '() started store finish))))
 
-(define (match-new-elements variable type later store finish seen)
-  ;; the elements of type made since it had seen of them, then any made
-  ;; while matching, until no more are made
-  (let loop ((seen seen) (store store))
-    (let ((now (store-count-of store type)))
-      (if (or (<= now seen) (store-out-of-steps? store))
-          store
-          (loop now (match-ids variable (take (store-elements-of store type) (- now seen))
-                               later '() store finish))))))
+(define (match-what-is-new steps readers above started store finish)
+  ;; readers: the steps that read facts, as (place keys hashes); above: the
+  ;; places of the readers before this one
+  (if (or (null? readers) (store-out-of-steps? store))
+      store
+      (let* ((reader (car readers)) (place (first-of reader))
+             (store (if (any-of-two (lambda (key hash)
+                                      (> (hashed-change-stamp store key hash) (car started)))
+                                    (second reader) (third reader))
+                        (match-steps (windowed-steps steps place above started) '() store finish)
+                        store)))
+        (match-what-is-new steps (cdr readers) (cons place above) started store finish))))
+
+(define (windowed-steps steps place above started)
+  ;; the steps, with only the facts added since the rule last started at
+  ;; place, and only those from before at the places above
+  (let loop ((steps steps) (at 0) (done '()))
+    (if (null? steps)
+        (reverse done)
+        (loop (cdr steps) (+ at 1)
+              (cons (cond ((= at place)
+                           (with-window (car steps) (list 'new (car started) (cdr started))))
+                          ((member at above)
+                           (with-window (car steps) (list 'old (car started) (cdr started))))
+                          (else (car steps)))
+                    done)))))
 
 ;;; ------------------------------------------------------------------------
 ;;; Part 8: verdicts
@@ -2560,7 +2752,13 @@
 (define (check-file file-path type-name text-path printed-as rule-paths budget)
   ;; text-path: #f for no text, "-" for standard input; type-name: the type
   ;; the text is read as; printed-as: the name of the text it is printed with
-  (let ((program (compile-rule-files rule-paths)))
+  (check-with-program file-path type-name text-path printed-as (compile-rule-files rule-paths)
+                      budget))
+
+(define (check-with-program file-path type-name text-path printed-as program budget)
+  ;; program: the rule files as compiled, or the problem that refused them,
+  ;; so a test list compiles them once for all its tests
+  (begin
     (if (problem? program)
         (list 'rule-file-refused (fourth program) (second program) (third program))
         (let ((read (read-etale-file file-path)))
@@ -2924,49 +3122,55 @@
   (if (null? arguments)
       (usage)
       (let ((counts (run-test-lines (split-lines (read-characters (car arguments)))
-                                    whole-rule-set default-budget #f (list 0 0 0))))
+                                    (compile-rule-files whole-rule-set) default-budget #f
+                                    (list 0 0 0))))
         (display (first-of counts)) (display " passed, ")
         (display (second counts)) (display " failed, ")
         (display (third counts)) (display " not run")
         (newline)
         (exit (if (= (second counts) 0) 0 1)))))
 
-(define (run-test-lines lines rules budget file counts)
+(define (run-test-lines lines program budget file counts)
+  ;; program: the rule files of the last rules line, compiled once for the
+  ;; tests below it
   (if (null? lines)
       counts
       (let* ((line (car lines))
              (words (split-at-spaces line))
              (indented (and (not (null? line)) (char=? (car line) #\space))))
-        (cond ((null? words) (run-test-lines (cdr lines) rules budget file counts))
+        (cond ((null? words) (run-test-lines (cdr lines) program budget file counts))
               ((and (not indented) (equal? (car words) "rules"))
-               (run-test-lines (cdr lines) (cdr words) budget file counts))
+               (run-test-lines (cdr lines) (compile-rule-files (cdr words)) budget file counts))
               ((and (not indented) (equal? (car words) "steps") (= (length words) 2))
-               (run-test-lines (cdr lines) rules (small-number-from-string (second words)) file counts))
+               (run-test-lines (cdr lines) program (small-number-from-string (second words)) file
+                               counts))
               ((and (not indented) (equal? (car words) "tree") (= (length words) 3))
-               (run-test-lines (cdr lines) rules budget file
+               (run-test-lines (cdr lines) program budget file
                                (report line (tree-test (second words) (third words)) counts)))
               ((not indented)
-               (run-test-lines (cdr lines) rules budget (car words)
+               (run-test-lines (cdr lines) program budget (car words)
                                (report line
-                                       (verdict-test (check-file (car words) #f #f
-                                                                 default-printed-as rules budget)
+                                       (verdict-test (check-with-program (car words) #f #f
+                                                                         default-printed-as program
+                                                                         budget)
                                                      (cdr words) #f)
                                        counts)))
               ((and file (>= (length words) 3))
-               (run-test-lines (cdr lines) rules budget file
-                               (report line (text-test file words rules budget) counts)))
-              (else (run-test-lines (cdr lines) rules budget file
+               (run-test-lines (cdr lines) program budget file
+                               (report line (text-test file words program budget) counts)))
+              (else (run-test-lines (cdr lines) program budget file
                                     (report line (list 'failed "a test line this runner cannot read") counts)))))))
 
-(define (text-test file words rules budget)
+(define (text-test file words program budget)
   ;; words: TYPE TEXT, then the verdict; "printed as NAME FILE" asks for the
   ;; text to be accepted and printed, with its text named NAME, as FILE holds
   (let ((type-name (first-of words)) (text-path (second words)) (expected (cdr (cdr words))))
     (if (and (= (length expected) 4) (equal? (first-of expected) "printed")
              (equal? (second expected) "as"))
-        (verdict-test (check-file file type-name text-path (third expected) rules budget)
+        (verdict-test (check-with-program file type-name text-path (third expected) program budget)
                       (list "accepted") (fourth expected))
-        (verdict-test (check-file file type-name text-path default-printed-as rules budget)
+        (verdict-test (check-with-program file type-name text-path default-printed-as program
+                                          budget)
                       expected text-path))))
 
 (define (report line outcome counts)

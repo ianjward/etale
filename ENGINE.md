@@ -315,31 +315,33 @@ What the engine does, and Claude's choices in it, to change at review:
   at review).
 - Steps: each full match of a rule, each new element (the built-in facts too) and each member
   of a union tried counts one. The default budget is 10,000,000 until phase 2 sets it.
-- Speed, on this workspace's two cores: limits.etale checks the largest example in about a
-  second. Two things keep it there: an index on the field named by a part's first `given` (as
-  in `given start.line is line`), and a rule runs again in a pass only when a type or field
-  it reads has changed since it last started. From 26 November a change is kept for each
-  field of each type, not for each field name across every type, where the rule knows the
-  type it reads: a new value of Name_Search's `line` had re-run every rule that reads any
-  `line`, and timetable.etale went from 13.7 to 9.7 seconds. Measured with the first rule
-  files, see 5.7.
-- Speed, from 26 November, when the forms rule files (5.7) doubled the rule files to 50:
-  when the only thing new since a rule last started is elements of the type its first step
-  goes through, and no later step goes through that type, the rule runs on those new
-  elements only, since every match with an older one was found when it last ran. A walk
-  through the words of a line then costs each pass only the step it takes. And the store's
-  tables of types, of made values, the index and the change stamps are keyed trees (a tree
-  of buckets by the hash of the key) in place of lists, which every new fact searched from
-  the start: with about 170 types that was most of the time. The whole set of 50 rule files
-  then checks dates.etale in about 8.5 seconds and timetable.etale in about 9.6, what the
-  first 25 took before (10 and 9.7). Every value made is the same as before, checked with
-  `made` on examples and mistakes.
-- Size: engine.scm is about 2,270 lines of Scheme without comments and blank lines: the reader
-  230, the facts 340, numbers 145, reading rule files and running them 1,085, verdicts 100,
-  and the commands and test runner 230. Reading rule files is the largest part, so 5.2's
-  guess for the engine in assembly may be low. On 2 December, with the skip, it is about
-  2,425 lines, counted the same way, and on 3 December, with what a refusal shows, about
-  2,545.
+- Speed. What keeps the rule loop from doing work twice (5.2 part 5):
+  - An index on the field named by a part's first `given` (as in `given start.line is
+    line`), so such a part is found without going through every element of its type.
+  - A change is kept for each type's new elements and each field's new values, of one type
+    where the rule knows the type it reads, and a rule runs again only when something it
+    reads has changed since it last started. The changes a rule makes while it runs wake
+    the rules that read them, so after the first pass a pass visits only the rules woken,
+    in the order a pass over every rule would run them.
+  - When a rule runs again it matches only what is new (semi-naive matching, 15 December):
+    it goes once through each of its steps that reads facts and has new ones, taking at
+    that step only the facts added since the rule last started, at the steps above it only
+    older ones, and at the steps below it every fact, so each new match is found once. A
+    fact's stamp is the count of facts added once it was: an element is told new by its
+    id, a field's value and an entry of the index by their stamps.
+  - The store's tables of types, made values, the index and the change stamps are keyed
+    trees (a tree of buckets by the hash of the key).
+  - A test list compiles its rule files once for all the tests below each `rules` line:
+    compiling language.etale takes about 6 seconds.
+- Timings (15 December, on the corpus as it was before 15 December, which gives every
+  verdict as before): checking xor.etale takes about 16 seconds and dates.etale about 19,
+  and reading timetable.txt about 93. The full corpus takes about two and a half hours of
+  one core. Most of what is left is a step above a new fact still going through every
+  older fact: a rule whose new fact is at its fourth step goes through every match of the
+  three steps above it to find the few that reach it.
+- Size: engine.scm is about 2,630 lines of Scheme without comments and blank lines (15
+  December). Reading rule files and running them is the largest part, so 5.2's guess for
+  the engine in assembly may be low.
 - The test list gains three kinds of line: `rules FILE ...` (the rule files for the tests
   below it, none if no file follows; a file followed by `through NAME` is read only as far
   as the type or constant NAME), `steps N`, and `tree FILE TREE`; and three verdicts:
