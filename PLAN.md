@@ -112,7 +112,8 @@ checked core, since every check built before it rests on rules nothing checks:
   words have other names (OPEN.md 7.12), by a throwaway script, with the test engine's
   reader of rule files: its 3,584 `given` lines become `where:` lines, its 12 `wrap_at` lines
   `%` calculations, and 515 of its 520 case and `impossible:` lines take their facts onto one
-  line, about 650 lines fewer.
+  line, about 650 lines fewer; the other 5 are split, and the limits part's indentation
+  limit becomes 2.
 - Once these are done and the open questions of the one scheme are settled (OPEN.md 7.11):
   how a person takes in a file at a scale above a type, such as language.etale's 223 parts,
   which exist only in RULES.md's table, since Etale has no headings.

@@ -42,12 +42,13 @@ reader, which still use the forms before it, so the corpus fails until they catc
 
 ### 3.3 Lines
 
-Every line is a head, a colon, then its entries, separated by commas (chosen 14 December). A
-head is a name being defined, a word, or a case's value. The lines under a head limit it, in
-the same shape, one step deeper. Entries that do not fit on a line go on lines under its
-head, one a line. A line has at most one colon outside a call's brackets and its quoted
-texts. Only one kind of line is not a head: facts that do not fit on their case's or
-`impossible:` line. A claim's steps are `step:` lines (chosen 15 December).
+Every line is a head, a colon, then its entries, separated by commas (chosen 14 December),
+with no exception: a claim's steps are `step:` lines, and a line fits in 100 characters with
+all its entries, so a case or an `impossible:` line too long for that is split, by working
+out part of its facts as a field of its own first, as `is_leap` is worked out before
+`days_in_month` uses it (both chosen 15 December). A head is a name being defined, a word,
+or a case's value. The lines under a head limit it, in the same shape, one step deeper. A
+line has at most one colon outside a call's brackets and its quoted texts.
 
 In a type:
 
@@ -178,10 +179,12 @@ text, and a number has one width in every text it is in (15 December).
   under the type's name, with the lines under it), 7 paragraphs in a type, 7 cases in a
   field, 7 choices in a union, 7 one-line definitions together, 7 lines directly under any
   line in a type; at most 100 characters in a line, so a call with long names still fits on
-  one line, and indentation 3 steps deep. A file may hold any number of types, so that
-  Etale's rules are one file, language.etale, that builds up in order, and a name any number
-  of words, so a name can say in full what it means, as Max_Characters_In_A_Line does (all
-  three decided 8 December).
+  one line; and indentation 2 steps deep, so a line is a definition, a type's item or a line
+  under a one-line definition, or a line under an item (chosen 15 December, when steps took
+  `step:`, `until:` moved up and long cases were split). A file may hold any number of
+  types, so that Etale's rules are one file, language.etale, that builds up in order, and a
+  name any number of words, so a name can say in full what it means, as
+  Max_Characters_In_A_Line does (all three decided 8 December).
 
 ### 3.5 Characters (decided 25 November)
 
@@ -313,14 +316,14 @@ How the code is written (the forms parts of language.etale, 5.7):
   out with `%` does, unless the other is a fixed value: a constant cannot wrap, so the
   timetable's `arrives < Day_Starts` is allowed (chosen 25 November).
 - What these cover (Claude's reading, 30 November, to change at review). Arithmetic is a
-  calculation, `.sum`, `divisible_by` and `not_divisible_by`, and `in` a range. A comparison is `<`, `<=`, `>` or `>=`, and `.min`, `.max` and
-  `ordered_by:`, which compare a list's items with each other, so their values must not wrap.
-  A text is in an order when its type is ordered, as the timetable's Station_Name is by
-  Alphabetical, the one order version 1 has. A quoted text may be compared with such a
-  text, but not with another quoted text, and a choice of quoted texts, such as a stop's
-  status, is in no order. A fixed value is a number, a quoted text or a constant; a field, a
-  path and a list vary. A list is never one value: it is not added or compared, and has no
-  `in:`.
+  calculation, `.sum`, `divisible_by` and `not_divisible_by`, and `in` a range. A comparison
+  is `<`, `<=`, `>` or `>=`, and `.min`, `.max` and `ordered_by:`, which compare a list's
+  items with each other, so their values must not wrap. A text is in an order when its type
+  is ordered, as the timetable's Station_Name is by Alphabetical, the one order version 1
+  has. A quoted text may be compared with such a text, but not with another quoted text, and
+  a choice of quoted texts, such as a stop's status, is in no order. A fixed value is a
+  number, a quoted text or a constant; a field, a path and a list vary. A list is never one
+  value: it is not added or compared, and has no `in:`.
 - No raw numbers in calculations: a number in a calculation is a named constant.
 - No bare ranges or choices on parts (decided 11 December): every part, starred or read from
   a text, is typed by a name, as in `year: Year` with `Year: 0..9999` above it, so the plain
@@ -547,15 +550,15 @@ check is shown to fire by a test. Claims proved by the engine that a check refus
 what it should are an open question (7.9).
 
 The core's part keeps every check of 3.4 and every check of 3.9 on how code is written,
-among them at most three starred fields in a type, except where it differs from version 1
-on purpose: the two differences above. A call's inputs are names or paths, as in version 1:
-a quoted text or a number is named as a constant first (`Colon: ":"`, then `class: Colon`)
+among them at most three starred fields in a type, except where it differs from version 1 on
+purpose: the two differences above. A call's inputs are names or paths, as in version 1: a
+quoted text or a number is named as a constant first (`Colon: ":"`, then `class: Colon`)
 (decided 4 December). One-line definitions and calculations, `%` among them, are version 1
-forms, so the core keeps them with version 1's limits. Not yet true on 4 December: no core rules
-exist, and language.etale does not yet keep to this (7.9). Nor, from 15 December, to the
-one scheme for every line: language.etale is still written in the forms before it, with
-`given` lines on a part, starred parts with a range, the words under a field without a
-colon and a case's facts one a line, and the test engine reads rule files in those forms
+forms, so the core keeps them with version 1's limits. Not yet true on 4 December: no core
+rules exist, and language.etale does not yet keep to this (7.9). Nor, from 15 December, to
+the one scheme for every line: language.etale is still written in the forms before it, with
+`given` lines on a part, starred parts with a range, the words under a field without a colon
+and a case's facts one a line, and the test engine reads rule files in those forms
 (PLAN.md).
 
 ## Sources

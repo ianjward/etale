@@ -269,15 +269,8 @@ Names that share values, on one head joined by `|`, are later work (section 8). 
 
 Found on 15 December, each with Claude's suggestion, shown to the person and not yet chosen:
 
-- Facts too long for their case's or `impossible:` line go on lines under it, one a line,
-  three steps deep: the one kind of line left that is not a head. Suggestion: refuse them,
-  so a case is always one line, every line is a head, a colon and its entries, and no line
-  is more than two steps deep; a case too long for a line works out part of its facts as a
-  field of its own first, as `is_leap` is worked out before `days_in_month` uses it. No
-  example has such a case; 5 cases of language.etale do (Inside_Test, Taking_Away_Fit,
-  Dividing_Fit, Own_Fit and Filter_Way).
-- A text longer than a line: a text's positions are one run in square brackets, which cannot
-  go onto more lines, so a text of more than 100 characters cannot be written. The longest in
+- A text longer than a line: a text's positions are one run in square brackets, and no line
+  goes onto another, so a text of more than 100 characters cannot be written. The longest in
   the examples is 65 characters.
 - How a filter names the value the line is in. The person wrote `where: each.from is
   this_type.from`; Claude read `this_type` as the type's own name, as the examples write it
@@ -285,10 +278,6 @@ Found on 15 December, each with Claude's suggestion, shown to the person and not
 - `ordered_by:` under a list asks that its items come in that order; under a type that is
   only a text it says how two such texts compare (`ordered_by: Alphabetical`). Suggestion:
   another word for the second, such as `compared_by:`.
-- Whether a field worked out by cases may read at most three fields, as a type has at most
-  three starred fields (asked 15 December). Nothing limits it today: the examples' case
-  tables read at most two, and 10 of language.etale's 108 read more than three. A limit would
-  also keep a case's line short.
 - A second text's name starts with `text_`, as `text_length:` does, though that sits only
   under a number's range. Whether `text_length` needs another name so the two do not look
   alike.
@@ -425,7 +414,9 @@ The larger goals:
   hash-based signatures. Later.
 - Other languages: their values checked at boundaries, and the checker as a library. Later.
 
-Decided against: confidentiality (proven physical paths are preferred to encryption);
+Decided against: a limit of three on the fields a case table reads (15 December: a case
+too long for its line is split instead); confidentiality (proven physical paths are
+preferred to encryption);
 warnings (every check refuses); grapheme clusters in the engine; ranges written as `0_to_59`
 (11 December: it changes no meaning, every range would change, and `to` is already a field
 name); limits declared on types and applied to every record whose fields include those types
