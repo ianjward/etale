@@ -314,7 +314,11 @@ Still open:
   names before language.etale moves to the scheme.
 
 The scheme enters version 1 as a change to the examples (3.1), with the tests that copy them,
-language.etale's reading tables and the test engine's reader.
+language.etale's reading tables and the test engine's reader. With it, binary_conversion's
+names become plainer (chosen 15 December), so a division reads as "7 divided by 2 is 3, with
+1 left over": `divided_by` for `divisor`, `left_over` for `remainder`,
+`number_without_left_over` for `multiple`, `result` for `quotient`, and Result_Not_Bigger for
+Quotient_Not_Bigger, along with the step LANGUAGE.md quotes from it.
 
 ### 7.12 Found on 15 December
 
