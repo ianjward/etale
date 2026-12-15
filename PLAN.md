@@ -115,9 +115,8 @@ on rules nothing checks:
 - One scheme for every line (OPEN.md 7.11): calls keep their brackets, loops use `first:`
   and `then:`, square brackets hold every run of items in order (lists and texts), a list in
   a text is named first, a list's count is a `count:` line under it, a number's places are
-  shown in its range, its width in a text is a `text_length:` line under its type, and a
-  field worked out by cases names its inputs on its name, as in
-  `days_in_month(month, is_leap): 28..31` (chosen 14 and 15 December); the rest of the
+  shown in its range, and its width in a text is a `text_length:` line under its type
+  (chosen 14 and 15 December); the rest of the
   scheme is open. It enters version 1 as a change to the examples, and it changes the forms
   the core rules are written in, so where it falls in this order is not decided.
 - Reading misreads a `digits` of 1,000 or more, and caps every number at 1,000 digits

@@ -231,10 +231,10 @@ counts below are from the rules as they stood that day.
   `Day_Of_Month(year: year, month: month)`. The limit then has one home, and the record says
   which fields it pairs. Liked on 11 December, not decided. No example yet makes a single
   field with a call and reads the rest of it from the text: Trip and Bank_Account do that
-  only inside loops. For a case table, the scheme of 7.11 names its inputs on its field
-  instead (15 December): moving a table into a type of its own puts its result one step
-  deeper, so a filter or claim that reads it from outside, as Train's do with Stop's
-  `status`, would need a path with two dots. This stays for limits that pair fields.
+  only inside loops. Moving a case table into a type of its own, so that its starred fields
+  name its inputs, puts its result one step deeper: a filter or claim that reads it from
+  outside, as Train's do with Stop's `status`, would need a path with two dots, or a line to
+  bring it back up, as in `status: delay_status.status` (found 15 December).
 
 ### 7.11 One scheme for every line (14 and 15 December)
 
@@ -263,7 +263,7 @@ Chosen on 14 and 15 December:
   `text: [station, " ", due, " +", delay_minutes, Newline]`). Inside brackets a comma means
   "followed by"; in a case it means "and". Inside a text's brackets, a field
   that is a list is written by its name alone, so brackets never go inside brackets (3.7):
-  `text: [starting_balance, Newline, transactions]`. Round brackets then mean only inputs,
+  `text: [starting_balance, Newline, transactions]`. Round brackets then mean only a call,
   and no `...` is left in the language (14 and 15 December).
 - A list's count is a line under it, beside its other limits: `stops: [Stop]` with
   `count: 1..` under it, then `unique: station`. Without a `count:` line, each entry appears
@@ -282,13 +282,6 @@ Chosen on 14 and 15 December:
   it is in (15 December).
 - Each `where:` line holds one fact, so a part or a list narrowed by two facts has two
   `where:` lines under it, as `given` and `where` lines do in version 1 (15 December).
-- A field worked out by cases names its inputs, in round brackets on its name:
-  `days_in_month(month, is_leap): 28..31`, `out(left, right): Bit`. Every such field must,
-  and the engine refuses a case that reads a field not named and a named input that no case
-  reads. A list input is written by its name alone, as in `refund(kind, late_stops)`. So
-  round brackets always hold inputs: a call gives a type's, and a field worked out by cases
-  names its own. A call is always a type name, with a capital; the field's inputs are always
-  its own type's fields, so it is never called (15 December).
 - Starred inputs keep `*`.
 
 So a range says which values a type holds, places included, and every other limit is a line
@@ -307,6 +300,10 @@ Still open:
   as in language.etale's `last.line is line` (about 600 of its 3,584 facts), and a way to
   state a fact about the part itself, as in `stop in [train.stops]` (1,051 of them).
 - Entries go on the line whenever they fit, or where the writer puts them.
+- How a field worked out by cases shows which fields its cases read, which today a reader
+  finds only by scanning the cases. Its inputs in round brackets on its name
+  (`days_in_month(month, is_leap): 28..31`), required on every such field, were chosen and
+  then dropped on 15 December; a type of its own whose starred fields are the inputs is 7.10.
 - Whether a case's facts also go one a line, under the case as in version 1. A comma would
   then only ever appear inside brackets: "followed by" in a text, or between a call's
   inputs. It costs 12 lines in the examples, where six cases have two facts.
