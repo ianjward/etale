@@ -45,18 +45,26 @@ The project's aims, and where each one stands:
   25 November (characters, input and output, checks, self-reference, induction), how a
   claim's steps follow and how induction is written (1 and 2 December), how texts are read
   and the seams between their parts (3 December), that every part is typed by a name
-  (11 December), the frozen core, and the route: a small engine written by hand in assembly
-  on the stage0-posix seed. The language is in LANGUAGE.md, the route in ENGINE.md.
+  (11 December), one scheme for every line (14 and 15 December), the frozen core, and the
+  route: a small engine written by hand in assembly on the stage0-posix seed. The language is
+  in LANGUAGE.md, the route in ENGINE.md.
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
-  it reads every example and runs rules written in the core's part of Etale.
+  it reads the examples as they were before 15 December, and runs rules written in the core's
+  part of Etale.
 - Under way: Etale's own rules, language.etale (phase 2, from 26 November, 5.7). They read
   every line of the examples as its form, and check the layout and limits, names, paths and calls,
   what each value holds, case tables, claims and their proofs, and texts: a text is read as
   its type, its values are worked out and checked, an accepted text is printed, and a file
   is refused where the parts of a text cannot be told apart. A refusal shows the values
-  that break its rule. Every verdict of the corpus passes, and so do the test engine's own
-  tests.
+  that break its rule. On the corpus as it was before 15 December (commit 7ef66de), every
+  verdict passes, and so do the test engine's own tests.
+- Not yet true (chosen 15 December): the examples and LANGUAGE.md are in the one scheme for
+  every line, but the mistakes in tests/ that copy the examples, the verdict lines of
+  tests/test_list.txt, language.etale's reading of the examples and the test engine's reader
+  are still in the forms before it. So the corpus fails until they catch up: the reader
+  refuses the square brackets, and the rules read none of the new lines. The person chose to
+  move the examples and docs first, and language.etale's own lines after the rest.
 - Not yet true (found 4 December): the core is not checked. language.etale is held only to
   the layout limits and to what the test engine can read; it uses forms the core's part
   has not been given, 14 types have four starred fields, and some checks have no test that
@@ -65,9 +73,21 @@ The project's aims, and where each one stands:
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10), and OPEN.md lists what was tried and retired (section 9).
 
-Next, in this order. The checked core comes first, since every check built before it rests
-on rules nothing checks:
+Next, in this order. Catching up with the new forms comes first, since until then no change
+can be tested; then the checked core, since every check built before it rests on rules
+nothing checks:
 
+- Catch up with the examples' forms (LANGUAGE.md 3.3): the test engine's reader takes `[`
+  and `]` as words of their own, and its own tests take the new examples (the tree of
+  dates.etale, and the limits run on each example); language.etale's reading parts read the
+  new lines and its later parts use them (named parts, places in a range, `in:` and
+  `text_length:` lines in place of `places` and `digits`, square brackets with `count:`,
+  `first:` and `then:`, `where:` on parts, unnumbered claim steps, facts joined by commas,
+  list words after square brackets); the mistakes in tests/ that copy the examples are
+  rewritten in the new forms, with the verdict lines that shift; and a mistake for a part
+  with a bare range is added, with its check. Then the full corpus passes again. After it,
+  language.etale's own lines move to the new forms, once its fields named with reserved
+  words have other names (OPEN.md 7.12), with the test engine's reader of rule files.
 - The core's forms, settled 4 December (section 4): language.etale keeps to version 1's
   forms and limits but for the two differences on purpose. Change the 322 calls that give a
   quoted text or a number to name it as a constant first.
@@ -94,8 +114,8 @@ on rules nothing checks:
   arithmetic on values with places (both need a decision on how such values are kept);
   and `.sum`, `.min`, `.max`, `.first` and `.last` on lists read from a text.
 - Claims: the places where they can still miss, in 7.7.
-- Smaller gaps in the names and values, found on 30 November: a `where` fact's type name,
-  as in `where Stop.status`, is checked to have the field, but not yet to be the list's
+- Smaller gaps in the names and values, found on 30 November: a `where:` fact's type name,
+  as in `where: Stop.status`, is checked to have the field, but not yet to be the list's
   item or the type the line is in; `in` a range named by a constant, such as
   `month in Months`, is not yet taken as arithmetic; and a call may give a starred field
   twice.
@@ -107,20 +127,9 @@ on rules nothing checks:
   file slower, those with no claims too, since every fact now gets a statement and every
   pass looks at more rules. Reading texts and checking seams (items 25 and 27) slow every
   file with a text: reading timetable.txt takes about 155 seconds. The same fix applies.
-- Named parts (decided 11 December, 3.9): give every part a named type in the six examples
-  with bare ranges or choices on parts (all but xor and trip), in the mistakes in tests/ that
-  copy them (78 files) and the verdict lines that shift, and in language.etale's own parts;
-  add a mistake for a part with a bare range; write the check; and update the lines
-  LANGUAGE.md quotes from the examples.
-- One scheme for every line (OPEN.md 7.11): calls keep their brackets, loops use `first:`
-  and `then:`, square brackets hold every run of items in order (lists and texts), a list in
-  a text is named first, a list's count is a `count:` line under it, a number's places are
-  shown in its range, and its width in a text is a `text_length:` line under its type
-  (chosen 14 and 15 December); the rest of the
-  scheme is open. It enters version 1 as a change to the examples, and it changes the forms
-  the core rules are written in, so where it falls in this order is not decided.
 - Reading misreads a `digits` of 1,000 or more, and caps every number at 1,000 digits
-  without saying so (found 15 December, OPEN.md 7.12).
+  without saying so (found 15 December, OPEN.md 7.12); a `text_length:` needs the same fix
+  when reading moves to it.
 
 ## 10. The repo, and how work is done
 
@@ -135,11 +144,13 @@ The repo holds:
 - OPEN.md: open questions (section 7), later work (section 8), and what was tried and
   retired (section 9).
 - examples/: the eight example files, version 1's definition. language.etale reads every line
-  of them as its form and checks their names (5.7).
+  of them as its form and checks their names (5.7), in the forms before 15 December until it
+  catches up (section 2).
 - tests/: section 6's texts, a file for each of its mistakes, and test_list.txt with every
   verdict (phase 0), and below them the mistakes written for the rules' own checks
   (phase 2). tests/README.md says what each example must do (section 6) and what the rules
-  give on the corpus. The test engine runs the list, and every verdict in it passes.
+  give on the corpus. The test engine runs the list; its mistakes and verdict lines are for
+  the examples before 15 December until they catch up (section 2).
 - language.etale: Etale's rules (phase 2), one file that builds up in order from the limits,
   its first part.
 - RULES.md: language.etale part by part (5.7).
@@ -167,6 +178,8 @@ How work is done:
   question, not a change.
 - Once the engine runs, try a form on real input before asking about it.
 - From the first working check on, a doc shows an Etale example only if the engine accepts it.
+  Until the rules catch up with the forms of 15 December, LANGUAGE.md shows those forms, which
+  the engine does not yet accept (chosen 15 December).
 - Docs are in plain words, in the style of the examples: no symbols such as turnstiles or
   Greek letters, no codes for decisions (say what was decided), and whole-word names in code.
 - Read this file first, then only the file the work touches (the table at the top):

@@ -5,6 +5,12 @@ section.
 
 ## 7. Open questions
 
+Until the tests and language.etale catch up with the forms the examples took on 15 December
+(PLAN.md, section 2), the forms and names quoted in 7.2 to 7.10 are the ones they still use:
+`given` lines, `digits`, `places`, numbered lines, round brackets for lists, and the older
+names in binary_conversion (Quotient_Not_Bigger, `quotient`, `remainder`, `multiple`,
+`divisor`) and Time (`hour_minutes`, `minutes`).
+
 ### 7.1 Before phase 1
 
 Phase 1 is done (5.6). All settled on 25 November: the test engine (5.4); how the core is written, and how a rule
@@ -238,95 +244,27 @@ counts below are from the rules as they stood that day.
 
 ### 7.11 One scheme for every line (14 and 15 December)
 
-Version 1's lines come in 17 kinds: one-line definitions and fields; heads with lines under
-them (a type, `impossible:`, `text:`, a case); six words that start a line with no colon
-(`where`, `given`, `wrap_at`, `unique`, `ordered by`, `until`); numbered text positions, claim
-steps and loop lines; the claim line; and fact lines. The person found this the bigger issue
-with the forms: they are not one scheme. The scheme talked through on 14 December:
+From 15 December version 1's lines follow one scheme: every line is a head, a colon, then
+its entries, and the lines under a head limit it in the same shape (LANGUAGE.md 3.3). The
+examples and LANGUAGE.md use it; the tests and language.etale catch up later (PLAN.md).
+Names that share values, on one head joined by `|`, are later work (section 8). Still open:
 
-- Every line is a head, a colon, then its entries, separated by commas. Entries that do not
-  fit on the line go on lines under the head, one a line.
-- A head is a name being defined (or names that share values, joined by `|`), a word, or a
-  case's value.
-- A fact is a list of words, as now (3.1).
-
-Chosen on 14 and 15 December:
-
-- Calls keep their brackets: `ab: Xor(left: a, right: b)`. A bracket holds a smaller list in
-  the same shape, so a call is a line inside a line, the only nesting left on a line.
-- Loops use `first:` and `then:` in place of `1.` and `2...`, with `until:` under `then:`.
-  `first` already means a list's first item; `next` is a field of Word, so it is not free.
-- Square brackets hold every run of items in order: a field that is a list
-  (`late_stops: [stops]`, `index_stations: [index.station]`), a type repeated as many times
-  as its `count:` line says (`stops: [Stop]`), and positions in order, in a type that is only
-  a text and on every `text:` line (`Spaced_Letter: [" ", Letter]`,
-  `text: [station, " ", due, " +", delay_minutes, Newline]`). Inside brackets a comma means
-  "followed by"; in a case it means "and". Inside a text's brackets, a field
-  that is a list is written by its name alone, so brackets never go inside brackets (3.7):
-  `text: [starting_balance, Newline, transactions]`. Round brackets then mean only a call,
-  and no `...` is left in the language (14 and 15 December).
-- A list's count is a line under it, beside its other limits: `stops: [Stop]` with
-  `count: 1..` under it, then `unique: station`. Without a `count:` line, each entry appears
-  once, so `[Letter]` alone is one letter, and anything that repeats says its count
-  (15 December).
-- A list in a text is named first: `Sku_Letters: [Letter]` with `count: 3` under it, then
-  `Sku: [Sku_Letters, "-", Sku_Digits]`.
-- A number's places are shown in its range, since they are part of its values and round
-  them: `Price: 0.00..9999.99`. A worked-out value that needs places takes a range on a line
-  under it, which the engine also checks: `average_delay: total_delay / stop_count` with
-  `in: 0.0..120.0` under it (15 December).
-- A number's width in a text is a `text_length:` line under its type: `Month: 1..12` with
-  `text_length: 2` under it, so February is written 02. Zeros in front never change a value,
-  so the width belongs to the text, not the range. It counts every character of the number's
-  text, and it takes the place of `digits`, which goes. A number has one width in every text
-  it is in (15 December).
-- Each `where:` line holds one fact, so a part or a list narrowed by two facts has two
-  `where:` lines under it, as `given` and `where` lines do in version 1 (15 December).
-- Starred inputs keep `*`.
-
-So a range says which values a type holds, places included, and every other limit is a line
-under the thing it limits. In the scheme, but not yet chosen one by one: `given` goes, and a
-part is narrowed by `where:` lines under it, as a list is; the words that start a line under
-a field take a colon (`where:`, `wrap_at:`, `unique:`, `ordered_by:`, `until:`); a list word
-comes before its list (`count [late_stops] in 1..`); and the facts of a case or an
-`impossible:` block, and the positions of a text, go on one line when they fit
-(`text: [year, "-", month, "-", day]`). Written this way, with every part typed by a name
-(3.9), the eight examples go from 463 lines to 398.
-
-Still open:
-
-- A part's `where:` facts name the part (`stop.delay_minutes`) or use bare names
-  (`delay_minutes`). Bare names need a rule for a name that both the part and the type have,
-  as in language.etale's `last.line is line` (about 600 of its 3,584 facts), and a way to
-  state a fact about the part itself, as in `stop in [train.stops]` (1,051 of them).
-- Entries go on the line whenever they fit, or where the writer puts them.
 - How a field worked out by cases shows which fields its cases read, which today a reader
   finds only by scanning the cases. Its inputs in round brackets on its name
   (`days_in_month(month, is_leap): 28..31`), required on every such field, were chosen and
   then dropped on 15 December; a type of its own whose starred fields are the inputs is 7.10.
-- Whether a case's facts also go one a line, under the case as in version 1. A comma would
-  then only ever appear inside brackets: "followed by" in a text, or between a call's
-  inputs. It costs 12 lines in the examples, where six cases have two facts.
-- A list word comes before its list, or after it as in version 1 (`[late_stops].count`),
-  which the brackets allow again.
-- A claim's steps are lines under `claim:`, with no numbers.
-- `ordered by` is written `ordered_by:`, so that a head is one word.
-- Whether `text_length` also fixes the width of a number with places, so a length of 7 writes
-  12.5 as 0012.50. Version 1 never does: a number with `digits` never reads a point.
+- Whether `text_length:` also fixes the width of a number with places, so a length of 7
+  writes 12.5 as 0012.50. No example gives a number with places a `text_length:`.
 - Whether the engine can show that a worked-out value stays in its `in:` range when each
   term's own range is not enough: `average_delay` stays in 0.0..120.0 only because its total
   is at most 120 for each stop it counts.
-- The 216 fields of language.etale named with words that 3.6 reserves (7.12) would each start
+- The 213 fields of language.etale named with words that 3.6 reserves (7.12) would each start
   a line the way the head word does: `claim: Claim_Item` reads like a claim. They need other
   names before language.etale moves to the scheme.
-
-The scheme enters version 1 as a change to the examples (3.1), with the tests that copy them,
-language.etale's reading tables and the test engine's reader. With it, binary_conversion's
-names become plainer (chosen 15 December), so a division reads as "7 divided by 2 is 3, with
-1 left over": `divided_by` for `divisor`, `left_over` for `remainder`,
-`number_without_left_over` for `multiple`, `result` for `quotient`, and Result_Not_Bigger for
-Quotient_Not_Bigger, along with the step LANGUAGE.md quotes from it. Time's worked-out fields
-become `hours_as_minutes` (was `hour_minutes`) and `minutes_since_midnight` (was `minutes`).
+- Claude's choices in the examples, to change at review (15 December): the names given to
+  parts and lists, such as Year, Delay_Minutes, Train_Kind, Max_Delay_Minutes, Balance,
+  Positive_Number, Line_Code_Digits and Name_Characters; a blank line around a one-line
+  definition with lines under it; and a list's `count:` line first among the lines under it.
 
 ### 7.12 Found on 15 December
 
@@ -336,9 +274,12 @@ become `hours_as_minutes` (was `hour_minutes`) and `minutes_since_midnight` (was
   `digits 1000` is read as a number with no set width, which takes a point; `digits 1001` or
   more never ends, so the text does not read; and nothing refuses such a `digits`. The fix is
   a refusal for a width of 1,000 or more, or a mark for "no set width" that is not a number.
-- language.etale names 216 fields with words that 3.6 reserves: `count` 52, `first` 48,
-  `last` 38, `claim` 31, `text` 16, `places` 13, `until` 6, `digits` 5, `unique` 4, `where` 2
-  and `wrap_at` 1. Nothing checks it, since the core rules are not written yet (7.9).
+  Version 1 has `text_length:` in place of `digits` from 15 December, and reading it will
+  need the same fix.
+- language.etale names 213 fields with words that 3.6 reserves: `count` 52, `first` 48,
+  `last` 38, `claim` 31, `text` 16, `until` 6, `unique` 4, `in` 4, `is` 4, `where` 2, `sum` 2,
+  `min` 2, `max` 2, `previous` 1 and `wrap_at` 1 (counted again on 15 December against 3.6's
+  words as they are now). Nothing checks it, since the core rules are not written yet (7.9).
 
 ## 8. Later
 

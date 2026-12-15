@@ -5,18 +5,10 @@ Xor:
   right*: Bit
 
   out: Bit
-    0:
-      left is 0
-      right is 0
-    1:
-      left is 0
-      right is 1
-    1:
-      left is 1
-      right is 0
-    0:
-      left is 1
-      right is 1
+    0: left is 0, right is 0
+    1: left is 0, right is 1
+    1: left is 1, right is 0
+    0: left is 1, right is 1
 
 Xor_Associativity:
   a: Bit
@@ -28,4 +20,4 @@ Xor_Associativity:
   bc: Xor(left: b, right: c)
   a_bc: Xor(left: a, right: bc.out)
 
-  claim ab_c.out is a_bc.out
+  claim: ab_c.out is a_bc.out

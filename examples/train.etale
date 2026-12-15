@@ -1,102 +1,89 @@
 Minutes_Per_Hour: 60
 
+Hour: 0..23
+  text_length: 2
+
+Minute: 0..59
+  text_length: 2
+
 Time:
-  hour: 0..23
-  minute: 0..59
+  hour: Hour
+  minute: Minute
 
-  hour_minutes: hour * Minutes_Per_Hour
-  minutes: hour_minutes + minute
+  hours_as_minutes: hour * Minutes_Per_Hour
+  minutes_since_midnight: hours_as_minutes + minute
 
-  text:
-    1. hour digits 2
-    2. ":"
-    3. minute digits 2
+  text: [hour, ":", minute]
 
-Line_Code:
-  1. "R"
-  2. (Digit... 1..2)
+Line_Code_Digits: [Digit]
+  count: 1..2
 
-Spaced_Letter:
-  1. " "
-  2. Letter
+Line_Code: ["R", Line_Code_Digits]
 
+Spaced_Letter: [" ", Letter]
 Name_Character: Letter | Spaced_Letter
 
-Station_Name:
-  1. Letter
-  2. (Name_Character... 0..19)
+Name_Characters: [Name_Character]
+  count: 0..19
+
+Station_Name: [Letter, Name_Characters]
+
+Delay_Minutes: 0..120
 
 Stop:
   station: Station_Name
   due: Time
-  delay_minutes: 0..120
+  delay_minutes: Delay_Minutes
 
   status: "on time" | "late" | "very late"
-    "late":
-      delay_minutes in 2..9
-    "very late":
-      delay_minutes in 10..120
-    "on time":
-      delay_minutes in 0..1
+    "late": delay_minutes in 2..9
+    "very late": delay_minutes in 10..120
+    "on time": delay_minutes in 0..1
 
-  text:
-    1. station
-    2. " "
-    3. due
-    4. " +"
-    5. delay_minutes
-    6. Newline
+  text: [station, " ", due, " +", delay_minutes, Newline]
+
+Train_Kind: "fast" | "slow"
+Max_Delay_Minutes: 10 | 30 | 60
 
 Train:
   line: Line_Code
-  kind: "fast" | "slow"
-  max_delay_minutes: 10 | 30 | 60
-  stops: (Stop... 1..)
+  kind: Train_Kind
+  max_delay_minutes: Max_Delay_Minutes
+  stops: [Stop]
+    count: 1..
 
-  late_stops: (stops)
-    where Stop.status in "late" | "very late"
+  late_stops: [stops]
+    where: Stop.status in "late" | "very late"
 
   refund: True | False
-    True:
-      kind is "fast"
-      (late_stops).count in 1..
-    False:
-      kind is "fast"
-      (late_stops).count is 0
-    False:
-      kind is "slow"
+    True: kind is "fast", [late_stops].count in 1..
+    False: kind is "fast", [late_stops].count is 0
+    False: kind is "slow"
 
-  text:
-    1. line
-    2. " "
-    3. kind
-    4. " "
-    5. max_delay_minutes
-    6. Newline
-    7. (stops)
+  text: [line, " ", kind, " ", max_delay_minutes, Newline, stops]
 
 Very_Late_Refund:
   train: Train
-    given train.kind is "fast"
+    where: train.kind is "fast"
   stop: Stop
-    given stop in (train.stops)
-    given stop.delay_minutes in 10..120
+    where: stop in [train.stops]
+    where: stop.delay_minutes in 10..120
 
-  claim train.refund is True:
-    1. stop.status is "very late"
-    2. stop in (train.late_stops)
-    3. (train.late_stops).count in 1..
+  claim: train.refund is True
+    stop.status is "very late"
+    stop in [train.late_stops]
+    [train.late_stops].count in 1..
 
 Late_Start_Refund:
   train: Train
-    given train.kind is "fast"
+    where: train.kind is "fast"
   stop: Stop
-    given stop is (train.stops).first
-    given stop.delay_minutes is 30
+    where: stop is [train.stops].first
+    where: stop.delay_minutes is 30
 
-  claim train.refund is True:
-    1. stop in (train.stops)
-    2. stop.delay_minutes in 10..120
-    3. stop.status is "very late"
-    4. stop in (train.late_stops)
-    5. (train.late_stops).count in 1..
+  claim: train.refund is True
+    stop in [train.stops]
+    stop.delay_minutes in 10..120
+    stop.status is "very late"
+    stop in [train.late_stops]
+    [train.late_stops].count in 1..

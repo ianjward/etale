@@ -4,117 +4,102 @@ Minutes_Per_Day: Hours_Per_Day * Minutes_Per_Hour
 Day_Start_Hour: 6
 Day_Starts: Day_Start_Hour * Minutes_Per_Hour
 
+Hour: 0..23
+  text_length: 2
+
+Minute: 0..59
+  text_length: 2
+
 Time:
-  hour: 0..23
-  minute: 0..59
+  hour: Hour
+  minute: Minute
 
-  hour_minutes: hour * Minutes_Per_Hour
-  minutes: hour_minutes + minute
+  hours_as_minutes: hour * Minutes_Per_Hour
+  minutes_since_midnight: hours_as_minutes + minute
 
-  text:
-    1. hour digits 2
-    2. ":"
-    3. minute digits 2
+  text: [hour, ":", minute]
 
-Spaced_Letter:
-  1. " "
-  2. Letter
-
+Spaced_Letter: [" ", Letter]
 Name_Character: Letter | Spaced_Letter
 
-Station_Name:
-  ordered by Alphabetical
-  1. Letter
-  2. (Name_Character... 0..19)
+Name_Characters: [Name_Character]
+  count: 0..19
 
-Line_Code:
-  1. "R"
-  2. (Digit... 1..2)
+Station_Name: [Letter, Name_Characters]
+  ordered_by: Alphabetical
+
+Line_Code_Digits: [Digit]
+  count: 1..2
+
+Line_Code: ["R", Line_Code_Digits]
 
 Index_Entry:
   station: Station_Name
 
-  text:
-    1. station
-    2. Newline
+  text: [station, Newline]
+
+Delay_Minutes: 0..120
 
 Stop:
   station: Station_Name
   due: Time
-  delay_minutes: 0..120
+  delay_minutes: Delay_Minutes
 
-  arrives: due.minutes + delay_minutes
-    wrap_at Minutes_Per_Day
+  arrives: due.minutes_since_midnight + delay_minutes
+    wrap_at: Minutes_Per_Day
 
   status: "on time" | "late" | "very late"
-    "late":
-      delay_minutes in 2..9
-    "very late":
-      delay_minutes in 10..120
-    "on time":
-      delay_minutes in 0..1
+    "late": delay_minutes in 2..9
+    "very late": delay_minutes in 10..120
+    "on time": delay_minutes in 0..1
 
   part_of_day: "night" | "day"
-    "night":
-      arrives < Day_Starts
-    "day":
-      arrives >= Day_Starts
+    "night": arrives < Day_Starts
+    "day": arrives >= Day_Starts
 
-  text:
-    1. station
-    2. " "
-    3. due
-    4. " +"
-    5. delay_minutes
-    6. Newline
+  text: [station, " ", due, " +", delay_minutes, Newline]
+
+Max_Delay_Minutes: 10 | 30 | 60
 
 Train:
   line: Line_Code
-  max_delay_minutes: 10 | 30 | 60
-  stops: (Stop... 1..)
-    unique station
-    ordered by due.minutes
+  max_delay_minutes: Max_Delay_Minutes
+  stops: [Stop]
+    count: 1..
+    unique: station
+    ordered_by: due.minutes_since_midnight
 
-  late_stops: (stops)
-    where Stop.status in "late" | "very late"
-  too_late_stops: (late_stops)
-    where Stop.delay_minutes > Train.max_delay_minutes
-  stop_count: (stops).count
-  total_delay: (stops.delay_minutes).sum
-  most_delay: (stops.delay_minutes).max
-  average_delay: total_delay / stop_count places 1
+  late_stops: [stops]
+    where: Stop.status in "late" | "very late"
+  too_late_stops: [late_stops]
+    where: Stop.delay_minutes > Train.max_delay_minutes
+  stop_count: [stops].count
+  total_delay: [stops.delay_minutes].sum
+  most_delay: [stops.delay_minutes].max
+  average_delay: total_delay / stop_count
+    in: 0.0..120.0
 
-  impossible:
-    (too_late_stops).count in 1..
+  impossible: [too_late_stops].count in 1..
 
-  text:
-    1. line
-    2. " "
-    3. max_delay_minutes
-    4. Newline
-    5. (stops)
+  text: [line, " ", max_delay_minutes, Newline, stops]
 
 Timetable:
-  trains: (Train... 1..)
-  index: (Index_Entry... 1..)
-    unique station
-    ordered by station
+  trains: [Train]
+    count: 1..
+  index: [Index_Entry]
+    count: 1..
+    unique: station
+    ordered_by: station
 
-  all_stops: (trains.stops)
-  index_stations: (index.station)
-  all_stations: (all_stops.station)
-  indexed_stops: (all_stops)
-    where Stop.station in (Timetable.index_stations)
-  entries_with_stops: (index)
-    where Index_Entry.station in (Timetable.all_stations)
+  all_stops: [trains.stops]
+  index_stations: [index.station]
+  all_stations: [all_stops.station]
+  indexed_stops: [all_stops]
+    where: Stop.station in [Timetable.index_stations]
+  entries_with_stops: [index]
+    where: Index_Entry.station in [Timetable.all_stations]
 
-  impossible:
-    (indexed_stops).count < (all_stops).count
-  impossible:
-    (entries_with_stops).count < (index).count
+  impossible: [indexed_stops].count < [all_stops].count
+  impossible: [entries_with_stops].count < [index].count
 
-  text:
-    1. (trains)
-    2. "---"
-    3. Newline
-    4. (index)
+  text: [trains, "---", Newline, index]

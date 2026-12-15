@@ -4,6 +4,12 @@ Section 6 of the plan: what each example must accept and refuse, and what the ru
 on the corpus. tests/test_list.txt holds every test with its verdict. PLAN.md is the
 plan's core and says which file holds each section.
 
+Not yet true on 15 December: the examples moved to the one scheme for every line that day
+(LANGUAGE.md 3.3). Every text here should read and print as before, since no change of form
+changed what a type accepts, but the mistakes, the line numbers in the verdicts and the
+forms this file quotes are those of the examples before it (commit 7ef66de), until the tests
+catch up (PLAN.md, section 2).
+
 ## 6. The corpus: what each example must do
 
 These are phase 0's tests. The plain-English sentences say what each type means; since

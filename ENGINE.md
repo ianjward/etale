@@ -156,7 +156,9 @@ A line splits into words at spaces. A quoted text is one word, spaces and all. E
 `)`, `,`, `|`, `*` and a run of dots (`.`, `..`, `...`) is a word of its own even with no space
 around it, except a single point between two digits, which stays in its number; a minus right
 before a digit belongs to the number. So `(Stop... 1..)` is the words `(`, `Stop`, `...`, `1`,
-`..` and `)`, and `previous.quotient` is `previous`, `.` and `quotient`.
+`..` and `)`, and `previous.quotient` is `previous`, `.` and `quotient`. The reader does not
+yet take `[` and `]`, which version 1 uses from 15 December: it refuses them as characters no
+form uses, until it catches up (PLAN.md, section 2).
 
 ### 5.4 Phases
 
@@ -233,8 +235,8 @@ small_scheme.sld names the part of Scheme in 5.4. The engine runs with only thos
 a name outside them stops it before anything runs. `-h 1G` gives Chibi-Scheme a large heap
 from the start; without it the engine runs about half as fast.
 
-The engine's tests (test_engine/tests/test_list.txt, all passing, language.etale among them)
-cover each part:
+The engine's tests (test_engine/tests/test_list.txt, language.etale among them) cover each
+part:
 the reader's refusals, and its tree of dates.etale; the limits of 3.4, the first part of
 language.etale, run alone (`rules language.etale through Type_Paragraph_Limit`), which
 accept the eight examples and language.etale itself, and refuse a file that breaks each limit
@@ -242,7 +244,12 @@ at the right line; a walk up the lines
 through a type that calls itself one step on; numbers of up to 36 digits; a union tried
 member by member; a text printed back exactly; a refusal naming a line of the file and a line
 of the text; the step budget running out; and rule files the engine refuses. `whole-rule-set` in
-engine.scm names language.etale (5.7).
+engine.scm names language.etale (5.7). They passed on the examples before 15 December. Since
+the examples moved to the new forms that day, eight of the nine tests that read them fail
+until the reader catches up (PLAN.md, section 2): the tree of dates.etale, and the limits on
+the seven examples with square brackets, which the reader refuses there. The limits on
+xor.etale, which has none, still pass, and the other tests read only files that did not
+change.
 
 What the engine does, and Claude's choices in it, to change at review:
 

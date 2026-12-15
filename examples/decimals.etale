@@ -1,19 +1,19 @@
-Sku:
-  1. (Letter... 3)
-  2. "-"
-  3. (Digit... 4)
+Sku_Letters: [Letter]
+  count: 3
+
+Sku_Digits: [Digit]
+  count: 4
+
+Sku: [Sku_Letters, "-", Sku_Digits]
+
+Units: 1..1000
+Price: 0.00..9999.99
 
 Line:
   sku: Sku
-  units: 1..1000
-  price: 0..9999.99 places 2
+  units: Units
+  price: Price
 
   line_total: units * price
 
-  text:
-    1. sku
-    2. " x"
-    3. units
-    4. " @ "
-    5. price
-    6. Newline
+  text: [sku, " x", units, " @ ", price, Newline]

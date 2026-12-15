@@ -4,6 +4,10 @@ Section 5.7 of the plan: language.etale, Etale's rules, part by part. What they 
 corpus is in tests/README.md, and what comes next for them is in PLAN.md. PLAN.md is the
 plan's core and says which file holds each section.
 
+language.etale reads the examples as they were before 15 December (commit 7ef66de), in the
+forms this file quotes. The examples moved to the one scheme for every line that day
+(LANGUAGE.md 3.3), and the reading parts catch up later (PLAN.md, section 2).
+
 ## 5.7 The rules (phase 2, started 26 November)
 
 language.etale, at the top of the repo, holds every rule in one file that builds up in order:
