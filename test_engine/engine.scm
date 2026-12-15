@@ -779,7 +779,7 @@
 ;;;
 ;;; The facts the rules match are kept in a store:
 ;;;   (next-id types elements made refusals steps budget added index changes
-;;;    changed)
+;;;    changed logged)
 ;;; types:    for each type, how many elements it has, and their ids, newest
 ;;;           first, in a keyed tree
 ;;; elements: for each id, its type and its fields; a field may hold more
@@ -802,12 +802,17 @@
 ;;;           the rules that read something new; a keyed tree
 ;;; changed:  each of those changes as (stamp . key), newest first, so the
 ;;;           rule loop finds what a rule changed while it ran
+;;; logged:   for each type and field, each value given to the field of an
+;;;           element after it was made, as (id value stamp), newest first,
+;;;           so a rule finds a field's new values without looking at every
+;;;           element of the type; a keyed tree
 
 (define (empty-store budget indexed)
   ;; indexed: the (type field) pairs the rules look elements up by
   (list 0 '() '() '() '() 0 budget 0
         (let loop ((pairs indexed) (index '()))
           (if (null? pairs) index (loop (cdr pairs) (keyed-store index (car pairs) '()))))
+        '()
         '()
         '()))
 (define (store-next-id store) (item-at store 0))
@@ -821,6 +826,13 @@
 (define (store-index store) (item-at store 8))
 (define (store-changes store) (item-at store 9))
 (define (store-changed store) (item-at store 10))
+(define (store-logged store) (item-at store 11))
+
+(define (logged-values store type field)
+  ;; the values given to the field of the type's elements after they were
+  ;; made, as (id value stamp), newest first
+  (let ((entries (keyed-find (store-logged store) (list type field))))
+    (if entries entries '())))
 
 (define (stamp-change store key)
   ;; key is (element Type), (field name), or (field-of Type name) for a field
@@ -1020,10 +1032,14 @@
           (stamp-change
            (stamp-change
             (count-added
-             (if (null? (store-index store))
-                 store
-                 (replace-at store 8 (index-add (store-index store) (car record) field value
-                                                (element-id element) stamp))))
+             (replace-at
+              (if (null? (store-index store))
+                  store
+                  (replace-at store 8 (index-add (store-index store) (car record) field value
+                                                 (element-id element) stamp)))
+              11 (keyed-store (store-logged store) (list (car record) field)
+                              (cons (list (element-id element) value stamp)
+                                    (logged-values store (car record) field)))))
             (list 'field field))
            (list 'field-of (car record) field))))))
 
@@ -2179,17 +2195,29 @@
   (without-repeats (join-lists (map step-keys steps))))
 
 (define (step-readers steps)
-  ;; each step that reads facts, as (place keys hashes), its place counted
-  ;; from 0
-  (let loop ((steps steps) (place 0) (readers '()))
-    (if (null? steps)
+  ;; each step that reads facts, as (place keys hashes owner), its place
+  ;; counted from 0; owner is the place of the step above that goes through
+  ;; the elements of a type, when the reader is a field of one of them, or #f
+  (let loop ((rest steps) (place 0) (readers '()))
+    (if (null? rest)
         (reverse readers)
-        (let ((keys (step-keys (car steps))))
-          (loop (cdr steps) (+ place 1)
+        (let ((keys (step-keys (car rest))))
+          (loop (cdr rest) (+ place 1)
                 (if (null? keys)
                     readers
-                    (cons (list place keys (map (lambda (key) (hash-symbols key 0)) keys))
+                    (cons (list place keys (map (lambda (key) (hash-symbols key 0)) keys)
+                                (owner-place (car rest) steps place))
                           readers)))))))
+
+(define (owner-place step steps place)
+  (if (equal? (car step) 'each-field)
+      (let loop ((steps steps) (at 0))
+        (cond ((>= at place) #f)
+              ((and (equal? (car (car steps)) 'each-of-type)
+                    (equal? (second (car steps)) (third step)))
+               at)
+              (else (loop (cdr steps) (+ at 1)))))
+      #f))
 
 (define (made-sequent info source context)
   ;; there exists: a value of a type with no starred parts for each match
@@ -2824,13 +2852,42 @@
   ;; places of the readers before this one
   (if (or (null? readers) (store-out-of-steps? store))
       store
-      (let* ((reader (car readers)) (place (first-of reader))
-             (store (if (any-of-two (lambda (key hash)
-                                      (> (hashed-change-stamp store key hash) (car started)))
-                                    (second reader) (third reader))
-                        (match-steps (windowed-steps steps place above started) '() store finish)
-                        store)))
+      (let* ((reader (car readers)) (place (first-of reader)) (owner (fourth reader))
+             (store (cond ((not (any-of-two (lambda (key hash)
+                                              (> (hashed-change-stamp store key hash) (car started)))
+                                            (second reader) (third reader)))
+                           store)
+                          (owner (match-logged steps place owner above started store finish))
+                          (else (match-steps (windowed-steps steps place above started) '()
+                                             store finish)))))
         (match-what-is-new steps (cdr readers) (cons place above) started store finish))))
+
+(define (match-logged steps place owner above started store finish)
+  ;; the step at place reads a field of the elements the step at owner goes
+  ;; through, and only its new values are wanted, on elements made before
+  ;; the rule last started: they are found from the field's log, newest
+  ;; first, rather than by going through every element of the type. The
+  ;; other steps follow, with their windows
+  (let* ((field-step (item-at steps place))
+         (owner-step (item-at steps owner))
+         (later (without-places (windowed-steps steps place above started) (list place owner))))
+    (let loop ((entries (logged-values store (third owner-step) (fourth field-step)))
+               (store store))
+      (cond ((or (null? entries) (store-out-of-steps? store)) store)
+            ((<= (third (car entries)) (car started)) store)
+            ((>= (first-of (car entries)) (cdr started)) (loop (cdr entries) store))
+            (else
+             (loop (cdr entries)
+                   (match-steps later
+                                (list (cons (second owner-step) (make-element (first-of (car entries))))
+                                      (cons (second field-step) (second (car entries))))
+                                store finish)))))))
+
+(define (without-places steps places)
+  (let loop ((steps steps) (at 0) (kept '()))
+    (if (null? steps)
+        (reverse kept)
+        (loop (cdr steps) (+ at 1) (if (member at places) kept (cons (car steps) kept))))))
 
 (define (windowed-steps steps place above started)
   ;; the steps, with only the facts added since the rule last started at

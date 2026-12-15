@@ -341,17 +341,21 @@ What the engine does, and Claude's choices in it, to change at review:
     that step only the facts added since the rule last started, at the steps above it only
     older ones, and at the steps below it every fact, so each new match is found once. A
     fact's stamp is the count of facts added once it was: an element is told new by its
-    id, a field's value and an entry of the index by their stamps.
+    id, a field's value and an entry of the index by their stamps. A field's new values on
+    older elements of a type the rule goes through are found from the field's log, each
+    value given to a field after its element was made, newest first, and not by going
+    through every element of the type.
   - The store's tables of types, made values, the index and the change stamps are keyed
     trees (a tree of buckets by the hash of the key).
   - A test list compiles its rule files once for all the tests below each `rules` line:
     compiling language.etale takes about 6 seconds.
 - Timings (15 December, on the corpus as it was before 15 December, which gives every
   verdict as before): checking xor.etale takes about 16 seconds and dates.etale about 19,
-  and reading timetable.txt about 93. The full corpus takes about two and a half hours of
+  and reading timetable.txt about 62. The full corpus takes about two and a half hours of
   one core. Most of what is left is a step above a new fact still going through every
-  older fact: a rule whose new fact is at its fourth step goes through every match of the
-  three steps above it to find the few that reach it.
+  older fact when the log cannot stand in for it: a rule whose new fact is an element found
+  by the index at its fourth step goes through every match of the three steps above it to
+  find the few that reach it.
 - Size: engine.scm is about 2,630 lines of Scheme without comments and blank lines (15
   December). Reading rule files and running them is the largest part, so 5.2's guess for
   the engine in assembly may be low.
