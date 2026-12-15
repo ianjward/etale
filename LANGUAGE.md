@@ -102,7 +102,9 @@ Definitions:
 
 - A range: `0..9999`, `1..`, `-1000..1000`, `0.00..9999.99`. A number's places are shown in
   its range, since they are part of its values: `0.00..9999.99` holds numbers with two
-  places (15 December).
+  places (15 December). When its two ends show different places, the end with more places
+  gives them, so `0..9.99` holds numbers with two places, as `0.00..9.99` does (chosen
+  15 December).
 - A choice of values or type names, with `|`. A type name.
 - A call: `Xor(left: a, right: b)`. Every starred field is given by name, as a name or a path
   with one dot, never a list. Round brackets hold only a call.

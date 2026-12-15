@@ -266,6 +266,45 @@ Names that share values, on one head joined by `|`, are later work (section 8). 
   Positive_Number, Line_Code_Digits and Name_Characters; a blank line around a one-line
   definition with lines under it; and a list's `count:` line first among the lines under it.
 
+Found on 15 December, each with Claude's suggestion, shown to the person and not yet chosen:
+
+- A claim's steps are lines with no head, as are facts too long for their case's or
+  `impossible:` line. Suggestion: each step has `step:` as its head, as each narrowing fact
+  has its own `where:` line: `step: date.year not_divisible_by 4`,
+  `step: Result_Not_Bigger(division: before)`. Square brackets cannot hold the steps, since
+  a step may hold them itself (`stop in [train.late_stops]`). `step` would be reserved, and
+  33 fields of language.etale are named `step`.
+- Depth that says what a line is. Suggestion: `until:` beside `count:` under its list, since
+  it limits the list as `count:` does (under `then:`, it is the only line of the examples
+  three steps deep); and a case's or `impossible:` facts must fit on its line. No example
+  has facts too long for their line; 5 cases of language.etale do (Inside_Test,
+  Taking_Away_Fit, Dividing_Fit, Own_Fit and Filter_Way), and would work out part of their
+  facts as a field first. With `step:` too, every line is a head, a colon and its entries,
+  at most two steps deep: a definition; a type's item, or a line under a one-line
+  definition; a field's cases and lines, or a claim's steps.
+- A text longer than a line: a text's positions are one run in square brackets, which cannot
+  go onto more lines, so a text of more than 100 characters cannot be written. The longest in
+  the examples is 65 characters.
+- `where:` names a part under a part, but under a list names fields by their type, and there
+  a type name is either the list's item or the type the line is in, as in
+  `where: Stop.delay_minutes > Train.max_delay_minutes` (and 7.3). Suggestion: a built-in
+  name `each` for the item a filter looks at, as `previous` names the item before, and the
+  type's own fields by bare name, as everywhere else in a type, so `where:` always names
+  values: `where: each.delay_minutes > max_delay_minutes`, `where: each.from is from`.
+- `ordered_by:` under a list asks that its items come in that order; under a type that is
+  only a text it says how two such texts compare (`ordered_by: Alphabetical`). Suggestion:
+  another word for the second, such as `compared_by:`.
+- `wrap_at:` changes the value of the field it is under: `left_over: number` with
+  `wrap_at: divided_by` is not the number. Suggestion: `wrap_at` as an operation on the
+  field's line, beside `+ - * /`, one a line: `left_over: number wrap_at divided_by`, and
+  `arrives: due_plus_delay wrap_at Minutes_Per_Day` with
+  `due_plus_delay: due.minutes_since_midnight + delay_minutes` above it. `in:` rounds a value
+  too, but the rounding follows from its range's places, so it stays a limit.
+- A second text that is one list, such as `transactions_only: [transactions]` meant as a
+  second text of Bank_Account, is written as a list used is, so the rules would take it as
+  one. Suggestion: a second text's name ends in `_text`, so `european` becomes
+  `european_text`; or else a second text holds at least two positions.
+
 ### 7.12 Found on 15 December
 
 - Reading caps a number at 1,000 digits, and LANGUAGE.md does not say so. language.etale

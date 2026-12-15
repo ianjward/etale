@@ -73,26 +73,53 @@ The project's aims, and where each one stands:
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10), and OPEN.md lists what was tried and retired (section 9).
 
-Next, in this order. Catching up with the new forms comes first, since until then no change
-can be tested; then the checked core, since every check built before it rests on rules
-nothing checks:
+Next, in this order (the first five chosen 15 December). The speedup comes first, since it
+is checked against the corpus at commit 7ef66de, which only the reader as it is can read;
+then catching up with the new forms, since until then no change can be tested; then the
+checked core, since every check built before it rests on rules nothing checks:
 
-- Catch up with the examples' forms (LANGUAGE.md 3.3): the test engine's reader takes `[`
-  and `]` as words of their own, and its own tests take the new examples (the tree of
-  dates.etale, and the limits run on each example); language.etale's reading parts read the
-  new lines and its later parts use them (named parts, places in a range, `in:` and
-  `text_length:` lines in place of `places` and `digits`, square brackets with `count:`,
-  `first:` and `then:`, `where:` on parts, unnumbered claim steps, facts joined by commas,
-  list words after square brackets); the mistakes in tests/ that copy the examples are
-  rewritten in the new forms, with the verdict lines that shift; and a mistake for a part
-  with a bare range is added, with its check. Then the full corpus passes again. After it,
-  language.etale's own lines move to the new forms, once its fields named with reserved
-  words have other names (OPEN.md 7.12), with the test engine's reader of rule files.
+- Speed: match only what is new at every step (semi-naive matching) in the test engine,
+  checked against the corpus at commit 7ef66de: every verdict the same, in less time. Today a
+  rule whose only new input is new elements of its first step's type runs on those alone
+  (5.6), but a walk still takes a pass for each step, since a type's call is a rule of its
+  own, and a rule with more than one thing new matches every value again. It changes how the
+  engine runs rules, not what they mean. The claims' 59 parts made every file slower, those
+  with no claims too, since every fact gets a statement and every pass looks at more rules;
+  reading texts and checking seams slow every file with a text. Reading timetable.txt takes
+  about 155 seconds, and the full corpus about an hour of one core.
+- The reader: it takes `[` and `]` as words of their own, and hands the rules each line's
+  head and entries as built-in facts, as it hands over words (5.3). Every line has one shape,
+  as every Lisp form is a list, so splitting a line at its one colon and at its commas
+  outside brackets teaches the engine no form; the cost is that the shape is fixed in the
+  engine. Its own tests take the new examples (the tree of dates.etale, and the limits run
+  on each example).
+- Catch up with the examples' forms (LANGUAGE.md 3.3). language.etale's reading parts are
+  rewritten for the one scheme rather than patched: the list of which head may sit under
+  which is the layout check, the states read only what is inside an entry, and the
+  numbering and text_types parts go; states and lines are counted before and after. Its
+  later parts use the new lines (named parts, places in a range, `in:` and `text_length:`
+  lines in place of `places` and `digits`, square brackets with `count:`, `first:` and
+  `then:`, `where:` on parts, unnumbered claim steps, facts joined by commas, list words
+  after square brackets). Each mistake in tests/ that copies an example (80 of 87 differ
+  from one by three lines or fewer) is kept as the example and the lines it changes, made
+  into a file when the test runs, so a change of form touches the eight examples and not
+  every copy; the others are rewritten by a throwaway script that is not committed, and the
+  verdict lines that shift are set again. A mistake for a part with a bare range is added,
+  with its check, and a text for a range whose two ends show different places. Then the
+  full corpus passes again.
+- language.etale's own lines move to the new forms, once its fields named with reserved
+  words have other names (OPEN.md 7.12), by a throwaway script, with the test engine's
+  reader of rule files: its 3,584 `given` lines become `where:` lines, and 515 of its 520
+  case and `impossible:` lines take their facts onto one line, about 650 lines fewer.
+- Once these are done and the open questions of the one scheme are settled (OPEN.md 7.11):
+  how a person takes in a file at a scale above a type, such as language.etale's 223 parts,
+  which exist only in RULES.md's table, since Etale has no headings.
 - The core's forms, settled 4 December (section 4): language.etale keeps to version 1's
   forms and limits but for the two differences on purpose. Change the 322 calls that give a
   quoted text or a number to name it as a constant first.
 - The core rules: the first part of language.etale, checking the whole file against the
-  core's part, themselves included, with a mistake in tests/ for each of their checks. Then
+  core's part, themselves included, with a mistake in tests/ for each of their checks. Their
+  layout check is the core's rows of the same list of which head may sit under which. Then
   the rest of the file is changed until the core rules accept it: State_Table_Entry and the
   other types with four starred fields are split so no call gives more than three inputs.
 - Readable names (asked 8 December): rename language.etale's names, part by part, to say in
@@ -119,14 +146,6 @@ nothing checks:
   item or the type the line is in; `in` a range named by a constant, such as
   `month in Months`, is not yet taken as arithmetic; and a call may give a starred field
   twice.
-- Speed: a rule whose only new input is new elements of its first step's type now runs on
-  those alone (5.6), but a walk still takes a pass for each step, since a type's call is a
-  rule of its own, and a rule with more than one thing new matches every value again.
-  Matching only what is new at every step (semi-naive matching) is still the fix to try; it
-  changes how the engine runs rules, not what they mean. The claims' 59 parts made every
-  file slower, those with no claims too, since every fact now gets a statement and every
-  pass looks at more rules. Reading texts and checking seams (items 25 and 27) slow every
-  file with a text: reading timetable.txt takes about 155 seconds. The same fix applies.
 - Reading misreads a `digits` of 1,000 or more, and caps every number at 1,000 digits
   without saying so (found 15 December, OPEN.md 7.12); a `text_length:` needs the same fix
   when reading moves to it.
