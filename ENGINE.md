@@ -351,12 +351,12 @@ What the engine does, and Claude's choices in it, to change at review:
     compiling language.etale takes about 6 seconds.
 - Timings (15 December, on the corpus as it was before 15 December, which gives every
   verdict as before): checking xor.etale takes about 16 seconds and dates.etale about 19,
-  and reading timetable.txt about 62. The full corpus takes about two and a half hours of
-  one core. Most of what is left is a step above a new fact still going through every
-  older fact when the log cannot stand in for it: a rule whose new fact is an element found
-  by the index at its fourth step goes through every match of the three steps above it to
-  find the few that reach it.
-- Size: engine.scm is about 2,630 lines of Scheme without comments and blank lines (15
+  and reading timetable.txt about 62. The full corpus takes about two hours of one core.
+  Most of what is left is a step above a new fact still going through every older fact when
+  the log cannot stand in for it: a rule whose new fact is an element found by the index at
+  its fourth step goes through every match of the three steps above it to find the few that
+  reach it.
+- Size: engine.scm is about 2,760 lines of Scheme without comments and blank lines (15
   December). Reading rule files and running them is the largest part, so 5.2's guess for
   the engine in assembly may be low.
 - The test list gains three kinds of line: `rules FILE ...` (the rule files for the tests

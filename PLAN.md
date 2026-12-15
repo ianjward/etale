@@ -203,9 +203,9 @@ How work is done:
   the file for its topic.
 - Tests: Chibi-Scheme is built in each session (5.5). While working, run only the tests for
   what changed, from a short test list or with `check` on one file. Run the full corpus
-  once, at the end, in the background, as two halves side by side: it takes about two and a
-  half hours of one core (5.6). Long output, such as `made`'s, goes to a file, and only the
-  lines needed are read.
+  once, at the end, in the background, as two halves side by side: it takes about two hours
+  of one core (5.6). Long output, such as `made`'s, goes to a file, and only the lines
+  needed are read.
 - The claude.ai project holds a copy of this file and of the examples, uploaded from the
   repo's files whenever they change, never retyped. The repo is the master copy. The
   project's 92 older docs (16 October to 25 November) were deleted on 25 November; what was
