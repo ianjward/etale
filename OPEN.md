@@ -47,8 +47,8 @@ Each was a place where two decided things disagree, or a form was missing. All a
 - In a `where` fact, `Stop.station` names the list's item, or the type the line is in. If a
   type ever filters a list of its own type, it could mean either. No example does this.
 - Whether `min` and `max` earn their words.
-- Settled for the scheme of 7.11 (14 December): `digits` goes on a line under a number's
-  named type, so a text position never takes it.
+- Settled for the scheme of 7.11 (15 December): a number's width is a `text_length:` line
+  under its named type, so a text position never takes it.
 - Whether a second text, such as `european`, also reads, or only prints. Version 1 only prints
   it.
 - Rounding to a unit that is not a place, such as 0.05, is written in two fields for now: a
@@ -233,7 +233,7 @@ counts below are from the rules as they stood that day.
   field with a call and reads the rest of it from the text: Trip and Bank_Account do that
   only inside loops.
 
-### 7.11 One scheme for every line (14 December)
+### 7.11 One scheme for every line (14 and 15 December)
 
 Version 1's lines come in 17 kinds: one-line definitions and fields; heads with lines under
 them (a type, `impossible:`, `text:`, a case); six words that start a line with no colon
@@ -247,7 +247,7 @@ with the forms: they are not one scheme. The scheme talked through on 14 Decembe
   case's value.
 - A fact is a list of words, as now (3.1).
 
-Chosen on 14 December:
+Chosen on 14 and 15 December:
 
 - Calls keep their brackets: `ab: Xor(left: a, right: b)`. A bracket holds a smaller list in
   the same shape, so a call is a line inside a line, the only nesting left on a line.
@@ -261,18 +261,25 @@ Chosen on 14 December:
 - A list in a text is named first, so a text's positions are only names, quoted texts and
   lists used: `Sku_Letters: [Letter]` with `count: 3` under it, then
   `Sku: Sku_Letters, "-", Sku_Digits`.
-- `digits` and `places` are lines under the type or field they limit: `Year: 0..9999` with
-  `digits: 4` under it, `Price: 0..9999.99` with `places: 2`, and a worked-out value's
-  `places: 1` under its calculation. A number then has one width in every text it is in.
+- A number's places are shown in its range, since they are part of its values and round
+  them: `Price: 0.00..9999.99`. A worked-out value that needs places takes a range on a line
+  under it, which the engine also checks: `average_delay: total_delay / stop_count` with
+  `in: 0.0..120.0` under it (15 December).
+- A number's width in a text is a `text_length:` line under its type: `Month: 1..12` with
+  `text_length: 2` under it, so February is written 02. Zeros in front never change a value,
+  so the width belongs to the text, not the range. It counts every character of the number's
+  text, and it takes the place of `digits`, which goes. A number has one width in every text
+  it is in (15 December).
 - Starred inputs keep `*`.
 
-So every limit is a line under the thing it limits. In the scheme, but not yet chosen one by
-one: `given` goes, and a part is narrowed by a `where:` line under it, as a list is; the words
-that start a line under a field take a colon (`where:`, `wrap_at:`, `unique:`, `ordered_by:`,
-`until:`); a list word comes before its list (`count [late_stops] in 1..`); and the facts of a
-case or an `impossible:` block, and the positions of a text, go on one line when they fit
+So a range says which values a type holds, places included, and every other limit is a line
+under the thing it limits. In the scheme, but not yet chosen one by one: `given` goes, and a
+part is narrowed by a `where:` line under it, as a list is; the words that start a line under
+a field take a colon (`where:`, `wrap_at:`, `unique:`, `ordered_by:`, `until:`); a list word
+comes before its list (`count [late_stops] in 1..`); and the facts of a case or an
+`impossible:` block, and the positions of a text, go on one line when they fit
 (`text: year, "-", month, "-", day`). Written this way, with every part typed by a name (3.9),
-the eight examples go from 463 lines to 394.
+the eight examples go from 463 lines to 393.
 
 Still open:
 
@@ -287,9 +294,29 @@ Still open:
   in version 1.
 - A claim's steps are lines under `claim:`, with no numbers.
 - `ordered by` is written `ordered_by:`, so that a head is one word.
+- Whether `text_length` also fixes the width of a number with places, so a length of 7 writes
+  12.5 as 0012.50. Version 1 never does: a number with `digits` never reads a point.
+- Whether the engine can show that a worked-out value stays in its `in:` range when each
+  term's own range is not enough: `average_delay` stays in 0.0..120.0 only because its total
+  is at most 120 for each stop it counts.
+- The 216 fields of language.etale named with words that 3.6 reserves (7.12) would each start
+  a line the way the head word does: `claim: Claim_Item` reads like a claim. They need other
+  names before language.etale moves to the scheme.
 
 The scheme enters version 1 as a change to the examples (3.1), with the tests that copy them,
 language.etale's reading tables and the test engine's reader.
+
+### 7.12 Found on 15 December
+
+- Reading caps a number at 1,000 digits, and LANGUAGE.md does not say so. language.etale
+  reads a number with no `digits` up to `Max_Count_For_An_Open_Range` (1,000) digits, and
+  tells a number with `digits` from one without by whether its limit is below 1,000. So
+  `digits 1000` is read as a number with no set width, which takes a point; `digits 1001` or
+  more never ends, so the text does not read; and nothing refuses such a `digits`. The fix is
+  a refusal for a width of 1,000 or more, or a mark for "no set width" that is not a number.
+- language.etale names 216 fields with words that 3.6 reserves: `count` 52, `first` 48,
+  `last` 38, `claim` 31, `text` 16, `places` 13, `until` 6, `digits` 5, `unique` 4, `where` 2
+  and `wrap_at` 1. Nothing checks it, since the core rules are not written yet (7.9).
 
 ## 8. Later
 
@@ -409,7 +436,9 @@ name); limits declared on types and applied to every record whose fields include
 (11 December: a record's limits would come from lines it never names, where a type that asks
 for its partners, 7.10, keeps a limit in one place); a list marked by `(s)` after its type,
 which reads as a call (`Leg(s)` above `Leg(from: start, network: network)`), or by `*` after
-its name, which already marks a starred input (14 December, 7.11).
+its name, which already marks a starred input (14 December, 7.11); and a number's width
+written as zeros in its range (`Month: 01..12`), or one `shape:` word for its width and its
+places, since zeros in front never change a value and places do (15 December, 7.11).
 
 ## 9. Tried and retired
 
