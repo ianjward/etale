@@ -318,7 +318,8 @@ language.etale's reading tables and the test engine's reader. With it, binary_co
 names become plainer (chosen 15 December), so a division reads as "7 divided by 2 is 3, with
 1 left over": `divided_by` for `divisor`, `left_over` for `remainder`,
 `number_without_left_over` for `multiple`, `result` for `quotient`, and Result_Not_Bigger for
-Quotient_Not_Bigger, along with the step LANGUAGE.md quotes from it.
+Quotient_Not_Bigger, along with the step LANGUAGE.md quotes from it. Time's worked-out fields
+become `hours_as_minutes` (was `hour_minutes`) and `minutes_since_midnight` (was `minutes`).
 
 ### 7.12 Found on 15 December
 
@@ -452,7 +453,9 @@ for its partners, 7.10, keeps a limit in one place); a list marked by `(s)` afte
 which reads as a call (`Leg(s)` above `Leg(from: start, network: network)`), or by `*` after
 its name, which already marks a starred input (14 December, 7.11); and a number's width
 written as zeros in its range (`Month: 01..12`), or one `shape:` word for its width and its
-places, since zeros in front never change a value and places do (15 December, 7.11).
+places, since zeros in front never change a value and places do (15 December, 7.11); and
+square brackets for a call (`Leg[from: start, network: network]`), since a call's inputs are
+named, not in order, and it would look like the list `[Leg]` above it (15 December, 7.11).
 
 ## 9. Tried and retired
 
