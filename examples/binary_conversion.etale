@@ -17,19 +17,19 @@ Binary_Conversion:
     count: 1..64
     first: Division(number: number_to_convert, divided_by: Base)
     then: Division(number: previous.result, divided_by: Base)
-      until: previous.result is 0
+    until: previous.result is 0
   binary_digits_lowest_first: [divisions.left_over]
 
 Result_Not_Bigger:
   division: Division
 
   claim: division.result <= division.number
-    division.number >= 1
-    division.left_over >= 0
-    division.number_without_left_over <= division.number
-    division.number_without_left_over >= 0
-    division.divided_by >= 1
-    division.result <= division.number_without_left_over
+    step: division.number >= 1
+    step: division.left_over >= 0
+    step: division.number_without_left_over <= division.number
+    step: division.number_without_left_over >= 0
+    step: division.divided_by >= 1
+    step: division.result <= division.number_without_left_over
 
 First_Division_Fits:
   binary: Binary_Conversion
@@ -37,7 +37,7 @@ First_Division_Fits:
   division: Division(number: binary.number_to_convert, divided_by: Base)
 
   claim: division.number <= binary.number_to_convert
-    division.number is binary.number_to_convert
+    step: division.number is binary.number_to_convert
 
 Next_Division_Fits:
   binary: Binary_Conversion
@@ -48,9 +48,9 @@ Next_Division_Fits:
   division: Division(number: before.result, divided_by: Base)
 
   claim: division.number <= binary.number_to_convert
-    division.number is before.result
-    Result_Not_Bigger(division: before)
-    division.number <= before.number
+    step: division.number is before.result
+    step: Result_Not_Bigger(division: before)
+    step: division.number <= before.number
 
 Divisions_Fit:
   binary: Binary_Conversion

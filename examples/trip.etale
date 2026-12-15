@@ -24,8 +24,8 @@ Leg:
   to: Station_Name
 
   matching_links: [network.links]
-    where: Nonstop_Link.from is Leg.from
-    where: Nonstop_Link.to is Leg.to
+    where: each.from is Leg.from
+    where: each.to is Leg.to
 
   impossible: [matching_links].count is 0
 

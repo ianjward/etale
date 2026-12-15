@@ -70,9 +70,9 @@ Train:
     ordered_by: due.minutes_since_midnight
 
   late_stops: [stops]
-    where: Stop.status in "late" | "very late"
+    where: each.status in "late" | "very late"
   too_late_stops: [late_stops]
-    where: Stop.delay_minutes > Train.max_delay_minutes
+    where: each.delay_minutes > Train.max_delay_minutes
   stop_count: [stops].count
   total_delay: [stops.delay_minutes].sum
   most_delay: [stops.delay_minutes].max
@@ -95,9 +95,9 @@ Timetable:
   index_stations: [index.station]
   all_stations: [all_stops.station]
   indexed_stops: [all_stops]
-    where: Stop.station in [Timetable.index_stations]
+    where: each.station in [Timetable.index_stations]
   entries_with_stops: [index]
-    where: Index_Entry.station in [Timetable.all_stations]
+    where: each.station in [Timetable.all_stations]
 
   impossible: [indexed_stops].count < [all_stops].count
   impossible: [entries_with_stops].count < [index].count

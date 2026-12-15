@@ -53,7 +53,7 @@ Train:
     count: 1..
 
   late_stops: [stops]
-    where: Stop.status in "late" | "very late"
+    where: each.status in "late" | "very late"
 
   refund: True | False
     True: kind is "fast", [late_stops].count in 1..
@@ -70,9 +70,9 @@ Very_Late_Refund:
     where: stop.delay_minutes in 10..120
 
   claim: train.refund is True
-    stop.status is "very late"
-    stop in [train.late_stops]
-    [train.late_stops].count in 1..
+    step: stop.status is "very late"
+    step: stop in [train.late_stops]
+    step: [train.late_stops].count in 1..
 
 Late_Start_Refund:
   train: Train
@@ -82,8 +82,8 @@ Late_Start_Refund:
     where: stop.delay_minutes is 30
 
   claim: train.refund is True
-    stop in [train.stops]
-    stop.delay_minutes in 10..120
-    stop.status is "very late"
-    stop in [train.late_stops]
-    [train.late_stops].count in 1..
+    step: stop in [train.stops]
+    step: stop.delay_minutes in 10..120
+    step: stop.status is "very late"
+    step: stop in [train.late_stops]
+    step: [train.late_stops].count in 1..

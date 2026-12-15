@@ -50,13 +50,14 @@ Each was a place where two decided things disagree, or a form was missing. All a
 - Settled (3 December): counterexamples. A claim tried on every value, when it fails, shows
   each value that breaks it: the xor mistake shows `a 1, b 0, c 1` and `a 1, b 1, c 1`
   (5.6, 5.7 item 26).
-- In a `where` fact, `Stop.station` names the list's item, or the type the line is in. If a
-  type ever filters a list of its own type, it could mean either. No example does this.
+- Settled (15 December): in a filter, `Stop.station` could name the list's item or the type
+  the line is in, and could mean either if a type ever filtered a list of its own type. The
+  item is now `each`, so a type's name is only ever the value the line is in.
 - Whether `min` and `max` earn their words.
 - Settled for the scheme of 7.11 (15 December): a number's width is a `text_length:` line
   under its named type, so a text position never takes it.
-- Whether a second text, such as `european`, also reads, or only prints. Version 1 only prints
-  it.
+- Whether a second text, such as `text_european`, also reads, or only prints. Version 1 only
+  prints it.
 - Rounding to a unit that is not a place, such as 0.05, is written in two fields for now: a
   count of the unit (`twentieths: price / Five_Cents places 0`), then the count times the
   unit (`price_shown: twentieths * Five_Cents`). Whether it earns a word is open.
@@ -65,7 +66,7 @@ Each was a place where two decided things disagree, or a form was missing. All a
   the file then read (commit 535871c, 18 November). Whether the new engine gives such a hint
   is not decided.
 - How the command line names the type a text is read as, and a second text such as
-  `european` to print with. The test list names both; 3.10 does not say. The test engine
+  `text_european` to print with. The test list names both; 3.10 does not say. The test engine
   takes them as `check FILE TYPE TEXT print NAME` (26 November, 5.6), so the test list's
   printed line runs; what the engine in assembly takes is still open.
 - How a call is given from outside, so that binary_conversion's 6 can be a test: it has only
@@ -258,7 +259,7 @@ Names that share values, on one head joined by `|`, are later work (section 8). 
 - Whether the engine can show that a worked-out value stays in its `in:` range when each
   term's own range is not enough: `average_delay` stays in 0.0..120.0 only because its total
   is at most 120 for each stop it counts.
-- The 213 fields of language.etale named with words that 3.6 reserves (7.12) would each start
+- The 246 fields of language.etale named with words that 3.6 reserves (7.12) would each start
   a line the way the head word does: `claim: Claim_Item` reads like a claim. They need other
   names before language.etale moves to the scheme.
 - Claude's choices in the examples, to change at review (15 December): the names given to
@@ -268,42 +269,33 @@ Names that share values, on one head joined by `|`, are later work (section 8). 
 
 Found on 15 December, each with Claude's suggestion, shown to the person and not yet chosen:
 
-- A claim's steps are lines with no head, as are facts too long for their case's or
-  `impossible:` line. Suggestion: each step has `step:` as its head, as each narrowing fact
-  has its own `where:` line: `step: date.year not_divisible_by 4`,
-  `step: Result_Not_Bigger(division: before)`. Square brackets cannot hold the steps, since
-  a step may hold them itself (`stop in [train.late_stops]`). `step` would be reserved, and
-  33 fields of language.etale are named `step`.
-- Depth that says what a line is. Suggestion: `until:` beside `count:` under its list, since
-  it limits the list as `count:` does (under `then:`, it is the only line of the examples
-  three steps deep); and a case's or `impossible:` facts must fit on its line. No example
-  has facts too long for their line; 5 cases of language.etale do (Inside_Test,
-  Taking_Away_Fit, Dividing_Fit, Own_Fit and Filter_Way), and would work out part of their
-  facts as a field first. With `step:` too, every line is a head, a colon and its entries,
-  at most two steps deep: a definition; a type's item, or a line under a one-line
-  definition; a field's cases and lines, or a claim's steps.
+- Facts too long for their case's or `impossible:` line go on lines under it, one a line,
+  three steps deep: the one kind of line left that is not a head. Suggestion: refuse them,
+  so a case is always one line, every line is a head, a colon and its entries, and no line
+  is more than two steps deep; a case too long for a line works out part of its facts as a
+  field of its own first, as `is_leap` is worked out before `days_in_month` uses it. No
+  example has such a case; 5 cases of language.etale do (Inside_Test, Taking_Away_Fit,
+  Dividing_Fit, Own_Fit and Filter_Way).
 - A text longer than a line: a text's positions are one run in square brackets, which cannot
   go onto more lines, so a text of more than 100 characters cannot be written. The longest in
   the examples is 65 characters.
-- `where:` names a part under a part, but under a list names fields by their type, and there
-  a type name is either the list's item or the type the line is in, as in
-  `where: Stop.delay_minutes > Train.max_delay_minutes` (and 7.3). Suggestion: a built-in
-  name `each` for the item a filter looks at, as `previous` names the item before, and the
-  type's own fields by bare name, as everywhere else in a type, so `where:` always names
-  values: `where: each.delay_minutes > max_delay_minutes`, `where: each.from is from`.
+- How a filter names the value the line is in. The person wrote `where: each.from is
+  this_type.from`; Claude read `this_type` as the type's own name, as the examples write it
+  (`where: each.from is Leg.from`), and not as a new built-in word. To confirm.
 - `ordered_by:` under a list asks that its items come in that order; under a type that is
   only a text it says how two such texts compare (`ordered_by: Alphabetical`). Suggestion:
   another word for the second, such as `compared_by:`.
 - `wrap_at:` changes the value of the field it is under: `left_over: number` with
-  `wrap_at: divided_by` is not the number. Suggestion: `wrap_at` as an operation on the
-  field's line, beside `+ - * /`, one a line: `left_over: number wrap_at divided_by`, and
-  `arrives: due_plus_delay wrap_at Minutes_Per_Day` with
-  `due_plus_delay: due.minutes_since_midnight + delay_minutes` above it. `in:` rounds a value
-  too, but the rounding follows from its range's places, so it stays a limit.
-- A second text that is one list, such as `transactions_only: [transactions]` meant as a
-  second text of Bank_Account, is written as a list used is, so the rules would take it as
-  one. Suggestion: a second text's name ends in `_text`, so `european` becomes
-  `european_text`; or else a second text holds at least two positions.
+  `wrap_at: divided_by` is not the number. The person wants it written as an operation on the
+  field's line, plainly one: `left_over: number wrap_at divided_by` reads like three names,
+  since `divided_by` is a field. Suggestion: `%` beside `+ - * /`, so
+  `left_over: number % divided_by`, and `arrives: due_plus_delay % Minutes_Per_Day` with
+  `due_plus_delay: due.minutes_since_midnight + delay_minutes` above it; or the word `mod`.
+  `in:` rounds a value too, but the rounding follows from its range's places, so it stays a
+  limit.
+- A second text's name starts with `text_`, as `text_length:` does, though that sits only
+  under a number's range. Whether `text_length` needs another name so the two do not look
+  alike.
 
 ### 7.12 Found on 15 December
 
@@ -315,10 +307,11 @@ Found on 15 December, each with Claude's suggestion, shown to the person and not
   a refusal for a width of 1,000 or more, or a mark for "no set width" that is not a number.
   Version 1 has `text_length:` in place of `digits` from 15 December, and reading it will
   need the same fix.
-- language.etale names 213 fields with words that 3.6 reserves: `count` 52, `first` 48,
-  `last` 38, `claim` 31, `text` 16, `until` 6, `unique` 4, `in` 4, `is` 4, `where` 2, `sum` 2,
-  `min` 2, `max` 2, `previous` 1 and `wrap_at` 1 (counted again on 15 December against 3.6's
-  words as they are now). Nothing checks it, since the core rules are not written yet (7.9).
+- language.etale names 246 fields with words that 3.6 reserves: `count` 52, `first` 48,
+  `last` 38, `step` 33, `claim` 31, `text` 16, `until` 6, `unique` 4, `in` 4, `is` 4,
+  `where` 2, `sum` 2, `min` 2, `max` 2, `previous` 1 and `wrap_at` 1 (counted again on
+  15 December against 3.6's words as they are now, `step` among them). Nothing checks it,
+  since the core rules are not written yet (7.9).
 
 ## 8. Later
 

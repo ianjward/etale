@@ -46,8 +46,8 @@ Every line is a head, a colon, then its entries, separated by commas (chosen 14 
 head is a name being defined, a word, or a case's value. The lines under a head limit it, in
 the same shape, one step deeper. Entries that do not fit on a line go on lines under its
 head, one a line. A line has at most one colon outside a call's brackets and its quoted
-texts. Only two kinds of line are not a head: a claim's steps, and facts that do not fit on
-their case's or `impossible:` line.
+texts. Only one kind of line is not a head: facts that do not fit on their case's or
+`impossible:` line. A claim's steps are `step:` lines (chosen 15 December).
 
 In a type:
 
@@ -62,10 +62,13 @@ In a type:
   (chosen 30 November).
 - `impossible:` and its facts, joined by commas: one case for each line, as in
   `impossible: day > days_in_month`.
-- `text:`, or another name such as `european:`, and its positions in square brackets:
-  `text: [year, "-", month, "-", day]`.
-- `claim:` and a fact, alone or with its steps under it, one a line. A step is a fact, or a
-  call to a proved claim above it (3.8).
+- `text:`, or a second text whose name starts with `text_`, such as `text_european:`, and
+  its positions in square brackets: `text: [year, "-", month, "-", day]`. A field whose name
+  starts with `text_` is a text, so a second text that is only a list,
+  `text_transactions: [transactions]`, is not read as a list used (chosen 15 December).
+- `claim:` and a fact, alone or with its steps under it, each a `step:` line:
+  `step: date.year not_divisible_by 4`. A step is a fact, or a call to a proved claim above
+  it: `step: Result_Not_Bigger(division: before)` (3.8).
 - Inside a type, a bare name is the type's own field.
 
 Under a field or a one-line definition, a word, a colon and one entry:
@@ -73,11 +76,13 @@ Under a field or a one-line definition, a word, a colon and one entry:
 - `count:` and a range or a number: how many items a list has (`count: 1..`, `count: 3`).
   Without a `count:` line each entry appears once, so `[Letter]` alone is one letter, and
   anything that repeats says its count (15 December).
-- `where:` and one fact. Under a list used it is a filter, a smaller list inside each value,
-  and names every field by its type: `where: Stop.status in "late" | "very late"`. Under a
-  part it keeps only the values where it holds, and names the part, not its type, since two
-  parts can share a type: `where: date.year is 2023` (chosen 25 November, written `where:`
-  from 15 December). A part or a list narrowed by two facts has two `where:` lines, and a
+- `where:` and one fact. Under a list used it is a filter, a smaller list inside each value:
+  `each` is the item it looks at, and a type's name is the value of that type the line is
+  in, as in `where: each.status in "late" | "very late"` and
+  `where: each.delay_minutes > Train.max_delay_minutes` (chosen 15 December). Under a part it
+  keeps only the values where it holds, and names the part, not its type, since two parts
+  can share a type: `where: date.year is 2023` (chosen 25 November, written `where:` from
+  15 December). A part or a list narrowed by two facts has two `where:` lines, and a
   `where:` that ties two parts together goes under the later one. Neither refuses anything;
   only `impossible:` does. In version 1 files only claim types narrow their parts;
   language.etale does too.
@@ -89,14 +94,16 @@ Under a field or a one-line definition, a word, a colon and one entry:
   to the range's places, and the engine checks that it stays in the range (15 December).
 - `text_length:` and a number, under a number's range: how many characters its text takes
   (Numbers, below).
-- `first:` and `then:`, each with a call, and `until:` and a fact one step under `then:` (a
-  loop): `first: Division(number: number_to_convert, divided_by: Base)`.
+- `first:` and `then:`, each with a call, and `until:` and a fact beside them, under the
+  list (a loop): `first: Division(number: number_to_convert, divided_by: Base)`, and
+  `until: previous.result is 0` (moved up from under `then:`, 15 December).
 - Which line each may sit under, as the examples use them: cases only under a choice or a
   range, or a name of one, as `out: Bit`; `count:` only under a list declared; `where:` only
   under a list used or a part, never under a value worked out; `unique:` and `ordered_by:`
   only under a list, declared or used, and `ordered_by:` also under a type that is only a
   text; `wrap_at:` and `in:` only under a value worked out; `text_length:` only under a
-  number's range; and a loop only under a list declared. Beside cases, nothing.
+  number's range; a loop only under a list declared; and `step:` only under `claim:`. Beside
+  cases, nothing.
 
 Definitions:
 
@@ -121,10 +128,10 @@ Definitions:
 - One of `+ - * /` between two values. A path with one dot.
 
 Facts: `is`, `in` (a choice, a range or a list), `divisible_by`, `not_divisible_by`, `<`,
-`<=`, `>`, `>=`. A filter's `where:` fact names every field by its type, with no bare names
-(`where: Nonstop_Link.from is Leg.from`), and takes only a fact whose opposite the engine
-knows: `is`, `in` (a choice, a range or a list), the four comparisons, and `divisible_by`
-(see 7.2).
+`<=`, `>`, `>=`. A filter's `where:` fact names the item as `each` and the value the line is
+in by its type's name, with no bare names (`where: each.from is Leg.from`), and takes only a
+fact whose opposite the engine knows: `is`, `in` (a choice, a range or a list), the four
+comparisons, and `divisible_by` (see 7.2).
 
 Text positions: a field; a text in quotes; `Letter`, `Digit` or `Newline`; a type that is
 only a text; a field that is a list, by its name. A list inside a text is named first, as a
@@ -160,7 +167,8 @@ text, and a number has one width in every text it is in (15 December).
   under it; other one-line definitions may stand together in a paragraph (Claude's choice
   for the definitions with lines under them, 15 December, to change at review).
 - Under a list, its `count:` line comes first, then its `unique:`, `ordered_by:` and `where:`
-  lines, then a loop (Claude's choice, 15 December, to change at review).
+  lines, then a loop: `first:`, `then:` and `until:` (Claude's choice, 15 December, to
+  change at review).
 - A range holds only fixed values. A limit that depends on a worked-out value is an
   `impossible:` line below it, as with Date's day.
 - No name is used above its definition, between types or inside one. No exception.
@@ -191,10 +199,11 @@ text, and a number has one width in every text it is in (15 December).
 
 ### 3.6 Reserved words and built-in names
 
-- Words: `claim`, `impossible`, `text`, `where`, `first`, `then`, `until`, `previous`,
-  `last`, `count`, `sum`, `min`, `max`, `unique`, `ordered_by`, `wrap_at`, `in`,
+- Words: `claim`, `step`, `impossible`, `text`, `where`, `first`, `then`, `until`,
+  `previous`, `last`, `count`, `sum`, `min`, `max`, `unique`, `ordered_by`, `wrap_at`, `in`,
   `text_length`, `is`, `divisible_by`, `not_divisible_by`.
-- Names: `True`, `False`, `Letter`, `Digit`, `Newline`, and the order `Alphabetical`.
+- Names: `True`, `False`, `Letter`, `Digit`, `Newline`, `each` (the item a filter looks at),
+  and the order `Alphabetical`.
 - Characters: `:`, `|`, `..`, `.`, `( )` around a call's inputs, `[ ]` around a run of items,
   `,` between a call's inputs, items in square brackets and a case's facts, `"`, `*` after a
   starred field's name, `+ - * /`, `< <= > >=`, a minus before a number, and a point in a
@@ -229,8 +238,8 @@ text, and a number has one width in every text it is in (15 December).
   `claim:` and a fact is what holds for every value left.
 - `claim:` marks a fact proved once, for every value. Every other line is a requirement,
   tested on each text.
-- The steps under the claim, one a line, each follow from its parts' `where:` facts and the
-  steps above by exactly one of these:
+- The steps under the claim, each a `step:` line, each follow from its parts' `where:` facts
+  and the steps above by exactly one of these:
   - one case, each of whose facts is a `where:` fact or a step above;
   - one call: a value made by a call has each starred field the call gives it, so
     `division: Division(number: before.result, divided_by: Base)` gives
@@ -261,7 +270,7 @@ text, and a number has one width in every text it is in (15 December).
   of its own (chosen 1 December). So February_2023 writes `date.year not_divisible_by 4`
   before `date.is_leap is False`. A value meets a choice it is a member of with no step,
   since `in` a choice says only that it is one of these: `stop.status is "very late"` meets
-  the filter's `Stop.status in "late" | "very late"` (chosen 2 December).
+  the filter's `each.status in "late" | "very late"` (chosen 2 December).
 - The claim follows from the givens and the steps by one more step, so it is not repeated as
   a step, and that last step is never a citation: Late_Start_Refund writes out its own steps
   rather than ending with a citation of Very_Late_Refund, which would give the claim with

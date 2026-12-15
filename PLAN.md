@@ -98,9 +98,9 @@ checked core, since every check built before it rests on rules nothing checks:
   which is the layout check, the states read only what is inside an entry, and the
   numbering and text_types parts go; states and lines are counted before and after. Its
   later parts use the new lines (named parts, places in a range, `in:` and `text_length:`
-  lines in place of `places` and `digits`, square brackets with `count:`, `first:` and
-  `then:`, `where:` on parts, unnumbered claim steps, facts joined by commas, list words
-  after square brackets). Each mistake in tests/ that copies an example (80 of 87 differ
+  lines in place of `places` and `digits`, square brackets with `count:`, `first:`, `then:`
+  and `until:` under the list, `where:` on parts, `each` in a filter, `step:` lines,
+  second texts named `text_`, facts joined by commas, list words after square brackets). Each mistake in tests/ that copies an example (80 of 87 differ
   from one by three lines or fewer) is kept as the example and the lines it changes, made
   into a file when the test runs, so a change of form touches the eight examples and not
   every copy; the others are rewritten by a throwaway script that is not committed, and the
@@ -141,9 +141,9 @@ checked core, since every check built before it rests on rules nothing checks:
   arithmetic on values with places (both need a decision on how such values are kept);
   and `.sum`, `.min`, `.max`, `.first` and `.last` on lists read from a text.
 - Claims: the places where they can still miss, in 7.7.
-- Smaller gaps in the names and values, found on 30 November: a `where:` fact's type name,
-  as in `where: Stop.status`, is checked to have the field, but not yet to be the list's
-  item or the type the line is in; `in` a range named by a constant, such as
+- Smaller gaps in the names and values, found on 30 November: in a filter a type's name,
+  as in `where: each.delay_minutes > Train.max_delay_minutes`, is checked to have the field,
+  but not yet to be the type the line is in; `in` a range named by a constant, such as
   `month in Months`, is not yet taken as arithmetic; and a call may give a starred field
   twice.
 - Reading misreads a `digits` of 1,000 or more, and caps every number at 1,000 digits
