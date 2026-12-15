@@ -278,9 +278,6 @@ Found on 15 December, each with Claude's suggestion, shown to the person and not
 - `ordered_by:` under a list asks that its items come in that order; under a type that is
   only a text it says how two such texts compare (`ordered_by: Alphabetical`). Suggestion:
   another word for the second, such as `compared_by:`.
-- A second text's name starts with `text_`, as `text_length:` does, though that sits only
-  under a number's range. Whether `text_length` needs another name so the two do not look
-  alike.
 
 ### 7.12 Found on 15 December
 
