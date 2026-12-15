@@ -258,8 +258,10 @@ Chosen on 14 and 15 December:
   as its `count:` line says (`stops: [Stop]`), and positions in order, in a type that is only
   a text and on every `text:` line (`Spaced_Letter: [" ", Letter]`,
   `text: [station, " ", due, " +", delay_minutes, Newline]`). Inside brackets a comma means
-  "followed by"; in a case or a `where:` it means "and". Round brackets then mean only a
-  call, and no `...` is left in the language (14 and 15 December).
+  "followed by"; in a case or a `where:` it means "and". Inside a text's brackets, a field
+  that is a list is written by its name alone, so brackets never go inside brackets (3.7):
+  `text: [starting_balance, Newline, transactions]`. Round brackets then mean only a call,
+  and no `...` is left in the language (14 and 15 December).
 - A list's count is a line under it, beside its other limits: `stops: [Stop]` with
   `count: 1..` under it, then `unique: station`. Without a `count:` line, each entry appears
   once, so `[Letter]` alone is one letter, and anything that repeats says its count
@@ -295,11 +297,6 @@ Still open:
 - Entries go on the line whenever they fit, or where the writer puts them.
 - A list word comes before its list, or after it as in version 1 (`[late_stops].count`),
   which the brackets allow again.
-- A field that is a list, inside a text's brackets: written by its name alone, so that
-  brackets never go inside brackets (3.7), as in
-  `text: [starting_balance, Newline, transactions]`, or in brackets of its own,
-  `[starting_balance, Newline, [transactions]]`, which nests them. Six text lines in the
-  examples hold a list.
 - A claim's steps are lines under `claim:`, with no numbers.
 - `ordered by` is written `ordered_by:`, so that a head is one word.
 - Whether `text_length` also fixes the width of a number with places, so a length of 7 writes
