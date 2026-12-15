@@ -100,8 +100,8 @@ checked core, since every check built before it rests on rules nothing checks:
   use the new lines (named parts, places in a range, `in:` and `text_length:` lines in place
   of `places` and `digits`, square brackets with `count:`, `first:`, `then:` and `until:`
   under the list, `where:` on parts, `each` in a filter, `step:` lines, second texts named
-  `text_`, `%` in place of `wrap_at:`, facts joined by commas, list words after square
-  brackets). Each mistake in tests/
+  `text_`, `%` in place of `wrap_at:`, `compared_by:` for a text type's order, facts joined
+  by commas, list words after square brackets). Each mistake in tests/
   that copies an example (80 of 87 differ from one by three lines or fewer) is kept as the
   example and the lines it changes, made into a file when the test runs, so a change of form
   touches the eight examples and not every copy; the others are rewritten by a throwaway

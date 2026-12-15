@@ -34,7 +34,7 @@ reader, which still use the forms before it, so the corpus fails until they catc
   square brackets (`Spaced_Letter: [" ", Letter]`).
 - A one-line definition may have limit lines under it (3.3): `Month: 1..12` with
   `text_length: 2`, `Sku_Letters: [Letter]` with `count: 3`, and
-  `Station_Name: [Letter, Name_Characters]` with `ordered_by: Alphabetical`.
+  `Station_Name: [Letter, Name_Characters]` with `compared_by: Alphabetical`.
 - A type: `Name:` with lines under it, in paragraphs (3.4).
 - A claim type: a type with a `claim:` line, its parts narrowed by `where:` lines if any (3.8).
 - Refused: an empty type (a name with nothing under it), a case table outside its type, and
@@ -87,8 +87,12 @@ Under a field or a one-line definition, a word, a colon and one entry:
   `where:` that ties two parts together goes under the later one. Neither refuses anything;
   only `impossible:` does. In version 1 files only claim types narrow their parts;
   language.etale does too.
-- `unique:` and a field of the list's items: `unique: station`. `ordered_by:` and a path or
-  an order: `ordered_by: due.minutes_since_midnight`, `ordered_by: Alphabetical`.
+- `unique:` and a field of the list's items: `unique: station`. `ordered_by:` and a field or
+  a path of the list's items, which must come in that order: `ordered_by: station`,
+  `ordered_by: due.minutes_since_midnight`.
+- `compared_by:` and an order, under a type that is only a text: how two of its texts
+  compare, as `Station_Name: [Letter, Name_Characters]` with `compared_by: Alphabetical`
+  (chosen 15 December, so `ordered_by:` only ever asks that a list be in order).
 - `in:` and a range, under a worked-out value that needs places:
   `average_delay: total_delay / stop_count` with `in: 0.0..120.0` under it. The value rounds
   to the range's places, and the engine checks that it stays in the range (15 December).
@@ -100,10 +104,9 @@ Under a field or a one-line definition, a word, a colon and one entry:
 - Which line each may sit under, as the examples use them: cases only under a choice or a
   range, or a name of one, as `out: Bit`; `count:` only under a list declared; `where:` only
   under a list used or a part, never under a value worked out; `unique:` and `ordered_by:`
-  only under a list, declared or used, and `ordered_by:` also under a type that is only a
-  text; `in:` only under a value worked out; `text_length:` only under a
-  number's range; a loop only under a list declared; and `step:` only under `claim:`. Beside
-  cases, nothing.
+  only under a list, declared or used; `compared_by:` only under a type that is only a text;
+  `in:` only under a value worked out; `text_length:` only under a number's range; a loop
+  only under a list declared; and `step:` only under `claim:`. Beside cases, nothing.
 
 Definitions:
 
@@ -205,8 +208,8 @@ text, and a number has one width in every text it is in (15 December).
 ### 3.6 Reserved words and built-in names
 
 - Words: `claim`, `step`, `impossible`, `text`, `where`, `first`, `then`, `until`,
-  `previous`, `last`, `count`, `sum`, `min`, `max`, `unique`, `ordered_by`, `in`,
-  `text_length`, `is`, `divisible_by`, `not_divisible_by`.
+  `previous`, `last`, `count`, `sum`, `min`, `max`, `unique`, `ordered_by`, `compared_by`,
+  `in`, `text_length`, `is`, `divisible_by`, `not_divisible_by`.
 - Names: `True`, `False`, `Letter`, `Digit`, `Newline`, `each` (the item a filter looks at),
   and the order `Alphabetical`.
 - Characters: `:`, `|`, `..`, `.`, `( )` around a call's inputs, `[ ]` around a run of items,
@@ -319,11 +322,11 @@ How the code is written (the forms parts of language.etale, 5.7):
   calculation, `.sum`, `divisible_by` and `not_divisible_by`, and `in` a range. A comparison
   is `<`, `<=`, `>` or `>=`, and `.min`, `.max` and `ordered_by:`, which compare a list's
   items with each other, so their values must not wrap. A text is in an order when its type
-  is ordered, as the timetable's Station_Name is by Alphabetical, the one order version 1
-  has. A quoted text may be compared with such a text, but not with another quoted text, and
-  a choice of quoted texts, such as a stop's status, is in no order. A fixed value is a
-  number, a quoted text or a constant; a field, a path and a list vary. A list is never one
-  value: it is not added or compared, and has no `in:`.
+  has a `compared_by:` line, as the timetable's Station_Name has Alphabetical, the one order
+  version 1 has. A quoted text may be compared with such a text, but not with another quoted
+  text, and a choice of quoted texts, such as a stop's status, is in no order. A fixed value
+  is a number, a quoted text or a constant; a field, a path and a list vary. A list is never
+  one value: it is not added or compared, and has no `in:`.
 - No raw numbers in calculations: a number in a calculation is a named constant.
 - No bare ranges or choices on parts (decided 11 December): every part, starred or read from
   a text, is typed by a name, as in `year: Year` with `Year: 0..9999` above it, so the plain

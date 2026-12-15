@@ -26,7 +26,7 @@ Name_Characters: [Name_Character]
   count: 0..19
 
 Station_Name: [Letter, Name_Characters]
-  ordered_by: Alphabetical
+  compared_by: Alphabetical
 
 Line_Code_Digits: [Digit]
   count: 1..2

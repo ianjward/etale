@@ -275,9 +275,6 @@ Found on 15 December, each with Claude's suggestion, shown to the person and not
 - How a filter names the value the line is in. The person wrote `where: each.from is
   this_type.from`; Claude read `this_type` as the type's own name, as the examples write it
   (`where: each.from is Leg.from`), and not as a new built-in word. To confirm.
-- `ordered_by:` under a list asks that its items come in that order; under a type that is
-  only a text it says how two such texts compare (`ordered_by: Alphabetical`). Suggestion:
-  another word for the second, such as `compared_by:`.
 
 ### 7.12 Found on 15 December
 
