@@ -62,11 +62,15 @@ stays small enough to read in full.
    else calls the operating system, so leaving Linux changes only these four. Input is read
    through a small buffer.
 3. The reader: lines to lists. Indentation becomes nesting; words, numbers and quoted texts
-   become atoms. Refused at their line: a tab, a line two steps deeper than the one above,
+   become atoms; and each line becomes its head and its entries (5.3), as a Lisp reader
+   makes a list. Refused at their line: a tab, a line two steps deeper than the one above,
    `#`, a carriage return, any character outside 3.5, outside a quoted text any character no
-   form uses, two blank lines together, and a blank line inside an item (one followed by a
-   line two or more steps in). A command prints the tree as bracketed lists, so the reader can be
-   checked by eye.
+   form uses, two blank lines together, a blank line inside an item (one followed by a line
+   two or more steps in), a bracket inside a bracket, a bracket not closed on its line or
+   closed by the other kind, a second colon outside brackets, a colon with no head before it
+   or after a comma, and an entry with nothing in it. A command prints the tree as bracketed
+   lists, each line as its head and then each entry in round brackets, so the reader can be
+   checked by eye: `(True (year divisible_by 4) (year not_divisible_by 100))`.
 4. The file as facts: the tree becomes the built-in types of 5.3, its lines, words and
    paragraphs with their counts, and a text to read becomes its characters.
 5. The rule loop: for each contained-in rule, find every match of its restriction among the
@@ -127,7 +131,11 @@ Input_Text were added on 26 November for phase 2, answering 7.4):
   (characters, indentation included), place (among the lines directly under its holder),
   word_count (its words), under_count (the lines directly under it, 0 for none),
   choice_count (choices joined by `|` on it), type_place (for a line that starts a type, its
-  place among the file's types), paragraph (the one it is in).
+  place among the file's types), paragraph (the one it is in), head_first and head_last (the
+  first and last words of its head, absent for a line with no head), entry_count (its
+  entries).
+- Line_Entry, one for each entry of a line: line, place (on its line), first and last (its
+  first and last words), next (the entry after it).
 - Word, one for each word of a line: line, place (on its line), next (the word after it), kind
   ("name", "number", "quoted" or "mark"), text (for a quoted text, what is between the
   quotes), length (the characters of its text), name_word_count (for a name, its words
@@ -152,13 +160,21 @@ representative of a range, or a quoted word's text, be handed to a call. They ar
 language.etale only, like Line and Word, and no version 1 file sees them (chosen by Claude on
 26 November, to change at review).
 
-A line splits into words at spaces. A quoted text is one word, spaces and all. Each of `:`, `(`,
-`)`, `,`, `|`, `*` and a run of dots (`.`, `..`, `...`) is a word of its own even with no space
-around it, except a single point between two digits, which stays in its number; a minus right
-before a digit belongs to the number. So `(Stop... 1..)` is the words `(`, `Stop`, `...`, `1`,
-`..` and `)`, and `previous.quotient` is `previous`, `.` and `quotient`. The reader does not
-yet take `[` and `]`, which version 1 uses from 15 December: it refuses them as characters no
-form uses, until it catches up (PLAN.md, section 2).
+A line splits into words at spaces. A quoted text is one word, spaces and all. Each of `:`,
+`(`, `)`, `[`, `]`, `,`, `|`, `*`, `%` and a run of dots (`.`, `..`, `...`) is a word of its own
+even with no space around it, except a single point between two digits, which stays in its
+number; a minus right before a digit belongs to the number. So `[stops].count` is the words
+`[`, `stops`, `]`, `.` and `count`, and `previous.result` is `previous`, `.` and `result`.
+
+A line's head is its words before its colon outside brackets, and its entries are its words
+after that colon, split at the commas outside brackets. A line with no such colon has no
+head, and its entries are all its words. Every line has this one shape (LANGUAGE.md 3.3), as
+every Lisp form is a list, so the split teaches the engine no form; the cost is that the
+shape is fixed in the engine (chosen 15 December). Brackets never go inside brackets, so the
+reader needs to know only whether it is inside one. Only a file being checked is split: rule
+files are read without it, since the engine's own reader of rule files does not use it, and
+splitting language.etale's 15,000 lines as well grew the engine's memory from 1 to 2 or 3
+gigabytes.
 
 ### 5.4 Phases
 
@@ -218,8 +234,8 @@ the top of the repo, with Chibi-Scheme built (5.5):
 chibi-scheme -h 1G -I test_engine -x small_scheme test_engine/engine.scm COMMAND
 ```
 
-- `tree FILE` prints the reader's tree as bracketed lists, a line of the file to a line
-  (engine part 3).
+- `tree FILE` prints the reader's tree as bracketed lists, a line of the file to a line,
+  each line as its head and its entries (engine part 3).
 - `facts FILE [TYPE [TEXT]]` prints every built-in fact the rules see (part 4).
 - `check FILE [TYPE [TEXT]] [print NAME] [steps N] [rules RULE_FILE ...]` checks a file, and
   a text read as TYPE, with language.etale or the rule files named last. `print NAME`
@@ -244,12 +260,9 @@ at the right line; a walk up the lines
 through a type that calls itself one step on; numbers of up to 36 digits; a union tried
 member by member; a text printed back exactly; a refusal naming a line of the file and a line
 of the text; the step budget running out; and rule files the engine refuses. `whole-rule-set` in
-engine.scm names language.etale (5.7). They passed on the examples before 15 December. Since
-the examples moved to the new forms that day, eight of the nine tests that read them fail
-until the reader catches up (PLAN.md, section 2): the tree of dates.etale, and the limits on
-the seven examples with square brackets, which the reader refuses there. The limits on
-xor.etale, which has none, still pass, and the other tests read only files that did not
-change.
+engine.scm names language.etale (5.7). They pass on the examples in the forms of
+15 December: the tree of dates.etale shows each line's head and entries, and the limits
+accept all eight examples.
 
 What the engine does, and Claude's choices in it, to change at review:
 

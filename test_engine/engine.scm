@@ -379,9 +379,12 @@
 ;;; Part 3: the reader
 ;;;
 ;;; Lines to lists: indentation becomes nesting, and words, numbers and quoted
-;;; texts become atoms. A step of indentation is two spaces.
+;;; texts become atoms. A step of indentation is two spaces. Each line is
+;;; split into its head and its entries.
 ;;;
-;;; A line record: (number depth words length) for a line with words in it,
+;;; A line record: (number depth words length) for a line with words in it, and
+;;; (number depth words length head entries) once it is split, head its
+;;; head's words or #f and entries each entry's words,
 ;;; (number blank) for a blank line, and (number set-aside) for a line the
 ;;; reader refused.
 ;;; A word record: (kind characters number places): kind is name, number,
@@ -397,6 +400,8 @@
 (define (line-depth line) (second line))
 (define (line-words line) (third line))
 (define (line-length line) (fourth line))
+(define (line-head line) (fifth line))
+(define (line-entries line) (sixth line))
 
 (define (written-lines lines)
   (keep (lambda (line) (not (or (blank-line? line) (set-aside-line? line)))) lines))
@@ -473,6 +478,45 @@
                          (map (lambda (reason) (reading-refusal reason number #f))
                               (cdr split))))))))))
 
+;;; A line's head and entries (ENGINE.md 5.3). Every line is a head, a colon,
+;;; then its entries, separated by commas, so the reader splits it there, the
+;;; way a Lisp reader takes a list: the head is the words before the line's
+;;; colon outside brackets, and the entries the words after it, split at the
+;;; commas outside brackets. A line with no such colon has no head, and its
+;;; entries are all its words. Brackets never go inside brackets, so the
+;;; reader needs no more than to know whether it is inside one.
+
+(define (line-parts words)
+  ;; returns (parts head entries), head #f for a line with no colon outside
+  ;; brackets, or (refused reason)
+  (let loop ((words words) (open #f) (head #f) (current '()) (entries '()))
+    (if (null? words)
+        (cond (open (list 'refused "a bracket not closed on its line"))
+              ((and (null? current) (not (null? entries)))
+               (list 'refused "an entry with nothing in it"))
+              (else (list 'parts head
+                          (reverse (if (null? current) entries (cons (reverse current) entries))))))
+        (let* ((word (car words))
+               (mark (if (equal? (word-kind word) 'mark) (word-string word) #f)))
+          (cond ((and mark (member mark '("(" "[")))
+                 (if open
+                     (list 'refused "a bracket inside a bracket")
+                     (loop (cdr words) mark head (cons word current) entries)))
+                ((and mark (member mark '(")" "]")))
+                 (if (and open (equal? (if (equal? open "(") ")" "]") mark))
+                     (loop (cdr words) #f head (cons word current) entries)
+                     (list 'refused "a closing bracket with no opening bracket of its kind")))
+                ((and mark (equal? mark ":") (not open))
+                 (cond (head (list 'refused "a second colon outside brackets"))
+                       ((not (null? entries)) (list 'refused "a colon after a comma"))
+                       ((null? current) (list 'refused "a colon with no head before it"))
+                       (else (loop (cdr words) #f (reverse current) '() '()))))
+                ((and mark (equal? mark ",") (not open))
+                 (if (null? current)
+                     (list 'refused "an entry with nothing in it")
+                     (loop (cdr words) #f head '() (cons (reverse current) entries))))
+                (else (loop (cdr words) open head (cons word current) entries)))))))
+
 (define (split-words characters)
   ;; returns (cons words reasons): a line's words in order, and why any part
   ;; of it cannot be read (ENGINE.md 5.3 says how a line splits into words)
@@ -491,7 +535,7 @@
                              reasons)
                        (cons (reverse (finish-word current words))
                              (reverse (cons "a quoted text with no closing quote" reasons))))))
-                ((member character (string->list ":(),|*"))
+                ((member character (string->list ":(),|*[]%"))
                  (loop later '()
                        (cons (make-word 'mark (list character)) (finish-word current words))
                        reasons))
@@ -613,6 +657,28 @@
 
 (define (read-etale-file path) (read-etale-lines (split-lines (read-characters path))))
 
+(define (read-checked-file path)
+  ;; a file to check, each of its lines split into its head and entries. Rule
+  ;; files are read without the split, which their own reader does not use:
+  ;; splitting the 15,000 lines of language.etale as well grew the memory
+  ;; the engine takes from 1 to 2 or 3 gigabytes
+  (with-line-parts (read-etale-file path)))
+
+(define (with-line-parts read)
+  ;; read: (cons lines refusals); returns the same, each written line split,
+  ;; with a refusal for each line that cannot be
+  (let loop ((lines (car read)) (done '()) (refusals (cdr read)))
+    (cond ((null? lines) (cons (reverse done) (sort-refusals refusals)))
+          ((or (blank-line? (car lines)) (set-aside-line? (car lines)))
+           (loop (cdr lines) (cons (car lines) done) refusals))
+          (else
+           (let* ((line (car lines)) (parts (line-parts (line-words line))))
+             (if (equal? (car parts) 'refused)
+                 (loop (cdr lines) (cons (append line (list #f (list (line-words line)))) done)
+                       (cons (reading-refusal (second parts) (line-number line) #f) refusals))
+                 (loop (cdr lines) (cons (append line (list (second parts) (third parts))) done)
+                       refusals)))))))
+
 (define (lines-through texts name)
   ;; the lines of a file from its first to the last line of the type or
   ;; constant NAME: the lines up to the next line at the left edge after it
@@ -677,13 +743,25 @@
 (define (node-characters node indent)
   (append (spaces indent)
           (list #\()
-          (words-characters (node-words node))
+          (line-characters (node-line node))
           (join-lists (map (lambda (child)
                              (cons #\newline (node-characters child (+ indent 2))))
                            (node-children node)))
           (list #\))))
 
 (define (spaces count) (if (= count 0) '() (cons #\space (spaces (- count 1)))))
+
+(define (line-characters line)
+  ;; the head's words, then each entry's words in round brackets: (True
+  ;; (year divisible_by 4) (year not_divisible_by 100))
+  (let ((entries (map (lambda (entry) (append (list #\() (words-characters entry) (list #\))))
+                      (line-entries line))))
+    (spaced (if (line-head line) (cons (words-characters (line-head line)) entries) entries))))
+
+(define (spaced pieces)
+  (cond ((null? pieces) '())
+        ((null? (cdr pieces)) (car pieces))
+        (else (append (car pieces) (list #\space) (spaced (cdr pieces))))))
 
 (define (words-characters words)
   (cond ((null? words) '())
@@ -1067,14 +1145,16 @@
          (line-element (lambda (position) (make-element (+ first-line-id position))))
          (paragraph-element (lambda (number) (make-element (+ first-paragraph-id number))))
          (store (add-lines store lines placed (under-counts placed) (car grouped)
-                           (type-places lines) line-element paragraph-element))
+                           (type-places lines) line-element paragraph-element first-word-id))
          (store (add-paragraphs store (cdr grouped) line-element paragraph-element))
-         (store (add-words store lines line-element first-word-id)))
-    (add-quoted-characters store lines first-word-id)))
+         (store (add-words store lines line-element first-word-id))
+         (store (add-quoted-characters store lines first-word-id)))
+    (add-entries store lines line-element first-word-id)))
 
-(define (add-lines store lines placed unders paragraphs types line-element paragraph-element)
+(define (add-lines store lines placed unders paragraphs types line-element paragraph-element
+                   first-word-id)
   (let loop ((lines lines) (placed placed) (unders unders) (paragraphs paragraphs)
-             (types types) (position 0) (store store))
+             (types types) (position 0) (word-id first-word-id) (store store))
     (if (null? lines)
         store
         (let* ((line (car lines))
@@ -1091,10 +1171,44 @@
                        (list 'under_count (small-number (car unders)))
                        (list 'choice_count (small-number (choice-count line))))
                  (if (car types) (list (list 'type_place (small-number (car types)))) '())
-                 (list (list 'paragraph (paragraph-element (car paragraphs)))))))
+                 (list (list 'paragraph (paragraph-element (car paragraphs))))
+                 (if (line-head line)
+                     (list (list 'head_first (make-element word-id))
+                           (list 'head_last
+                                 (make-element (+ word-id (length (line-head line)) -1))))
+                     '())
+                 (list (list 'entry_count (small-number (length (line-entries line))))))))
           (loop (cdr lines) (cdr placed) (cdr unders) (cdr paragraphs) (cdr types)
-                (+ position 1)
+                (+ position 1) (+ word-id (length (line-words line)))
                 (car (store-new-element store 'Line fields)))))))
+
+(define (add-entries store lines line-element first-word-id)
+  ;; a Line_Entry for each entry of each line: its first and last words, by
+  ;; their ids, which follow the line's words in order: the head's, its
+  ;; colon, then the entries with a comma between each two
+  (let loop ((lines lines) (position 0) (word-id first-word-id) (store store))
+    (if (null? lines)
+        store
+        (let* ((line (car lines))
+               (first-entry-word (if (line-head line)
+                                     (+ word-id (length (line-head line)) 1)
+                                     word-id)))
+          (loop (cdr lines) (+ position 1) (+ word-id (length (line-words line)))
+                (add-line-entries store (line-entries line) (line-element position)
+                                  first-entry-word 1))))))
+
+(define (add-line-entries store entries line word-id place)
+  (if (null? entries)
+      store
+      (let* ((last-word (+ word-id (length (car entries)) -1))
+             (next-id (+ 1 (store-next-id store)))
+             (fields (append (list (list 'line line) (list 'place (small-number place))
+                                   (list 'first (make-element word-id))
+                                   (list 'last (make-element last-word)))
+                             (if (null? (cdr entries)) '()
+                                 (list (list 'next (make-element next-id)))))))
+        (add-line-entries (car (store-new-element store 'Line_Entry fields)) (cdr entries)
+                          line (+ last-word 2) (+ place 1)))))
 
 (define (add-paragraphs store paragraphs line-element paragraph-element)
   (if (null? paragraphs)
@@ -1546,7 +1660,8 @@
 (define built-in-fields
   '((Line (number #f) (depth #f) (holder Line) (above Line) (length #f) (place #f)
           (word_count #f) (under_count #f) (choice_count #f) (type_place #f)
-          (paragraph Paragraph))
+          (paragraph Paragraph) (head_first Word) (head_last Word) (entry_count #f))
+    (Line_Entry (line Line) (place #f) (first Word) (last Word) (next Line_Entry))
     (Word (line Line) (place #f) (next Word) (kind #f) (text #f) (length #f)
           (name_word_count #f) (number #f) (places #f))
     (Paragraph (holder Line) (place #f) (before Paragraph) (first_line Line)
@@ -2761,7 +2876,7 @@
   (begin
     (if (problem? program)
         (list 'rule-file-refused (fourth program) (second program) (third program))
-        (let ((read (read-etale-file file-path)))
+        (let ((read (read-checked-file file-path)))
           (if (not (null? (cdr read)))
               (list 'refused (cdr read) 2 '())
               (let* ((text (cond ((not text-path) '())
@@ -3053,7 +3168,7 @@
   (for-each (lambda (type)
               (for-each (lambda (id) (display-element (make-element id) store))
                         (reverse (store-elements-of store type))))
-            '(Line Paragraph Word Quoted_Character Input_Text Input_Character)))
+            '(Line Paragraph Word Line_Entry Quoted_Character Input_Text Input_Character)))
 
 (define (display-element element store)
   (display (element-name element store))
@@ -3085,6 +3200,9 @@
           ((equal? type 'Quoted_Character)
            (string-append "quoted character " (number-field element 'place store) " of "
                           (element-name (car (store-field-values store element 'word)) store)))
+          ((equal? type 'Line_Entry)
+           (string-append "entry " (number-field element 'place store) " of "
+                          (element-name (car (store-field-values store element 'line)) store)))
           ((equal? type 'Input_Text) "the text")
           (else (string-append (symbol->string type) " "
                                (list->string (small-characters (ordinal-of element store))))))))
@@ -3187,7 +3305,7 @@
           (else (list (first-of counts) (second counts) (+ 1 (third counts)))))))
 
 (define (tree-test file expected)
-  (let ((read (read-etale-file file)))
+  (let ((read (read-checked-file file)))
     (cond ((not (null? (cdr read))) (list 'failed "the reader refused the file"))
           ((equal? (tree-characters (build-tree (written-lines (car read))))
                    (read-characters expected))
@@ -3288,7 +3406,7 @@
 (define (command-tree arguments)
   (if (null? arguments)
       (usage)
-      (let ((read (read-etale-file (car arguments))))
+      (let ((read (read-checked-file (car arguments))))
         (if (null? (cdr read))
             (begin
               (display (list->string (tree-characters (build-tree (written-lines (car read))))))
@@ -3298,7 +3416,7 @@
 (define (command-facts arguments)
   (if (null? arguments)
       (usage)
-      (let ((read (read-etale-file (car arguments))))
+      (let ((read (read-checked-file (car arguments))))
         (if (not (null? (cdr read)))
             (refused-reading (cdr read))
             (let* ((text-path (cond ((null? (cdr arguments)) #f)
@@ -3339,7 +3457,7 @@
                               ((null? (cdr positions)) "-")
                               (else (second positions))))
              (program (compile-rule-files (if (third options) (third options) whole-rule-set)))
-             (read (read-etale-file (car arguments))))
+             (read (read-checked-file (car arguments))))
         (cond ((problem? program)
                (display-rule-file-problem (list 'rule-file-refused (fourth program) (second program)
                                                 (third program))

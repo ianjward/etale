@@ -12,6 +12,12 @@ test_engine/tests/reader_first_line_deeper.etale refused at 1
 test_engine/tests/reader_odd_indent.etale refused at 2
 test_engine/tests/reader_unclosed_quote.etale refused at 1
 test_engine/tests/reader_outside_ascii.etale refused at 1
+test_engine/tests/reader_bracket_inside_bracket.etale refused at 2
+test_engine/tests/reader_bracket_not_closed.etale refused at 1
+test_engine/tests/reader_bracket_closed_by_the_other_kind.etale refused at 1
+test_engine/tests/reader_second_colon.etale refused at 1
+test_engine/tests/reader_colon_with_no_head.etale refused at 2
+test_engine/tests/reader_empty_entry.etale refused at 1
 
 rules language.etale through Type_Paragraph_Limit
 examples/bank_account.etale accepted

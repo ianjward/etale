@@ -59,12 +59,12 @@ The project's aims, and where each one stands:
   is refused where the parts of a text cannot be told apart. A refusal shows the values
   that break its rule. On the corpus as it was before 15 December (commit 7ef66de), every
   verdict passes, and so do the test engine's own tests.
-- Not yet true (chosen 15 December): the examples and LANGUAGE.md are in the one scheme for
-  every line, but the mistakes in tests/ that copy the examples, the verdict lines of
-  tests/test_list.txt, language.etale's reading of the examples and the test engine's reader
-  are still in the forms before it. So the corpus fails until they catch up: the reader
-  refuses the square brackets, and the rules read none of the new lines. The person chose to
-  move the examples and docs first, and language.etale's own lines after the rest.
+- Not yet true (chosen 15 December): the examples, LANGUAGE.md and the test engine's reader
+  are in the one scheme for every line, but the mistakes in tests/ that copy the examples,
+  the verdict lines of tests/test_list.txt and language.etale's reading of the examples are
+  still in the forms before it. So the corpus fails until they catch up: the rules read none
+  of the new lines. The person chose to move the examples and docs first, and
+  language.etale's own lines after the rest.
 - Not yet true (found 4 December): the core is not checked. language.etale is held only to
   the layout limits and to what the test engine can read; it uses forms the core's part
   has not been given, 14 types have four starred fields, and some checks have no test that
@@ -73,16 +73,10 @@ The project's aims, and where each one stands:
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10), and OPEN.md lists what was tried and retired (section 9).
 
-Next, in this order (the first four chosen 15 December). The reader and catching up with the
-new forms come first, since until then no change can be tested; then the checked core, since
-every check built before it rests on rules nothing checks:
+Next, in this order (the first three chosen 15 December). Catching up with the new forms comes
+first, since until then no change can be tested; then the checked core, since every check
+built before it rests on rules nothing checks:
 
-- The reader: it takes `[` and `]` as words of their own, and hands the rules each line's
-  head and entries as built-in facts, as it hands over words (5.3). Every line has one shape,
-  as every Lisp form is a list, so splitting a line at its one colon and at its commas
-  outside brackets teaches the engine no form; the cost is that the shape is fixed in the
-  engine. Its own tests take the new examples (the tree of dates.etale, and the limits run
-  on each example).
 - Catch up with the examples' forms (LANGUAGE.md 3.3). language.etale's reading parts are
   rewritten for the one scheme rather than patched: the list of which head may sit under
   which is the layout check, the states read only what is inside an entry, and the numbering
