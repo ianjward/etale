@@ -264,17 +264,9 @@ Names that share values, on one head joined by `|`, are later work (section 8). 
   names before language.etale moves to the scheme.
 - Claude's choices in the examples, to change at review (15 December): the names given to
   parts and lists, such as Year, Delay_Minutes, Train_Kind, Max_Delay_Minutes, Balance,
-  Positive_Number, Line_Code_Digits and Name_Characters; a blank line around a one-line
+  Positive_Number, Line_Code_Digits and Name_Characters, and `due_plus_delay` before the
+  timetable's `arrives`; a blank line around a one-line
   definition with lines under it; and a list's `count:` line first among the lines under it.
-
-Found on 15 December, each with Claude's suggestion, shown to the person and not yet chosen:
-
-- A text longer than a line: a text's positions are one run in square brackets, and no line
-  goes onto another, so a text of more than 100 characters cannot be written. The longest in
-  the examples is 65 characters.
-- How a filter names the value the line is in. The person wrote `where: each.from is
-  this_type.from`; Claude read `this_type` as the type's own name, as the examples write it
-  (`where: each.from is Leg.from`), and not as a new built-in word. To confirm.
 
 ### 7.12 Found on 15 December
 

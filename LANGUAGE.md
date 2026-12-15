@@ -44,9 +44,11 @@ reader, which still use the forms before it, so the corpus fails until they catc
 
 Every line is a head, a colon, then its entries, separated by commas (chosen 14 December),
 with no exception: a claim's steps are `step:` lines, and a line fits in 100 characters with
-all its entries, so a case or an `impossible:` line too long for that is split, by working
-out part of its facts as a field of its own first, as `is_leap` is worked out before
-`days_in_month` uses it (both chosen 15 December). A head is a name being defined, a word,
+all its entries (both chosen 15 December). A case or an `impossible:` line too long for that
+is split, by working out part of its facts as a field of its own first, as `is_leap` is
+worked out before `days_in_month` uses it. A text too long for it is split by moving some
+of its fields into a part of their own, whose text prints in their place, as a stop's
+`due: Time` prints with Time's text. A head is a name being defined, a word,
 or a case's value. The lines under a head limit it, in the same shape, one step deeper. A
 line has at most one colon outside a call's brackets and its quoted texts.
 
