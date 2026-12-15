@@ -374,6 +374,11 @@ Forms and data:
   has 7 (Claude's reading, to change at review). Names always come before the colon, never
   `0..59: Minute | Second`, and are never indented under a line. Enters version 1 when an
   example needs it.
+- A built-in name for the quote character (decided 15 December). A quoted text ends at the
+  next quote, so no quoted text can hold a quote, just as none can hold a newline. The quote is
+  named `Quote`, as the newline is named `Newline`, so a text position or a choice of
+  characters can name it. No version 1 form reads a quote yet, as none reads a tab (3.5). The
+  name is Claude's choice, to change at review. Enters version 1 when an example needs it.
 
 Reuse and organizing code:
 
@@ -462,7 +467,9 @@ its name, which already marks a starred input (14 December, 7.11); and a number'
 written as zeros in its range (`Month: 01..12`), or one `shape:` word for its width and its
 places, since zeros in front never change a value and places do (15 December, 7.11); and
 square brackets for a call (`Leg[from: start, network: network]`), since a call's inputs are
-named, not in order, and it would look like the list `[Leg]` above it (15 December, 7.11).
+named, not in order, and it would look like the list `[Leg]` above it (15 December, 7.11);
+and a way to write a quote inside a quoted text (15 December: the quote has a built-in name
+instead, as the newline has).
 
 ## 9. Tried and retired
 
