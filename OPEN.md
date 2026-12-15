@@ -258,7 +258,7 @@ Chosen on 14 and 15 December:
   as its `count:` line says (`stops: [Stop]`), and positions in order, in a type that is only
   a text and on every `text:` line (`Spaced_Letter: [" ", Letter]`,
   `text: [station, " ", due, " +", delay_minutes, Newline]`). Inside brackets a comma means
-  "followed by"; in a case or a `where:` it means "and". Inside a text's brackets, a field
+  "followed by"; in a case it means "and". Inside a text's brackets, a field
   that is a list is written by its name alone, so brackets never go inside brackets (3.7):
   `text: [starting_balance, Newline, transactions]`. Round brackets then mean only a call,
   and no `...` is left in the language (14 and 15 December).
@@ -277,16 +277,18 @@ Chosen on 14 and 15 December:
   so the width belongs to the text, not the range. It counts every character of the number's
   text, and it takes the place of `digits`, which goes. A number has one width in every text
   it is in (15 December).
+- Each `where:` line holds one fact, so a part or a list narrowed by two facts has two
+  `where:` lines under it, as `given` and `where` lines do in version 1 (15 December).
 - Starred inputs keep `*`.
 
 So a range says which values a type holds, places included, and every other limit is a line
 under the thing it limits. In the scheme, but not yet chosen one by one: `given` goes, and a
-part is narrowed by a `where:` line under it, as a list is; the words that start a line under
+part is narrowed by `where:` lines under it, as a list is; the words that start a line under
 a field take a colon (`where:`, `wrap_at:`, `unique:`, `ordered_by:`, `until:`); a list word
 comes before its list (`count [late_stops] in 1..`); and the facts of a case or an
 `impossible:` block, and the positions of a text, go on one line when they fit
 (`text: [year, "-", month, "-", day]`). Written this way, with every part typed by a name
-(3.9), the eight examples go from 463 lines to 393.
+(3.9), the eight examples go from 463 lines to 398.
 
 Still open:
 
@@ -295,6 +297,9 @@ Still open:
   as in language.etale's `last.line is line` (about 600 of its 3,584 facts), and a way to
   state a fact about the part itself, as in `stop in [train.stops]` (1,051 of them).
 - Entries go on the line whenever they fit, or where the writer puts them.
+- Whether a case's facts also go one a line, under the case as in version 1. A comma would
+  then only ever appear inside brackets: "followed by" in a text, or between a call's
+  inputs. It costs 12 lines in the examples, where six cases have two facts.
 - A list word comes before its list, or after it as in version 1 (`[late_stops].count`),
   which the brackets allow again.
 - A claim's steps are lines under `claim:`, with no numbers.
