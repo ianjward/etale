@@ -436,7 +436,8 @@ change at review):
   be neither tried on every value nor shown by its halves: its `claim:` line (Claude's
   readings, 2 December, 7.7).
 - A line under a field whose definition does not allow it (3.3): a `count:`, `where:`,
-  `unique:`, `ordered_by:` or `text_length:` line names itself. Cases or a loop name the
+  `unique:`, `ordered_by:`, `compared_by:`, `in:`, `text_length:` or `step:` line names
+  itself. Cases or a loop name the
   field's line, since they are several lines and it is the field's definition they do not
   fit. A line beside cases names itself (30 November; the lines new on 15 December by
   Claude's reading, to change at review).
