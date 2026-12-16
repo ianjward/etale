@@ -98,7 +98,10 @@ Under a field or a one-line definition, a word, a colon and one entry:
 - `in:` and a range, under a worked-out value that needs places:
   `average_delay: total_delay / stop_count` with `in: 0.0..120.0` under it. The value rounds
   to the range's places, and the engine checks that it stays in the range (15 December).
-- `text_length:` and a number, under a number's range: how many characters its text takes
+- `text_length:` and a number or a range: how many characters a text takes, not counting a
+  newline at its end. Every text is a list of characters, so any type has a length: the line
+  goes under a type that is only a text, or under the `text:` line of a type with parts, as in
+  `text_length: 1..100` (16 December). Under a number's range it is the number's width
   (Numbers, below).
 - `first:` and `then:`, each with a call, and `until:` and a fact beside them, under the
   list (a loop): `first: Division(number: number_to_convert, divided_by: Base)`, and
@@ -107,7 +110,7 @@ Under a field or a one-line definition, a word, a colon and one entry:
   range, or a name of one, as `out: Bit`; `count:` only under a list declared; `where:` only
   under a list used or a part, never under a value worked out; `unique:` and `ordered_by:`
   only under a list, declared or used; `compared_by:` only under a type that is only a text;
-  `in:` only under a value worked out; `text_length:` only under a number's range; a loop
+  `in:` only under a value worked out; `text_length:` only under a type that is only a text or a `text:` line; a loop
   only under a list declared; and `step:` only under `claim:`. Beside cases, nothing.
 
 Definitions:
@@ -135,7 +138,8 @@ Definitions:
   does at midnight (chosen 15 December, in place of a `wrap_at:` line under the field). A
   path with one dot.
 
-Facts: `is`, `in` (a choice, a range or a list), `divisible_by`, `not_divisible_by`, `<`,
+Facts: `is`, `in` (a choice, a range, a list, or a type, as in `name in Reserved_Word`: one of
+its texts; 16 December), `divisible_by`, `not_divisible_by`, `<`,
 `<=`, `>`, `>=`. A filter's `where:` fact names the item as `each` and the value the line is
 in by its type's name, with no bare names (`where: each.from is Leg.from`), and takes only a
 fact whose opposite the engine knows: `is`, `in` (a choice, a range or a list), the four
@@ -206,14 +210,19 @@ text, and a number has one width in every text it is in (15 December).
   form is refused. Every text version 1 accepts is already in that form, so its meaning and
   hash do not change. Grapheme clusters never go in the engine. Until then, accented letters
   and non-English text from outside are refused.
+- Inside quotes a backslash starts one of three escapes: `\n` for a newline, `\"` for a quote
+  mark and `\\` for a backslash. Any other backslash is refused. So every character can be
+  written in quotes, and the language file defines `Newline: ["\n"]`, `Quote: ["\""]` and
+  `Backslash: ["\\"]` like any other name (16 December).
 
 ### 3.6 Reserved words and built-in names
 
 - Words: `claim`, `step`, `impossible`, `text`, `where`, `first`, `then`, `until`,
   `previous`, `last`, `count`, `sum`, `min`, `max`, `unique`, `ordered_by`, `compared_by`,
   `in`, `text_length`, `is`, `divisible_by`, `not_divisible_by`.
-- Names: `True`, `False`, `Letter`, `Digit`, `Newline`, `each` (the item a filter looks at),
-  and the order `Alphabetical`.
+- Names: `True`, `False`, `each` (the item a filter looks at) and `previous` are words of the
+  language. `Letter`, `Digit`, `Newline`, `Quote`, `Backslash` and the order `Alphabetical`
+  are defined in the language file and given to every file (16 December).
 - Characters: `:`, `|`, `..`, `.`, `( )` around a call's inputs, `[ ]` around a run of items,
   `,` between a call's inputs, items in square brackets and a case's facts, `"`, `*` after a
   starred field's name, `+ - * / %`, `< <= > >=`, a minus before a number, and a point in a
@@ -241,6 +250,14 @@ text, and a number has one width in every text it is in (15 December).
   expressions). Etale does not need them to read itself: brackets never go inside brackets,
   and a calculation's terms are only paths and numbers.
 - A list item cannot be the empty text.
+- Every value read from a text has a start and an end place in it, and every item of a list
+  read from a text a place in its list, counted from 1 (16 December).
+- Why the forms are geometric: an `impossible:` line is a rule whose conclusion is false;
+  `not_divisible_by` is an "or" of the possible remainders; and an opposite such as
+  `name in Reserved_Word` in an `impossible:` line is taken only of a fully defined type.
+- Open (16 December): language_new.etale also uses such `impossible:` lines while reading, to
+  tell a field from a text line and a name from a word, and on File's blank line; the second
+  point of this list says `impossible` never helps build values.
 
 ### 3.8 Claims and proofs (decided 24 and 25 November, and 1 and 2 December)
 

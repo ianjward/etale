@@ -64,6 +64,15 @@ The project's aims, and where each one stands:
   corpus fails until they catch up; and language.etale's own lines are still in those forms,
   and so is the test engine's reader of rule files. The person chose to move the examples,
   docs and tests first, and language.etale's own lines after them.
+- Chosen 16 December: language.etale is replaced by a new file, language_new.etale, written
+  beside it and moved into its place once it gives section 6's verdicts. It builds up from
+  characters with nothing built in but three escapes: every character is defined in it,
+  each limit is a `count:` or `text_length:` line under what it limits, and the types from
+  Path on have named parts. A file is read as a chain, each File an earlier file, if any, then
+  one block, and a name is checked by walking back along it (Defined_Before, Defined_Use).
+  Its reading reads each of the eight examples in exactly one way and refuses copies that
+  break each limit, tested with a throwaway reader; its claims are not run yet, and names
+  inside a block are not yet checked.
 - Not yet true (found 4 December): the core is not checked. language.etale is held only to
   the layout limits and to what the test engine can read; it uses forms the core's part
   has not been given, 14 types have four starred fields, and some checks have no test that
@@ -72,7 +81,12 @@ The project's aims, and where each one stands:
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10), and OPEN.md lists what was tried and retired (section 9).
 
-Next, in this order (the first three chosen 15 December). Catching up with the new forms comes
+First (chosen 16 December): language_new.etale. Next in it: the same chain inside a block,
+so a field or a line of a group is found above its use; then running its claims on the
+examples and on mistakes; then the rest of the checks language.etale makes. The catch-up of
+language.etale below stops: what it lists becomes what the new file must do.
+
+Then, in this order (the first three chosen 15 December). Catching up with the new forms comes
 first, since until then no change can be tested; then the checked core, since every check
 built before it rests on rules nothing checks:
 
@@ -147,6 +161,8 @@ The repo holds:
   (phase 2). A mistake that copies an example is a change file: the lines it changes
   (tests/README.md). tests/README.md says what each example must do (section 6) and what
   the rules give on the corpus. The test engine runs the list.
+- language_new.etale: the file that replaces language.etale (16 December), built up from
+  characters.
 - language.etale: Etale's rules (phase 2), one file that builds up in order from the limits,
   its first part.
 - RULES.md: language.etale part by part (5.7).
