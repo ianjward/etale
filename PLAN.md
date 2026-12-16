@@ -69,10 +69,11 @@ The project's aims, and where each one stands:
   characters with nothing built in but three escapes: every character is defined in it,
   each limit is a `count:` or `text_length:` line under what it limits, and the types from
   Path on have named parts. A file is read as a chain, each File an earlier file, if any, then
-  one block, and a name is checked by walking back along it (Defined_Before, Defined_Use).
-  Its reading reads each of the eight examples in exactly one way and refuses copies that
-  break each limit, tested with a throwaway reader; its claims are not run yet, and names
-  inside a block are not yet checked.
+  one block, and a name used is found by walking back along it (Defined_Before), or inside
+  its own block by start places: a field, or a line of a group, that starts before the use,
+  so paragraphs and items keep their counts (chosen 16 December; Defined_Use). Its reading
+  reads each of the eight examples in exactly one way and refuses copies that break each
+  limit, tested with a throwaway reader; its claims are not run yet.
 - Not yet true (found 4 December): the core is not checked. language.etale is held only to
   the layout limits and to what the test engine can read; it uses forms the core's part
   has not been given, 14 types have four starred fields, and some checks have no test that
@@ -81,9 +82,9 @@ The project's aims, and where each one stands:
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10), and OPEN.md lists what was tried and retired (section 9).
 
-First (chosen 16 December): language_new.etale. Next in it: the same chain inside a block,
-so a field or a line of a group is found above its use; then running its claims on the
-examples and on mistakes; then the rest of the checks language.etale makes. The catch-up of
+First (chosen 16 December): language_new.etale. Next in it: running its claims on the
+examples and on mistakes, starting with Defined_Use; then the rest of the checks
+language.etale makes. The catch-up of
 language.etale below stops: what it lists becomes what the new file must do.
 
 Then, in this order (the first three chosen 15 December). Catching up with the new forms comes

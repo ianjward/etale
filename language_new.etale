@@ -332,6 +332,8 @@ Definition_Limit_Line:
 Item_Line:
   body: Item_Body
 
+  name: body.name
+
   text: [Indent, body]
     text_length: 1..100
 
@@ -351,6 +353,8 @@ Item:
   under_lines: [Ended_Under_Item_Line]
     count: 0..7
 
+  name: line.name
+
   text: [line, Newline, under_lines]
 
 Paragraph:
@@ -362,6 +366,8 @@ Paragraph:
 Later_Paragraph:
   paragraph: Paragraph
 
+  items: [paragraph.items]
+
   text: [Newline, paragraph]
 
 Type:
@@ -371,6 +377,8 @@ Type:
     count: 0..6
 
   name: name_line.name
+  first_items: [paragraph.items]
+  later_items: [later_paragraphs.items]
 
   text: [name_line, Newline, paragraph, later_paragraphs]
 
@@ -418,6 +426,9 @@ File:
   group_names: [block.names]
   block_start: block.start
   block_end: block.end
+  first_items: [block.first_items]
+  later_items: [block.later_items]
+  group_lines: [block.lines]
 
   impossible: [blank].count > [earlier].count
   impossible: [blank].count < [earlier].count
@@ -436,7 +447,6 @@ Defined_Before:
   found: True | False
     True: name is block_name
     True: name in [group_names]
-    True: name in Given_Name
     True: further_up.found is True
 
 Defined_Use:
@@ -446,6 +456,27 @@ Defined_Use:
     where: use.end <= file.block_end
 
   use_name: use.name
-  search: Defined_Before(file: file, name: use_name)
+  use_start: use.start
+  block_name: file.block_name
+  earlier: [file.earlier].first
+  search: Defined_Before(file: earlier, name: use_name)
 
-  claim: search.found is True
+  first_items_above: [file.first_items]
+    where: each.name is Defined_Use.use_name
+    where: each.start < Defined_Use.use_start
+  later_items_above: [file.later_items]
+    where: each.name is Defined_Use.use_name
+    where: each.start < Defined_Use.use_start
+  group_lines_above: [file.group_lines]
+    where: each.name is Defined_Use.use_name
+    where: each.start < Defined_Use.use_start
+
+  found: True | False
+    True: use_name in Given_Name
+    True: use_name is block_name
+    True: search.found is True
+    True: [first_items_above].count in 1..
+    True: [later_items_above].count in 1..
+    True: [group_lines_above].count in 1..
+
+  claim: found is True
