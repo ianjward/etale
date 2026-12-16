@@ -211,8 +211,7 @@ How work is done:
 - The claude.ai project holds a copy of this file and of the examples, uploaded from the
   repo's files whenever they change, never retyped, and the last session's handoff,
   claude/etale-handoff.md, which only points into the repo and is replaced by the next one.
-  The repo is the master copy. The
-  project's 92 older docs (16 October to 25 November) were deleted on 25 November; what was
-  still in force is in the plan.
+  The repo is the master copy. The project's 92 older docs (16 October to 25 November) were
+  deleted on 25 November; what was still in force is in the plan.
 - Each chat ends by saying whether it needs to be kept: anything decided only in the chat goes
   into the repo first.
