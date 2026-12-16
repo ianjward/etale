@@ -224,6 +224,26 @@ Claude's suggestions, not chosen:
 - The engine in the chain is built only by stage0-posix's own tools. nasm and gdb are for
   trying things out and finding bugs, never for the engine that is trusted.
 - Phase 6 needs QEMU, which is not here.
+- Running the test engine (15 December): after `make install PREFIX=FOLDER`, set PATH to
+  FOLDER/bin, LD_LIBRARY_PATH to FOLDER/lib and CHIBI_MODULE_PATH to
+  FOLDER/share/chibi:FOLDER/lib/chibi, since the build looks for its modules under
+  /usr/local otherwise. Then, from the repo's top folder:
+  `chibi-scheme -h 1G -I test_engine -x small_scheme test_engine/engine.scm COMMAND ...`.
+- Memory: each engine process takes about 1 gigabyte, and the workspace stops processes
+  past about 6 gigabytes in all, so at most two run at once, such as the corpus's two halves.
+- The corpus's two halves: tests/test_list.txt up to its line for examples/trip.etale, and
+  the rest of it followed by test_engine/tests/test_list.txt; each takes about an hour. Start
+  each in a background shell of its own with its `cd` inside it, `( cd FOLDER && ... ) &`:
+  in `cd FOLDER && ( ... ) &` the `cd` belongs to the background job, so a second job on the
+  next line runs wherever the shell already was. A run prints nothing until it ends; the
+  test file each process has open (/proc/ID/fd) shows how far it is.
+- A change to the engine alone is checked on the corpus as it was before 15 December, which
+  passes every verdict: `git worktree add ../old-corpus 7ef66de`, then run the new engine
+  from inside that folder. Its tree test fails there by design, since the tree now prints
+  each line's head and entries.
+- Profiling: a copy of engine.scm without its last line, run without `-x small_scheme` and
+  with `-m '(scheme time)' -m '(srfi 69)'`, can wrap run-sequent and match-steps with
+  `set!` to count the calls and time of each rule.
 
 ### 5.6 The test engine (phase 1, built 26 November)
 

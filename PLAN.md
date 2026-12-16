@@ -178,7 +178,9 @@ Older work is in this branch's history:
 How work is done:
 
 - Commits are authored as Ian Ward (28372885+ianjward@users.noreply.github.com), with no
-  Claude author, no signing key, and no Co-Authored-By or Claude-Session lines.
+  Claude author, no signing key, and no Co-Authored-By or Claude-Session lines. Set
+  user.name and user.email in the clone's git config, so the committer is Ian Ward too, also
+  after a rebase, which otherwise records the session's own name.
 - Before writing any Etale, read examples/. Never invent a form: when the forms cannot say
   something, say so and ask. Anything in the examples that looks wrong goes to the person as a
   question, not a change.
@@ -204,10 +206,12 @@ How work is done:
 - Tests: Chibi-Scheme is built in each session (5.5). While working, run only the tests for
   what changed, from a short test list or with `check` on one file. Run the full corpus
   once, at the end, in the background, as two halves side by side: it takes about two hours
-  of one core (5.6). Long output, such as `made`'s, goes to a file, and only the lines
-  needed are read.
+  of one core (5.6), and 5.5 says how to start the halves. Long output, such as `made`'s,
+  goes to a file, and only the lines needed are read.
 - The claude.ai project holds a copy of this file and of the examples, uploaded from the
-  repo's files whenever they change, never retyped. The repo is the master copy. The
+  repo's files whenever they change, never retyped, and the last session's handoff,
+  claude/etale-handoff.md, which only points into the repo and is replaced by the next one.
+  The repo is the master copy. The
   project's 92 older docs (16 October to 25 November) were deleted on 25 November; what was
   still in force is in the plan.
 - Each chat ends by saying whether it needs to be kept: anything decided only in the chat goes
