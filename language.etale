@@ -38,8 +38,174 @@ Type_Paragraph_Limit:
   impossible:
     paragraph.place > Max_Paragraphs_In_A_Type
 
-Term_Kind: "number" | "quoted" | "name" | "path" | "list" | "list use"
+One: 1
+First_Place: 1
+Second_Place: 2
+
+Kept_Low: "False" | "True" | "claim" | "compared_by" | "impossible"
+Kept_High: "in" | "is" | "ordered_by" | "step" | "text"
+Kept_Last: "text_length" | "then" | "unique" | "until" | "where"
+Kept_Word: Kept_Low | Kept_High | Kept_Last
 List_Use: "count" | "sum" | "min" | "max" | "first" | "last"
+Division_Word: "divisible_by" | "not_divisible_by"
+
+Word_Class:
+  word*: Word
+  class*: Text
+
+Mark_Class:
+  word: Word
+    given word.kind is "mark"
+
+  class: Word_Class(word: word, class: word.text)
+
+Value_Class:
+  word: Word
+    given word.kind in "number" | "quoted"
+
+  class: Word_Class(word: word, class: word.kind)
+
+Kept_Class:
+  word: Word
+    given word.kind is "name"
+    given word.text in Kept_Word
+
+  class: Word_Class(word: word, class: word.text)
+
+Divides_Class:
+  word: Word
+    given word.kind is "name"
+    given word.text in Division_Word
+
+  class: Word_Class(word: word, class: "divides")
+
+List_Word_Class:
+  word: Word
+    given word.kind is "name"
+    given word.text in List_Use
+
+  class: Word_Class(word: word, class: "list word")
+
+Name_Gap:
+  after*: Text
+  before*: Text
+  class*: Text
+
+Name_Gaps:
+  before_false: Name_Gap(after: "", before: "False", class: "name")
+  false_true: Name_Gap(after: "False", before: "True", class: "name")
+  true_claim: Name_Gap(after: "True", before: "claim", class: "name")
+  claim_compared: Name_Gap(after: "claim", before: "compared_by", class: "name")
+  compared_count: Name_Gap(after: "compared_by", before: "count", class: "name")
+  count_divisible: Name_Gap(after: "count", before: "divisible_by", class: "name")
+  divisible_first: Name_Gap(after: "divisible_by", before: "first", class: "name")
+
+  first_impossible: Name_Gap(after: "first", before: "impossible", class: "name")
+  impossible_in: Name_Gap(after: "impossible", before: "in", class: "name")
+  in_is: Name_Gap(after: "in", before: "is", class: "name")
+  is_last: Name_Gap(after: "is", before: "last", class: "name")
+  last_max: Name_Gap(after: "last", before: "max", class: "name")
+  max_min: Name_Gap(after: "max", before: "min", class: "name")
+  min_not: Name_Gap(after: "min", before: "not_divisible_by", class: "name")
+
+  not_ordered: Name_Gap(after: "not_divisible_by", before: "ordered_by", class: "name")
+  ordered_step: Name_Gap(after: "ordered_by", before: "step", class: "name")
+  step_sum: Name_Gap(after: "step", before: "sum", class: "name")
+  sum_text: Name_Gap(after: "sum", before: "text", class: "name")
+  text_names: Name_Gap(after: "text", before: "text_", class: "name")
+  second_texts: Name_Gap(after: "text_", before: "text_length", class: "text name")
+  more_texts: Name_Gap(after: "text_length", before: "text_{", class: "text name")
+
+  after_texts: Name_Gap(after: "text_{", before: "then", class: "name")
+  then_unique: Name_Gap(after: "then", before: "unique", class: "name")
+  unique_until: Name_Gap(after: "unique", before: "until", class: "name")
+  until_where: Name_Gap(after: "until", before: "where", class: "name")
+  after_where: Name_Gap(after: "where", before: "~", class: "name")
+
+Plain_Class:
+  word: Word
+    given word.kind is "name"
+  gap: Name_Gap
+    given word.text > gap.after
+    given word.text < gap.before
+
+  class: Word_Class(word: word, class: gap.class)
+
+Line_Head:
+  line*: Line
+  class*: Text
+
+Head_Before_List_Words:
+  line: Line
+  head: Word
+    given head is line.head_first
+    given head is line.head_last
+  word_class: Word_Class
+    given word_class.word is head
+    given word_class.class < "list word"
+
+  made: Line_Head(line: line, class: word_class.class)
+
+Head_After_List_Words:
+  line: Line
+  head: Word
+    given head is line.head_first
+    given head is line.head_last
+  word_class: Word_Class
+    given word_class.word is head
+    given word_class.class > "list word"
+
+  made: Line_Head(line: line, class: word_class.class)
+
+List_Word_Head:
+  line: Line
+  head: Word
+    given head is line.head_first
+    given head is line.head_last
+  word_class: Word_Class
+    given word_class.word is head
+    given word_class.class is "list word"
+
+  made: Line_Head(line: line, class: head.text)
+
+Two_Word_Head:
+  line: Line
+  first: Word
+    given first is line.head_first
+  second: Word
+    given second is first.next
+    given second is line.head_last
+  first_class: Word_Class
+    given first_class.word is first
+
+  class: "starred" | "long head"
+    "starred":
+      second.text is "*"
+      first_class.class is "name"
+    "long head":
+      second.text < "*"
+    "long head":
+      second.text > "*"
+    "long head":
+      first_class.class < "name"
+    "long head":
+      first_class.class > "name"
+
+  made: Line_Head(line: line, class: class)
+
+Long_Head:
+  line: Line
+  first: Word
+    given first is line.head_first
+  last: Word
+    given last is line.head_last
+
+  next_place: first.place + One
+
+  impossible:
+    last.place > next_place
+
+Term_Kind: "number" | "quoted" | "name" | "path" | "list" | "list use"
 
 Term:
   first*: Word
@@ -72,7 +238,7 @@ Path_Term:
 
 List_Term:
   open: Word
-    given open.text is "("
+    given open.text is "["
   inside: Term
     given inside.first is open.next
     given inside.kind in "name" | "path"
@@ -80,7 +246,7 @@ List_Term:
     given inside_last is inside.last
   close: Word
     given close is inside_last.next
-    given close.text is ")"
+    given close.text is "]"
 
   term: Term(first: open, last: close, kind: "list")
 
@@ -97,8 +263,6 @@ List_Use_Term:
     given use.text in List_Use
 
   term: Term(first: list.first, last: use, kind: "list use")
-
-One: 1
 
 Choice_Word:
   start*: Word
@@ -125,12 +289,80 @@ Definition:
   choice: Choice_Word(start: start, word: start, place: One)
 
 Term_Definition:
+  definition*: Definition
+  term*: Term
+
+  use: Term_Use(term: term)
+
+Plain_Term_Definition:
   definition: Definition
   term: Term
     given term.first is definition.start
     given term.last is definition.last
+    given term.kind in "list use" | "name" | "number" | "path" | "quoted"
 
-  use: Term_Use(term: term)
+  reading: Term_Definition(definition: definition, term: term)
+
+Bracket_Definition:
+  list: List_Term
+  term: Term
+    given term is list.term
+  definition: Definition
+    given definition.start is term.first
+    given definition.last is term.last
+  open: Word
+    given open is term.first
+  line: Line
+    given line is open.line
+    given line.depth in Item_Depth..Second_Place
+
+  inside: list.inside
+
+Used_Path_List:
+  bracket: Bracket_Definition
+  inside: Term
+    given inside is bracket.inside
+    given inside.kind is "path"
+
+  reading: Term_Definition(definition: bracket.definition, term: bracket.term)
+
+Used_Bare_List:
+  bracket: Bracket_Definition
+  inside: Term
+    given inside is bracket.inside
+    given inside.kind is "name"
+  line: Line
+    given line is bracket.line
+    given line.under_count is 0
+
+  reading: Term_Definition(definition: bracket.definition, term: bracket.term)
+
+Used_Settled_List:
+  bracket: Bracket_Definition
+  inside: Term
+    given inside is bracket.inside
+    given inside.kind is "name"
+  child: Line
+    given child.holder is bracket.line
+    given child.place is First_Place
+  head: Line_Head
+    given head.line is child
+
+  used: True | False
+    True:
+      head.class < "count"
+    True:
+      head.class > "count"
+    False:
+      head.class is "count"
+
+Settled_List_Use:
+  settled: Used_Settled_List
+    given settled.used is True
+  bracket: Bracket_Definition
+    given bracket is settled.bracket
+
+  reading: Term_Definition(definition: bracket.definition, term: bracket.term)
 
 Range_Definition:
   definition: Definition
@@ -162,7 +394,7 @@ Choice_Definition:
     given end.word is definition.last
     given end.place > One
 
-Operator_Word: "+" | "-" | "*" | "/"
+Operator_Word: "+" | "-" | "*" | "/" | "%"
 Value_Kind: "number" | "name" | "path"
 
 Calculation_Definition:
@@ -183,24 +415,37 @@ Calculation_Definition:
   left_use: Term_Use(term: left)
   right_use: Term_Use(term: right)
 
+Count_Line:
+  line: Line
+    given line.place is First_Place
+  keyword: Word
+    given keyword is line.head_first
+    given keyword.text is "count"
+    given keyword.kind is "name"
+  entry: Line_Entry
+    given entry.line is line
+
+  holder: line.holder
+  count: Definition(start: entry.first, last: entry.last)
+
 List_Definition:
   definition: Definition
   open: Word
     given open is definition.start
-    given open.text is "("
+    given open.text is "["
   item: Word
     given item is open.next
     given item.kind is "name"
-  dots: Word
-    given dots is item.next
-    given dots.text is "..."
   close: Word
+    given close is item.next
     given close is definition.last
-    given close.text is ")"
-  count_last: Word
-    given count_last.next is close
+    given close.text is "]"
+  line: Line
+    given line is open.line
+  counted: Count_Line
+    given counted.holder is line
 
-  count: Definition(start: dots.next, last: count_last)
+  count: counted.count
   item_use: Name_Use(word: item)
 
 Call_Argument:
@@ -243,7 +488,6 @@ Next_Argument:
   next: Call_Argument(open: argument.open, name: comma.next)
 
 Order_Word: "<" | "<=" | ">" | ">="
-Division_Word: "divisible_by" | "not_divisible_by"
 Relation_Word: "is" | "in" | Division_Word | Order_Word
 
 Fact_Start:
@@ -266,226 +510,197 @@ Fact_Shape:
   right_side: Definition(start: right, last: fact.last)
   left_use: Term_Use(term: left)
 
-Definition_End:
-  line*: Line
-  word*: Word
-
-End_Below_Places:
-  line: Line
-  last: Word
-    given last.line is line
-    given last.place is line.word_count
-  before: Word
-    given before.next is last
-    given before.text < "places"
-
-  end: Definition_End(line: line, word: last)
-
-End_Above_Places:
-  line: Line
-  last: Word
-    given last.line is line
-    given last.place is line.word_count
-  before: Word
-    given before.next is last
-    given before.text > "places"
-
-  end: Definition_End(line: line, word: last)
-
-End_Before_Places:
-  line: Line
-  last: Word
-    given last.line is line
-    given last.place is line.word_count
-  keyword: Word
-    given keyword.next is last
-    given keyword.text is "places"
-    given keyword.kind is "name"
-  before: Word
-    given before.next is keyword
-
-  end: Definition_End(line: line, word: before)
-
 Type_Depth: 0
-First_Place: 1
-Second_Place: 2
-Third_Place: 3
-Two_Words: 2
+Under_Item_Depth: 2
+Under_Case_Depth: 3
 
 Type_Line:
+  line*: Line
+
+  name: line.head_first
+  text: name.text
+
+Record_Type:
   line: Line
     given line.depth is Type_Depth
+    given line.entry_count is 0
     given line.under_count in 1..
-  name: Word
-    given name.line is line
-    given name.place is First_Place
 
-  text: name.text
+  type: Type_Line(line: line)
+
+Text_Type:
+  line: Line
+    given line.depth is Type_Depth
+    given line.entry_count is One
+  entry: Line_Entry
+    given entry.line is line
+  open: Word
+    given open is entry.first
+    given open.text is "["
+    given open.kind is "mark"
+  end: Word
+    given end is entry.last
+
+  type: Type_Line(line: line)
+  definition: Definition(start: open, last: end)
 
 Definition_Line:
   line: Line
     given line.depth is Type_Depth
-    given line.under_count is 0
-  name: Word
-    given name.line is line
-    given name.place is First_Place
+    given line.entry_count is One
+  entry: Line_Entry
+    given entry.line is line
   start: Word
-    given start.line is line
-    given start.place is Third_Place
-  end: Definition_End
-    given end.line is line
+    given start is entry.first
+    given start.kind in "number" | "quoted" | "name"
+  end: Word
+    given end is entry.last
+  name: Word
+    given name is line.head_first
 
   text: name.text
-  definition: Definition(start: start, last: end.word)
-
-Item:
-  line: Line
-    given line.depth is Item_Depth
-  type_line: Type_Line
-    given type_line.line is line.holder
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-  second: Word
-    given second.line is line
-    given second.place is Second_Place
+  definition: Definition(start: start, last: end)
 
 Field:
-  item: Item
   line: Line
-    given line is item.line
+    given line.depth is Item_Depth
+  head: Line_Head
+    given head.line is line
+    given head.class in "name" | "starred"
+  type_line: Type_Line
+    given type_line.line is line.holder
   name: Word
-    given name is item.first
-    given name.kind is "name"
-  colon: Word
-    given colon.line is line
-    given colon.text is ":"
-    given colon.place in Second_Place..Third_Place
+    given name is line.head_first
+  entry: Line_Entry
+    given entry.line is line
   start: Word
-    given start is colon.next
-  second: Word
-    given second is item.second
-  end: Definition_End
-    given end.line is line
+    given start is entry.first
+  end: Word
+    given end is entry.last
 
   text: name.text
-  type_line: item.type_line
-  definition: Definition(start: start, last: end.word)
+  definition: Definition(start: start, last: end)
 
   starred: True | False
     True:
-      colon.place is Third_Place
-      second.text is "*"
+      head.class is "starred"
     False:
-      colon.place is Second_Place
+      head.class is "name"
 
 Block_Item:
-  item: Item
   line: Line
-    given line is item.line
-    given line.word_count is Two_Words
-    given line.under_count in 1..
+    given line.depth is Item_Depth
+  head: Line_Head
+    given head.line is line
+    given head.class in "impossible" | "text" | "text name"
+  type_line: Type_Line
+    given type_line.line is line.holder
   name: Word
-    given name is item.first
-    given name.kind is "name"
-  colon: Word
-    given colon is item.second
-    given colon.text is ":"
-
-  type_line: item.type_line
+    given name is line.head_first
 
   kind: "impossible" | "text"
     "impossible":
-      name.text is "impossible"
+      head.class is "impossible"
     "text":
-      name.text < "impossible"
-    "text":
-      name.text > "impossible"
+      head.class in "text" | "text name"
 
 Claim_Item:
-  item: Item
-  keyword: Word
-    given keyword is item.first
-    given keyword.text is "claim"
-  start: Word
-    given start is item.second
   line: Line
-    given line is item.line
+    given line.depth is Item_Depth
+  head: Line_Head
+    given head.line is line
+    given head.class is "claim"
+  type_line: Type_Line
+    given type_line.line is line.holder
+  keyword: Word
+    given keyword is line.head_first
+  entry: Line_Entry
+    given entry.line is line
+  start: Word
+    given start is entry.first
   final: Word
-    given final.line is line
-    given final.place is line.word_count
+    given final is entry.last
 
-  type_line: item.type_line
-
-Under_Item_Depth: 2
-Under_Case_Depth: 3
+Case_Classes: "False" | "True" | "number" | "quoted"
 
 Case:
   line: Line
     given line.depth is Under_Item_Depth
+  head: Line_Head
+    given head.line is line
+    given head.class in Case_Classes
   field: Field
     given field.line is line.holder
   value: Word
-    given value.line is line
-    given value.place is First_Place
+    given value is line.head_first
   colon: Word
     given colon is value.next
-    given colon.text is ":"
 
   place: line.place
 
 Case_Fact_Line:
-  line: Line
-    given line.depth is Under_Case_Depth
   case: Case
-    given case.line is line.holder
+  entry: Line_Entry
+    given entry.line is case.line
   start: Word
-    given start.line is line
-    given start.place is First_Place
+    given start is entry.first
   last: Word
-    given last.line is line
-    given last.place is line.word_count
+    given last is entry.last
 
+  line: case.line
+  place: entry.place
   fact: Fact_Start(line: line, start: start, last: last)
 
 Impossible_Fact_Line:
-  line: Line
-    given line.depth is Under_Item_Depth
   block: Block_Item
-    given block.line is line.holder
     given block.kind is "impossible"
+  entry: Line_Entry
+    given entry.line is block.line
   start: Word
-    given start.line is line
-    given start.place is First_Place
+    given start is entry.first
   last: Word
-    given last.line is line
-    given last.place is line.word_count
+    given last is entry.last
 
+  line: block.line
+  place: entry.place
   fact: Fact_Start(line: line, start: start, last: last)
 
 Keyword_Fact_Line:
-  keyword: Word
-    given keyword.place is First_Place
-    given keyword.text in "given" | "where" | "until"
   line: Line
-    given line is keyword.line
+    given line.depth is Under_Item_Depth
+  keyword: Word
+    given keyword is line.head_first
+    given keyword.text in "until" | "where"
+  holder_entry: Line_Entry
+    given holder_entry.line is line.holder
+  opening: Word
+    given opening is holder_entry.first
+  entry: Line_Entry
+    given entry.line is line
   start: Word
-    given start is keyword.next
+    given start is entry.first
   last: Word
-    given last.line is line
-    given last.place is line.word_count
+    given last is entry.last
 
   fact: Fact_Start(line: line, start: start, last: last)
 
+  kind: "given" | "until" | "where"
+    "until":
+      keyword.text is "until"
+    "where":
+      keyword.text is "where"
+      opening.text is "["
+    "given":
+      keyword.text is "where"
+      opening.kind is "name"
+
 Claim_With_Steps:
   claim: Claim_Item
-  final: Word
-    given final is claim.final
-    given final.text is ":"
-  last: Word
-    given last.next is final
+  line: Line
+    given line is claim.line
+    given line.under_count in 1..
 
-  fact: Fact_Start(line: claim.line, start: claim.start, last: last)
+  fact: Fact_Start(line: line, start: claim.start, last: claim.final)
 
 Claim_Alone:
   claim: Claim_Item
@@ -500,127 +715,17 @@ Step_Fact_Line:
     given line.depth is Under_Item_Depth
   claim: Claim_Item
     given claim.line is line.holder
-  number: Word
-    given number.line is line
-    given number.place is First_Place
-  dot: Word
-    given dot is number.next
-    given dot.text is "."
+  keyword: Word
+    given keyword is line.head_first
+    given keyword.text is "step"
+  entry: Line_Entry
+    given entry.line is line
   start: Word
-    given start is dot.next
+    given start is entry.first
   last: Word
-    given last.line is line
-    given last.place is line.word_count
+    given last is entry.last
 
   fact: Fact_Start(line: line, start: start, last: last)
-
-Field_Places:
-  keyword: Word
-    given keyword.text is "places"
-    given keyword.kind is "name"
-  field: Field
-    given field.line is keyword.line
-  places: Word
-    given places is keyword.next
-    given places.kind is "number"
-
-Wrap_Line:
-  keyword: Word
-    given keyword.text is "wrap_at"
-    given keyword.place is First_Place
-  line: Line
-    given line is keyword.line
-  field: Field
-    given field.line is line.holder
-  last: Word
-    given last.line is line
-    given last.place is line.word_count
-
-  divisor: Definition(start: keyword.next, last: last)
-
-Unique_Line:
-  keyword: Word
-    given keyword.text is "unique"
-    given keyword.place is First_Place
-  line: Line
-    given line is keyword.line
-    given line.word_count is Two_Words
-  field: Field
-    given field.line is line.holder
-  name: Word
-    given name is keyword.next
-    given name.kind is "name"
-
-Order_Line:
-  keyword: Word
-    given keyword.text is "ordered"
-    given keyword.place is First_Place
-  by: Word
-    given by is keyword.next
-    given by.text is "by"
-  line: Line
-    given line is keyword.line
-  last: Word
-    given last.line is line
-    given last.place is line.word_count
-  order: Term
-    given order.first is by.next
-    given order.last is last
-
-Loop_Line:
-  number: Word
-    given number.place is First_Place
-    given number.kind is "number"
-  mark: Word
-    given mark is number.next
-    given mark.text in "." | "..."
-  line: Line
-    given line is number.line
-  field: Field
-    given field.line is line.holder
-  last: Word
-    given last.line is line
-    given last.place is line.word_count
-
-  call: Definition(start: mark.next, last: last)
-
-Position:
-  number: Word
-    given number.place is First_Place
-    given number.kind is "number"
-  dot: Word
-    given dot is number.next
-    given dot.text is "."
-  line: Line
-    given line is number.line
-  holder: Block_Item | Type_Line
-    given holder.line is line.holder
-  start: Word
-    given start is dot.next
-  last: Word
-    given last.line is line
-    given last.place is line.word_count
-
-Plain_Position:
-  position: Position
-  last: Word
-    given last is position.last
-    given last.kind in "name" | "quoted" | "mark"
-
-  content: Definition(start: position.start, last: last)
-
-Digits_Position:
-  position: Position
-  digits: Word
-    given digits is position.last
-    given digits.kind is "number"
-  keyword: Word
-    given keyword.next is digits
-    given keyword.text is "digits"
-  content_last: Word
-    given content_last.next is keyword
-
-  content: Definition(start: position.start, last: content_last)
 
 Step_Call:
   step: Step_Fact_Line
@@ -632,6 +737,209 @@ Step_Call:
     given open.text is "("
 
   call: Definition(start: callee, last: step.last)
+
+Setting_Line:
+  line: Line
+    given line.depth is Under_Item_Depth
+  keyword: Word
+    given keyword is line.head_first
+    given keyword.kind is "name"
+  field: Field
+    given field.line is line.holder
+  entry: Line_Entry
+    given entry.line is line
+  start: Word
+    given start is entry.first
+  last: Word
+    given last is entry.last
+
+In_Line:
+  setting: Setting_Line
+  keyword: Word
+    given keyword is setting.keyword
+    given keyword.text is "in"
+
+  line: setting.line
+  field: setting.field
+  range: Definition(start: setting.start, last: setting.last)
+
+Unique_Line:
+  setting: Setting_Line
+  keyword: Word
+    given keyword is setting.keyword
+    given keyword.text is "unique"
+  name: Word
+    given name is setting.start
+    given name.kind is "name"
+
+  line: setting.line
+  field: setting.field
+
+Order_Line:
+  setting: Setting_Line
+  keyword: Word
+    given keyword is setting.keyword
+    given keyword.text is "ordered_by"
+  order: Term
+    given order.first is setting.start
+    given order.last is setting.last
+
+  line: setting.line
+  field: setting.field
+
+Loop_Line:
+  setting: Setting_Line
+  keyword: Word
+    given keyword is setting.keyword
+    given keyword.text in "first" | "then"
+
+  line: setting.line
+  field: setting.field
+  mark: setting.keyword
+  call: Definition(start: setting.start, last: setting.last)
+
+Limit_Line:
+  line: Line
+    given line.depth is Item_Depth
+  keyword: Word
+    given keyword is line.head_first
+    given keyword.kind is "name"
+  entry: Line_Entry
+    given entry.line is line
+  start: Word
+    given start is entry.first
+
+Text_Length_Line:
+  limit: Limit_Line
+  keyword: Word
+    given keyword is limit.keyword
+    given keyword.text is "text_length"
+  line: Line
+    given line is limit.line
+  definition_line: Definition_Line
+    given definition_line.line is line.holder
+  length: Word
+    given length is limit.start
+    given length.kind is "number"
+
+Compared_By_Line:
+  limit: Limit_Line
+  keyword: Word
+    given keyword is limit.keyword
+    given keyword.text is "compared_by"
+  line: Line
+    given line is limit.line
+  type_line: Type_Line
+    given type_line.line is line.holder
+  order: Word
+    given order is limit.start
+
+Text_Holder: Block_Item | Type_Line
+
+Opened_Text:
+  holder*: Text_Holder
+  open*: Word
+
+Text_Block_Opening:
+  block: Block_Item
+    given block.kind is "text"
+  entry: Line_Entry
+    given entry.line is block.line
+  open: Word
+    given open is entry.first
+    given open.text is "["
+
+  opened: Opened_Text(holder: block, open: open)
+
+Bare_Text_Type:
+  type: Text_Type
+  line: Line
+    given line is type.line
+    given line.under_count is 0
+  type_line: Type_Line
+    given type_line.line is line
+
+  opened: Opened_Text(holder: type_line, open: type.open)
+
+Compared_Text_Type:
+  type: Text_Type
+  line: Line
+    given line is type.line
+  child: Line
+    given child.holder is line
+    given child.place is First_Place
+  head: Line_Head
+    given head.line is child
+    given head.class is "compared_by"
+  type_line: Type_Line
+    given type_line.line is line
+
+  opened: Opened_Text(holder: type_line, open: type.open)
+
+Position:
+  holder*: Text_Holder
+  start*: Word
+  place*: 1..
+
+  line: start.line
+
+First_Position:
+  opened: Opened_Text
+  open: Word
+    given open is opened.open
+  start: Word
+    given start is open.next
+
+  position: Position(holder: opened.holder, start: start, place: One)
+
+Following_Position:
+  position: Position
+  start: Word
+    given start is position.start
+  comma: Word
+    given comma is start.next
+    given comma.text is ","
+  after: Word
+    given after is comma.next
+
+  place: position.place + One
+  next: Position(holder: position.holder, start: after, place: place)
+
+Plain_Position:
+  position: Position
+  start: Word
+    given start is position.start
+    given start.kind in "name" | "quoted"
+
+  content: Definition(start: start, last: start)
+
+List_Text_Type:
+  type: Text_Type
+  list: List_Definition
+    given list.line is type.line
+  type_line: Type_Line
+    given type_line.line is list.line
+
+  position: Position(holder: type_line, start: list.open, place: One)
+  content: list.definition
+
+Count_Under_Positions:
+  type: Text_Type
+  open: Word
+    given open is type.open
+  first: Word
+    given first is open.next
+  comma: Word
+    given comma is first.next
+    given comma.text is ","
+  child: Line
+    given child.holder is type.line
+  keyword: Word
+    given keyword is child.head_first
+    given keyword.text is "count"
+
+  impossible:
+    comma.text is ","
 
 Name_Term_Use:
   use: Term_Use
@@ -693,7 +1001,7 @@ Long_Path:
     dot.text is "."
 
 Built_In_Low: "Alphabetical" | "Digit" | "False"
-Built_In_High: "Letter" | "Newline" | "True" | "previous"
+Built_In_High: "Letter" | "Newline" | "True" | "each" | "previous"
 
 Checked_Name:
   use: Name_Use
@@ -728,6 +1036,9 @@ Checked_Name:
       word.text < "True"
     True:
       word.text > "True"
+      word.text < "each"
+    True:
+      word.text > "each"
       word.text < "previous"
     True:
       word.text > "previous"
@@ -936,16 +1247,14 @@ Type_Name_Type:
 
 Previous_Type:
   word: Word
-    given word.text is "previous"
+    given word.text in "each" | "previous"
   term: Term
     given term.first is word
     given term.kind is "name"
   line: Line
     given line is word.line
-  loop: Loop_Line
-    given loop.line in line | line.holder
   field: Field
-    given field is loop.field
+    given field.line is line.holder
   typed: Definition_Type
     given typed.definition is field.definition
 
@@ -1331,6 +1640,22 @@ Constant_Quotient:
   quotient: left.value / right.value
   value: Constant_Value(line: definition_line.line, value: quotient)
 
+Constant_Remainder:
+  definition_line: Definition_Line
+  calculation: Calculation_Definition
+    given calculation.definition is definition_line.definition
+  operator: Word
+    given operator is calculation.operator
+    given operator.text is "%"
+  left: Operand
+    given left.term is calculation.left
+  right: Operand
+    given right.term is calculation.right
+
+  remainder: left.value
+    wrap_at right.value
+  value: Constant_Value(line: definition_line.line, value: remainder)
+
 Use_Code: "value" | "count"
 Two: 2
 
@@ -1366,7 +1691,7 @@ Case_Fact:
 
   field: case.field
   line: fact_line.line
-  place: line.place
+  place: fact_line.place
 
 Fact_Input:
   fact*: Case_Fact
@@ -1431,6 +1756,31 @@ Constant_Right:
 
   right: Right_Value(fact: fact, value: operand.value)
 
+Field_Definition:
+  field*: Field
+  definition*: Definition
+
+Own_Definition:
+  field: Field
+
+  definition: field.definition
+  own: Field_Definition(field: field, definition: definition)
+
+Named_Definition:
+  field: Field
+  term_definition: Term_Definition
+    given term_definition.definition is field.definition
+  term: Term
+    given term is term_definition.term
+    given term.kind is "name"
+  use: Constant_Use
+    given use.word is term.first
+  constant: Definition_Line
+    given constant is use.definition_line
+
+  definition: constant.definition
+  named: Field_Definition(field: field, definition: definition)
+
 Input_Range:
   input*: Case_Input
   low*: Number
@@ -1442,8 +1792,10 @@ Range_Input:
     given input.use is "value"
   field: Field
     given field is input.input
+  source: Field_Definition
+    given source.field is field
   range: Range_Definition
-    given range.definition is field.definition
+    given range.definition is source.definition
   low_word: Word
     given low_word is range.low
   high_word: Word
@@ -1458,8 +1810,10 @@ Open_Input:
     given input.use is "value"
   field: Field
     given field is input.input
+  source: Field_Definition
+    given source.field is field
   range: Open_Range_Definition
-    given range.definition is field.definition
+    given range.definition is source.definition
   low_word: Word
     given low_word is range.low
 
@@ -1472,17 +1826,18 @@ Count_Range:
 
   ends: Input_Range(input: input, low: Zero, high: Zero, open: True)
 
-Wrap_Range:
+Remainder_Range:
   input: Case_Input
     given input.use is "value"
   field: Field
     given field is input.input
-  wrap: Wrap_Line
-    given wrap.field is field
-  term_definition: Term_Definition
-    given term_definition.definition is wrap.divisor
+  calculation: Calculation_Definition
+    given calculation.definition is field.definition
+  operator: Word
+    given operator is calculation.operator
+    given operator.text is "%"
   divisor: Operand
-    given divisor.term is term_definition.term
+    given divisor.term is calculation.right
 
   top: divisor.value - One
   ends: Input_Range(input: input, low: Zero, high: top, open: False)
@@ -2078,7 +2433,7 @@ Joint_Maker:
     given upper_line is upper.line
   upper_hold: Hold_Through
     given upper_hold.case is upper
-    given upper_hold.place is upper_line.under_count
+    given upper_hold.place is upper_line.entry_count
   lower_hold: Hold_Through
     given lower_hold.representative is upper_hold.representative
   lower: Case
@@ -2087,7 +2442,7 @@ Joint_Maker:
   lower_line: Line
     given lower_line is lower.line
     given lower_line.number > upper_line.number
-    given lower_line.under_count is lower_hold.place
+    given lower_line.entry_count is lower_hold.place
   representative: Representative
     given representative is upper_hold.representative
 
@@ -2144,7 +2499,7 @@ Lower_Start:
     given upper is through.upper
   upper_line: Line
     given upper_line is upper.line
-    given upper_line.under_count is through.place
+    given upper_line.entry_count is through.place
   fact: Case_Fact
     given fact.case is through.lower
     given fact.place is One
@@ -2182,10 +2537,10 @@ Two_Answers:
     given lower is through.lower
   lower_line: Line
     given lower_line is lower.line
-    given lower_line.under_count is through.place
+    given lower_line.entry_count is through.place
 
   impossible:
-    lower_line.under_count is through.place
+    lower_line.entry_count is through.place
 
 Combination:
   field*: Field
@@ -2279,7 +2634,7 @@ Failed_Not:
   hold: Hold_Through
     given hold.case is case
     given hold.representative is through.representative
-    given hold.place is case_line.under_count
+    given hold.place is case_line.entry_count
 
   step: through.step
   place: through.next_place
@@ -2309,31 +2664,6 @@ No_Answer:
 
   impossible:
     through.failed is every_case
-
-Field_Definition:
-  field*: Field
-  definition*: Definition
-
-Own_Definition:
-  field: Field
-
-  definition: field.definition
-  own: Field_Definition(field: field, definition: definition)
-
-Named_Definition:
-  field: Field
-  term_definition: Term_Definition
-    given term_definition.definition is field.definition
-  term: Term
-    given term is term_definition.term
-    given term.kind is "name"
-  use: Constant_Use
-    given use.word is term.first
-  constant: Definition_Line
-    given constant is use.definition_line
-
-  definition: constant.definition
-  named: Field_Definition(field: field, definition: definition)
 
 Scaled_Word:
   word: Word
@@ -2687,7 +3017,7 @@ Case_Divisors:
     given case is read.case
   case_line: Line
     given case_line is case.line
-    given case_line.under_count is walk.place
+    given case_line.entry_count is walk.place
 
   input: read.input
   multiple: walk.multiple
@@ -2974,137 +3304,28 @@ Every_Member_Fails:
   impossible:
     end.place is walk.place
 
-Kept_Low: "False" | "True" | "by" | "claim" | "digits" | "given"
-Kept_High: "impossible" | "in" | "is" | "ordered" | "places" | "text"
-Kept_Last: "unique" | "until" | "where" | "wrap_at"
-Kept_Word: Kept_Low | Kept_High | Kept_Last
-
-Word_Class:
-  word*: Word
-  class*: Text
-
-Mark_Class:
-  word: Word
-    given word.kind is "mark"
-
-  class: Word_Class(word: word, class: word.text)
-
-Value_Class:
-  word: Word
-    given word.kind in "number" | "quoted"
-
-  class: Word_Class(word: word, class: word.kind)
-
-Kept_Class:
-  word: Word
-    given word.kind is "name"
-    given word.text in Kept_Word
-
-  class: Word_Class(word: word, class: word.text)
-
-Divides_Class:
-  word: Word
-    given word.kind is "name"
-    given word.text in Division_Word
-
-  class: Word_Class(word: word, class: "divides")
-
-List_Word_Class:
-  word: Word
-    given word.kind is "name"
-    given word.text in List_Use
-
-  class: Word_Class(word: word, class: "list word")
-
-Name_Gap:
-  after*: Text
-  before*: Text
-
-Name_Gaps:
-  before_false: Name_Gap(after: "", before: "False")
-  false_true: Name_Gap(after: "False", before: "True")
-  true_by: Name_Gap(after: "True", before: "by")
-  by_claim: Name_Gap(after: "by", before: "claim")
-  claim_count: Name_Gap(after: "claim", before: "count")
-  count_digits: Name_Gap(after: "count", before: "digits")
-  digits_divisible: Name_Gap(after: "digits", before: "divisible_by")
-
-  divisible_first: Name_Gap(after: "divisible_by", before: "first")
-  first_given: Name_Gap(after: "first", before: "given")
-  given_impossible: Name_Gap(after: "given", before: "impossible")
-  impossible_in: Name_Gap(after: "impossible", before: "in")
-  in_is: Name_Gap(after: "in", before: "is")
-  is_last: Name_Gap(after: "is", before: "last")
-  last_max: Name_Gap(after: "last", before: "max")
-
-  max_min: Name_Gap(after: "max", before: "min")
-  min_not: Name_Gap(after: "min", before: "not_divisible_by")
-  not_ordered: Name_Gap(after: "not_divisible_by", before: "ordered")
-  ordered_places: Name_Gap(after: "ordered", before: "places")
-  places_sum: Name_Gap(after: "places", before: "sum")
-  sum_text: Name_Gap(after: "sum", before: "text")
-  text_unique: Name_Gap(after: "text", before: "unique")
-
-  unique_until: Name_Gap(after: "unique", before: "until")
-  until_where: Name_Gap(after: "until", before: "where")
-  where_wrap: Name_Gap(after: "where", before: "wrap_at")
-  after_wrap: Name_Gap(after: "wrap_at", before: "~")
-
-Plain_Class:
-  word: Word
-    given word.kind is "name"
-  gap: Name_Gap
-    given word.text > gap.after
-    given word.text < gap.before
-
-  class: Word_Class(word: word, class: "name")
-
-Top_Line: "top line"
-Top_Name: "top name"
-Top_Colon: "top colon"
-Constant: "constant"
-Item_Line: "item line"
-Item_Name: "item name"
-Starred: "starred"
-
-Item_Colon: "item colon"
-Heading: "heading"
-Line_End: "line end"
-Ordered: "ordered"
-Numbered: "numbered"
-Under_Field: "under field"
-Numeral: "numeral"
-
-Places: "places"
-Under_Text: "under text"
-Under_Claim: "under claim"
-Step: "step"
-Under_Loop: "under loop"
+One_Line: "one line"
+Constant_Name: "constant name"
 Defining: "defining"
 After_Name: "after name"
-
 After_Number: "after number"
 Member: "member"
 Bar: "bar"
+
 Range_Dots: "range dots"
 Path_Dot: "path dot"
 After_Path: "after path"
 Operator: "operator"
-
 Final_Name: "final name"
 End_Name: "end name"
 Term_Complete: "term complete"
+
 List_Open: "list open"
 List_Item: "list item"
 Item_Dot: "item dot"
 List_Path: "list path"
-
 List_Close: "list close"
 Use_Dot: "use dot"
-List_Dots: "list dots"
-List_Count: "list count"
-Count_Dots: "count dots"
-Bracket: "bracket"
 Call_Open: "call open"
 
 Argument: "argument"
@@ -3112,47 +3333,67 @@ Passing: "passing"
 Passed: "passed"
 Passed_Dot: "passed dot"
 Passed_Path: "passed path"
-Call: "call"
+Loop_Start: "loop call"
 Call_Name: "call name"
 
-Value: "value"
-Content: "content"
-Content_Name: "content name"
-Content_Open: "content open"
-Content_Item: "content item"
-Content_Dot: "content dot"
-Claim_Colon: "claim colon"
-
+Ordering: "ordering"
 Fact: "fact"
 Left_Name: "left name"
 Left_Dot: "left dot"
 Left_Term: "left term"
 Left_Open: "left open"
 Left_Item: "left item"
-Left_Field: "left field"
 
+Left_Field: "left field"
 Left_Path: "left path"
 Left_List: "left list"
 Left_Use: "left use"
 After_Is: "after is"
-Right_Open: "right open"
-Right_Item: "right item"
 After_In: "after in"
-
 In_Number: "in number"
+
 In_Text: "in text"
 In_Open: "in open"
 In_Item: "in item"
+In_Dot: "in dot"
+In_Path: "in path"
 Divisor: "divisor"
 Step_Fact: "step fact"
-Step_Name: "step name"
 
+Step_Name: "step name"
+Positions: "positions"
+Position_Open: "position open"
+Position_Item: "position item"
+Counting: "counting"
+Count_Number: "count number"
+Range_Start: "range start"
+
+Range_End: "range end"
+Length: "length"
 Ended: "ended"
+
+Top_Kind: "top"
+Record_Kind: "record"
+Text_Type_Kind: "text type"
+Number_Range_Kind: "number range"
+Claim_Kind: "claim"
+Choice_Or_Range_Kind: "choice or range"
+Worked_Out_Kind: "worked out"
+
+Declared_List_Kind: "declared list"
+List_Used_Kind: "list used"
+Part_Kind: "part"
 
 Next_Word:
   state*: Text
   word*: Word
-  class*: Text
+  entry*: Line_Entry
+
+  last: entry.last
+
+Entry_End:
+  state*: Text
+  word*: Word
 
 State_Table_Entry:
   at*: Text
@@ -3168,177 +3409,68 @@ Last_State_Table_Entry:
 
   entry: State_Table_Entry(at: at, after: after, class: class, to: to)
 
-In_Top_Line:
-  at: Top_Line
-
-  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Top_Name)
-
-In_Top_Name:
-  at: Top_Name
-
-  colon: Last_State_Table_Entry(at: at, after: "", class: ":", to: Top_Colon)
-
-In_Top_Colon:
-  at: Top_Colon
+In_One_Line:
+  at: One_Line
 
   false: State_Table_Entry(at: at, after: "", class: "False", to: Member)
   true: State_Table_Entry(at: at, after: "False", class: "True", to: Member)
-  end: State_Table_Entry(at: at, after: "True", class: "end", to: Ended)
-  name: State_Table_Entry(at: at, after: "end", class: "name", to: Constant)
-  value: State_Table_Entry(at: at, after: "name", class: "number", to: After_Number)
+  open: State_Table_Entry(at: at, after: "True", class: "[", to: Position_Open)
+  name: State_Table_Entry(at: at, after: "[", class: "name", to: Constant_Name)
+  number: State_Table_Entry(at: at, after: "name", class: "number", to: After_Number)
   quoted: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Member)
 
-In_Constant:
-  at: Constant
+In_Constant_Name:
+  at: Constant_Name
 
-  times: State_Table_Entry(at: at, after: "", class: "*", to: Operator)
+  remainder: State_Table_Entry(at: at, after: "", class: "%", to: Operator)
+  times: State_Table_Entry(at: at, after: "%", class: "*", to: Operator)
   plus: State_Table_Entry(at: at, after: "*", class: "+", to: Operator)
   minus: State_Table_Entry(at: at, after: "+", class: "-", to: Operator)
   divided: State_Table_Entry(at: at, after: "-", class: "/", to: Operator)
   bar: Last_State_Table_Entry(at: at, after: "/", class: "|", to: Bar)
 
-In_Item_Line:
-  at: Item_Line
-
-  claim: State_Table_Entry(at: at, after: "", class: "claim", to: Fact)
-  block: State_Table_Entry(at: at, after: "claim", class: "impossible", to: Heading)
-  name: State_Table_Entry(at: at, after: "impossible", class: "name", to: Item_Name)
-  number: State_Table_Entry(at: at, after: "name", class: "number", to: Numbered)
-  ordered: State_Table_Entry(at: at, after: "number", class: "ordered", to: Ordered)
-  text: Last_State_Table_Entry(at: at, after: "ordered", class: "text", to: Heading)
-
-In_Item_Name:
-  at: Item_Name
-
-  star: State_Table_Entry(at: at, after: "", class: "*", to: Starred)
-  colon: Last_State_Table_Entry(at: at, after: "*", class: ":", to: Item_Colon)
-
-In_Starred:
-  at: Starred
-
-  colon: Last_State_Table_Entry(at: at, after: "", class: ":", to: Defining)
-
-In_Item_Colon:
-  at: Item_Colon
-
-  open: State_Table_Entry(at: at, after: "", class: "(", to: List_Open)
-  false: State_Table_Entry(at: at, after: "(", class: "False", to: Member)
-  true: State_Table_Entry(at: at, after: "False", class: "True", to: Member)
-  end: State_Table_Entry(at: at, after: "True", class: "end", to: Ended)
-  name: State_Table_Entry(at: at, after: "end", class: "name", to: After_Name)
-  value: State_Table_Entry(at: at, after: "name", class: "number", to: After_Number)
-  quoted: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Member)
-
-In_Heading:
-  at: Heading
-
-  colon: Last_State_Table_Entry(at: at, after: "", class: ":", to: Line_End)
-
-In_Line_End:
-  at: Line_End
-
-  end: Last_State_Table_Entry(at: at, after: "", class: "end", to: Ended)
-
-In_Ordered:
-  at: Ordered
-
-  by: Last_State_Table_Entry(at: at, after: "", class: "by", to: Value)
-
-In_Numbered:
-  at: Numbered
-
-  dot: Last_State_Table_Entry(at: at, after: "", class: ".", to: Content)
-
-In_Under_Field:
-  at: Under_Field
-
-  false: State_Table_Entry(at: at, after: "", class: "False", to: Heading)
-  true: State_Table_Entry(at: at, after: "False", class: "True", to: Heading)
-  given: State_Table_Entry(at: at, after: "True", class: "given", to: Fact)
-  number: State_Table_Entry(at: at, after: "given", class: "number", to: Numeral)
-  ordered: State_Table_Entry(at: at, after: "number", class: "ordered", to: Ordered)
-  quoted: State_Table_Entry(at: at, after: "ordered", class: "quoted", to: Heading)
-
-  unique: State_Table_Entry(at: at, after: "quoted", class: "unique", to: End_Name)
-  where: State_Table_Entry(at: at, after: "unique", class: "where", to: Fact)
-  wrap_at: Last_State_Table_Entry(at: at, after: "where", class: "wrap_at", to: Value)
-
-In_Numeral:
-  at: Numeral
-
-  dot: State_Table_Entry(at: at, after: "", class: ".", to: Call)
-  dots: State_Table_Entry(at: at, after: ".", class: "...", to: Call)
-  colon: Last_State_Table_Entry(at: at, after: "...", class: ":", to: Line_End)
-
-In_Places:
-  at: Places
-
-  number: Last_State_Table_Entry(at: at, after: "", class: "number", to: Line_End)
-
-In_Under_Text:
-  at: Under_Text
-
-  number: Last_State_Table_Entry(at: at, after: "", class: "number", to: Numbered)
-
-In_Under_Claim:
-  at: Under_Claim
-
-  number: Last_State_Table_Entry(at: at, after: "", class: "number", to: Step)
-
-In_Step:
-  at: Step
-
-  dot: Last_State_Table_Entry(at: at, after: "", class: ".", to: Step_Fact)
-
-In_Under_Loop:
-  at: Under_Loop
-
-  until: Last_State_Table_Entry(at: at, after: "", class: "until", to: Fact)
-
 In_Defining:
   at: Defining
 
-  open: State_Table_Entry(at: at, after: "", class: "(", to: List_Open)
-  false: State_Table_Entry(at: at, after: "(", class: "False", to: Member)
+  false: State_Table_Entry(at: at, after: "", class: "False", to: Member)
   true: State_Table_Entry(at: at, after: "False", class: "True", to: Member)
-  name: State_Table_Entry(at: at, after: "True", class: "name", to: After_Name)
-  value: State_Table_Entry(at: at, after: "name", class: "number", to: After_Number)
+  open: State_Table_Entry(at: at, after: "True", class: "[", to: List_Open)
+  name: State_Table_Entry(at: at, after: "[", class: "name", to: After_Name)
+  number: State_Table_Entry(at: at, after: "name", class: "number", to: After_Number)
   quoted: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Member)
 
 In_After_Name:
   at: After_Name
 
-  open: State_Table_Entry(at: at, after: "", class: "(", to: Call_Open)
+  remainder: State_Table_Entry(at: at, after: "", class: "%", to: Operator)
+  call: State_Table_Entry(at: at, after: "%", class: "(", to: Call_Open)
   times: State_Table_Entry(at: at, after: "(", class: "*", to: Operator)
   plus: State_Table_Entry(at: at, after: "*", class: "+", to: Operator)
   minus: State_Table_Entry(at: at, after: "+", class: "-", to: Operator)
   dot: State_Table_Entry(at: at, after: "-", class: ".", to: Path_Dot)
   divided: State_Table_Entry(at: at, after: ".", class: "/", to: Operator)
-  end: State_Table_Entry(at: at, after: "/", class: "end", to: Ended)
 
-  places: State_Table_Entry(at: at, after: "end", class: "places", to: Places)
-  bar: Last_State_Table_Entry(at: at, after: "places", class: "|", to: Bar)
+  end: State_Table_Entry(at: at, after: "/", class: "end", to: Ended)
+  bar: Last_State_Table_Entry(at: at, after: "end", class: "|", to: Bar)
 
 In_After_Number:
   at: After_Number
 
-  times: State_Table_Entry(at: at, after: "", class: "*", to: Operator)
+  remainder: State_Table_Entry(at: at, after: "", class: "%", to: Operator)
+  times: State_Table_Entry(at: at, after: "%", class: "*", to: Operator)
   plus: State_Table_Entry(at: at, after: "*", class: "+", to: Operator)
   minus: State_Table_Entry(at: at, after: "+", class: "-", to: Operator)
   range: State_Table_Entry(at: at, after: "-", class: "..", to: Range_Dots)
   divided: State_Table_Entry(at: at, after: "..", class: "/", to: Operator)
   end: State_Table_Entry(at: at, after: "/", class: "end", to: Ended)
 
-  places: State_Table_Entry(at: at, after: "end", class: "places", to: Places)
-  bar: Last_State_Table_Entry(at: at, after: "places", class: "|", to: Bar)
+  bar: Last_State_Table_Entry(at: at, after: "end", class: "|", to: Bar)
 
 In_Member:
   at: Member
 
-  colon: State_Table_Entry(at: at, after: "", class: ":", to: Claim_Colon)
-  end: State_Table_Entry(at: at, after: ":", class: "end", to: Ended)
-  places: State_Table_Entry(at: at, after: "end", class: "places", to: Places)
-  bar: Last_State_Table_Entry(at: at, after: "places", class: "|", to: Bar)
+  end: State_Table_Entry(at: at, after: "", class: "end", to: Ended)
+  bar: Last_State_Table_Entry(at: at, after: "end", class: "|", to: Bar)
 
 In_Bar:
   at: Bar
@@ -3352,10 +3484,8 @@ In_Bar:
 In_Range_Dots:
   at: Range_Dots
 
-  colon: State_Table_Entry(at: at, after: "", class: ":", to: Claim_Colon)
-  end: State_Table_Entry(at: at, after: ":", class: "end", to: Ended)
-  number: State_Table_Entry(at: at, after: "end", class: "number", to: Term_Complete)
-  places: Last_State_Table_Entry(at: at, after: "number", class: "places", to: Places)
+  end: State_Table_Entry(at: at, after: "", class: "end", to: Ended)
+  number: Last_State_Table_Entry(at: at, after: "end", class: "number", to: Term_Complete)
 
 In_Path_Dot:
   at: Path_Dot
@@ -3365,12 +3495,12 @@ In_Path_Dot:
 In_After_Path:
   at: After_Path
 
-  times: State_Table_Entry(at: at, after: "", class: "*", to: Operator)
+  remainder: State_Table_Entry(at: at, after: "", class: "%", to: Operator)
+  times: State_Table_Entry(at: at, after: "%", class: "*", to: Operator)
   plus: State_Table_Entry(at: at, after: "*", class: "+", to: Operator)
   minus: State_Table_Entry(at: at, after: "+", class: "-", to: Operator)
   divided: State_Table_Entry(at: at, after: "-", class: "/", to: Operator)
-  end: State_Table_Entry(at: at, after: "/", class: "end", to: Ended)
-  places: Last_State_Table_Entry(at: at, after: "end", class: "places", to: Places)
+  end: Last_State_Table_Entry(at: at, after: "/", class: "end", to: Ended)
 
 In_Operator:
   at: Operator
@@ -3382,9 +3512,7 @@ In_Final_Name:
   at: Final_Name
 
   dot: State_Table_Entry(at: at, after: "", class: ".", to: End_Name)
-  colon: State_Table_Entry(at: at, after: ".", class: ":", to: Claim_Colon)
-  end: State_Table_Entry(at: at, after: ":", class: "end", to: Ended)
-  places: Last_State_Table_Entry(at: at, after: "end", class: "places", to: Places)
+  end: Last_State_Table_Entry(at: at, after: ".", class: "end", to: Ended)
 
 In_End_Name:
   at: End_Name
@@ -3394,9 +3522,7 @@ In_End_Name:
 In_Term_Complete:
   at: Term_Complete
 
-  colon: State_Table_Entry(at: at, after: "", class: ":", to: Claim_Colon)
-  end: State_Table_Entry(at: at, after: ":", class: "end", to: Ended)
-  places: Last_State_Table_Entry(at: at, after: "end", class: "places", to: Places)
+  end: Last_State_Table_Entry(at: at, after: "", class: "end", to: Ended)
 
 In_List_Open:
   at: List_Open
@@ -3406,9 +3532,8 @@ In_List_Open:
 In_List_Item:
   at: List_Item
 
-  close: State_Table_Entry(at: at, after: "", class: ")", to: List_Close)
-  dot: State_Table_Entry(at: at, after: ")", class: ".", to: Item_Dot)
-  dots: Last_State_Table_Entry(at: at, after: ".", class: "...", to: List_Dots)
+  dot: State_Table_Entry(at: at, after: "", class: ".", to: Item_Dot)
+  close: Last_State_Table_Entry(at: at, after: ".", class: "]", to: List_Close)
 
 In_Item_Dot:
   at: Item_Dot
@@ -3418,42 +3543,18 @@ In_Item_Dot:
 In_List_Path:
   at: List_Path
 
-  close: Last_State_Table_Entry(at: at, after: "", class: ")", to: List_Close)
+  close: Last_State_Table_Entry(at: at, after: "", class: "]", to: List_Close)
 
 In_List_Close:
   at: List_Close
 
   dot: State_Table_Entry(at: at, after: "", class: ".", to: Use_Dot)
-  colon: State_Table_Entry(at: at, after: ".", class: ":", to: Claim_Colon)
-  end: State_Table_Entry(at: at, after: ":", class: "end", to: Ended)
-  places: Last_State_Table_Entry(at: at, after: "end", class: "places", to: Places)
+  end: Last_State_Table_Entry(at: at, after: ".", class: "end", to: Ended)
 
 In_Use_Dot:
   at: Use_Dot
 
   use: Last_State_Table_Entry(at: at, after: "", class: "list word", to: Term_Complete)
-
-In_List_Dots:
-  at: List_Dots
-
-  number: Last_State_Table_Entry(at: at, after: "", class: "number", to: List_Count)
-
-In_List_Count:
-  at: List_Count
-
-  close: State_Table_Entry(at: at, after: "", class: ")", to: Term_Complete)
-  range: Last_State_Table_Entry(at: at, after: ")", class: "..", to: Count_Dots)
-
-In_Count_Dots:
-  at: Count_Dots
-
-  close: State_Table_Entry(at: at, after: "", class: ")", to: Term_Complete)
-  number: Last_State_Table_Entry(at: at, after: ")", class: "number", to: Bracket)
-
-In_Bracket:
-  at: Bracket
-
-  close: Last_State_Table_Entry(at: at, after: "", class: ")", to: Term_Complete)
 
 In_Call_Open:
   at: Call_Open
@@ -3488,8 +3589,8 @@ In_Passed_Path:
   close: State_Table_Entry(at: at, after: "", class: ")", to: Term_Complete)
   comma: Last_State_Table_Entry(at: at, after: ")", class: ",", to: Call_Open)
 
-In_Call:
-  at: Call
+In_Loop_Start:
+  at: Loop_Start
 
   name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Call_Name)
 
@@ -3498,55 +3599,20 @@ In_Call_Name:
 
   open: Last_State_Table_Entry(at: at, after: "", class: "(", to: Call_Open)
 
-In_Value:
-  at: Value
+In_Ordering:
+  at: Ordering
 
   name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Final_Name)
-
-In_Content:
-  at: Content
-
-  open: State_Table_Entry(at: at, after: "", class: "(", to: Content_Open)
-  name: State_Table_Entry(at: at, after: "(", class: "name", to: Content_Name)
-  quoted: Last_State_Table_Entry(at: at, after: "name", class: "quoted", to: Term_Complete)
-
-In_Content_Name:
-  at: Content_Name
-
-  digits: State_Table_Entry(at: at, after: "", class: "digits", to: Places)
-  end: Last_State_Table_Entry(at: at, after: "digits", class: "end", to: Ended)
-
-In_Content_Open:
-  at: Content_Open
-
-  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Content_Item)
-
-In_Content_Item:
-  at: Content_Item
-
-  close: State_Table_Entry(at: at, after: "", class: ")", to: Term_Complete)
-  dot: State_Table_Entry(at: at, after: ")", class: ".", to: Content_Dot)
-  dots: Last_State_Table_Entry(at: at, after: ".", class: "...", to: List_Dots)
-
-In_Content_Dot:
-  at: Content_Dot
-
-  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Bracket)
-
-In_Claim_Colon:
-  at: Claim_Colon
-
-  end: Last_State_Table_Entry(at: at, after: "", class: "end", to: Ended)
 
 In_Fact:
   at: Fact
 
-  open: State_Table_Entry(at: at, after: "", class: "(", to: Left_Open)
-  false: State_Table_Entry(at: at, after: "(", class: "False", to: Left_Term)
+  false: State_Table_Entry(at: at, after: "", class: "False", to: Left_Term)
   true: State_Table_Entry(at: at, after: "False", class: "True", to: Left_Term)
-  name: State_Table_Entry(at: at, after: "True", class: "name", to: Left_Name)
+  open: State_Table_Entry(at: at, after: "True", class: "[", to: Left_Open)
+  name: State_Table_Entry(at: at, after: "[", class: "name", to: Left_Name)
   number: State_Table_Entry(at: at, after: "name", class: "number", to: Left_Term)
-  text: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Left_Term)
+  quoted: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Left_Term)
 
 In_Left_Name:
   at: Left_Name
@@ -3585,8 +3651,8 @@ In_Left_Open:
 In_Left_Item:
   at: Left_Item
 
-  close: State_Table_Entry(at: at, after: "", class: ")", to: Left_List)
-  dot: Last_State_Table_Entry(at: at, after: ")", class: ".", to: Left_Field)
+  dot: State_Table_Entry(at: at, after: "", class: ".", to: Left_Field)
+  close: Last_State_Table_Entry(at: at, after: ".", class: "]", to: Left_List)
 
 In_Left_Field:
   at: Left_Field
@@ -3596,7 +3662,7 @@ In_Left_Field:
 In_Left_Path:
   at: Left_Path
 
-  close: Last_State_Table_Entry(at: at, after: "", class: ")", to: Left_List)
+  close: Last_State_Table_Entry(at: at, after: "", class: "]", to: Left_List)
 
 In_Left_List:
   at: Left_List
@@ -3619,31 +3685,20 @@ In_Left_Use:
 In_After_Is:
   at: After_Is
 
-  open: State_Table_Entry(at: at, after: "", class: "(", to: Right_Open)
-  false: State_Table_Entry(at: at, after: "(", class: "False", to: Term_Complete)
+  false: State_Table_Entry(at: at, after: "", class: "False", to: Term_Complete)
   true: State_Table_Entry(at: at, after: "False", class: "True", to: Term_Complete)
-  name: State_Table_Entry(at: at, after: "True", class: "name", to: Final_Name)
+  open: State_Table_Entry(at: at, after: "True", class: "[", to: List_Open)
+  name: State_Table_Entry(at: at, after: "[", class: "name", to: Final_Name)
   number: State_Table_Entry(at: at, after: "name", class: "number", to: Term_Complete)
   quoted: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Term_Complete)
-
-In_Right_Open:
-  at: Right_Open
-
-  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: Right_Item)
-
-In_Right_Item:
-  at: Right_Item
-
-  close: State_Table_Entry(at: at, after: "", class: ")", to: List_Close)
-  dot: Last_State_Table_Entry(at: at, after: ")", class: ".", to: Item_Dot)
 
 In_After_In:
   at: After_In
 
-  open: State_Table_Entry(at: at, after: "", class: "(", to: In_Open)
-  false: State_Table_Entry(at: at, after: "(", class: "False", to: In_Text)
+  false: State_Table_Entry(at: at, after: "", class: "False", to: In_Text)
   true: State_Table_Entry(at: at, after: "False", class: "True", to: In_Text)
-  name: State_Table_Entry(at: at, after: "True", class: "name", to: Member)
+  open: State_Table_Entry(at: at, after: "True", class: "[", to: In_Open)
+  name: State_Table_Entry(at: at, after: "[", class: "name", to: Member)
   number: State_Table_Entry(at: at, after: "name", class: "number", to: In_Number)
   quoted: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: In_Text)
 
@@ -3666,8 +3721,18 @@ In_In_Open:
 In_In_Item:
   at: In_Item
 
-  close: State_Table_Entry(at: at, after: "", class: ")", to: Term_Complete)
-  dot: Last_State_Table_Entry(at: at, after: ")", class: ".", to: Content_Dot)
+  dot: State_Table_Entry(at: at, after: "", class: ".", to: In_Dot)
+  close: Last_State_Table_Entry(at: at, after: ".", class: "]", to: Term_Complete)
+
+In_In_Dot:
+  at: In_Dot
+
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: In_Path)
+
+In_In_Path:
+  at: In_Path
+
+  close: Last_State_Table_Entry(at: at, after: "", class: "]", to: Term_Complete)
 
 In_Divisor:
   at: Divisor
@@ -3678,17 +3743,17 @@ In_Divisor:
 In_Step_Fact:
   at: Step_Fact
 
-  open: State_Table_Entry(at: at, after: "", class: "(", to: Left_Open)
-  false: State_Table_Entry(at: at, after: "(", class: "False", to: Left_Term)
+  false: State_Table_Entry(at: at, after: "", class: "False", to: Left_Term)
   true: State_Table_Entry(at: at, after: "False", class: "True", to: Left_Term)
-  name: State_Table_Entry(at: at, after: "True", class: "name", to: Step_Name)
+  open: State_Table_Entry(at: at, after: "True", class: "[", to: Left_Open)
+  name: State_Table_Entry(at: at, after: "[", class: "name", to: Step_Name)
   number: State_Table_Entry(at: at, after: "name", class: "number", to: Left_Term)
-  text: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Left_Term)
+  quoted: Last_State_Table_Entry(at: at, after: "number", class: "quoted", to: Left_Term)
 
 In_Step_Name:
   at: Step_Name
 
-  open: State_Table_Entry(at: at, after: "", class: "(", to: Call_Open)
+  call: State_Table_Entry(at: at, after: "", class: "(", to: Call_Open)
   dot: State_Table_Entry(at: at, after: "(", class: ".", to: Left_Dot)
   less: State_Table_Entry(at: at, after: ".", class: "<", to: After_Is)
   at_most: State_Table_Entry(at: at, after: "<", class: "<=", to: After_Is)
@@ -3699,834 +3764,119 @@ In_Step_Name:
   in: State_Table_Entry(at: at, after: "divides", class: "in", to: After_In)
   is: Last_State_Table_Entry(at: at, after: "in", class: "is", to: After_Is)
 
-Lines_Context:
-  holder*: Line
-  context*: Text
-
-Top_Reading:
-  line: Line
-    given line.depth is Type_Depth
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-  head: Word_Class
-    given head.word is first
-
-  next: Next_Word(state: Top_Line, word: first, class: head.class)
-
-Top_Context:
-  line: Line
-    given line.depth is Type_Depth
-
-  holds: Lines_Context(holder: line, context: Item_Line)
-
-Item_Context:
-  line: Line
-    given line.depth is Item_Depth
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-  second: Word
-    given second.line is line
-    given second.place is Second_Place
-  head: Word_Class
-    given head.word is first
-  mark: Word_Class
-    given mark.word is second
-
-  context: Under_Field | Fact | Under_Text | Under_Claim
-    Under_Field:
-      mark.class is ":"
-      line.word_count > Two_Words
-    Under_Field:
-      mark.class is "*"
-    Fact:
-      head.class is "impossible"
-      line.word_count is Two_Words
-    Under_Text:
-      head.class in "name" | "text"
-      line.word_count is Two_Words
-      mark.class is ":"
-    Under_Claim:
-      head.class is "claim"
-
-  holds: Lines_Context(holder: line, context: context)
-
-Under_Item_Context:
-  line: Line
-    given line.depth is Under_Item_Depth
-  second: Word
-    given second.line is line
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
-
-  context: Fact | Under_Loop
-    Fact:
-      mark.class is ":"
-      line.word_count is Two_Words
-    Under_Loop:
-      mark.class is "..."
-
-  holds: Lines_Context(holder: line, context: context)
-
-Lower_Reading:
-  holding: Lines_Context
-  line: Line
-    given line.holder is holding.holder
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-  head: Word_Class
-    given head.word is first
-
-  context: holding.context
-  next: Next_Word(state: context, word: first, class: head.class)
-
-Move:
-  next: Next_Word
-  entry: State_Table_Entry
-    given entry.at is next.state
-    given entry.class is next.class
-  word: Word
-    given word is next.word
-  after: Word
-    given after is word.next
-  class: Word_Class
-    given class.word is after
-
-  moved: Next_Word(state: entry.to, word: after, class: class.class)
-
-Move_To_End:
-  next: Next_Word
-  entry: State_Table_Entry
-    given entry.at is next.state
-    given entry.class is next.class
-  word: Word
-    given word is next.word
-  line: Line
-    given line is word.line
-    given word.place is line.word_count
-
-  moved: Next_Word(state: entry.to, word: word, class: "end")
-
-Not_Listed:
-  next: Next_Word
-  entry: State_Table_Entry
-    given entry.at is next.state
-    given next.class > entry.after
-    given next.class < entry.class
-
-  impossible:
-    next.class < entry.class
-
-Above_The_Top:
-  next: Next_Word
-  last_entry: Last_State_Table_Entry
-    given last_entry.at is next.state
-    given next.class > last_entry.class
-
-  impossible:
-    next.class > last_entry.class
-
-Colon_Outside_A_Claim:
-  next: Next_Word
-    given next.state is Claim_Colon
-  word: Word
-    given word is next.word
-  first: Word
-    given first.line is word.line
-    given first.place is First_Place
-  head: Word_Class
-    given head.word is first
-
-  impossible:
-    head.class < "claim"
-  impossible:
-    head.class > "claim"
-
-Places_Outside_A_Field:
-  word: Word
-    given word.text is "places"
-    given word.kind is "name"
-  line: Line
-    given line is word.line
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-  head: Word_Class
-    given head.word is first
-
-  impossible:
-    line.depth < Item_Depth
-  impossible:
-    line.depth > Item_Depth
-  impossible:
-    head.class < "name"
-  impossible:
-    head.class > "name"
-
-Empty_Type:
-  line: Line
-    given line.depth is Type_Depth
-    given line.word_count is Two_Words
-    given line.under_count is 0
-
-  impossible:
-    line.under_count is 0
-
-Lines_Under_A_Definition:
-  line: Line
-    given line.depth is Type_Depth
-    given line.word_count > Two_Words
-    given line.under_count in 1..
-
-  impossible:
-    line.under_count in 1..
-
-Empty_Heading:
-  line: Line
-    given line.depth in Item_Depth..Under_Item_Depth
-    given line.word_count is Two_Words
-    given line.under_count is 0
-  second: Word
-    given second.line is line
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
-    given mark.class is ":"
-
-  impossible:
-    line.under_count is 0
-
-Lines_Under_An_Item:
-  line: Line
-    given line.depth is Item_Depth
-    given line.under_count in 1..
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-  head: Word_Class
-    given head.word is first
-    given head.class in "number" | "ordered"
-
-  impossible:
-    line.under_count in 1..
-
-Claim_Steps:
-  line: Line
-    given line.depth is Item_Depth
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-  head: Word_Class
-    given head.word is first
-    given head.class is "claim"
-  final: Word
-    given final.line is line
-    given final.place is line.word_count
-  end: Word_Class
-    given end.word is final
-
-  impossible:
-    end.class is ":"
-    line.under_count is 0
-  impossible:
-    end.class < ":"
-    line.under_count in 1..
-  impossible:
-    end.class > ":"
-    line.under_count in 1..
-
-Lines_Under_A_Setting:
-  line: Line
-    given line.depth is Under_Item_Depth
-    given line.under_count in 1..
-  second: Word
-    given second.line is line
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
-
-  impossible:
-    mark.class < "..."
-  impossible:
-    mark.class > "..."
-    mark.class < ":"
-  impossible:
-    mark.class > ":"
-
-Numbered_Line:
-  line: Line
-    given line.depth is Under_Item_Depth
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-    given first.kind is "number"
-  second: Word
-    given second.line is line
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
-    given mark.class in "." | "..."
-
-  impossible:
-    first.number < line.place
-  impossible:
-    first.number > line.place
-
-Numbered_Position:
-  line: Line
-    given line.depth is Item_Depth
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-    given first.kind is "number"
-  top: Line
-    given top.holder is line.holder
-    given top.place is First_Place
-  top_first: Word
-    given top_first.line is top
-    given top_first.place is First_Place
-    given top_first.kind is "number"
-
-  impossible:
-    first.number < line.place
-  impossible:
-    first.number > line.place
-
-Ordered_Position:
-  line: Line
-    given line.depth is Item_Depth
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-    given first.kind is "number"
-  top: Line
-    given top.holder is line.holder
-    given top.place is First_Place
-  top_first: Word
-    given top_first.line is top
-    given top_first.place is First_Place
-  top_head: Word_Class
-    given top_head.word is top_first
-    given top_head.class is "ordered"
-
-  place_above: line.place - One
-
-  impossible:
-    first.number < place_above
-  impossible:
-    first.number > place_above
-
-Loop_First:
-  line: Line
-    given line.depth is Under_Item_Depth
-  holding: Lines_Context
-    given holding.holder is line.holder
-    given holding.context is Under_Field
-  second: Word
-    given second.line is line
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
-    given mark.class is "."
-  holder: Line
-    given holder is line.holder
-
-  impossible:
-    line.place > First_Place
-  impossible:
-    holder.under_count is line.place
-
-Loop_Pair:
-  line: Line
-    given line.depth is Under_Item_Depth
-    given line.place is First_Place
-  holding: Lines_Context
-    given holding.holder is line.holder
-    given holding.context is Under_Field
-  second: Word
-    given second.line is line
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
-    given mark.class is "."
-
-  next_line: Line
-    given next_line.holder is line.holder
-    given next_line.place is Second_Place
-  next_second: Word
-    given next_second.line is next_line
-    given next_second.place is Second_Place
-  next_mark: Word_Class
-    given next_mark.word is next_second
-
-  impossible:
-    next_mark.class < "..."
-  impossible:
-    next_mark.class > "..."
-
-Loop_Next:
-  line: Line
-    given line.depth is Under_Item_Depth
-  holding: Lines_Context
-    given holding.holder is line.holder
-    given holding.context is Under_Field
-  second: Word
-    given second.line is line
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
-    given mark.class is "..."
-
-  first_line: Line
-    given first_line.holder is line.holder
-    given first_line.place is First_Place
-  first_second: Word
-    given first_second.line is first_line
-    given first_second.place is Second_Place
-  first_mark: Word_Class
-    given first_mark.word is first_second
-
-  impossible:
-    line.place < Second_Place
-  impossible:
-    line.place > Second_Place
-  impossible:
-    first_mark.class < "."
-  impossible:
-    first_mark.class > "."
-
-Item_Family:
-  line: Line
-    given line.depth is Item_Depth
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-  head: Word_Class
-    given head.word is first
-
-  family: "text" | "record"
-    "text":
-      head.class in "number" | "ordered"
-    "record":
-      head.class in "claim" | "impossible" | "name" | "text"
-
-Mixed_Items:
-  item: Item_Family
-  line: Line
-    given line is item.line
-    given line.place > First_Place
-  top: Line
-    given top.holder is line.holder
-    given top.place is First_Place
-  top_item: Item_Family
-    given top_item.line is top
-
-  impossible:
-    item.family < top_item.family
-  impossible:
-    item.family > top_item.family
-
-Ordered_Not_First:
-  line: Line
-    given line.depth is Item_Depth
-    given line.place > First_Place
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-  head: Word_Class
-    given head.word is first
-    given head.class is "ordered"
-
-  impossible:
-    line.place > First_Place
-
-Text_Type_Paragraph:
-  paragraph: Paragraph
-    given paragraph.place > First_Place
-  top: Line
-    given top.holder is paragraph.holder
-    given top.place is First_Place
-  top_item: Item_Family
-    given top_item.line is top
-    given top_item.family is "text"
-
-  impossible:
-    paragraph.place > First_Place
-
-Starred_Order: 1
-Read_Order: 2
-Worked_Order: 3
-Impossible_Order: 4
-Claim_Order: 5
-Text_Order: 6
-
-Parts: 1
-Worked: 2
-Impossibles: 3
-Claims: 4
-Texts: 5
-
-Item_Rank:
-  line*: Line
-  order*: 1..6
-  kind*: 1..5
-
-  place_above: line.place - One
-
-Field_Cases:
-  field*: Field
-  has_cases*: True | False
-
-Claim_Rank:
-  line: Line
-    given line.depth is Item_Depth
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-  head: Word_Class
-    given head.word is first
-    given head.class is "claim"
-
-  rank: Item_Rank(line: line, order: Claim_Order, kind: Claims)
-
-Block_Rank:
-  line: Line
-    given line.depth is Item_Depth
-    given line.word_count is Two_Words
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-  head: Word_Class
-    given head.word is first
-  second: Word
-    given second.line is line
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
-    given mark.class is ":"
-
-  order: Impossible_Order | Text_Order
-    Impossible_Order:
-      head.class is "impossible"
-    Text_Order:
-      head.class in "name" | "text"
-
-  kind: Impossibles | Texts
-    Impossibles:
-      head.class is "impossible"
-    Texts:
-      head.class in "name" | "text"
-
-  rank: Item_Rank(line: line, order: order, kind: kind)
-
-Starred_Rank:
-  line: Line
-    given line.depth is Item_Depth
-  second: Word
-    given second.line is line
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
-    given mark.class is "*"
-
-  rank: Item_Rank(line: line, order: Starred_Order, kind: Parts)
-
-Field_Shape:
-  field: Field
-  line: Line
-    given line is field.line
-    given line.under_count in 1..
-  child: Line
-    given child.holder is line
-    given child.place is First_Place
-  second: Word
-    given second.line is child
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
-
-  has_cases: True | False
-    True:
-      mark.class is ":"
-    False:
-      mark.class < ":"
-    False:
-      mark.class > ":"
-
-  shape: Field_Cases(field: field, has_cases: has_cases)
-
-Bare_Field:
-  field: Field
-  line: Line
-    given line is field.line
-    given line.under_count is 0
-
-  shape: Field_Cases(field: field, has_cases: False)
+In_Positions:
+  at: Positions
+
+  open: Last_State_Table_Entry(at: at, after: "", class: "[", to: Position_Open)
+
+In_Position_Open:
+  at: Position_Open
+
+  name: State_Table_Entry(at: at, after: "", class: "name", to: Position_Item)
+  quoted: Last_State_Table_Entry(at: at, after: "name", class: "quoted", to: Position_Item)
+
+In_Position_Item:
+  at: Position_Item
+
+  comma: State_Table_Entry(at: at, after: "", class: ",", to: Position_Open)
+  close: Last_State_Table_Entry(at: at, after: ",", class: "]", to: Term_Complete)
+
+In_Counting:
+  at: Counting
+
+  number: Last_State_Table_Entry(at: at, after: "", class: "number", to: Count_Number)
+
+In_Count_Number:
+  at: Count_Number
+
+  range: State_Table_Entry(at: at, after: "", class: "..", to: Range_Dots)
+  end: Last_State_Table_Entry(at: at, after: "..", class: "end", to: Ended)
+
+In_Range_Start:
+  at: Range_Start
+
+  number: Last_State_Table_Entry(at: at, after: "", class: "number", to: Range_End)
+
+In_Range_End:
+  at: Range_End
+
+  range: Last_State_Table_Entry(at: at, after: "", class: "..", to: Range_Dots)
+
+In_Length:
+  at: Length
+
+  number: Last_State_Table_Entry(at: at, after: "", class: "number", to: Term_Complete)
+
+Under_Top:
+  at: Top_Kind
+
+  name: Last_State_Table_Entry(at: at, after: "", class: "name", to: One_Line)
+
+Under_Record:
+  at: Record_Kind
+
+  claim: State_Table_Entry(at: at, after: "", class: "claim", to: Fact)
+  impossible: State_Table_Entry(at: at, after: "claim", class: "impossible", to: Fact)
+  name: State_Table_Entry(at: at, after: "impossible", class: "name", to: Defining)
+  starred: State_Table_Entry(at: at, after: "name", class: "starred", to: Defining)
+  text: State_Table_Entry(at: at, after: "starred", class: "text", to: Positions)
+  second_text: Last_State_Table_Entry(at: at, after: "text", class: "text name", to: Positions)
+
+Under_Text_Type:
+  at: Text_Type_Kind
+
+  compared_by: State_Table_Entry(at: at, after: "", class: "compared_by", to: End_Name)
+  count: Last_State_Table_Entry(at: at, after: "compared_by", class: "count", to: Counting)
+
+Under_Number_Range:
+  at: Number_Range_Kind
+
+  text_length: Last_State_Table_Entry(at: at, after: "", class: "text_length", to: Length)
+
+Under_Claim:
+  at: Claim_Kind
+
+  step: Last_State_Table_Entry(at: at, after: "", class: "step", to: Step_Fact)
+
+Under_Choice_Or_Range:
+  at: Choice_Or_Range_Kind
+
+  false: State_Table_Entry(at: at, after: "", class: "False", to: Fact)
+  true: State_Table_Entry(at: at, after: "False", class: "True", to: Fact)
+  number: State_Table_Entry(at: at, after: "True", class: "number", to: Fact)
+  quoted: State_Table_Entry(at: at, after: "number", class: "quoted", to: Fact)
+  where: Last_State_Table_Entry(at: at, after: "quoted", class: "where", to: Fact)
+
+Under_Worked_Out:
+  at: Worked_Out_Kind
+
+  in: Last_State_Table_Entry(at: at, after: "", class: "in", to: Range_Start)
+
+Under_Declared_List:
+  at: Declared_List_Kind
+
+  count: State_Table_Entry(at: at, after: "", class: "count", to: Counting)
+  first: State_Table_Entry(at: at, after: "count", class: "first", to: Loop_Start)
+  ordered_by: State_Table_Entry(at: at, after: "first", class: "ordered_by", to: Ordering)
+  then: State_Table_Entry(at: at, after: "ordered_by", class: "then", to: Loop_Start)
+  unique: State_Table_Entry(at: at, after: "then", class: "unique", to: End_Name)
+  until: Last_State_Table_Entry(at: at, after: "unique", class: "until", to: Fact)
+
+Under_List_Used:
+  at: List_Used_Kind
+
+  ordered_by: State_Table_Entry(at: at, after: "", class: "ordered_by", to: Ordering)
+  unique: State_Table_Entry(at: at, after: "ordered_by", class: "unique", to: End_Name)
+  where: Last_State_Table_Entry(at: at, after: "unique", class: "where", to: Fact)
+
+Under_Part:
+  at: Part_Kind
+
+  where: Last_State_Table_Entry(at: at, after: "", class: "where", to: Fact)
 
 Ranges: Range_Definition | Open_Range_Definition
 Value_Terms: "number" | "quoted"
 Made_Terms: "path" | "list" | "list use"
-
-Cases_Rank:
-  shape: Field_Cases
-    given shape.has_cases is True
-  field: Field
-    given field is shape.field
-
-  rank: Item_Rank(line: field.line, order: Worked_Order, kind: Worked)
-
-Part_Definition:
-  shape: Field_Cases
-    given shape.has_cases is False
-  field: Field
-    given field is shape.field
-    given field.starred is False
-  reading: Ranges | Choice_Definition
-    given reading.definition is field.definition
-
-  rank: Item_Rank(line: field.line, order: Read_Order, kind: Parts)
-
-Worked_Definition:
-  shape: Field_Cases
-    given shape.has_cases is False
-  field: Field
-    given field is shape.field
-    given field.starred is False
-  reading: Calculation_Definition | Call_Definition
-    given reading.definition is field.definition
-
-  rank: Item_Rank(line: field.line, order: Worked_Order, kind: Worked)
-
-Term_Rank:
-  shape: Field_Cases
-    given shape.has_cases is False
-  field: Field
-    given field is shape.field
-    given field.starred is False
-  term_definition: Term_Definition
-    given term_definition.definition is field.definition
-  term: Term
-    given term is term_definition.term
-    given term.kind in Value_Terms | Made_Terms
-
-  order: Read_Order | Worked_Order
-    Read_Order:
-      term.kind in Value_Terms
-    Worked_Order:
-      term.kind in Made_Terms
-
-  kind: Parts | Worked
-    Parts:
-      term.kind in Value_Terms
-    Worked:
-      term.kind in Made_Terms
-
-  rank: Item_Rank(line: field.line, order: order, kind: kind)
-
-Field_Name_Rank:
-  shape: Field_Cases
-    given shape.has_cases is False
-  field: Field
-    given field is shape.field
-    given field.starred is False
-  term_definition: Term_Definition
-    given term_definition.definition is field.definition
-  term: Term
-    given term is term_definition.term
-    given term.kind is "name"
-  use: Field_Use
-    given use.word is term.first
-
-  rank: Item_Rank(line: field.line, order: Worked_Order, kind: Worked)
-
-Type_Name_Rank:
-  shape: Field_Cases
-    given shape.has_cases is False
-  field: Field
-    given field is shape.field
-    given field.starred is False
-  term_definition: Term_Definition
-    given term_definition.definition is field.definition
-  term: Term
-    given term is term_definition.term
-    given term.kind is "name"
-  use: Type_Use | Constant_Use
-    given use.word is term.first
-
-  rank: Item_Rank(line: field.line, order: Read_Order, kind: Parts)
-
-Bare_List:
-  shape: Field_Cases
-    given shape.has_cases is False
-  field: Field
-    given field is shape.field
-    given field.starred is False
-  reading: List_Definition
-    given reading.definition is field.definition
-  line: Line
-    given line is field.line
-    given line.under_count is 0
-
-  rank: Item_Rank(line: line, order: Read_Order, kind: Parts)
-
-Settled_List:
-  shape: Field_Cases
-    given shape.has_cases is False
-  field: Field
-    given field is shape.field
-    given field.starred is False
-  reading: List_Definition
-    given reading.definition is field.definition
-  child: Line
-    given child.holder is field.line
-    given child.place is First_Place
-  second: Word
-    given second.line is child
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
-
-  order: Read_Order
-    Read_Order:
-      mark.class < "."
-    Read_Order:
-      mark.class > "."
-
-  rank: Item_Rank(line: field.line, order: order, kind: Parts)
-
-Looped_List:
-  shape: Field_Cases
-    given shape.has_cases is False
-  field: Field
-    given field is shape.field
-    given field.starred is False
-  reading: List_Definition
-    given reading.definition is field.definition
-  next_line: Line
-    given next_line.holder is field.line
-    given next_line.place is Second_Place
-  second: Word
-    given second.line is next_line
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
-    given mark.class is "..."
-
-  order: Read_Order | Worked_Order
-    Read_Order:
-      next_line.under_count is 0
-    Worked_Order:
-      next_line.under_count in 1..
-
-  kind: Parts | Worked
-    Parts:
-      next_line.under_count is 0
-    Worked:
-      next_line.under_count in 1..
-
-  rank: Item_Rank(line: field.line, order: order, kind: kind)
-
-Rank_Pair:
-  lower: Item_Rank
-  lower_line: Line
-    given lower_line is lower.line
-  upper_line: Line
-    given upper_line.holder is lower_line.holder
-    given upper_line.place is lower.place_above
-  upper: Item_Rank
-    given upper.line is upper_line
-
-  impossible:
-    lower.kind < upper.kind
-  impossible:
-    lower.order is Starred_Order
-    upper.order is Read_Order
-  impossible:
-    lower.kind > upper.kind
-    lower_line.paragraph is upper_line.paragraph
-
-Cases_Alone:
-  shape: Field_Cases
-    given shape.has_cases is True
-  field: Field
-    given field is shape.field
-  line: Line
-    given line is field.line
-  paragraph: Paragraph
-    given paragraph is line.paragraph
-    given paragraph.item_count > One
-
-  impossible:
-    paragraph.item_count > One
-
-Text_Alone:
-  rank: Item_Rank
-    given rank.order is Text_Order
-  line: Line
-    given line is rank.line
-  paragraph: Paragraph
-    given paragraph is line.paragraph
-    given paragraph.item_count > One
-
-  impossible:
-    paragraph.item_count > One
-
-Max_Starred_Inputs: 3
-
-Raw_Number_Left:
-  calculation: Calculation_Definition
-  left: Term
-    given left is calculation.left
-    given left.kind is "number"
-
-  impossible:
-    left.kind is "number"
-
-Raw_Number_Right:
-  calculation: Calculation_Definition
-  right: Term
-    given right is calculation.right
-    given right.kind is "number"
-
-  impossible:
-    right.kind is "number"
-
-Too_Many_Inputs:
-  line: Line
-    given line.depth is Item_Depth
-    given line.place > Max_Starred_Inputs
-  second: Word
-    given second.line is line
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
-    given mark.class is "*"
-
-  impossible:
-    line.place > Max_Starred_Inputs
-
-Built_In_Named:
-  word: Word
-    given word.place is First_Place
-    given word.text in Built_In_Low | Built_In_High
-  class: Word_Class
-    given class.word is word
-    given class.class is "name"
-  line: Line
-    given line is word.line
-    given line.depth in Type_Depth..Item_Depth
-  second: Word
-    given second.line is line
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
-    given mark.class in ":" | "*"
-
-  impossible:
-    class.class is "name"
 
 Definition_Form:
   definition*: Definition
@@ -4639,96 +3989,695 @@ Built_In_Form:
 
   form: Definition_Form(definition: definition, form: built_in)
 
-Given_Outside_A_Part:
-  keyword: Word
-    given keyword.text is "given"
-    given keyword.place is First_Place
+Holder_Kind:
+  line*: Line
+  kind*: Text
+
+Record_Holder:
+  type: Record_Type
+
+  holder: Holder_Kind(line: type.line, kind: Record_Kind)
+
+Text_Type_Holder:
+  type: Text_Type
+
+  holder: Holder_Kind(line: type.line, kind: Text_Type_Kind)
+
+Leaf_Line:
+  line*: Line
+
+Range_Constant_Holder:
+  constant: Definition_Line
+  form: Definition_Form
+    given form.definition is constant.definition
+    given form.form is "range"
+
+  holder: Holder_Kind(line: constant.line, kind: Number_Range_Kind)
+
+Constant_Before_Range:
+  constant: Definition_Line
+  form: Definition_Form
+    given form.definition is constant.definition
+    given form.form < "range"
+
+  leaf: Leaf_Line(line: constant.line)
+
+Constant_After_Range:
+  constant: Definition_Line
+  form: Definition_Form
+    given form.definition is constant.definition
+    given form.form > "range"
+
+  leaf: Leaf_Line(line: constant.line)
+
+Field_Holder:
+  field: Field
+  form: Definition_Form
+    given form.definition is field.definition
+
+  kind: Choice_Or_Range_Kind | Worked_Out_Kind | Declared_List_Kind | List_Used_Kind | Part_Kind
+    Choice_Or_Range_Kind:
+      form.form in "choice" | "range"
+    Worked_Out_Kind:
+      form.form in "calculation" | "field" | "list use" | "path"
+    Declared_List_Kind:
+      form.form is "declared list"
+    List_Used_Kind:
+      form.form is "list"
+    Part_Kind:
+      form.form is "type"
+
+  holder: Holder_Kind(line: field.line, kind: kind)
+
+Leaf_Field:
+  field: Field
+  form: Definition_Form
+    given form.definition is field.definition
+    given form.form in "call" | "number" | "quoted" | "value"
+
+  leaf: Leaf_Line(line: field.line)
+
+Claim_Holder:
+  claim: Claim_Item
+
+  holder: Holder_Kind(line: claim.line, kind: Claim_Kind)
+
+Block_Leaf:
+  block: Block_Item
+
+  leaf: Leaf_Line(line: block.line)
+
+Deep_Leaf:
   line: Line
-    given line is keyword.line
-  rank: Item_Rank
-    given rank.line is line.holder
-    given rank.kind is Worked
+    given line.depth is Under_Item_Depth
+
+  leaf: Leaf_Line(line: line)
+
+Lines_Under_A_Leaf:
+  leaf: Leaf_Line
+  line: Line
+    given line is leaf.line
+    given line.under_count in 1..
 
   impossible:
-    rank.kind is Worked
+    line.under_count in 1..
+
+Head_Reading:
+  line*: Line
+  at*: Text
+  class*: Text
+
+Top_Head_Reading:
+  line: Line
+    given line.depth is Type_Depth
+  head: Line_Head
+    given head.line is line
+
+  reading: Head_Reading(line: line, at: Top_Kind, class: head.class)
+
+Lower_Head_Reading:
+  holder: Holder_Kind
+  line: Line
+    given line.holder is holder.line
+  head: Line_Head
+    given head.line is line
+
+  reading: Head_Reading(line: line, at: holder.kind, class: head.class)
+
+Entry_Start:
+  head: Head_Reading
+  row: State_Table_Entry
+    given row.at is head.at
+    given row.class is head.class
+  entry: Line_Entry
+    given entry.line is head.line
+
+  next: Next_Word(state: row.to, word: entry.first, entry: entry)
+
+Head_Not_Listed:
+  head: Head_Reading
+  row: State_Table_Entry
+    given row.at is head.at
+    given head.class > row.after
+    given head.class < row.class
+
+  impossible:
+    head.class < row.class
+
+Head_Above_The_Top:
+  head: Head_Reading
+  row: Last_State_Table_Entry
+    given row.at is head.at
+    given head.class > row.class
+
+  impossible:
+    head.class > row.class
+
+Move:
+  next: Next_Word
+  class: Word_Class
+    given class.word is next.word
+  row: State_Table_Entry
+    given row.at is next.state
+    given row.class is class.class
+  word: Word
+    given word is next.word
+  last: Word
+    given last is next.last
+    given word.place < last.place
+  after: Word
+    given after is word.next
+
+  moved: Next_Word(state: row.to, word: after, entry: next.entry)
+
+Move_To_End:
+  next: Next_Word
+  class: Word_Class
+    given class.word is next.word
+  row: State_Table_Entry
+    given row.at is next.state
+    given row.class is class.class
+  word: Word
+    given word is next.word
+    given word is next.last
+
+  ended: Entry_End(state: row.to, word: word)
+
+Not_Listed:
+  next: Next_Word
+  class: Word_Class
+    given class.word is next.word
+  row: State_Table_Entry
+    given row.at is next.state
+    given class.class > row.after
+    given class.class < row.class
+
+  impossible:
+    class.class < row.class
+
+Above_The_Top:
+  next: Next_Word
+  class: Word_Class
+    given class.word is next.word
+  row: Last_State_Table_Entry
+    given row.at is next.state
+    given class.class > row.class
+
+  impossible:
+    class.class > row.class
+
+End_Not_Listed:
+  ended: Entry_End
+  row: State_Table_Entry
+    given row.at is ended.state
+    given row.after < "end"
+    given row.class > "end"
+
+  impossible:
+    row.class > "end"
+
+End_Above_The_Top:
+  ended: Entry_End
+  row: Last_State_Table_Entry
+    given row.at is ended.state
+    given row.class < "end"
+
+  impossible:
+    row.class < "end"
+
+Empty_Type:
+  line: Line
+    given line.depth is Type_Depth
+    given line.entry_count is 0
+    given line.under_count is 0
+
+  impossible:
+    line.under_count is 0
+
+Line_Without_Entries:
+  line: Line
+    given line.depth in Item_Depth..Under_Item_Depth
+    given line.entry_count is 0
+
+  impossible:
+    line.entry_count is 0
+
+Line_Without_A_Head:
+  first: Word
+    given first.place is First_Place
+  entry: Line_Entry
+    given entry.first is first
+    given entry.place is First_Place
+
+  impossible:
+    first.place is First_Place
+
+One_Entry_Low: "claim" | "compared_by" | "count" | "first" | "in" | "name" | "ordered_by"
+One_Entry_High: "starred" | "step" | "text" | "text name" | "text_length" | "then" | "unique"
+One_Entry_Last: "until" | "where"
+One_Entry_Head: One_Entry_Low | One_Entry_High | One_Entry_Last
+
+Too_Many_Entries:
+  line: Line
+    given line.entry_count > One
+  head: Line_Head
+    given head.line is line
+    given head.class in One_Entry_Head
+
+  impossible:
+    line.entry_count > One
+
+Count_Not_First:
+  line: Line
+    given line.place > First_Place
+  head: Line_Head
+    given head.line is line
+    given head.class is "count"
+
+  impossible:
+    line.place > First_Place
+
+Loop_Line_Above:
+  line: Line
+    given line.depth is Under_Item_Depth
+    given line.place > First_Place
+  head: Line_Head
+    given head.line is line
+    given head.class in "then" | "until"
+  above: Line
+    given above is line.above
+  above_head: Line_Head
+    given above_head.line is above
+
+  wanted: "first" | "then"
+    "first":
+      head.class is "then"
+    "then":
+      head.class is "until"
+
+  impossible:
+    above_head.class < wanted
+  impossible:
+    above_head.class > wanted
+
+Loop_Line_First_Under:
+  line: Line
+    given line.depth is Under_Item_Depth
+    given line.place is First_Place
+  head: Line_Head
+    given head.line is line
+    given head.class in "then" | "until"
+
+  impossible:
+    line.place is First_Place
+
+First_Line_Below:
+  line: Line
+    given line.depth is Under_Item_Depth
+  head: Line_Head
+    given head.line is line
+    given head.class is "first"
+  below: Line
+    given below.above is line
+    given below.holder is line.holder
+  below_head: Line_Head
+    given below_head.line is below
+
+  impossible:
+    below_head.class < "then"
+  impossible:
+    below_head.class > "then"
+
+First_Line_Last:
+  line: Line
+    given line.depth is Under_Item_Depth
+  head: Line_Head
+    given head.line is line
+    given head.class is "first"
+  holder: Line
+    given holder is line.holder
+    given holder.under_count is line.place
+
+  impossible:
+    holder.under_count is line.place
+
+Setting_After_Loop:
+  line: Line
+    given line.depth is Under_Item_Depth
+    given line.place > First_Place
+  head: Line_Head
+    given head.line is line
+    given head.class in "count" | "first" | "ordered_by" | "unique" | "where"
+  above: Line
+    given above is line.above
+  above_head: Line_Head
+    given above_head.line is above
+    given above_head.class in "first" | "then" | "until"
+
+  impossible:
+    above_head.class in "first" | "then" | "until"
+
+Starred_Order: 1
+Read_Order: 2
+Worked_Order: 3
+Impossible_Order: 4
+Claim_Order: 5
+Text_Order: 6
+
+Parts: 1
+Worked: 2
+Impossibles: 3
+Claims: 4
+Texts: 5
+
+Item_Rank:
+  line*: Line
+  order*: 1..6
+  kind*: 1..5
+
+  place_above: line.place - One
+
+Field_Cases:
+  field*: Field
+  has_cases*: True | False
+
+Claim_Rank:
+  claim: Claim_Item
+
+  rank: Item_Rank(line: claim.line, order: Claim_Order, kind: Claims)
+
+Block_Rank:
+  block: Block_Item
+
+  order: Impossible_Order | Text_Order
+    Impossible_Order:
+      block.kind is "impossible"
+    Text_Order:
+      block.kind is "text"
+
+  kind: Impossibles | Texts
+    Impossibles:
+      block.kind is "impossible"
+    Texts:
+      block.kind is "text"
+
+  rank: Item_Rank(line: block.line, order: order, kind: kind)
+
+Starred_Rank:
+  field: Field
+    given field.starred is True
+
+  rank: Item_Rank(line: field.line, order: Starred_Order, kind: Parts)
+
+Setting_Low: "count" | "first" | "in" | "ordered_by"
+Setting_High: "then" | "unique" | "until" | "where"
+Setting_Classes: Setting_Low | Setting_High
+
+Field_Shape:
+  field: Field
+  line: Line
+    given line is field.line
+    given line.under_count in 1..
+  child: Line
+    given child.holder is line
+    given child.place is First_Place
+  head: Line_Head
+    given head.line is child
+
+  has_cases: True | False
+    True:
+      head.class in Case_Classes
+    False:
+      head.class in Setting_Classes
+
+  shape: Field_Cases(field: field, has_cases: has_cases)
+
+Bare_Field:
+  field: Field
+  line: Line
+    given line is field.line
+    given line.under_count is 0
+
+  shape: Field_Cases(field: field, has_cases: False)
+
+Cases_Rank:
+  shape: Field_Cases
+    given shape.has_cases is True
+  field: Field
+    given field is shape.field
+
+  rank: Item_Rank(line: field.line, order: Worked_Order, kind: Worked)
+
+Part_Definition:
+  shape: Field_Cases
+    given shape.has_cases is False
+  field: Field
+    given field is shape.field
+    given field.starred is False
+  reading: Ranges | Choice_Definition
+    given reading.definition is field.definition
+
+  rank: Item_Rank(line: field.line, order: Read_Order, kind: Parts)
+
+Worked_Definition:
+  shape: Field_Cases
+    given shape.has_cases is False
+  field: Field
+    given field is shape.field
+    given field.starred is False
+  reading: Calculation_Definition | Call_Definition
+    given reading.definition is field.definition
+
+  rank: Item_Rank(line: field.line, order: Worked_Order, kind: Worked)
+
+Term_Rank:
+  shape: Field_Cases
+    given shape.has_cases is False
+  field: Field
+    given field is shape.field
+    given field.starred is False
+  term_definition: Term_Definition
+    given term_definition.definition is field.definition
+  term: Term
+    given term is term_definition.term
+    given term.kind in Value_Terms | Made_Terms
+
+  order: Read_Order | Worked_Order
+    Read_Order:
+      term.kind in Value_Terms
+    Worked_Order:
+      term.kind in Made_Terms
+
+  kind: Parts | Worked
+    Parts:
+      term.kind in Value_Terms
+    Worked:
+      term.kind in Made_Terms
+
+  rank: Item_Rank(line: field.line, order: order, kind: kind)
+
+Field_Name_Rank:
+  shape: Field_Cases
+    given shape.has_cases is False
+  field: Field
+    given field is shape.field
+    given field.starred is False
+  term_definition: Term_Definition
+    given term_definition.definition is field.definition
+  term: Term
+    given term is term_definition.term
+    given term.kind is "name"
+  use: Field_Use
+    given use.word is term.first
+
+  rank: Item_Rank(line: field.line, order: Worked_Order, kind: Worked)
+
+Type_Name_Rank:
+  shape: Field_Cases
+    given shape.has_cases is False
+  field: Field
+    given field is shape.field
+    given field.starred is False
+  term_definition: Term_Definition
+    given term_definition.definition is field.definition
+  term: Term
+    given term is term_definition.term
+    given term.kind is "name"
+  use: Type_Use | Constant_Use
+    given use.word is term.first
+
+  rank: Item_Rank(line: field.line, order: Read_Order, kind: Parts)
+
+Declared_List_Rank:
+  shape: Field_Cases
+    given shape.has_cases is False
+  field: Field
+    given field is shape.field
+    given field.starred is False
+  reading: List_Definition
+    given reading.definition is field.definition
+  line: Line
+    given line is field.line
+  last_line: Line
+    given last_line.holder is line
+    given last_line.place is line.under_count
+  last_head: Line_Head
+    given last_head.line is last_line
+
+  order: Read_Order | Worked_Order
+    Worked_Order:
+      last_head.class is "until"
+    Read_Order:
+      last_head.class < "until"
+    Read_Order:
+      last_head.class > "until"
+
+  kind: Parts | Worked
+    Worked:
+      last_head.class is "until"
+    Parts:
+      last_head.class < "until"
+    Parts:
+      last_head.class > "until"
+
+  rank: Item_Rank(line: line, order: order, kind: kind)
+
+Rank_Pair:
+  lower: Item_Rank
+  lower_line: Line
+    given lower_line is lower.line
+  upper_line: Line
+    given upper_line.holder is lower_line.holder
+    given upper_line.place is lower.place_above
+  upper: Item_Rank
+    given upper.line is upper_line
+
+  impossible:
+    lower.kind < upper.kind
+  impossible:
+    lower.order is Starred_Order
+    upper.order is Read_Order
+  impossible:
+    lower.kind > upper.kind
+    lower_line.paragraph is upper_line.paragraph
+
+Cases_Alone:
+  shape: Field_Cases
+    given shape.has_cases is True
+  field: Field
+    given field is shape.field
+  line: Line
+    given line is field.line
+  paragraph: Paragraph
+    given paragraph is line.paragraph
+    given paragraph.item_count > One
+
+  impossible:
+    paragraph.item_count > One
+
+Text_Alone:
+  rank: Item_Rank
+    given rank.order is Text_Order
+  line: Line
+    given line is rank.line
+  paragraph: Paragraph
+    given paragraph is line.paragraph
+    given paragraph.item_count > One
+
+  impossible:
+    paragraph.item_count > One
+
+Max_Starred_Inputs: 3
+
+Raw_Number_Left:
+  calculation: Calculation_Definition
+  left: Term
+    given left is calculation.left
+    given left.kind is "number"
+
+  impossible:
+    left.kind is "number"
+
+Raw_Number_Right:
+  calculation: Calculation_Definition
+  right: Term
+    given right is calculation.right
+    given right.kind is "number"
+
+  impossible:
+    right.kind is "number"
+
+Too_Many_Inputs:
+  field: Field
+    given field.starred is True
+  line: Line
+    given line is field.line
+    given line.place > Max_Starred_Inputs
+
+  impossible:
+    line.place > Max_Starred_Inputs
+
+Built_In_Named:
+  line: Line
+    given line.depth in Type_Depth..Item_Depth
+  word: Word
+    given word is line.head_first
+    given word.text in Built_In_Low | Built_In_High
+  head: Line_Head
+    given head.line is line
+    given head.class in "name" | "starred"
+
+  impossible:
+    head.class in "name" | "starred"
+
+Part_Without_A_Name:
+  field: Field
+  shape: Field_Cases
+    given shape.field is field
+    given shape.has_cases is False
+  reading: Ranges | Choice_Definition
+    given reading.definition is field.definition
+
+  impossible:
+    shape.has_cases is False
+
+List_Of_A_Type:
+  reading: Term_Definition
+  term: Term
+    given term is reading.term
+    given term.kind is "list"
+  list: List_Term
+    given list.term is term
+  inside: Term
+    given inside is list.inside
+    given inside.kind is "name"
+  use: Type_Use
+    given use.word is inside.first
+
+  impossible:
+    inside.kind is "name"
+
+Declared_List_Of_A_Field:
+  list: List_Definition
+  use: Field_Use
+    given use.word is list.item
+
+  impossible:
+    use.word is list.item
 
 Line_Beside_Cases:
   line: Line
     given line.depth is Under_Item_Depth
+  head: Line_Head
+    given head.line is line
+    given head.class is "where"
   field: Field
     given field.line is line.holder
   case: Case
     given case.field is field
-  second: Word
-    given second.line is line
-    given second.place is Second_Place
-  mark: Word_Class
-    given mark.word is second
 
   impossible:
-    mark.class < ":"
-  impossible:
-    mark.class > ":"
-
-Where_Outside_A_List:
-  keyword: Word
-    given keyword.text is "where"
-    given keyword.place is First_Place
-  line: Line
-    given line is keyword.line
-  field: Field
-    given field.line is line.holder
-  form: Definition_Form
-    given form.definition is field.definition
-
-  impossible:
-    form.form < "list"
-  impossible:
-    form.form > "list"
-
-Setting_Outside_A_List:
-  setting: Unique_Line | Order_Line
-  line: Line
-    given line is setting.line
-  field: Field
-    given field.line is line.holder
-  form: Definition_Form
-    given form.definition is field.definition
-
-  impossible:
-    form.form < "declared list"
-  impossible:
-    form.form > "declared list"
-    form.form < "list"
-  impossible:
-    form.form > "list"
-
-Loop_Outside_A_List:
-  field: Field
-  loop: Loop_Line
-    given loop.field is field
-  form: Definition_Form
-    given form.definition is field.definition
-
-  impossible:
-    form.form < "declared list"
-  impossible:
-    form.form > "declared list"
-
-Cases_Outside_A_Choice:
-  field: Field
-  case: Case
-    given case.field is field
-  form: Definition_Form
-    given form.definition is field.definition
-
-  impossible:
-    form.form < "choice"
-  impossible:
-    form.form > "choice"
-    form.form < "range"
-  impossible:
-    form.form > "range"
+    head.class is "where"
 
 Text_Kind_Held: "alphabetical" | "quoted" | "text"
 Kind_Held: Text_Kind_Held | "number" | "record" | "truth"
@@ -4742,23 +4691,48 @@ Term_Holds:
   holds*: Kind_Held
 
 Type_Holds:
-  type_line: Type_Line
-  top: Line
-    given top.holder is type_line.line
-    given top.place is First_Place
-  first: Word
-    given first.line is top
-    given first.place is First_Place
-  head: Word_Class
-    given head.word is first
+  type_line*: Type_Line
+  holds*: Kind_Held
 
-  holds: "alphabetical" | "record" | "text"
-    "alphabetical":
-      head.class is "ordered"
-    "text":
-      head.class is "number"
-    "record":
-      head.class in "claim" | "impossible" | "name" | "text"
+Record_Type_Holds:
+  type: Record_Type
+  type_line: Type_Line
+    given type_line.line is type.line
+
+  made: Type_Holds(type_line: type_line, holds: "record")
+
+Plain_Text_Holds:
+  type: Text_Type
+  line: Line
+    given line is type.line
+    given line.under_count is 0
+  type_line: Type_Line
+    given type_line.line is line
+
+  made: Type_Holds(type_line: type_line, holds: "text")
+
+Counted_Text_Holds:
+  type: Text_Type
+  line: Line
+    given line is type.line
+    given line.under_count is One
+  child: Line
+    given child.holder is line
+  head: Line_Head
+    given head.line is child
+    given head.class is "count"
+  type_line: Type_Line
+    given type_line.line is line
+
+  made: Type_Holds(type_line: type_line, holds: "text")
+
+Compared_Text_Holds:
+  compared: Compared_By_Line
+  order: Word
+    given order is compared.order
+    given order.text is "Alphabetical"
+
+  made: Type_Holds(type_line: compared.type_line, holds: "alphabetical")
 
 Typed_Holds:
   term_type: Term_Type
@@ -4993,9 +4967,14 @@ Term_Wraps:
   term*: Term
 
 Wrapped_Field:
-  wrap: Wrap_Line
+  field: Field
+  calculation: Calculation_Definition
+    given calculation.definition is field.definition
+  operator: Word
+    given operator is calculation.operator
+    given operator.text is "%"
 
-  made: Field_Wraps(field: wrap.field)
+  made: Field_Wraps(field: field)
 
 Copied_Wrap:
   wrapped: Term_Wraps
@@ -5103,13 +5082,6 @@ Range_Use:
     given range.definition is shape.right_side
 
   left: Number_Use(term: shape.left)
-
-Wrap_Use:
-  wrap: Wrap_Line
-  reading: Term_Definition
-    given reading.definition is wrap.divisor
-
-  divisor: Number_Use(term: reading.term)
 
 Sum_Of:
   use_term: List_Use_Term
@@ -5236,7 +5208,7 @@ Wrapped_Order:
     wrapped.term is use.term
 
 Not_A_Number_Field:
-  setting: Field_Places | Wrap_Line
+  setting: In_Line
   field: Field
     given field is setting.field
   held: Definition_Holds
@@ -5248,7 +5220,7 @@ Not_A_Number_Field:
     held.holds > "number"
 
 A_List_Field:
-  setting: Field_Places | Wrap_Line
+  setting: In_Line
   field: Field
     given field is setting.field
   listed: Definition_Is_List
@@ -5502,9 +5474,7 @@ Known_Line:
 
 Given_Known:
   given_line: Keyword_Fact_Line
-  keyword: Word
-    given keyword is given_line.keyword
-    given keyword.text is "given"
+    given given_line.kind is "given"
   said: Fact_Statement
     given said.fact is given_line.fact
 
@@ -5602,32 +5572,32 @@ Statement_Search_Goes_Up:
 Lower_Line:
   line: Line
     given line.depth is Under_Item_Depth
-  first: Word
-    given first.line is line
-    given first.place is First_Place
-  head: Word_Class
-    given head.word is first
+  head: Line_Head
+    given head.line is line
   holder: Line
     given holder is line.holder
-  holder_first: Word
-    given holder_first.line is holder
-    given holder_first.place is First_Place
-  holder_head: Word_Class
-    given holder_head.word is holder_first
+  holder_head: Line_Head
+    given holder_head.line is holder
+  holder_entry: Line_Entry
+    given holder_entry.line is holder
+  opening: Word
+    given opening is holder_entry.first
 
   known: True | False
     True:
       holder_head.class is "claim"
     True:
-      head.class is "given"
+      head.class is "where"
+      opening.kind is "name"
     False:
-      holder_head.class in "impossible" | "text"
+      holder_head.class in "name" | "starred"
+      head.class < "where"
     False:
-      holder_head.class is "name"
-      head.class < "given"
+      holder_head.class in "name" | "starred"
+      head.class > "where"
     False:
-      holder_head.class is "name"
-      head.class > "given"
+      head.class is "where"
+      opening.text is "["
 
 Statement_Search_Skips_Line:
   look: Statement_Search
@@ -6466,7 +6436,7 @@ Case_Holds:
     given case is walk.case
   line: Line
     given line is case.line
-    given line.under_count is walk.place
+    given line.entry_count is walk.place
 
   result: Way_Result(check: walk.check, way: By_Case, holds: True)
 
@@ -7457,45 +7427,46 @@ Remainder_Field:
     given shape.applies is True
   found: Check_Field
     given found.check is shape.check
-  line: Line
-    given line is found.line
+  form: Definition_Form
+    given form is found.form
 
   check: found.check
+  field: found.field
 
-  bare: True | False
+  calculated: True | False
     True:
-      line.under_count is 0
+      form.form is "calculation"
     False:
-      line.under_count in 1..
+      form.form < "calculation"
+    False:
+      form.form > "calculation"
 
-Remainder_Bare:
-  field: Remainder_Field
-    given field.bare is True
+Remainder_Not_Calculated:
+  remaindered: Remainder_Field
+    given remaindered.calculated is False
 
-  check: field.check
+  check: remaindered.check
   result: Way_Result(check: check, way: By_Remainder, holds: False)
 
-Remainder_Under:
-  field: Remainder_Field
-    given field.bare is False
-  line: Line
-    given line is field.line
-  child: Line
-    given child.holder is line
-    given child.place is First_Place
-  word: Word
-    given word.line is child
-    given word.place is First_Place
+Remainder_Calculation:
+  remaindered: Remainder_Field
+    given remaindered.calculated is True
+  field: Field
+    given field is remaindered.field
+  calculation: Calculation_Definition
+    given calculation.definition is field.definition
+  operator: Word
+    given operator is calculation.operator
 
   holds: True | False
     True:
-      word.text is "wrap_at"
+      operator.text is "%"
     False:
-      word.text < "wrap_at"
+      operator.text < "%"
     False:
-      word.text > "wrap_at"
+      operator.text > "%"
 
-  check: field.check
+  check: remaindered.check
   result: Way_Result(check: check, way: By_Remainder, holds: holds)
 
 Calculated:
@@ -7731,38 +7702,35 @@ Own_Remainder_Field:
     given field.text is calculation.second_name
   form: Definition_Form
     given form.definition is field.definition
-  line: Line
-    given line is field.line
 
   check: calculation.check
 
-  copied: True | False
+  calculated: True | False
     True:
-      form.form is "field"
-      line.under_count in 1..
+      form.form is "calculation"
     False:
-      form.form < "field"
+      form.form < "calculation"
     False:
-      form.form > "field"
-    False:
-      line.under_count is 0
+      form.form > "calculation"
 
-Own_Not_Copied:
+Own_Not_Calculated:
   owned: Own_Remainder_Field
-    given owned.copied is False
+    given owned.calculated is False
 
   check: owned.check
   result: Way_Result(check: check, way: By_Multiple, holds: False)
 
-Own_Remainder_Copy:
+Own_Remainder_Of:
   owned: Own_Remainder_Field
-    given owned.copied is True
+    given owned.calculated is True
   field: Field
     given field is owned.field
-  reading: Term_Definition
-    given reading.definition is field.definition
+  remainder: Calculation_Definition
+    given remainder.definition is field.definition
+  operator: Word
+    given operator is remainder.operator
   term: Term
-    given term is reading.term
+    given term is remainder.left
   word: Word
     given word is term.first
   calculation: Left_Calculation
@@ -7772,21 +7740,26 @@ Own_Remainder_Copy:
 
   same: True | False
     True:
+      operator.text is "%"
       word.text is calculation.first_name
+    False:
+      operator.text < "%"
+    False:
+      operator.text > "%"
     False:
       word.text < calculation.first_name
     False:
       word.text > calculation.first_name
 
-Own_Other_Copy:
-  copy: Own_Remainder_Copy
+Own_Other_Remainder:
+  copy: Own_Remainder_Of
     given copy.same is False
 
   check: copy.check
   result: Way_Result(check: check, way: By_Multiple, holds: False)
 
 Own_Asked:
-  copy: Own_Remainder_Copy
+  copy: Own_Remainder_Of
     given copy.same is True
   calculation: Left_Calculation
     given calculation is copy.calculation
@@ -7962,9 +7935,8 @@ Filter_Source:
   premise: Premise(wanted: asked, start: start)
   holder: found.line
   item_head: item_value.main
-  item_type_name: item_type.text
   owner_type_name: owner_type.text
-  item: Head_Name(head: item_head, type_name: item_type_name)
+  item: Head_Name(head: item_head, type_name: "each")
   owner_name: Head_Name(head: head, type_name: owner_type_name)
 
 Filter_Unsourced:
@@ -8765,9 +8737,9 @@ Loop_Line_Call:
 
   half: First_Half | Second_Half
     First_Half:
-      mark.text is "."
+      mark.text is "first"
     Second_Half:
-      mark.text is "..."
+      mark.text is "then"
 
 Half_Walk:
   whole*: Induction
@@ -9169,7 +9141,7 @@ Until_Fact:
   loop: Loop_Line_Call
     given loop.half is Second_Half
   line: Line
-    given line.holder is loop.line
+    given line.above is loop.line
   until: Keyword_Fact_Line
     given until.line is line
   keyword: Word
@@ -9328,7 +9300,9 @@ Given_Without_Until:
     given loop.half is Second_Half
   loop_line: Line
     given loop_line is loop.line
-    given loop_line.under_count is 0
+  list_line: Line
+    given list_line is loop_line.holder
+    given list_line.under_count is loop_line.place
 
   piece: Half_Piece(test: test, piece: Given_Piece, matches: False)
 
@@ -9814,7 +9788,7 @@ Case_Trial_Gives:
     given case is trial.case
   line: Line
     given line is case.line
-    given line.under_count is trial.place
+    given line.entry_count is trial.place
   value: Word_Value
     given value.word is case.value
 
@@ -9829,7 +9803,7 @@ Case_Trial_Gives_Constant:
     given case is trial.case
   line: Line
     given line is case.line
-    given line.under_count is trial.place
+    given line.entry_count is trial.place
   use: Constant_Use
     given use.word is case.value
   definition_line: Definition_Line
@@ -10113,8 +10087,6 @@ Top_Constant_Use:
   used: use.defined
   made: Definition_Use(user: line, used: used)
 
-Text_Holder: Block_Item | Type_Line
-
 Reading_Holder:
   type_line*: Type_Line
   holder*: Text_Holder
@@ -10136,17 +10108,25 @@ Text_Only_Holder:
   reading: Reading_Holder(type_line: type_line, holder: type_line)
 
 Last_Position:
-  position: Position
-  line: Line
-    given line is position.line
-  holder_line: Line
-    given holder_line is line.holder
-    given holder_line.under_count is line.place
-  number: Word
-    given number is position.number
+  position*: Position
 
   holder: position.holder
-  count: number.number
+  count: position.place
+
+Closing_Position:
+  position: Position
+  start: Word
+    given start is position.start
+  close: Word
+    given close is start.next
+    given close.text is "]"
+
+  last: Last_Position(position: position)
+
+Last_List_Position:
+  list: List_Text_Type
+
+  last: Last_Position(position: list.position)
 
 Text_Want:
   holder*: Text_Holder
@@ -10337,9 +10317,7 @@ Through_Wants:
   through: Through
   position: Position
     given position.holder is through.holder
-  number: Word
-    given number is position.number
-    given number.number is through.next_count
+    given position.place is through.next_count
 
   want: Position_Want(through: through, position: position)
 
@@ -10459,11 +10437,11 @@ Plain_Content:
   content: plain.content
   made: Position_Content(position: position, content: content)
 
-Digits_Content:
-  digits: Digits_Position
+List_Content:
+  list: List_Text_Type
 
-  position: digits.position
-  content: digits.content
+  position: list.position
+  content: list.content
   made: Position_Content(position: position, content: content)
 
 Quoted_Position:
@@ -10666,8 +10644,10 @@ Range_Number_Position:
   field_position: Field_Position
   field: Field
     given field is field_position.field
+  source: Field_Definition
+    given source.field is field
   range: Range_Definition
-    given range.definition is field.definition
+    given range.definition is source.definition
 
   position: field_position.position
   made: Number_Position(position: position, field: field)
@@ -10676,8 +10656,10 @@ Choice_Number_Position:
   field_position: Field_Position
   field: Field
     given field is field_position.field
+  source: Field_Definition
+    given source.field is field
   choice: Choice_Definition
-    given choice.definition is field.definition
+    given choice.definition is source.definition
   definition: Definition
     given definition is choice.definition
   first: Word
@@ -10693,22 +10675,39 @@ Digit_Limit:
   max*: Number
 
 Plain_Digit_Limit:
-  plain: Plain_Position
   number_position: Number_Position
-    given number_position.position is plain.position
+  source: Field_Definition
+    given source.field is number_position.field
+  reading: Range_Definition | Choice_Definition
+    given reading.definition is source.definition
+  definition: Definition
+    given definition is reading.definition
+  start: Word
+    given start is definition.start
+  line: Line
+    given line is start.line
+    given line.under_count is 0
 
-  position: plain.position
+  position: number_position.position
   maximum: Max_Count_For_An_Open_Range
   limit: Digit_Limit(position: position, min: One, max: maximum)
 
 Exact_Digit_Limit:
-  exact: Digits_Position
   number_position: Number_Position
-    given number_position.position is exact.position
+  source: Field_Definition
+    given source.field is number_position.field
+  definition: Definition
+    given definition is source.definition
+  start: Word
+    given start is definition.start
+  constant: Definition_Line
+    given constant.line is start.line
+  length: Text_Length_Line
+    given length.definition_line is constant
   digits: Word
-    given digits is exact.digits
+    given digits is length.length
 
-  position: exact.position
+  position: number_position.position
   count: digits.number
   limit: Digit_Limit(position: position, min: count, max: count)
 
@@ -11044,13 +11043,11 @@ Field_List_Position:
   content: Position_Content
   term_definition: Term_Definition
     given term_definition.definition is content.content
-  list_term: List_Term
-    given list_term.term is term_definition.term
-  inside: Term
-    given inside is list_term.inside
-    given inside.kind is "name"
+  term: Term
+    given term is term_definition.term
+    given term.kind is "name"
   use: Field_Use
-    given use.word is inside.first
+    given use.word is term.first
   field: Field
     given field is use.field
   list: List_Definition
@@ -11348,6 +11345,10 @@ Type_Item_Failed:
   missed: Item_Failed(want: want, reach: reach)
 
 Type_Position:
+  position*: Position
+  holder*: Text_Holder
+
+Field_Type_Position:
   field_position: Field_Position
   field: Field
     given field is field_position.field
@@ -11363,6 +11364,23 @@ Type_Position:
 
   position: field_position.position
   holder: reading.holder
+  typed: Type_Position(position: position, holder: holder)
+
+Named_Type_Position:
+  content: Position_Content
+  term_definition: Term_Definition
+    given term_definition.definition is content.content
+  term: Term
+    given term is term_definition.term
+    given term.kind is "name"
+  use: Type_Use
+    given use.word is term.first
+  reading: Reading_Holder
+    given reading.type_line is use.type_line
+
+  position: content.position
+  holder: reading.holder
+  typed: Type_Position(position: position, holder: holder)
 
 Type_Read_Want:
   want: Position_Want
@@ -11417,8 +11435,10 @@ Choice_Field_Read:
     given field_position.position is want.position
   field: Field
     given field is field_position.field
+  source: Field_Definition
+    given source.field is field
   choice: Choice_Definition
-    given choice.definition is field.definition
+    given choice.definition is source.definition
   definition: Definition
     given definition is choice.definition
   first: Word
@@ -11942,8 +11962,10 @@ Field_Choice_Site:
   field_position: Field_Position
   field: Field
     given field is field_position.field
+  source: Field_Definition
+    given source.field is field
   choice: Choice_Definition
-    given choice.definition is field.definition
+    given choice.definition is source.definition
   definition: Definition
     given definition is choice.definition
   first: Word
@@ -12167,11 +12189,9 @@ Empty_Member_Position:
 
 Position_Place:
   position: Position
-  number: Word
-    given number is position.number
 
   holder: position.holder
-  index: number.number
+  index: position.place
   next_index: index + One
 
 Reach_After:
@@ -13035,28 +13055,57 @@ Field_Place_Count:
   field*: Field
   places*: Number
 
-Places_Given:
-  given_places: Field_Places
-  word: Word
-    given word is given_places.places
+Range_Places:
+  definition*: Definition
+  places*: Number
 
-  field: given_places.field
-  count: word.number
-  made: Field_Place_Count(field: field, places: count)
+Low_End_Places:
+  range: Range_Definition
+  low: Word
+    given low is range.low
+  high: Word
+    given high is range.high
+    given high.places <= low.places
 
-Places_Below:
-  field: Field
-  end: End_Below_Places
-    given end.line is field.line
+  made: Range_Places(definition: range.definition, places: low.places)
 
-  made: Field_Place_Count(field: field, places: Zero)
+High_End_Places:
+  range: Range_Definition
+  low: Word
+    given low is range.low
+  high: Word
+    given high is range.high
+    given high.places > low.places
 
-Places_Above:
-  field: Field
-  end: End_Above_Places
-    given end.line is field.line
+  made: Range_Places(definition: range.definition, places: high.places)
 
-  made: Field_Place_Count(field: field, places: Zero)
+Open_End_Places:
+  range: Open_Range_Definition
+  low: Word
+    given low is range.low
+
+  made: Range_Places(definition: range.definition, places: low.places)
+
+Field_Range_Places:
+  source: Field_Definition
+  range: Range_Places
+    given range.definition is source.definition
+
+  made: Field_Place_Count(field: source.field, places: range.places)
+
+In_Line_Places:
+  setting: In_Line
+  range: Range_Places
+    given range.definition is setting.range
+
+  made: Field_Place_Count(field: setting.field, places: range.places)
+
+Choice_Places:
+  source: Field_Definition
+  choice: Choice_Definition
+    given choice.definition is source.definition
+
+  made: Field_Place_Count(field: source.field, places: Zero)
 
 Ten_Power:
   exponent*: Number
@@ -13117,8 +13166,10 @@ Low_Shift:
   field: Field
   count: Field_Place_Count
     given count.field is field
+  source: Field_Definition
+    given source.field is field
   range: Range_Definition
-    given range.definition is field.definition
+    given range.definition is source.definition
   low: Word
     given low is range.low
 
@@ -13129,8 +13180,10 @@ High_Shift:
   field: Field
   count: Field_Place_Count
     given count.field is field
+  source: Field_Definition
+    given source.field is field
   range: Range_Definition
-    given range.definition is field.definition
+    given range.definition is source.definition
   high: Word
     given high is range.high
 
@@ -13168,8 +13221,10 @@ Number_Below_Range:
   count: Field_Place_Count
     given count.field is field
     given count.places is read.places
+  source: Field_Definition
+    given source.field is field
   range: Range_Definition
-    given range.definition is field.definition
+    given range.definition is source.definition
   low: Scaled_End
     given low.field is field
     given low.word is range.low
@@ -13186,8 +13241,10 @@ Number_Above_Range:
   count: Field_Place_Count
     given count.field is field
     given count.places is read.places
+  source: Field_Definition
+    given source.field is field
   range: Range_Definition
-    given range.definition is field.definition
+    given range.definition is source.definition
   high: Scaled_End
     given high.field is field
     given high.word is range.high
@@ -13208,8 +13265,10 @@ Choice_Check_Start:
   read: Read_Number
   field: Field
     given field is read.field
+  source: Field_Definition
+    given source.field is field
   choice: Choice_Definition
-    given choice.definition is field.definition
+    given choice.definition is source.definition
 
   check: Choice_Check(read: read, choice: choice, place: Zero)
 
@@ -13274,7 +13333,7 @@ Type_Used:
   used: Used_Position
   got: Position_Got
     given got is used.got
-  typed: Type_Position
+  typed: Field_Type_Position
     given typed.position is got.position
   child: Holder_Got
     given child.holder is typed.holder
@@ -13420,8 +13479,10 @@ Quoted_Member_Find:
   field_position: Field_Position
   field: Field
     given field is field_position.field
+  source: Field_Definition
+    given source.field is field
   choice: Choice_Definition
-    given choice.definition is field.definition
+    given choice.definition is source.definition
   definition: Definition
     given definition is choice.definition
   member: Choice_Word
@@ -13547,7 +13608,7 @@ Loop_Argument:
 
 First_Item_Argument:
   argument: Loop_Argument
-    given argument.kind is "."
+    given argument.kind is "first"
   list: Instance_List
     given list.field is argument.list_field
   item: Instance_Item
@@ -13562,7 +13623,7 @@ First_Item_Argument:
 
 Owner_Item_Argument:
   argument: Loop_Argument
-    given argument.kind is "..."
+    given argument.kind is "then"
   term: Term
     given term is argument.term
     given term.kind is "name"
@@ -13590,7 +13651,7 @@ Asked_Item_Value:
 
 Previous_Argument:
   argument: Loop_Argument
-    given argument.kind is "..."
+    given argument.kind is "then"
   path: Path_Term
     given path.term is argument.term
   head: Word
@@ -13693,43 +13754,22 @@ Calculated_Quotient:
   value: sides.one / sides.other
   raw: Raw_Value(instance: instance, field: field, value: value)
 
-Unwrapped_Value:
+Calculated_Remainder:
+  sides: Calculated_Sides
+    given sides.sign is "%"
+
+  instance: sides.instance
+  field: sides.field
+  value: sides.one
+    wrap_at sides.other
+  raw: Raw_Value(instance: instance, field: field, value: value)
+
+Raw_Field_Value:
   raw: Raw_Value
-  field: Field
-    given field is raw.field
-  line: Line
-    given line is field.line
-    given line.under_count is 0
-
-  instance: raw.instance
-  value: raw.value
-  held: Instance_Value(instance: instance, field: field, value: value)
-
-Wrapped_Ask:
-  raw: Raw_Value
-  wrap: Wrap_Line
-    given wrap.field is raw.field
-  term_definition: Term_Definition
-    given term_definition.definition is wrap.divisor
-
-  instance: raw.instance
-  term: term_definition.term
-  ask: Term_Ask(instance: instance, term: term)
-
-Wrapped_Value:
-  raw: Raw_Value
-  wrap: Wrap_Line
-    given wrap.field is raw.field
-  term_definition: Term_Definition
-    given term_definition.definition is wrap.divisor
-  divisor: Term_Result
-    given divisor.instance is raw.instance
-    given divisor.term is term_definition.term
 
   instance: raw.instance
   field: raw.field
   value: raw.value
-    wrap_at divisor.value
   held: Instance_Value(instance: instance, field: field, value: value)
 
 Span_Compare:
@@ -13967,9 +14007,7 @@ Where_All_Hold:
 
 Where_Fact:
   fact_line: Keyword_Fact_Line
-  keyword: Word
-    given keyword is fact_line.keyword
-    given keyword.text is "where"
+    given fact_line.kind is "where"
   line: Line
     given line is fact_line.line
   field: Field
@@ -14835,9 +14873,7 @@ Impossible_Fact:
     given block is try.block
   fact_line: Impossible_Fact_Line
     given fact_line.block is block
-  line: Line
-    given line is fact_line.line
-    given line.place is try.next_place
+    given fact_line.place is try.next_place
   shape: Fact_Shape
     given shape.fact is fact_line.fact
   reading: Term_Definition
@@ -14893,7 +14929,7 @@ Impossible_Holds:
     given character.place is instance.index
 
   impossible:
-    try.place is line.under_count
+    try.place is line.entry_count
 
 Impossible_In_Fact:
   try: Impossible_Try
@@ -14901,9 +14937,7 @@ Impossible_In_Fact:
     given block is try.block
   fact_line: Impossible_Fact_Line
     given fact_line.block is block
-  line: Line
-    given line is fact_line.line
-    given line.place is try.next_place
+    given fact_line.place is try.next_place
   shape: Fact_Shape
     given shape.fact is fact_line.fact
   relation: Word
@@ -15081,9 +15115,7 @@ Print_Next:
     given frame is through.frame
   position: Position
     given position.holder is frame.holder
-  number: Word
-    given number is position.number
-    given number.number is through.next_count
+    given position.place is through.next_count
 
   step: Print_Step(through: through, position: position)
 
@@ -15304,7 +15336,7 @@ Child_Print:
 
 Print_Child_Find:
   step: Print_Step
-  typed: Type_Position
+  typed: Field_Type_Position
     given typed.position is step.position
   held: Instance_Value
     given held.instance is step.instance

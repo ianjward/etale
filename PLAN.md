@@ -53,18 +53,17 @@ The project's aims, and where each one stands:
   it reads the examples in the forms of 15 December, and runs rules written in the core's
   part of Etale.
 - Under way: Etale's own rules, language.etale (phase 2, from 26 November, 5.7). They read
-  every line of the examples as its form, and check the layout and limits, names, paths and calls,
-  what each value holds, case tables, claims and their proofs, and texts: a text is read as
-  its type, its values are worked out and checked, an accepted text is printed, and a file
-  is refused where the parts of a text cannot be told apart. A refusal shows the values
-  that break its rule. On the corpus as it was before 15 December (commit 7ef66de), every
-  verdict passes, and so do the test engine's own tests.
-- Not yet true (chosen 15 December): the examples, LANGUAGE.md and the test engine's reader
-  are in the one scheme for every line, but the mistakes in tests/ that copy the examples,
-  the verdict lines of tests/test_list.txt and language.etale's reading of the examples are
-  still in the forms before it. So the corpus fails until they catch up: the rules read none
-  of the new lines. The person chose to move the examples and docs first, and
-  language.etale's own lines after the rest.
+  every line of the examples as its form, in the one scheme for every line (from
+  16 December), and check the layout and limits, names, paths and calls, what each value
+  holds, case tables, claims and their proofs, and texts: a text is read as its type, its
+  values are worked out and checked, an accepted text is printed, and a file is refused
+  where the parts of a text cannot be told apart. A refusal shows the values that break its
+  rule. On the eight examples and every text of section 6, it gives section 6's verdicts.
+- Not yet true (chosen 15 December): the mistakes in tests/ that copy the examples and the
+  verdict lines of tests/test_list.txt are still in the forms before the one scheme, so the
+  corpus fails until they catch up; and language.etale's own lines are still in those forms,
+  and so is the test engine's reader of rule files. The person chose to move the examples,
+  docs and tests first, and language.etale's own lines after them.
 - Not yet true (found 4 December): the core is not checked. language.etale is held only to
   the layout limits and to what the test engine can read; it uses forms the core's part
   has not been given, 14 types have four starred fields, and some checks have no test that
@@ -77,21 +76,13 @@ Next, in this order (the first three chosen 15 December). Catching up with the n
 first, since until then no change can be tested; then the checked core, since every check
 built before it rests on rules nothing checks:
 
-- Catch up with the examples' forms (LANGUAGE.md 3.3). language.etale's reading parts are
-  rewritten for the one scheme rather than patched: the list of which head may sit under
-  which is the layout check, the states read only what is inside an entry, and the numbering
-  and text_types parts go; states and lines are counted before and after. Its later parts
-  use the new lines (named parts, places in a range, `in:` and `text_length:` lines in place
-  of `places` and `digits`, square brackets with `count:`, `first:`, `then:` and `until:`
-  under the list, `where:` on parts, `each` in a filter, `step:` lines, second texts named
-  `text_`, `%` in place of `wrap_at:`, `compared_by:` for a text type's order, facts joined
-  by commas, list words after square brackets). Each mistake in tests/ that copies an
-  example (80 of 87 differ from one by three lines or fewer) is kept as the example and the
-  lines it changes, made into a file when the test runs, so a change of form touches the
-  eight examples and not every copy; the others are rewritten by a throwaway script that is
-  not committed, and the verdict lines that shift are set again. A mistake for a part with a
-  bare range is added, with its check, and a text for a range whose two ends show different
-  places. Then the full corpus passes again.
+- Catch up the tests with the examples' forms (LANGUAGE.md 3.3). Each mistake in tests/ that
+  copies an example is kept as the example and a change file with the lines it changes
+  (decided 16 December, tests/README.md), which the test engine makes into the changed file
+  in memory, so a change of form touches the eight examples and not every copy; the others
+  are rewritten by a throwaway script that is not committed, and the verdict lines that shift
+  are set again. A mistake for a part with a bare range is added (its check is in), and a
+  text for a range whose two ends show different places. Then the full corpus passes again.
 - language.etale's own lines move to the new forms, once its fields named with reserved
   words have other names (OPEN.md 7.12), by a throwaway script, with the test engine's
   reader of rule files: its 3,584 `given` lines become `where:` lines, its 12 `wrap_at` lines
@@ -99,7 +90,7 @@ built before it rests on rules nothing checks:
   line, about 650 lines fewer; the other 5 are split, and the limits part's indentation
   limit becomes 2.
 - Once these two are done (asked 15 December): how a person takes in a file at a scale above
-  a type, such as language.etale's 223 parts, which exist only in RULES.md's table, since
+  a type, such as language.etale's 216 parts, which exist only in RULES.md's table, since
   Etale has no headings.
 - The core's forms, settled 4 December (section 4): language.etale keeps to version 1's
   forms and limits but for the two differences on purpose. Change the 322 calls that give a
@@ -150,13 +141,12 @@ The repo holds:
 - OPEN.md: open questions (section 7), later work (section 8), and what was tried and
   retired (section 9).
 - examples/: the eight example files, version 1's definition. language.etale reads every line
-  of them as its form and checks their names (5.7), in the forms before 15 December until it
-  catches up (section 2).
+  of them as its form and checks their names (5.7).
 - tests/: section 6's texts, a file for each of its mistakes, and test_list.txt with every
   verdict (phase 0), and below them the mistakes written for the rules' own checks
-  (phase 2). tests/README.md says what each example must do (section 6) and what the rules
-  give on the corpus. The test engine runs the list; its mistakes and verdict lines are for
-  the examples before 15 December until they catch up (section 2).
+  (phase 2). A mistake that copies an example is a change file: the lines it changes
+  (tests/README.md). tests/README.md says what each example must do (section 6) and what
+  the rules give on the corpus. The test engine runs the list.
 - language.etale: Etale's rules (phase 2), one file that builds up in order from the limits,
   its first part.
 - RULES.md: language.etale part by part (5.7).
@@ -186,8 +176,6 @@ How work is done:
   question, not a change.
 - Once the engine runs, try a form on real input before asking about it.
 - From the first working check on, a doc shows an Etale example only if the engine accepts it.
-  Until the rules catch up with the forms of 15 December, LANGUAGE.md shows those forms, which
-  the engine does not yet accept (chosen 15 December).
 - Docs are in plain words, in the style of the examples: no symbols such as turnstiles or
   Greek letters, no codes for decisions (say what was decided), and whole-word names in code.
 - Read this file first, then only the file the work touches (the table at the top):

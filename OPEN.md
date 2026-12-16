@@ -5,11 +5,12 @@ section.
 
 ## 7. Open questions
 
-Until the tests and language.etale catch up with the forms the examples took on 15 December
-(PLAN.md, section 2), the forms and names quoted in 7.2 to 7.10 are the ones they still use:
+The forms and names quoted in 7.2 to 7.10 are those before the one scheme of 15 December:
 `given` lines, `digits`, `places`, numbered lines, round brackets for lists, and the older
 names in binary_conversion (Quotient_Not_Bigger, `quotient`, `remainder`, `multiple`,
-`divisor`) and Time (`hour_minutes`, `minutes`).
+`divisor`) and Time (`hour_minutes`, `minutes`). The examples, the tests and language.etale's
+reading of them use the new forms; language.etale's own lines keep the old ones until they
+move (PLAN.md, section 2).
 
 ### 7.1 Before phase 1
 

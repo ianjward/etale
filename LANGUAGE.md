@@ -21,9 +21,9 @@ entries, and the lines under a head limit it in the same shape (3.3, chosen 14 a
 Scheme. On a line, square brackets hold a run of items in order and round brackets a call,
 and brackets never go inside brackets. So what a person reads is exactly what is checked.
 
-Not yet true on 15 December: the examples moved to the scheme that day, with the test
-engine's reader, ahead of the mistakes in tests/ that copy them and language.etale's reading
-of them, which still use the forms before it, so the corpus fails until they catch up
+Not yet true on 16 December: the examples moved to the scheme on 15 December, with the test
+engine's reader, and language.etale reads them from 16 December, but the mistakes in tests/
+that copy them still use the forms before it, so the corpus fails until they catch up
 (PLAN.md).
 
 ### 3.2 Blocks
