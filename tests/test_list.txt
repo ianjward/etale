@@ -104,7 +104,7 @@ tests/forms_given_under_a_list.etale refused at 57
 tests/forms_given_beside_cases.etale refused at 8
 tests/forms_where_under_a_count.etale refused at 83
 tests/forms_loop_under_a_type.etale refused at 48
-tests/forms_cases_under_one_value.etale refused at 59
+tests/forms_cases_under_one_value.etale refused at 63
 tests/forms_unique_under_a_type.etale refused at 36
 tests/forms_order_under_a_type.etale refused at 32
 tests/forms_places_on_its_own_line.etale refused at 10

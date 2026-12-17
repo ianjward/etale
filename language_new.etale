@@ -462,7 +462,7 @@ Defined_Use:
     where: each.name is Defined_Use.use_name
     where: each.start_line < Defined_Use.use_line
 
-  found: True | False
+  found: True
     True: use_name in Given_Name
     True: use_name is first_name, first_name_line < use_line
     True: [first_names_above].count in 1..

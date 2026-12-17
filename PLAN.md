@@ -75,9 +75,9 @@ The project's aims, and where each one stands:
   limit, tested with a throwaway reader. Defined_Use runs (17 December, on a throwaway
   Python runner, not committed): it accepts every use in the eight examples and in the file
   itself, and refuses each of the twelve name mistakes listed in tests/README.md at its line.
-  Two things it rests on are not yet decided: a path to a field a block does not have
-  (`block.first_items` when the block is not a Type) was taken as an empty list, and `found`
-  gives only True cases, so no case gives False, which version 1's case checks refuse.
+  One thing it rests on is not yet decided: a path to a field a block does not have
+  (`block.first_items` when the block is not a Type) was taken as an empty list. `found` is
+  a field with one value, `True`, a condition (LANGUAGE.md 3.3, 17 December).
 - Not yet true (found 4 December): the core is not checked. language.etale is held only to
   the layout limits and to what the test engine can read; it uses forms the core's part
   has not been given, 14 types have four starred fields, and some checks have no test that
@@ -86,7 +86,7 @@ The project's aims, and where each one stands:
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10), and OPEN.md lists what was tried and retired (section 9).
 
-First (chosen 16 December): language_new.etale. Next in it: settle the two open points under
+First (chosen 16 December): language_new.etale. Next in it: settle the open point under
 Defined_Use above; a report of the types that lead to no claim (LANGUAGE.md, section 4);
 then the rest of the checks language.etale makes, each run on the
 throwaway runner as Defined_Use was. The catch-up of

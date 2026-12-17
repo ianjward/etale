@@ -56,14 +56,18 @@ line has at most one colon outside a call's brackets and its quoted texts.
 In a type:
 
 - A field, `name: definition`. A starred field, `name*: definition`, is given by whoever
-  makes the type with a call. A part, starred or read from a text, is typed by a name, as in
-  `year: Year` (3.9). A part that is a list names its item type in square brackets, with its
+  makes the type with a call. A part, starred or read from a text, never has a bare range: it is
+  `year: Year`, not `year: 0..9999` (3.9). A part that is a list names its item type in square brackets, with its
   count on a line under it: `stops: [Stop]` with `count: 1..`.
 - A field worked out by cases: each case one step under it, the case's value, a colon, then
   its facts, joined by commas, all of which must hold:
   `True: year divisible_by 4, year not_divisible_by 100`, `"late": delay_minutes in 2..9`. A
   case stands alone: none wins over another. Nothing but its cases sits under such a field
-  (chosen 30 November).
+  (chosen 30 November). A field with one value, as `found: True` with its `True:` cases, is
+  a condition: it has its value where one of its cases holds and no value elsewhere, and a
+  fact or claim that needs it fails where it has none. This is how a check says "found by
+  one of these ways" with positive facts only, since geometric logic has no "not"
+  (17 December).
 - `impossible:` and its facts, joined by commas: one case for each line, as in
   `impossible: day > days_in_month`.
 - `text:`, or a second text whose name starts with `text_`, such as `text_european:`, and
@@ -436,7 +440,8 @@ How refusals are reported:
 Which line a refusal names (Claude's defaults, set with the test list on 25 November, to
 change at review):
 
-- A field worked out by cases that gives some value no answer, or two: the field's line. It
+- A field worked out by cases that gives some value no answer, or two: the field's line. A
+  field with one value is a condition, so only two answers are refused for it (3.3). It
   is tried over the ranges of the fields it uses, so a field that uses a refused field is not
   refused as well.
 - A case whose value its field does not allow, a number outside its range, a text or a truth

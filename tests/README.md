@@ -241,8 +241,9 @@ was tried on a file of its own. Seven more were added on 30 November for which l
 under which fields (item 22), each refused at its line by the rule meant for it: `given` in
 place of `where` under a list used (forms_given_under_a_list), a `given` above a field's
 cases (forms_given_beside_cases), a `where` under a count (forms_where_under_a_count), a loop
-under a type, `legs: Leg` (forms_loop_under_a_type), cases under one value, `refund: True`
-(forms_cases_under_one_value), `unique` under a field that is not a list
+under a type, `legs: Leg` (forms_loop_under_a_type), a `False:` case under a field whose one value
+is True, `refund: True` (forms_cases_under_one_value; since 17 December a field may have one
+value, so it is refused at the `False:` case, a value not in its field's choice), `unique` under a field that is not a list
 (forms_unique_under_a_type), and `ordered by` under one (forms_order_under_a_type). Two more
 came with `places` moving onto its field's line: `places` on a line of its own, the form
 before (forms_places_on_its_own_line), and `places` on a constant
