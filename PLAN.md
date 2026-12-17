@@ -44,7 +44,7 @@ The project's aims, and where each one stands:
 - Decided: the forms of version 1 (the eight files in examples/), the five decisions of
   25 November (characters, input and output, checks, self-reference, induction), how a
   claim's steps follow and how induction is written (1 and 2 December), how texts are read
-  and the seams between their parts (3 December), that every part is typed by a name
+  and the seams between their parts (3 December), that no part has a bare range
   (11 December), one scheme for every line (14 and 15 December), the frozen core, and the
   route: a small engine written by hand in assembly on the stage0-posix seed. The language is
   in LANGUAGE.md, the route in ENGINE.md.
