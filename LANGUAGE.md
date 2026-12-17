@@ -202,13 +202,15 @@ text, and a number has one width in every text it is in (15 December).
 
 ### 3.5 Characters (decided 25 November)
 
-- A character is a printable ASCII character, a space, a newline or a tab. Anything else is
-  refused, naming the character where reading stopped.
-- A tab is allowed in input texts and refused in Etale files, where it would clash with
-  indentation. No version 1 form reads a tab, so an input text with one is refused where
-  reading reaches it.
-- Lines end with a newline only. A carriage return is refused everywhere, in Etale files and
-  in input texts; for that, the HTTP example left version 1 (25 November; section 8).
+- An input text may hold any ASCII character, codes 0 to 127 (the person, 17 December). Which
+  characters a type accepts is up to the type: a character no type reads is refused where
+  reading stopped, naming it.
+- An Etale file holds only printable ASCII characters, spaces and newlines. A tab is refused
+  there, where it would clash with indentation, and so is every other control character.
+- Lines end with a newline. A carriage return in an Etale file is refused; in an input text it
+  is an ordinary character, read only where a type accepts it.
+- Open (17 December): how the language file writes a character with no printable form, such as
+  a tab, so that a type can accept it. Until that is decided, no type can name one.
 - Characters are ordered by their code number, so a range such as `"A".."Z"` keeps its meaning
   when Unicode comes.
 - Later: a character is a Unicode code point read from UTF-8, and text not in the standard
@@ -216,9 +218,9 @@ text, and a number has one width in every text it is in (15 December).
   hash do not change. Grapheme clusters never go in the engine. Until then, accented letters
   and non-English text from outside are refused.
 - Inside quotes a backslash starts one of three escapes: `\n` for a newline, `\"` for a quote
-  mark and `\\` for a backslash. Any other backslash is refused. So every character can be
-  written in quotes, and the language file defines `Newline: ["\n"]`, `Quote: ["\""]` and
-  `Backslash: ["\\"]` like any other name (16 December).
+  mark and `\\` for a backslash. Any other backslash is refused. So every printable character
+  can be written in quotes, and the language file defines `Newline: "\n"`, `Quote: "\""` and
+  `Backslash: "\\"` like any other name (16 December).
 
 ### 3.6 Reserved words and built-in names
 

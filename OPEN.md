@@ -25,7 +25,8 @@ Each was a place where two decided things disagree, or a form was missing. All a
 1. Settled: carriage returns. The character decision refused a carriage return, but the HTTP
    example read texts with them. The person chose to keep carriage returns refused everywhere,
    so the HTTP example left version 1 (25 November), and with it `Return`, `Character`, `base`
-   and a count taken from a field (section 8).
+   and a count taken from a field (section 8). Since 17 December an input text may hold any
+   ASCII character, a carriage return included; a type still needs a way to name it (3.5).
 2. Settled: comparing a wrapping value. The 25 November list of checks dropped the
    24 November exception for a fixed value, which the timetable's `arrives < Day_Starts`
    needs. The person chose to bring it back (25 November; 3.9).
@@ -293,8 +294,9 @@ set; "not decided" still needs a decision on what it should be.
 Forms and data:
 
 - HTTP framing, the driving example for networking: a body framed by its Content-Length, and
-  chunks with sizes in hex. It left version 1 on 25 November, since carriage returns are
-  refused, and needs them back in input texts, with the names `Return` and `Character`, `base`
+  chunks with sizes in hex. It left version 1 on 25 November, since carriage returns were
+  refused. Input texts may hold them again (17 December), so it needs a way to name one
+  (LANGUAGE.md 3.5), with the names `Return` and `Character`, `base`
   after a text position, and a list's count taken from a field read before it. Later. The
   example is at commit 0c1f420 (examples/http_framing.etale).
 - Types that hold each other, for JSON, XML and bracketed expressions. Later. Needs the
