@@ -209,17 +209,22 @@ text, and a number has one width in every text it is in (15 December).
   there, where it would clash with indentation, and so is every other control character.
 - Lines end with a newline. A carriage return in an Etale file is refused; in an input text it
   is an ordinary character, read only where a type accepts it.
-- Open (17 December): how the language file writes a character with no printable form, such as
-  a tab, so that a type can accept it. Until that is decided, no type can name one.
+- A character with no printable form is written in quotes by its code number (the person,
+  17 December): a backslash and exactly three digits, `"\009"` for a tab and `"\013"` for a
+  carriage return, from `\000` to `\127` (the three digits, so that a digit after the escape
+  is never read as part of it, are Claude's choice, to change at review). The language file
+  then defines names such as `Tab: "\009"` from it, as it defines Newline. Not yet true on
+  17 December: language_new.etale does not read the escape yet.
 - Characters are ordered by their code number, so a range such as `"A".."Z"` keeps its meaning
   when Unicode comes.
 - Later: a character is a Unicode code point read from UTF-8, and text not in the standard
   form is refused. Every text version 1 accepts is already in that form, so its meaning and
   hash do not change. Grapheme clusters never go in the engine. Until then, accented letters
   and non-English text from outside are refused.
-- Inside quotes a backslash starts one of three escapes: `\n` for a newline, `\"` for a quote
-  mark and `\\` for a backslash. Any other backslash is refused. So every printable character
-  can be written in quotes, and the language file defines `Newline: "\n"`, `Quote: "\""` and
+- Inside quotes a backslash starts one of four escapes: `\n` for a newline, `\"` for a quote
+  mark, `\\` for a backslash, and three digits for a character by its code number. Any other
+  backslash is refused. So every ASCII character can be written in quotes, and the language
+  file defines `Newline: "\n"`, `Quote: "\""` and
   `Backslash: "\\"` like any other name (16 December).
 
 ### 3.6 Reserved words and built-in names
