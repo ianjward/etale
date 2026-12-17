@@ -99,19 +99,19 @@ Text_Characters: [Text_Character]
   count: 1..
 
 Quoted_Text: [Quote, Text_Characters, Quote]
-Position: Named_Value | Quoted_Text
+Bracket_Entry: Named_Value | Quoted_Text
 
-Further_Position:
-  position: Position
+Further_Bracket_Entry:
+  entry: Bracket_Entry
 
-  text: [", ", position]
+  text: [", ", entry]
 
 In_Brackets:
-  position: Position
-  more_positions: [Further_Position]
+  entry: Bracket_Entry
+  more_entries: [Further_Bracket_Entry]
     count: 0..
 
-  text: ["[", position, more_positions, "]"]
+  text: ["[", entry, more_entries, "]"]
 
 List_Word: "count" | "sum" | "min" | "max" | "first" | "last"
 
@@ -289,9 +289,9 @@ Field:
 
 Text_Line:
   name: Text_Name
-  positions: In_Brackets
+  entries: In_Brackets
 
-  text: [name, ": ", positions]
+  text: [name, ": ", entries]
 
 Impossible_Facts:
   facts: Facts
