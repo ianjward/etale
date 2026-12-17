@@ -30,16 +30,16 @@ Symbol_Mark: "#" | "$" | "@" | "`"
 
 Mark: Punctuation_Mark | Arithmetic_Mark | Comparison_Mark | Bracket | Logic_Mark | Symbol_Mark
 Printable_Character: Letter | Digit | Mark | Underscore | Space | Quote | Backslash
-Restricted_Ascii: Printable_Character | "\t" | Newline | "\r"
+Restricted_Ascii: Printable_Character | "\TAB" | Newline | "\CR"
 
-Ascii_0_To_6: "NUL" | "SOH" | "STX" | "ETX" | "EOT" | "ENQ" | "ACK"
-Ascii_7_To_16: "BEL" | "BS" | "VT" | "FF" | "SO_" | "SI_" | "DLE"
-Ascii_17_To_23: "DC1" | "DC2" | "DC3" | "DC4" | "NAK" | "SYN" | "ETB"
-Ascii_24_To_30: "CAN" | "EM" | "SUB" | "ESC" | "FS" | "GS" | "RS"
-Ascii_31_And_127: "US" | "DEL"
-Ascii_Control: Ascii_0_To_6 | Ascii_7_To_16 | Ascii_17_To_23 | Ascii_24_To_30 | Ascii_31_And_127
+Ascii_Name: "NUL" | "TAB" | "CR" | "ESC" | "DEL"
+Ascii_1_To_7: "001" | "002" | "003" | "004" | "005" | "006" | "007"
+Ascii_8_To_17: "008" | "011" | "012" | "014" | "015" | "016" | "017"
+Ascii_18_To_24: "018" | "019" | "020" | "021" | "022" | "023" | "024"
+Ascii_25_To_31: "025" | "026" | "028" | "029" | "030" | "031"
+Ascii_Code: Ascii_1_To_7 | Ascii_8_To_17 | Ascii_18_To_24 | Ascii_25_To_31
 
-Escaped: "t" | "n" | "r" | Ascii_Control | Quote | Backslash
+Escaped: "n" | Ascii_Name | Ascii_Code | Quote | Backslash
 Escape: [Backslash, Escaped]
 Text_Character: Letter | Digit | Mark | Underscore | Space | Escape
 Letter_Or_Digit: Letter | Digit
