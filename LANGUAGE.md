@@ -571,6 +571,16 @@ spec that the engine's proof is measured against (ENGINE.md 5.1).
    them, and each of their checks has a test in tests/ that makes it fire.
 4. Version 1 files: checked by version 1's rules.
 
+Every type in the rules leads to a claim (agreed 17 December): a type that is not only a
+choice, as `Block: Type | Limited_Definition | Definition_Group` is, must be looked at by a
+claim or an `impossible:` line, through its name or a path through one of its fields. Being
+reachable from a claim's input is not enough, since every type of the grammar is reachable
+from the file. A type that leads to no claim has no reason written down for it. For now the
+check reports such types and does not refuse: most are waiting for checks not yet written.
+Open: whether the types that only carry a separator, such as Further_Fact and
+Ended_Under_Item_Line, count as choices or stay reported until a form for separated lists
+replaces them.
+
 What "checked" means for now: language.etale keeps to the core's forms and limits, and every
 check is shown to fire by a test. Claims proved by the engine that a check refuses exactly
 what it should are an open question (7.9).

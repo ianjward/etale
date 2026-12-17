@@ -87,7 +87,8 @@ The project's aims, and where each one stands:
   (section 10), and OPEN.md lists what was tried and retired (section 9).
 
 First (chosen 16 December): language_new.etale. Next in it: settle the two open points under
-Defined_Use above; then the rest of the checks language.etale makes, each run on the
+Defined_Use above; a report of the types that lead to no claim (LANGUAGE.md, section 4);
+then the rest of the checks language.etale makes, each run on the
 throwaway runner as Defined_Use was. The catch-up of
 language.etale below stops: what it lists becomes what the new file must do.
 
