@@ -29,7 +29,9 @@ Logic_Mark: "&" | "|" | "~" | "^" | "!"
 Symbol_Mark: "#" | "$" | "@" | "`"
 
 Mark: Punctuation_Mark | Arithmetic_Mark | Comparison_Mark | Bracket | Logic_Mark | Symbol_Mark
-Escaped: "n" | Quote | Backslash
+Printable_Character: Letter | Digit | Mark | Underscore | Space | Quote | Backslash
+Restricted_Ascii: Printable_Character | "\t" | Newline | "\r"
+Escaped: "t" | "n" | "r" | Quote | Backslash
 Escape: [Backslash, Escaped]
 Text_Character: Letter | Digit | Mark | Underscore | Space | Escape
 Letter_Or_Digit: Letter | Digit
@@ -55,7 +57,8 @@ Reserved_Word: Claim_Word | Limit_Word | Loop_Word | Fact_Name | List_Name
 Truth: "True" | "False"
 Item_Word: "each" | "previous"
 Language_Word: Truth | Item_Word
-Given_Name: "Letter" | "Digit" | "Newline" | "Quote" | "Backslash" | "Alphabetical"
+Given_Type_Name: "Letter" | "Digit" | "Newline" | "Quote" | "Backslash" | "Restricted_Ascii"
+Given_Name: Given_Type_Name | "Alphabetical"
 
 Used_Name:
   name: Name

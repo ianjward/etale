@@ -202,35 +202,27 @@ text, and a number has one width in every text it is in (15 December).
 
 ### 3.5 Characters (decided 25 November)
 
-- An input text may hold any ASCII character, codes 0 to 127 (the person, 17 December). Which
-  characters a type accepts is up to the type: a character no type reads is refused where
-  reading stopped, naming it.
-- An Etale file holds only printable ASCII characters, spaces and newlines. A tab is refused
-  there, where it would clash with indentation, and so is every other control character.
-- Lines end with a newline. A carriage return in an Etale file is refused; in an input text it
-  is an ordinary character, read only where a type accepts it.
-- A character with no printable form is written in quotes after a backslash (the person,
-  17 December): a newline as `"\n"`, a tab as `"\t"`, a carriage return as `"\r"`, and each
-  of the other 30 by its ASCII name: NUL, SOH, STX, ETX, EOT, ENQ, ACK, BEL, BS, VT, FF, SO,
-  SI, DLE, DC1, DC2, DC3, DC4, NAK, SYN, ETB, CAN, EM, SUB, ESC, FS, GS, RS, US and DEL, as in
-  `"\DEL"`.
-  Each character has one spelling. Open (17 December): SO is the start of another name, SOH,
-  so `"\SOH"` reads both as SOH and as SO followed by H. The seam check (3.9) refuses exactly
-  this, so as written the language file would refuse itself; tried with the runner, the
-  file reads in one way only once SO is taken out. The language file defines
-  names such as `Tab: "\t"` from them, as it defines Newline. Not yet true on 17 December:
-  language_new.etale does not read these escapes yet.
+- Etale reads restricted ASCII (the person, 17 December): the 95 printable ASCII characters,
+  the space among them, and three control characters, a tab, a newline and a carriage return.
+  An input text may hold any ASCII character, but no type can name the other 30 control
+  characters, NUL and DEL among them, so every type refuses them where reading reaches one.
+  The language file names the whole set Restricted_Ascii, given to every file.
+- An Etale file holds only printable ASCII characters and newlines. A tab or a carriage
+  return is refused there, where it would clash with indentation and line ends.
+- Lines end with a newline. A carriage return in an input text is an ordinary character,
+  read only where a type accepts it.
+- The three control characters are written in quotes after a backslash: `"\t"` for a tab,
+  `"\n"` for a newline and `"\r"` for a carriage return.
 - Characters are ordered by their code number, so a range such as `"A".."Z"` keeps its meaning
   when Unicode comes.
 - Later: a character is a Unicode code point read from UTF-8, and text not in the standard
   form is refused. Every text version 1 accepts is already in that form, so its meaning and
   hash do not change. Grapheme clusters never go in the engine. Until then, accented letters
   and non-English text from outside are refused.
-- Inside quotes a backslash starts an escape: `\n` for a newline, `\t` for a tab, `\r` for a
-  carriage return, `\"` for a quote mark, `\\` for a backslash, or another control character's ASCII name, such as `\DEL`.
-  Any other backslash is refused. So every ASCII character can be written in quotes, and the language
-  file defines `Newline: "\n"`, `Quote: "\""` and
-  `Backslash: "\\"` like any other name (16 December).
+- Inside quotes a backslash starts one of five escapes: `\t`, `\n`, `\r`, `\"` for a quote mark
+  and `\\` for a backslash. Any other backslash is refused. So every character of restricted
+  ASCII can be written in quotes, and the language file defines `Newline: "\n"`,
+  `Quote: "\""` and `Backslash: "\\"` like any other name (16 December).
 
 ### 3.6 Reserved words and built-in names
 
@@ -238,8 +230,9 @@ text, and a number has one width in every text it is in (15 December).
   `previous`, `last`, `count`, `sum`, `min`, `max`, `unique`, `ordered_by`, `compared_by`,
   `in`, `text_length`, `is`, `divisible_by`, `not_divisible_by`.
 - Names: `True`, `False`, `each` (the item a filter looks at) and `previous` are words of the
-  language. `Letter`, `Digit`, `Newline`, `Quote`, `Backslash` and the order `Alphabetical`
-  are defined in the language file and given to every file (16 December).
+  language. `Letter`, `Digit`, `Newline`, `Quote`, `Backslash`, `Restricted_Ascii` and the
+  order `Alphabetical` are defined in the language file and given to every file (16 December;
+  Restricted_Ascii 17 December).
 - Characters: `:`, `|`, `..`, `.`, `( )` around a call's inputs, `[ ]` around a run of items,
   `,` between a call's inputs, items in square brackets and a case's facts, `"`, `*` after a
   starred field's name, `+ - * / %`, `< <= > >=`, a minus before a number, and a point in a
