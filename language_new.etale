@@ -31,7 +31,7 @@ Symbol_Mark: "#" | "$" | "@" | "`"
 Mark: Punctuation_Mark | Arithmetic_Mark | Comparison_Mark | Bracket | Logic_Mark | Symbol_Mark
 Printable_Character: Letter | Digit | Mark | Underscore | Space | Quote | Backslash
 Restricted_Ascii: Printable_Character | "\t" | Newline | "\r"
-Escaped: "t" | "n" | "r" | Quote | Backslash
+Escaped: "t" | "n" | "r" | "NUL" | Quote | Backslash
 Escape: [Backslash, Escaped]
 Text_Character: Letter | Digit | Mark | Underscore | Space | Escape
 Letter_Or_Digit: Letter | Digit
