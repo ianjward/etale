@@ -21,14 +21,13 @@ Newline: "\n"
 Quote: "\""
 Backslash: "\\"
 
-Punctuation_Mark: "." | "," | ":" | ";" | "?" | "'"
-Arithmetic_Mark: "+" | "-" | "*" | "/" | "%"
-Comparison_Mark: "<" | "=" | ">"
-Bracket: "(" | ")" | "[" | "]" | "{" | "}"
-Logic_Mark: "&" | "|" | "~" | "^" | "!"
-Symbol_Mark: "#" | "$" | "@" | "`"
+Ascii_33_To_39: "!" | "#" | "$" | "%" | "&" | "'"
+Ascii_40_To_46: "(" | ")" | "*" | "+" | "," | "-" | "."
+Ascii_47_To_63: "/" | ":" | ";" | "<" | "=" | ">" | "?"
+Ascii_64_To_96: "@" | "[" | "]" | "^" | "`"
+Ascii_123_To_126: "{" | "|" | "}" | "~"
 
-Mark: Punctuation_Mark | Arithmetic_Mark | Comparison_Mark | Bracket | Logic_Mark | Symbol_Mark
+Mark: Ascii_33_To_39 | Ascii_40_To_46 | Ascii_47_To_63 | Ascii_64_To_96 | Ascii_123_To_126
 Printable_Character: Letter | Digit | Mark | Underscore | Space | Quote | Backslash
 Restricted_Ascii: Printable_Character | "\TAB" | Newline | "\CR"
 
