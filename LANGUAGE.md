@@ -214,9 +214,10 @@ text, and a number has one width in every text it is in (15 December).
   of the other 30 by its ASCII name: NUL, SOH, STX, ETX, EOT, ENQ, ACK, BEL, BS, VT, FF, SO,
   SI, DLE, DC1, DC2, DC3, DC4, NAK, SYN, ETB, CAN, EM, SUB, ESC, FS, GS, RS, US and DEL, as in
   `"\DEL"`.
-  Each character has one spelling. Only SO is the start of another name, SOH, and lazy
-  reading takes the longer, so SO followed by a capital H is written as two positions,
-  `[Shift_Out, "H"]` (Claude's reading, to change at review). The language file defines
+  Each character has one spelling. Open (17 December): SO is the start of another name, SOH,
+  so `"\SOH"` reads both as SOH and as SO followed by H. The seam check (3.9) refuses exactly
+  this, so as written the language file would refuse itself; tried with the runner, the
+  file reads in one way only once SO is taken out. The language file defines
   names such as `Tab: "\t"` from them, as it defines Newline. Not yet true on 17 December:
   language_new.etale does not read these escapes yet.
 - Characters are ordered by their code number, so a range such as `"A".."Z"` keeps its meaning
