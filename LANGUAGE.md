@@ -347,13 +347,14 @@ How the code is written (the forms parts of language.etale, 5.7):
   is a number, a quoted text or a constant; a field, a path and a list vary. A list is never
   one value: it is not added or compared, and has no `in:`.
 - No raw numbers in calculations: a number in a calculation is a named constant.
-- No bare ranges or choices on parts (decided 11 December): every part, starred or read from
-  a text, is typed by a name, as in `year: Year` with `Year: 0..9999` above it, so the plain
-  way to write a part is a type that says what it is. A number's places are in its named
-  range, as in `Price: 0.00..9999.99`. A field worked out by cases or a calculation keeps its
-  range or choice, and so do a list's count and a range in a fact. Not yet true on
-  15 December: the tests that copy the examples, and language.etale, still give parts bare
-  ranges and choices (section 2).
+- No bare ranges on parts (decided 11 December): a part, starred or read from a text, never
+  has a range written on it, as in `year: 0..9999`; the range is a named type, as in
+  `year: Year` with `Year: 0..9999` above it, so a number's places are in its named range, as
+  in `Price: 0.00..9999.99`. A part may still be a choice, as in `owner: Used_Name |
+  Item_Word` (narrowed 17 December: the rule was meant for ranges, not choices). A field
+  worked out by cases or a calculation keeps its range or choice, and so do a list's count
+  and a range in a fact. Not yet true on 15 December: the tests that copy the examples, and
+  language.etale, still give parts bare ranges (section 2).
 - At most three starred fields in a type.
 - A list item cannot be the empty text.
 
