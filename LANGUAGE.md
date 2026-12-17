@@ -204,26 +204,29 @@ text, and a number has one width in every text it is in (15 December).
 
 - Etale reads restricted ASCII (the person, 17 December): the 95 printable ASCII characters,
   the space among them, and three control characters, a tab, a newline and a carriage return.
-  An input text may hold any ASCII character. NUL can also be named, but only in a quoted
-  text, `"\NUL"`, so only a type that asks for it accepts one, as a NUL-separated list does;
-  it is not in Restricted_Ascii, so a free-text field never takes one by accident (the
-  person, 17 December). No type can name the other 29 control characters, DEL among them,
-  so every type refuses them where reading reaches one.
+  An input text may hold any ASCII character. Every one of the other 30 control characters
+  can be named too, but only in a quoted text, so only a type that names one accepts it, as a
+  NUL-separated list names `"\NUL"`; none is in Restricted_Ascii, so a free-text field never
+  takes one by accident (the person, 17 December).
   The language file names the whole set Restricted_Ascii, given to every file.
 - An Etale file holds only printable ASCII characters and newlines. A tab or a carriage
   return is refused there, where it would clash with indentation and line ends.
 - Lines end with a newline. A carriage return in an input text is an ordinary character,
   read only where a type accepts it.
-- The control characters that can be named are written in quotes after a backslash: `"\t"`
-  for a tab, `"\n"` for a newline, `"\r"` for a carriage return and `"\NUL"`.
+- Control characters are written in quotes after a backslash: `"\t"` for a tab, `"\n"` for
+  a newline, `"\r"` for a carriage return, and each of the other 30 by its ASCII name: NUL,
+  SOH, STX, ETX, EOT, ENQ, ACK, BEL, BS, VT, FF, SO_, SI_, DLE, DC1, DC2, DC3, DC4, NAK, SYN,
+  ETB, CAN, EM, SUB, ESC, FS, GS, RS, US and DEL, as in `"\ESC"`. Shift Out and Shift In
+  are written SO_ and SI_, since SO is the start of SOH and the seams would clash (the
+  person, 17 December). Each character has one spelling.
 - Characters are ordered by their code number, so a range such as `"A".."Z"` keeps its meaning
   when Unicode comes.
 - Later: a character is a Unicode code point read from UTF-8, and text not in the standard
   form is refused. Every text version 1 accepts is already in that form, so its meaning and
   hash do not change. Grapheme clusters never go in the engine. Until then, accented letters
   and non-English text from outside are refused.
-- Inside quotes a backslash starts one of six escapes: `\t`, `\n`, `\r`, `\NUL`, `\"` for a
-  quote mark and `\\` for a backslash. Any other backslash is refused. So every character of restricted
+- Inside quotes a backslash starts an escape: `\t`, `\n`, `\r`, a control character's ASCII
+  name such as `\NUL`, `\"` for a quote mark, or `\\` for a backslash. Any other backslash is refused. So every character of restricted
   ASCII can be written in quotes, and the language file defines `Newline: "\n"`,
   `Quote: "\""` and `Backslash: "\\"` like any other name (16 December).
 
