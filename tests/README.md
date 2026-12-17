@@ -338,3 +338,24 @@ types in a file and words in a name were dropped).
 The corpus takes about 3,730 seconds of one core, run as two halves side by side in 35 and
 28 minutes; dates.etale takes about 20 seconds, train.etale 24 and timetable.etale 20, and
 reading timetable.txt about 155, since every member of a choice is now tried.
+
+### language_new.etale's name check (17 December)
+
+Defined_Use, run on a throwaway runner, refuses each of these at the line given. Each is an
+example with one change, kept outside the repo until the tests move to change files:
+
+- xor: `ab_c` written on the line above `ab`, which it uses: refused at 18.
+- xor: `ab: Xor(left: a, right: left)`, `left` being a field of Xor: refused at 18.
+- xor: `a: Bits`, a name defined nowhere: refused at 14.
+- bank_account: `balance_after: balance_after + amount`, a field used on its own line:
+  refused at 8.
+- bank_account: Starting_Balance moved below Bank_Account: refused at 15.
+- timetable: `Day_Start_Hour: 6` moved below `Day_Starts`: refused at 4.
+- dates: `days_in_month` moved above `is_leap`, which its cases use: refused at 17 and 18.
+- dates: `text: [year, "-", month, "-", days]`: refused at 29.
+- train: `step: stops.status is "very late"`, a path whose owner is not defined: refused at
+  73.
+- train: `where: status in "late" | "very late"`, a field of Stop used in Train: refused at
+  56.
+- trip: `first: Legs(from: start, network: network)`: refused at 39.
+- binary_conversion: Result_Not_Bigger moved below the claim that cites it: refused at 40.

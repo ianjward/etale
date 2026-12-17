@@ -72,7 +72,12 @@ The project's aims, and where each one stands:
   name used must be defined on an earlier line: a block's name anywhere above, a field only
   in its own block (chosen 16 December, in place of a chain of blocks; Defined_Use). Its reading
   reads each of the eight examples in exactly one way and refuses copies that break each
-  limit, tested with a throwaway reader; its claims are not run yet.
+  limit, tested with a throwaway reader. Defined_Use runs (17 December, on a throwaway
+  Python runner, not committed): it accepts every use in the eight examples and in the file
+  itself, and refuses each of the twelve name mistakes listed in tests/README.md at its line.
+  Two things it rests on are not yet decided: a path to a field a block does not have
+  (`block.first_items` when the block is not a Type) was taken as an empty list, and `found`
+  gives only True cases, so no case gives False, which version 1's case checks refuse.
 - Not yet true (found 4 December): the core is not checked. language.etale is held only to
   the layout limits and to what the test engine can read; it uses forms the core's part
   has not been given, 14 types have four starred fields, and some checks have no test that
@@ -81,9 +86,9 @@ The project's aims, and where each one stands:
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10), and OPEN.md lists what was tried and retired (section 9).
 
-First (chosen 16 December): language_new.etale. Next in it: running its claims on the
-examples and on mistakes, starting with Defined_Use; then the rest of the checks
-language.etale makes. The catch-up of
+First (chosen 16 December): language_new.etale. Next in it: settle the two open points under
+Defined_Use above; then the rest of the checks language.etale makes, each run on the
+throwaway runner as Defined_Use was. The catch-up of
 language.etale below stops: what it lists becomes what the new file must do.
 
 Then, in this order (the first three chosen 15 December). Catching up with the new forms comes
