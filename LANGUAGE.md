@@ -210,9 +210,10 @@ text, and a number has one width in every text it is in (15 December).
 - Lines end with a newline. A carriage return in an Etale file is refused; in an input text it
   is an ordinary character, read only where a type accepts it.
 - A character with no printable form is written in quotes after a backslash (the person,
-  17 December): a newline as `"\n"`, a tab as `"\t"`, and each of the other 31 by its ASCII
-  name: NUL, SOH, STX, ETX, EOT, ENQ, ACK, BEL, BS, VT, FF, CR, SO, SI, DLE, DC1, DC2, DC3,
-  DC4, NAK, SYN, ETB, CAN, EM, SUB, ESC, FS, GS, RS, US and DEL, as in `"\CR"` and `"\DEL"`.
+  17 December): a newline as `"\n"`, a tab as `"\t"`, a carriage return as `"\r"`, and each
+  of the other 30 by its ASCII name: NUL, SOH, STX, ETX, EOT, ENQ, ACK, BEL, BS, VT, FF, SO,
+  SI, DLE, DC1, DC2, DC3, DC4, NAK, SYN, ETB, CAN, EM, SUB, ESC, FS, GS, RS, US and DEL, as in
+  `"\DEL"`.
   Each character has one spelling. Only SO is the start of another name, SOH, and lazy
   reading takes the longer, so SO followed by a capital H is written as two positions,
   `[Shift_Out, "H"]` (Claude's reading, to change at review). The language file defines
@@ -224,8 +225,8 @@ text, and a number has one width in every text it is in (15 December).
   form is refused. Every text version 1 accepts is already in that form, so its meaning and
   hash do not change. Grapheme clusters never go in the engine. Until then, accented letters
   and non-English text from outside are refused.
-- Inside quotes a backslash starts an escape: `\n` for a newline, `\t` for a tab, `\"` for a
-  quote mark, `\\` for a backslash, or another control character's ASCII name, such as `\DEL`.
+- Inside quotes a backslash starts an escape: `\n` for a newline, `\t` for a tab, `\r` for a
+  carriage return, `\"` for a quote mark, `\\` for a backslash, or another control character's ASCII name, such as `\DEL`.
   Any other backslash is refused. So every ASCII character can be written in quotes, and the language
   file defines `Newline: "\n"`, `Quote: "\""` and
   `Backslash: "\\"` like any other name (16 December).
