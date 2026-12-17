@@ -362,6 +362,12 @@ How the code is written (the forms parts of language.etale, 5.7):
 Values (the values parts, using induction for claims about whole lists):
 
 - A divisor that might be 0.
+- A list word that needs an item, `.first`, `.last`, `.min` or `.max`, where the list might
+  be empty. A list with `count: 0..` is either empty or has `count: 1..`, so the word may be
+  used only where the list is known to have an item: by its declared count, as `most_delay`
+  in timetable.etale with `stops` counted `1..`; by a fact on the same case or `where:`
+  line, `[late_stops].count in 1..`; or by a claim step above it (agreed 17 December). The
+  same holds for a divisor that is a list's count.
 - A quotient that might not be exact and has no `in:` line.
 - A value that might not fit its range. Impossible lines count as facts about every value
   of their type, so the bank account's `previous.balance_after`, which every Transaction keeps
