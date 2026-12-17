@@ -209,24 +209,24 @@ text, and a number has one width in every text it is in (15 December).
   there, where it would clash with indentation, and so is every other control character.
 - Lines end with a newline. A carriage return in an Etale file is refused; in an input text it
   is an ordinary character, read only where a type accepts it.
-- A character with no printable form is written in quotes by its ASCII name after a
-  backslash (the person, 17 December): `"\HT"` for a tab, `"\CR"` for a carriage return,
-  `"\DEL"`, and so on for all 33: NUL, SOH, STX, ETX, EOT, ENQ, ACK, BEL, BS, HT, LF, VT,
-  FF, CR, SO, SI, DLE, DC1, DC2, DC3, DC4, NAK, SYN, ETB, CAN, EM, SUB, ESC, FS, GS, RS, US
-  and DEL. A newline may be written `"\n"` or `"\LF"`. Only SO is the start of another name,
-  SOH, and lazy reading takes the longer, so SO followed by a capital H is written as two
-  positions, `[Shift_Out, "H"]` (Claude's reading, to change at review). The language file
-  defines names such as `Tab: "\HT"` from them, as it defines Newline. Not yet true on
-  17 December: language_new.etale does not read these escapes yet.
+- A character with no printable form is written in quotes after a backslash (the person,
+  17 December): a newline as `"\n"`, a tab as `"\t"`, and each of the other 31 by its ASCII
+  name: NUL, SOH, STX, ETX, EOT, ENQ, ACK, BEL, BS, VT, FF, CR, SO, SI, DLE, DC1, DC2, DC3,
+  DC4, NAK, SYN, ETB, CAN, EM, SUB, ESC, FS, GS, RS, US and DEL, as in `"\CR"` and `"\DEL"`.
+  Each character has one spelling. Only SO is the start of another name, SOH, and lazy
+  reading takes the longer, so SO followed by a capital H is written as two positions,
+  `[Shift_Out, "H"]` (Claude's reading, to change at review). The language file defines
+  names such as `Tab: "\t"` from them, as it defines Newline. Not yet true on 17 December:
+  language_new.etale does not read these escapes yet.
 - Characters are ordered by their code number, so a range such as `"A".."Z"` keeps its meaning
   when Unicode comes.
 - Later: a character is a Unicode code point read from UTF-8, and text not in the standard
   form is refused. Every text version 1 accepts is already in that form, so its meaning and
   hash do not change. Grapheme clusters never go in the engine. Until then, accented letters
   and non-English text from outside are refused.
-- Inside quotes a backslash starts an escape: `\n` for a newline, `\"` for a quote mark, `\\`
-  for a backslash, or a control character's ASCII name, such as `\HT`. Any other backslash is
-  refused. So every ASCII character can be written in quotes, and the language
+- Inside quotes a backslash starts an escape: `\n` for a newline, `\t` for a tab, `\"` for a
+  quote mark, `\\` for a backslash, or another control character's ASCII name, such as `\DEL`.
+  Any other backslash is refused. So every ASCII character can be written in quotes, and the language
   file defines `Newline: "\n"`, `Quote: "\""` and
   `Backslash: "\\"` like any other name (16 December).
 
