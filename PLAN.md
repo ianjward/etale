@@ -75,9 +75,9 @@ The project's aims, and where each one stands:
   limit, tested with a throwaway reader. Defined_Use runs (17 December, on a throwaway
   Python runner, not committed): it accepts every use in the eight examples and in the file
   itself, and refuses each of the twelve name mistakes listed in tests/README.md at its line.
-  One thing it rests on is not yet decided: a path to a field a block does not have
-  (`block.items` when the block is not a Type) was taken as an empty list. `found` is
-  a field with one value, `True`, a condition (LANGUAGE.md 3.3, 17 December).
+  It rests on a missing field read as an empty list (`block.items` when the block is not a
+  Type), one of the four rows at risk below. `found` is a field with one value, `True`, a
+  condition (LANGUAGE.md 3.3, 17 December).
 - Not yet true (17 December): the examples are now written with no blank lines inside a
   type and at most 10 items (LANGUAGE.md 3.4), and language_new.etale reads them so, but
   language.etale still asks for paragraphs, so on the test engine it refuses every example
@@ -90,10 +90,13 @@ The project's aims, and where each one stands:
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10), and OPEN.md lists what was tried and retired (section 9).
 
-First (chosen 16 December): language_new.etale. Next in it: settle the open point under
-Defined_Use above; a report of the types that lead to no claim (LANGUAGE.md, section 4);
-then the rest of the checks language.etale makes, each run on the
-throwaway runner as Defined_Use was. The catch-up of
+First (chosen 17 December, before any more syntax): settle the four rows at risk in
+LANGUAGE.md section 4's table of every form and its translation, so that Etale is guaranteed
+geometric: a fact that something is absent, a filter that takes an opposite, `impossible:`
+used while reading, and a missing field read as an empty list. Each gets a translation that
+stays positive, or its form changes. Then, in language_new.etale: a report of the types
+that lead to no claim (LANGUAGE.md, section 4); then the rest of the checks language.etale
+makes, each run on the throwaway runner as Defined_Use was. The catch-up of
 language.etale below stops: what it lists becomes what the new file must do.
 
 Then, in this order (the first three chosen 15 December). Catching up with the new forms comes

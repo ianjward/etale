@@ -539,17 +539,31 @@ them.
 These are what geometric formulas are built from, plus the sequent, so the core adds nothing
 to geometric logic and leaves nothing out.
 
-How the forms become sugar:
+Every form and its translation (the person, 17 December). Etale stays geometric because a
+file can only be written in forms that each have a translation into the five core things:
+there is no way to write anything else, so no file needs checking for it. So no form enters
+the language without its row here, and a form's row is checked once, not file by file. A
+form whose row is at risk is not settled until its translation stays positive or the form
+changes.
 
-- A type with fields: values with named parts, restricted by its facts.
-- A range: a restriction of the numbers.
-- A choice with `|`: a union.
-- A field worked out by cases: a union of restrictions, one for each case, and a rule that
-  each value is in exactly one of them.
-- `impossible`: a restriction contained in the empty union.
-- A claim: a restriction contained in another, shown by its steps.
-- Lists and texts: rules that refer to themselves (a list is empty, or an item followed by a
-  list), positive only (3.7), within the engine's bound on new elements.
+| Form | Its translation into the core | Geometric |
+|---|---|---|
+| a range, `0..9999` | a restriction of the numbers | yes |
+| a choice, `A \| B` | a union | yes |
+| a type's parts | there exists, one value for each part | yes |
+| a type's facts, and `where:` on a part | a restriction | yes |
+| a field worked out by cases | a union of restrictions, one for each case; no gap is "every value is contained in the union", no overlap is "two cases together are contained in nothing" | yes |
+| followed by, `[A, B]` | there exists a place where A ends and B starts | yes |
+| a list with `count:` | a rule that refers to itself, positively: a list is empty, or an item followed by a list, within its count | yes |
+| a loop, `first:` and `then:` | the same, grounded by `first:` | yes |
+| a calculation, `%`, a comparison | an atom of the numbers | yes |
+| `not_divisible_by` | a union of the possible remainders | yes |
+| `impossible:` | a restriction contained in nothing | yes |
+| `claim:` | a restriction contained in another, shown by its steps | yes |
+| `[x].count is 0`, and any fact that something is absent | needs "nothing is there", which is only geometric once the list is complete before it is counted | at risk |
+| a `where:` filter that takes a fact's opposite | an opposite is a "not" | at risk |
+| `impossible:` used while reading (3.7) | reading would depend on a refusal | at risk |
+| a path to a field a value does not have, read as an empty list | "no such field" taken as "nothing there" | at risk |
 
 How the core is written (chosen 25 November): the rules are written in a small part of
 Etale itself, using only four forms the examples already use: a type with its parts, `where:`
