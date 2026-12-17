@@ -90,18 +90,31 @@ The project's aims, and where each one stands:
   old forms, route B, kernel.etale and wasm.etale (to 19 November). Both are in the history
   (section 10), and OPEN.md lists what was tried and retired (section 9).
 
-First (chosen 17 December, before any more syntax): settle the four rows at risk in
-LANGUAGE.md section 4's table of every form and its translation, so that Etale is guaranteed
-geometric: a fact that something is absent, a filter that takes an opposite, `impossible:`
-used while reading, and a missing field read as an empty list. Each gets a translation that
-stays positive, or its form changes. Then, in language_new.etale: a report of the types
-that lead to no claim (LANGUAGE.md, section 4); then the rest of the checks language.etale
-makes, each run on the throwaway runner as Defined_Use was. The catch-up of
-language.etale below stops: what it lists becomes what the new file must do.
+The order of work (the person, 17 December, to stop moving the goalposts). Stages are done
+in order. A stage is done when its test passes, and is then frozen: changing it means
+saying so, naming the stage, and listing what later work it undoes. An idea for a later
+stage goes into OPEN.md, not into the work at hand.
 
-Then, in this order (the first three chosen 15 December). Catching up with the new forms comes
-first, since until then no change can be tested; then the checked core, since every check
-built before it rests on rules nothing checks:
+- [ ] 1. The core: the five things (atoms, and, or, there exists, contained in) and what each
+  means, written small, in the core's part of Etale (section 4). Done when the person has
+  read it and says it is right.
+- [ ] 2. Geometric: section 4's table of every form and its translation, with the four rows
+  at risk settled: a fact that something is absent, a filter that takes an opposite,
+  `impossible:` used while reading, and a missing field read as an empty list. Done when
+  every row is geometric. From then on no form enters without its row.
+- [ ] 3. The forms: version 1's forms are the table's rows, and the eight examples use only
+  them. Done when every line of the examples maps to a row.
+- [x] 4. Reading: language_new.etale reads every form, and each example in exactly one way
+  (done 17 December, ahead of stages 1 to 3: characters, escapes and layout are frozen
+  unless a row of stage 2 needs them changed).
+- [ ] 5. Checks: one claim for each rule in LANGUAGE.md, each with a mistake in tests/ that
+  makes it fail, in this order: names (Defined_Use is in), values, case tables, claims and
+  their steps, texts. Done when every rule has its claim and its mistake.
+- [ ] 6. The swap: language_new.etale takes language.etale's place, the tests catch up, and
+  the full corpus gives section 6's verdicts.
+- [ ] 7. The engine: phases 3 to 7 of ENGINE.md, from the seed to the proof.
+
+What stages 5 and 6 must cover, carried over from language.etale's catch-up:
 
 - Catch up the tests with the examples' forms (LANGUAGE.md 3.3). Each mistake in tests/ that
   copies an example is kept as the example and a change file with the lines it changes
