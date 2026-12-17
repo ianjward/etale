@@ -68,10 +68,9 @@ The project's aims, and where each one stands:
   beside it and moved into its place once it gives section 6's verdicts. It builds up from
   characters with nothing built in but three escapes: every character is defined in it,
   each limit is a `count:` or `text_length:` line under what it limits, and the types from
-  Path on have named parts. A file is read as a chain, each File an earlier file, if any, then
-  one block, and a name used is found by walking back along it (Defined_Before), or inside
-  its own block by start places: a field, or a line of a group, that starts before the use,
-  so paragraphs and items keep their counts (chosen 16 December; Defined_Use). Its reading
+  Path on have named parts. Every value read knows the lines it starts and ends on, and a
+  name used must be defined on an earlier line: a block's name anywhere above, a field only
+  in its own block (chosen 16 December, in place of a chain of blocks; Defined_Use). Its reading
   reads each of the eight examples in exactly one way and refuses copies that break each
   limit, tested with a throwaway reader; its claims are not run yet.
 - Not yet true (found 4 December): the core is not checked. language.etale is held only to

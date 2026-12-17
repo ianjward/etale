@@ -250,14 +250,14 @@ text, and a number has one width in every text it is in (15 December).
   expressions). Etale does not need them to read itself: brackets never go inside brackets,
   and a calculation's terms are only paths and numbers.
 - A list item cannot be the empty text.
-- Every value read from a text has a start and an end place in it, and every item of a list
-  read from a text a place in its list, counted from 1 (16 December).
+- Every value read from a text has the line it starts on and the line it ends on, counted
+  from 1, so "above" is an earlier line (16 December).
 - Why the forms are geometric: an `impossible:` line is a rule whose conclusion is false;
   `not_divisible_by` is an "or" of the possible remainders; and an opposite such as
   `name in Reserved_Word` in an `impossible:` line is taken only of a fully defined type.
 - Open (16 December): language_new.etale also uses such `impossible:` lines while reading, to
-  tell a field from a text line and a name from a word, and on File's blank line; the second
-  point of this list says `impossible` never helps build values.
+  tell a field from a text line and a name from a word; the second point of this list says
+  `impossible` never helps build values.
 
 ### 3.8 Claims and proofs (decided 24 and 25 November, and 1 and 2 December)
 

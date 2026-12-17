@@ -72,7 +72,7 @@ Path:
 
   text: [owner, ".", field]
 
-Named_Value: Used_Name | Path
+Named_Value: Used_Name | Item_Word | Path
 
 Number_Digits: [Digit]
   count: 1..
@@ -413,70 +413,62 @@ Definition_Group:
 
 Block: Type | Limited_Definition | Definition_Group
 
-Blank_Line: [Newline]
-
-File:
-  earlier: [File]
-    count: 0..1
-  blank: [Blank_Line]
-    count: 0..1
+Later_Block:
   block: Block
 
-  block_name: block.name
-  group_names: [block.names]
-  block_start: block.start
-  block_end: block.end
-  first_items: [block.first_items]
-  later_items: [block.later_items]
-  group_lines: [block.lines]
+  name: block.name
+  names: [block.names]
 
-  impossible: [blank].count > [earlier].count
-  impossible: [blank].count < [earlier].count
+  text: [Newline, block]
 
-  text: [earlier, blank, block]
+Etale_File:
+  block: Block
+  later_blocks: [Later_Block]
+    count: 0..
 
-Defined_Before:
-  file*: File
-  name*: Name
+  first_name: block.name
+  first_names: [block.names]
+  later_name_list: [later_blocks.name]
+  later_names: [later_blocks.names]
 
-  block_name: file.block_name
-  group_names: [file.group_names]
-  earlier: [file.earlier].first
-  further_up: Defined_Before(file: earlier, name: name)
-
-  found: True | False
-    True: name is block_name
-    True: name in [group_names]
-    True: further_up.found is True
+  text: [block, later_blocks]
 
 Defined_Use:
-  file: File
   use: Used_Name
-    where: use.start >= file.block_start
-    where: use.end <= file.block_end
+  block: Block
+    where: block.start_line <= use.start_line
+    where: block.end_line >= use.end_line
+  file: Etale_File
 
   use_name: use.name
-  use_start: use.start
-  block_name: file.block_name
-  earlier: [file.earlier].first
-  search: Defined_Before(file: earlier, name: use_name)
+  use_line: use.start_line
+  first_name: file.first_name
+  first_name_line: first_name.start_line
 
-  first_items_above: [file.first_items]
+  first_names_above: [file.first_names]
+    where: each is Defined_Use.use_name
+    where: each.start_line < Defined_Use.use_line
+  later_names_above: [file.later_name_list]
+    where: each is Defined_Use.use_name
+    where: each.start_line < Defined_Use.use_line
+  later_group_names_above: [file.later_names]
+    where: each is Defined_Use.use_name
+    where: each.start_line < Defined_Use.use_line
+
+  first_items_above: [block.first_items]
     where: each.name is Defined_Use.use_name
-    where: each.start < Defined_Use.use_start
-  later_items_above: [file.later_items]
+    where: each.start_line < Defined_Use.use_line
+  later_items_above: [block.later_items]
     where: each.name is Defined_Use.use_name
-    where: each.start < Defined_Use.use_start
-  group_lines_above: [file.group_lines]
-    where: each.name is Defined_Use.use_name
-    where: each.start < Defined_Use.use_start
+    where: each.start_line < Defined_Use.use_line
 
   found: True | False
     True: use_name in Given_Name
-    True: use_name is block_name
-    True: search.found is True
+    True: use_name is first_name, first_name_line < use_line
+    True: [first_names_above].count in 1..
+    True: [later_names_above].count in 1..
+    True: [later_group_names_above].count in 1..
     True: [first_items_above].count in 1..
     True: [later_items_above].count in 1..
-    True: [group_lines_above].count in 1..
 
   claim: found is True
