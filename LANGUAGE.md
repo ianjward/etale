@@ -31,7 +31,8 @@ that copy them still use the forms before it, so the corpus fails until they cat
 - A one-line definition: a value (`Minutes_Per_Hour: 60`), a calculation of constants
   (`Minutes_Per_Day: Hours_Per_Day * Minutes_Per_Hour`), a range (`Units: 1..1000`), a choice
   (`Name_Character: Letter | Spaced_Letter`), or a type that is only a text, its positions in
-  square brackets (`Spaced_Letter: [" ", Letter]`).
+  square brackets (`Spaced_Letter: [" ", Letter]`). Square brackets are only for lists: a
+  single quoted text has none, as in `Space: " "` (the person, 17 December).
 - A one-line definition may have limit lines under it (3.3): `Month: 1..12` with
   `text_length: 2`, `Sku_Letters: [Letter]` with `count: 3`, and
   `Station_Name: [Letter, Name_Characters]` with `compared_by: Alphabetical`.

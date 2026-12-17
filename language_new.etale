@@ -15,11 +15,11 @@ Digit_0_To_4: "0" | "1" | "2" | "3" | "4"
 Digit_5_To_9: "5" | "6" | "7" | "8" | "9"
 Digit: Digit_0_To_4 | Digit_5_To_9
 
-Space: [" "]
-Underscore: ["_"]
-Newline: ["\n"]
-Quote: ["\""]
-Backslash: ["\\"]
+Space: " "
+Underscore: "_"
+Newline: "\n"
+Quote: "\""
+Backslash: "\\"
 
 Punctuation_Mark: "." | "," | ":" | ";" | "?" | "'"
 Arithmetic_Mark: "+" | "-" | "*" | "/" | "%"
@@ -274,7 +274,7 @@ Case:
   text: [value, ": ", facts]
 
 Under_Item: List_Limit | Length_Limit | In_Limit | Loop_Limit | Claim_Step | Case
-Star: ["*"]
+Star: "*"
 
 Field:
   name: Name
