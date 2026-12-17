@@ -359,7 +359,7 @@ How the code is written (the forms parts of language.etale, 5.7):
 - No bare ranges on parts (decided 11 December): a part, starred or read from a text, never
   has a range written on it, as in `year: 0..9999`; the range is a named type, as in
   `year: Year` with `Year: 0..9999` above it, so a number's places are in its named range, as
-  in `Price: 0.00..9999.99`. A part may still be a choice, as in `owner: Used_Name |
+  in `Price: 0.00..9999.99`. A part may still be a choice, as in `owner: Written_Name |
   Item_Word` (narrowed 17 December: the rule was meant for ranges, not choices). A field
   worked out by cases or a calculation keeps its range or choice, and so do a list's count
   and a range in a fact. Not yet true on 15 December: the tests that copy the examples, and
