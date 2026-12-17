@@ -76,7 +76,7 @@ The project's aims, and where each one stands:
   Python runner, not committed): it accepts every use in the eight examples and in the file
   itself, and refuses each of the twelve name mistakes listed in tests/README.md at its line.
   One thing it rests on is not yet decided: a path to a field a block does not have
-  (`block.first_items` when the block is not a Type) was taken as an empty list. `found` is
+  (`block.items` when the block is not a Type) was taken as an empty list. `found` is
   a field with one value, `True`, a condition (LANGUAGE.md 3.3, 17 December).
 - Not yet true (17 December): the examples are now written with no blank lines inside a
   type and at most 10 items (LANGUAGE.md 3.4), and language_new.etale reads them so, but
