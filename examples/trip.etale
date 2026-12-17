@@ -9,26 +9,21 @@ Station_Name: [Letter, Name_Characters]
 Nonstop_Link:
   from: Station_Name
   to: Station_Name
-
   text: [from, " > ", to, Newline]
 
 Network:
   links: [Nonstop_Link]
     count: 1..
-
   text: [links, "---", Newline]
 
 Leg:
   from*: Station_Name
   network*: Network
   to: Station_Name
-
   matching_links: [network.links]
     where: each.from is Leg.from
     where: each.to is Leg.to
-
   impossible: [matching_links].count is 0
-
   text: [to, Newline]
 
 Trip:
@@ -38,5 +33,4 @@ Trip:
     count: 1..
     first: Leg(from: start, network: network)
     then: Leg(from: previous.to, network: network)
-
   text: [network, start, Newline, legs]

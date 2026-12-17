@@ -36,7 +36,7 @@ that copy them still use the forms before it, so the corpus fails until they cat
 - A one-line definition may have limit lines under it (3.3): `Month: 1..12` with
   `text_length: 2`, `Sku_Letters: [Letter]` with `count: 3`, and
   `Station_Name: [Letter, Name_Characters]` with `compared_by: Alphabetical`.
-- A type: `Name:` with lines under it, in paragraphs (3.4).
+- A type: `Name:` with lines under it, at most 10 items and no blank lines (3.4).
 - A claim type: a type with a `claim:` line, its parts narrowed by `where:` lines if any (3.8).
 - Refused: an empty type (a name with nothing under it), a case table outside its type, and
   comments (`#`). Nothing below a type, or in another file, can add to it.
@@ -170,29 +170,24 @@ text, and a number has one width in every text it is in (15 December).
 
 ### 3.4 Layout and limits (chosen 25 November)
 
-- A type's lines come in paragraphs, one blank line apart, in this order:
-  1. Parts: starred inputs first, then what is read from the text (in a claim type, what the
-     claim is about), each with its lines one step under it: a list's `count:` and other
-     limits, a part's `where:` lines.
-  2. Worked out: each value after what it uses. A field worked out by cases is a paragraph
-     of its own.
-  3. Impossible.
-  4. The claim: `claim:` and its steps.
-  5. Texts: each in a paragraph of its own.
-- A kind with nothing in it is left out. No blank line inside a paragraph, and never two
-  together. A blank line around every type, and around every one-line definition with lines
-  under it; other one-line definitions may stand together in a paragraph (Claude's choice
-  for the definitions with lines under them, 15 December, to change at review).
+- A type has no blank lines inside it, and at most 10 items (the person, 17 December): an
+  item is a line one step under the type's name, with the lines under it. A type too long for
+  that is split, by moving some fields into a part of their own, as Date's leap year could be.
+- A type's items come in this order: parts (starred inputs first, then what is read from the
+  text, or in a claim type what the claim is about), each with its lines one step under it;
+  then the values worked out, each after what it uses; then `impossible:` lines; then the
+  claim with its steps; then the texts.
+- A blank line around every type, and around every one-line definition with lines under it;
+  other one-line definitions may stand together (Claude's choice for the definitions with
+  lines under them, 15 December, to change at review). Never two blank lines together.
 - Under a list, its `count:` line comes first, then its `unique:`, `ordered_by:` and `where:`
   lines, then a loop: `first:`, `then:` and `until:` (Claude's choice, 15 December, to
   change at review).
 - A range holds only fixed values. A limit that depends on a worked-out value is an
   `impossible:` line below it, as with Date's day.
 - No name is used above its definition, between types or inside one. No exception.
-- Limits, each one a refusal: at most 7 items in a paragraph (an item is a line one step
-  under the type's name, with the lines under it), 7 paragraphs in a type, 7 cases in a
-  field, 7 choices in a union, 7 one-line definitions together, 7 lines directly under any
-  line in a type; at most 100 characters in a line, so a call with long names still fits on
+- Limits, each one a refusal: at most 10 items in a type, 7 cases in a field, 7 choices in a
+  union, 7 one-line definitions together, 7 lines directly under any line in a type; at most 100 characters in a line, so a call with long names still fits on
   one line; and indentation 2 steps deep, so a line is a definition, a type's item or a line
   under a one-line definition, or a line under an item (chosen 15 December, when steps took
   `step:`, `until:` moved up and long cases were split). A file may hold any number of

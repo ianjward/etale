@@ -78,6 +78,10 @@ The project's aims, and where each one stands:
   One thing it rests on is not yet decided: a path to a field a block does not have
   (`block.first_items` when the block is not a Type) was taken as an empty list. `found` is
   a field with one value, `True`, a condition (LANGUAGE.md 3.3, 17 December).
+- Not yet true (17 December): the examples are now written with no blank lines inside a
+  type and at most 10 items (LANGUAGE.md 3.4), and language_new.etale reads them so, but
+  language.etale still asks for paragraphs, so on the test engine it refuses every example
+  until language_new.etale takes its place.
 - Not yet true (found 4 December): the core is not checked. language.etale is held only to
   the layout limits and to what the test engine can read; it uses forms the core's part
   has not been given, 14 types have four starred fields, and some checks have no test that

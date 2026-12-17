@@ -13,10 +13,8 @@ Minute: 0..59
 Time:
   hour: Hour
   minute: Minute
-
   hours_as_minutes: hour * Minutes_Per_Hour
   minutes_since_midnight: hours_as_minutes + minute
-
   text: [hour, ":", minute]
 
 Spaced_Letter: [" ", Letter]
@@ -35,7 +33,6 @@ Line_Code: ["R", Line_Code_Digits]
 
 Index_Entry:
   station: Station_Name
-
   text: [station, Newline]
 
 Delay_Minutes: 0..120
@@ -44,19 +41,15 @@ Stop:
   station: Station_Name
   due: Time
   delay_minutes: Delay_Minutes
-
   due_plus_delay: due.minutes_since_midnight + delay_minutes
   arrives: due_plus_delay % Minutes_Per_Day
-
   status: "on time" | "late" | "very late"
     "late": delay_minutes in 2..9
     "very late": delay_minutes in 10..120
     "on time": delay_minutes in 0..1
-
   part_of_day: "night" | "day"
     "night": arrives < Day_Starts
     "day": arrives >= Day_Starts
-
   text: [station, " ", due, " +", delay_minutes, Newline]
 
 Max_Delay_Minutes: 10 | 30 | 60
@@ -68,19 +61,12 @@ Train:
     count: 1..
     unique: station
     ordered_by: due.minutes_since_midnight
-
-  late_stops: [stops]
-    where: each.status in "late" | "very late"
-  too_late_stops: [late_stops]
-    where: each.delay_minutes > Train.max_delay_minutes
   stop_count: [stops].count
   total_delay: [stops.delay_minutes].sum
   most_delay: [stops.delay_minutes].max
   average_delay: total_delay / stop_count
     in: 0.0..120.0
-
-  impossible: [too_late_stops].count in 1..
-
+  impossible: most_delay > max_delay_minutes
   text: [line, " ", max_delay_minutes, Newline, stops]
 
 Timetable:
@@ -90,7 +76,6 @@ Timetable:
     count: 1..
     unique: station
     ordered_by: station
-
   all_stops: [trains.stops]
   index_stations: [index.station]
   all_stations: [all_stops.station]
@@ -98,8 +83,6 @@ Timetable:
     where: each.station in [Timetable.index_stations]
   entries_with_stops: [index]
     where: each.station in [Timetable.all_stations]
-
   impossible: [indexed_stops].count < [all_stops].count
   impossible: [entries_with_stops].count < [index].count
-
   text: [trains, "---", Newline, index]

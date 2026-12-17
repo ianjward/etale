@@ -27,10 +27,6 @@ Ascii_47_To_63: "/" | ":" | ";" | "<" | "=" | ">" | "?"
 Ascii_64_To_96: "@" | "[" | "]" | "^" | "`"
 Ascii_123_To_126: "{" | "|" | "}" | "~"
 
-Mark: Ascii_33_To_39 | Ascii_40_To_46 | Ascii_47_To_63 | Ascii_64_To_96 | Ascii_123_To_126
-Printable_Character: Letter | Digit | Mark | Underscore | Space | Quote | Backslash
-Restricted_Ascii: Printable_Character | "\TAB" | Newline | "\CR"
-
 Ascii_Name: "NUL" | "TAB" | "CR" | "ESC" | "DEL"
 Ascii_1_To_7: "001" | "002" | "003" | "004" | "005" | "006" | "007"
 Ascii_8_To_17: "008" | "011" | "012" | "014" | "015" | "016" | "017"
@@ -38,10 +34,16 @@ Ascii_18_To_24: "018" | "019" | "020" | "021" | "022" | "023" | "024"
 Ascii_25_To_31: "025" | "026" | "028" | "029" | "030" | "031"
 Ascii_Code: Ascii_1_To_7 | Ascii_8_To_17 | Ascii_18_To_24 | Ascii_25_To_31
 
+Mark: Ascii_33_To_39 | Ascii_40_To_46 | Ascii_47_To_63 | Ascii_64_To_96 | Ascii_123_To_126
 Escaped: "n" | Ascii_Name | Ascii_Code | Quote | Backslash
 Escape: [Backslash, Escaped]
 Text_Character: Letter | Digit | Mark | Underscore | Space | Escape
 Letter_Or_Digit: Letter | Digit
+Comparison_Sign: " < " | " <= " | " > " | " >= "
+Fact_Word: " is " | " divisible_by " | " not_divisible_by "
+
+Printable_Character: Letter | Digit | Mark | Underscore | Space | Quote | Backslash
+Restricted_Ascii: Printable_Character | "\TAB" | Newline | "\CR"
 
 Name_Part_Rest: [Letter_Or_Digit]
   count: 0..
@@ -55,34 +57,29 @@ Name: [Letter, Name_Part_Rest, Joined_Name_Parts]
 Text_Name: ["text", Joined_Name_Parts]
 
 Claim_Word: "claim" | "step" | "impossible" | "text"
-Limit_Word: "count" | "where" | "unique" | "ordered_by" | "compared_by" | "in" | "text_length"
-Loop_Word: "first" | "then" | "until" | "previous" | "last"
+Limit_Word: "where" | "unique" | "ordered_by" | "compared_by" | "in" | "text_length"
 Fact_Name: "is" | "divisible_by" | "not_divisible_by"
-List_Name: "sum" | "min" | "max"
-Reserved_Word: Claim_Word | Limit_Word | Loop_Word | Fact_Name | List_Name
 
+List_Operation: "count" | "sum" | "min" | "max" | "first" | "last"
 Truth: "True" | "False"
 Item_Word: "each" | "previous"
-Language_Word: Truth | Item_Word
-Given_Type_Name: "Letter" | "Digit" | "Newline" | "Quote" | "Backslash" | "Restricted_Ascii"
-Given_Name: Given_Type_Name | "Alphabetical"
+Iterative_Word: Item_Word | "then" | "until"
 
-Used_Name:
+Reserved_Word: Claim_Word | Limit_Word | Fact_Name | List_Operation | Truth | Iterative_Word
+Built_In_Type_Name: "Letter" | "Digit" | "Newline" | "Quote" | "Backslash" | "Restricted_Ascii"
+Built_In_Name: Built_In_Type_Name | "Alphabetical"
+
+Written_Name:
   name: Name
-
-  impossible: name in Language_Word
-
+  impossible: name in Reserved_Word
   text: [name]
 
-Owner: Used_Name | Item_Word
-
 Path:
-  owner: Owner
+  owner: Written_Name | Item_Word
   field: Name
-
   text: [owner, ".", field]
 
-Named_Value: Used_Name | Item_Word | Path
+Named_Value: Written_Name | Item_Word | Path
 
 Number_Digits: [Digit]
   count: 1..
@@ -95,12 +92,10 @@ Number: Unsigned_Number | Negative_Number
 Closed_Range:
   low: Number
   high: Number
-
   text: [low, "..", high]
 
 Open_Range:
   low: Number
-
   text: [low, ".."]
 
 Range: Closed_Range | Open_Range
@@ -113,98 +108,81 @@ Bracket_Entry: Named_Value | Quoted_Text
 
 Further_Bracket_Entry:
   entry: Bracket_Entry
-
   text: [", ", entry]
 
-In_Brackets:
+Bracketed_List:
   entry: Bracket_Entry
   more_entries: [Further_Bracket_Entry]
     count: 0..
-
   text: ["[", entry, more_entries, "]"]
 
-List_Word: "count" | "sum" | "min" | "max" | "first" | "last"
+List_With_Operation:
+  list: Bracketed_List
+  operation: List_Operation
+  text: [list, ".", operation]
 
-List_With_Word:
-  list: In_Brackets
-  word: List_Word
-
-  text: [list, ".", word]
-
-Value: Named_Value | Number | Quoted_Text | Truth | In_Brackets | List_With_Word
+Value: Named_Value | Number | Quoted_Text | Truth | Bracketed_List | List_With_Operation
 Calculation_Sign: " + " | " - " | " * " | " / " | " % "
 
 Calculation:
   left: Named_Value
-  sign: Calculation_Sign
+  operation: Calculation_Sign
   right: Named_Value
+  text: [left, operation, right]
 
-  text: [left, sign, right]
-
-Choice_Item: Used_Name | Number | Quoted_Text | Truth
+Choice_Item: Written_Name | Number | Quoted_Text | Truth
 
 Further_Choice:
   item: Choice_Item
-
   text: [" | ", item]
 
 Choice:
   item: Choice_Item
   more_items: [Further_Choice]
     count: 1..6
-
   text: [item, more_items]
 
-Comparison_Sign: " < " | " <= " | " > " | " >= "
-Fact_Word: " is " | " divisible_by " | " not_divisible_by "
 Fact_Sign: Comparison_Sign | Fact_Word
 
 Plain_Fact:
   left: Value
   sign: Fact_Sign
   right: Value
-
   text: [left, sign, right]
 
-Group: Choice | Range | In_Brackets | Used_Name
+Group: Choice | Range | Bracketed_List | Written_Name
 
 In_Fact:
   value: Value
   group: Group
-
   text: [value, " in ", group]
 
 Fact: Plain_Fact | In_Fact
 
 Further_Fact:
   fact: Fact
-
   text: [", ", fact]
 
 Facts:
   fact: Fact
   more_facts: [Further_Fact]
     count: 0..
-
   text: [fact, more_facts]
 
 Input:
   field: Name
   value: Named_Value
-
   text: [field, ": ", value]
 
 Further_Input:
   input: Input
-
   text: [", ", input]
 
 Call:
-  type: Used_Name
+  type: Written_Name
   input: Input
   more_inputs: [Further_Input]
     count: 0..2
-
   text: [type, "(", input, more_inputs, ")"]
 
 Definition: Value | Range | Choice | Calculation | Call
@@ -212,17 +190,14 @@ How_Many: Range | Number
 
 Count_Limit:
   how_many: How_Many
-
   text: ["count: ", how_many]
 
 Length_Limit:
   how_many: How_Many
-
   text: ["text_length: ", how_many]
 
 Compared_Limit:
   order: Name
-
   text: ["compared_by: ", order]
 
 Definition_Limit: Count_Limit | Length_Limit | Compared_Limit
@@ -232,39 +207,32 @@ Item_Field: Name | Item_Path
 
 Where_Limit:
   fact: Fact
-
   text: ["where: ", fact]
 
 Unique_Limit:
   field: Name
-
   text: ["unique: ", field]
 
 Order_Limit:
   field: Item_Field
-
   text: ["ordered_by: ", field]
 
 In_Limit:
   range: Range
-
   text: ["in: ", range]
 
 List_Limit: Count_Limit | Where_Limit | Unique_Limit | Order_Limit
 
 First_Limit:
   call: Call
-
   text: ["first: ", call]
 
 Then_Limit:
   call: Call
-
   text: ["then: ", call]
 
 Until_Limit:
   fact: Fact
-
   text: ["until: ", fact]
 
 Loop_Limit: First_Limit | Then_Limit | Until_Limit
@@ -272,7 +240,6 @@ Step_Entry: Fact | Call
 
 Claim_Step:
   entry: Step_Entry
-
   text: ["step: ", entry]
 
 Case_Value: Number | Quoted_Text | Truth
@@ -280,7 +247,6 @@ Case_Value: Number | Quoted_Text | Truth
 Case:
   value: Case_Value
   facts: Facts
-
   text: [value, ": ", facts]
 
 Under_Item: List_Limit | Length_Limit | In_Limit | Loop_Limit | Claim_Step | Case
@@ -291,26 +257,21 @@ Field:
   star: [Star]
     count: 0..1
   definition: Definition
-
   impossible: name in Reserved_Word
   impossible: name in Text_Name
-
   text: [name, star, ": ", definition]
 
 Text_Line:
   name: Text_Name
-  entries: In_Brackets
-
+  entries: Bracketed_List
   text: [name, ": ", entries]
 
 Impossible_Facts:
   facts: Facts
-
   text: ["impossible: ", facts]
 
 Claimed_Fact:
   fact: Fact
-
   text: ["claim: ", fact]
 
 Item_Body: Field | Text_Line | Impossible_Facts | Claimed_Fact
@@ -318,167 +279,108 @@ Indent: [Space, Space]
 
 Name_Line:
   name: Name
-
   impossible: name in Reserved_Word
-
   text: [name, ":"]
     text_length: 1..100
 
 Definition_Line:
   name: Name
   definition: Definition
-
   impossible: name in Reserved_Word
-
   text: [name, ": ", definition]
     text_length: 1..100
 
 Definition_Limit_Line:
   limit: Definition_Limit
-
   text: [Indent, limit]
     text_length: 1..100
 
 Item_Line:
   body: Item_Body
-
   name: body.name
-
   text: [Indent, body]
     text_length: 1..100
 
 Under_Item_Line:
   body: Under_Item
-
   text: [Indent, Indent, body]
     text_length: 1..100
 
 Ended_Under_Item_Line:
   line: Under_Item_Line
-
   text: [line, Newline]
 
 Item:
   line: Item_Line
   under_lines: [Ended_Under_Item_Line]
     count: 0..7
-
   name: line.name
-
   text: [line, Newline, under_lines]
-
-Paragraph:
-  items: [Item]
-    count: 1..7
-
-  text: [items]
-
-Later_Paragraph:
-  paragraph: Paragraph
-
-  items: [paragraph.items]
-
-  text: [Newline, paragraph]
 
 Type:
   name_line: Name_Line
-  paragraph: Paragraph
-  later_paragraphs: [Later_Paragraph]
-    count: 0..6
-
-  name: name_line.name
-  first_items: [paragraph.items]
-  later_items: [later_paragraphs.items]
-
-  text: [name_line, Newline, paragraph, later_paragraphs]
+  items: [Item]
+    count: 1..10
+  names: [name_line.name]
+  text: [name_line, Newline, items]
 
 Ended_Definition_Limit_Line:
   line: Definition_Limit_Line
-
   text: [line, Newline]
 
 Limited_Definition:
   line: Definition_Line
   limits: [Ended_Definition_Limit_Line]
     count: 1..7
-
-  name: line.name
-
+  names: [line.name]
   text: [line, Newline, limits]
 
 Ended_Definition_Line:
   line: Definition_Line
-
   name: line.name
-
   text: [line, Newline]
 
 Definition_Group:
   lines: [Ended_Definition_Line]
     count: 1..7
-
   names: [lines.name]
-
   text: [lines]
 
 Block: Type | Limited_Definition | Definition_Group
 
 Later_Block:
   block: Block
-
-  name: block.name
   names: [block.names]
-
   text: [Newline, block]
 
 Etale_File:
   block: Block
   later_blocks: [Later_Block]
     count: 0..
-
-  first_name: block.name
   first_names: [block.names]
-  later_name_list: [later_blocks.name]
   later_names: [later_blocks.names]
-
   text: [block, later_blocks]
 
 Defined_Use:
-  use: Used_Name
+  use: Written_Name
   block: Block
     where: block.start_line <= use.start_line
     where: block.end_line >= use.end_line
   file: Etale_File
-
   use_name: use.name
   use_line: use.start_line
-  first_name: file.first_name
-  first_name_line: first_name.start_line
-
   first_names_above: [file.first_names]
     where: each is Defined_Use.use_name
     where: each.start_line < Defined_Use.use_line
-  later_names_above: [file.later_name_list]
+  later_names_above: [file.later_names]
     where: each is Defined_Use.use_name
     where: each.start_line < Defined_Use.use_line
-  later_group_names_above: [file.later_names]
-    where: each is Defined_Use.use_name
-    where: each.start_line < Defined_Use.use_line
-
-  first_items_above: [block.first_items]
+  items_above: [block.items]
     where: each.name is Defined_Use.use_name
     where: each.start_line < Defined_Use.use_line
-  later_items_above: [block.later_items]
-    where: each.name is Defined_Use.use_name
-    where: each.start_line < Defined_Use.use_line
-
   found: True
-    True: use_name in Given_Name
-    True: use_name is first_name, first_name_line < use_line
+    True: use_name in Built_In_Name
     True: [first_names_above].count in 1..
     True: [later_names_above].count in 1..
-    True: [later_group_names_above].count in 1..
-    True: [first_items_above].count in 1..
-    True: [later_items_above].count in 1..
-
+    True: [items_above].count in 1..
   claim: found is True

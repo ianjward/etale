@@ -63,9 +63,9 @@ with, is open (7.3).
   name's characters were spaces or letters, which a stop's space after the name ran into).
 - Stop: one stop, as in "Drammen 09:20 +4": the station, when it is due, and how many minutes
   late. A stop is late from 2 minutes, and very late from 10. Otherwise it is on time.
-- Train: a train, as in "R10 fast 60", then its stops in the order it calls at them. A fast
-  train gives a refund when any stop is late, and none when no stop is late. A slow train
-  never gives a refund.
+- Train: a train, as in "R10 fast 60", then its stops in the order it calls at them. No late
+  stop is later than its train allows. A fast train gives a refund when any stop is late,
+  and none when no stop is late. A slow train never gives a refund.
 - Very_Late_Refund: a very late stop on a fast train gives a refund.
 - Late_Start_Refund: a fast train whose first stop is 30 minutes late gives a refund, since
   30 minutes is very late.
@@ -98,8 +98,10 @@ with, is open (7.3).
 - Stop: one stop, as in "Drammen 09:20 +4". It arrives after its delay, past midnight if need
   be. It is late from 2 minutes, and very late from 10; otherwise it is on time. A stop that
   arrives before the day starts arrives at night.
-- Train: a train, as in "R10 60", then its stops in the order it calls at them. No late stop
-  is later than its train allows.
+- Train: a train, as in "R10 60", then its stops in the order it calls at them. No stop is
+  later than its train allows, which with on-time stops at 0 or 1 minutes is the same as no
+  late stop being later (written as the most delay since 17 December, to keep Train within
+  10 items).
 - Timetable: its trains, then "---", then the index in alphabetical order. Every stop's
   station is in the index, and every station in the index has a stop.
 - Accepts this text, in which Drammen arrives at 00:10, so at night, and R10's average delay
@@ -345,18 +347,18 @@ reading timetable.txt about 155, since every member of a choice is now tried.
 Defined_Use, run on a throwaway runner, refuses each of these at the line given. Each is an
 example with one change, kept outside the repo until the tests move to change files:
 
-- xor: `ab_c` written on the line above `ab`, which it uses: refused at 18.
-- xor: `ab: Xor(left: a, right: left)`, `left` being a field of Xor: refused at 18.
-- xor: `a: Bits`, a name defined nowhere: refused at 14.
+- xor: `ab_c` written on the line above `ab`, which it uses: refused at 16.
+- xor: `ab: Xor(left: a, right: left)`, `left` being a field of Xor: refused at 16.
+- xor: `a: Bits`, a name defined nowhere: refused at 13.
 - bank_account: `balance_after: balance_after + amount`, a field used on its own line:
-  refused at 8.
-- bank_account: Starting_Balance moved below Bank_Account: refused at 15.
+  refused at 7.
+- bank_account: Starting_Balance moved below Bank_Account: refused at 12.
 - timetable: `Day_Start_Hour: 6` moved below `Day_Starts`: refused at 4.
-- dates: `days_in_month` moved above `is_leap`, which its cases use: refused at 17 and 18.
-- dates: `text: [year, "-", month, "-", days]`: refused at 29.
+- dates: `days_in_month` moved above `is_leap`, which its cases use: refused at 17.
+- dates: `text: [year, "-", month, "-", days]`: refused at 25.
 - train: `step: stops.status is "very late"`, a path whose owner is not defined: refused at
-  73.
+  68.
 - train: `where: status in "late" | "very late"`, a field of Stop used in Train: refused at
-  56.
-- trip: `first: Legs(from: start, network: network)`: refused at 39.
-- binary_conversion: Result_Not_Bigger moved below the claim that cites it: refused at 40.
+  51.
+- trip: `first: Legs(from: start, network: network)`: refused at 34.
+- binary_conversion: Result_Not_Bigger moved below the claim that cites it: refused at 34.

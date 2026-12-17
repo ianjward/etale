@@ -13,7 +13,5 @@ Line:
   sku: Sku
   units: Units
   price: Price
-
   line_total: units * price
-
   text: [sku, " x", units, " @ ", price, Newline]

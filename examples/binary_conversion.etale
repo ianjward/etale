@@ -4,14 +4,12 @@ Positive_Number: 1..
 Division:
   number*: Positive_Number
   divided_by*: Positive_Number
-
   left_over: number % divided_by
   number_without_left_over: number - left_over
   result: number_without_left_over / divided_by
 
 Binary_Conversion:
   number_to_convert*: Positive_Number
-
   divisions: [Division]
     count: 1..64
     first: Division(number: number_to_convert, divided_by: Base)
@@ -21,7 +19,6 @@ Binary_Conversion:
 
 Result_Not_Bigger:
   division: Division
-
   claim: division.result <= division.number
     step: division.number >= 1
     step: division.left_over >= 0
@@ -32,9 +29,7 @@ Result_Not_Bigger:
 
 First_Division_Fits:
   binary: Binary_Conversion
-
   division: Division(number: binary.number_to_convert, divided_by: Base)
-
   claim: division.number <= binary.number_to_convert
     step: division.number is binary.number_to_convert
 
@@ -43,9 +38,7 @@ Next_Division_Fits:
   before: Division
     where: before.number <= binary.number_to_convert
     where: before.result > 0
-
   division: Division(number: before.result, divided_by: Base)
-
   claim: division.number <= binary.number_to_convert
     step: division.number is before.result
     step: Result_Not_Bigger(division: before)
@@ -55,5 +48,4 @@ Divisions_Fit:
   binary: Binary_Conversion
   division: Division
     where: division in [binary.divisions]
-
   claim: division.number <= binary.number_to_convert

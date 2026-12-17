@@ -4,11 +4,8 @@ Amount: -1000..1000
 Transaction:
   balance_before*: Balance
   amount: Amount
-
   balance_after: balance_before + amount
-
   impossible: balance_after < 0
-
   text: [amount, Newline]
 
 Starting_Balance: 0..1000000
@@ -19,5 +16,4 @@ Bank_Account:
     count: 0..
     first: Transaction(balance_before: starting_balance)
     then: Transaction(balance_before: previous.balance_after)
-
   text: [starting_balance, Newline, transactions]
