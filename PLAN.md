@@ -167,13 +167,14 @@ The repo holds:
   its first part.
 - RULES.md: language.etale part by part (5.7).
 - test_engine/: the test engine (phase 1, 5.6), small_scheme.sld, and in tests/ its own
-  tests and test list. It is deleted after phase 5.
+  tests and test list. Nothing rests on its verdicts; it is deleted after phase 6.
 - LICENSE.
 
 All work is on main, from 25 November; the old branches kernel and minimal are fully inside
 it. Each phase adds its own files: tests/ beside the examples (phase 0), the test engine
-(phase 1, deleted after phase 5), language.etale (phase 2), the pinned seed sources and build
-script (phase 3), and the engine's assembly (phase 4). Few folders, each named for what it
+(phase 1, deleted after phase 6), language.etale (phase 2), the pinned seed sources and build
+script (phase 3), the semantics and spec (phase 4), the engine's assembly (phase 5), and its
+proof (phase 6). Few folders, each named for what it
 holds.
 
 Older work is in this branch's history:

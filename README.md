@@ -19,7 +19,8 @@ It says which file holds the rest of the plan.
 - language.etale: Etale's rules, its definition of itself in Etale in one file that builds
   up in order, run by the engine; RULES.md describes it part by part.
 - test_engine/: the test engine, in a small part of Scheme, and its own tests. It is a test
-  bench, deleted once the engine in assembly agrees with it on every example.
+  bench that only finds bugs: nothing rests on its verdicts, and it is deleted once the engine
+  in assembly is proved to do what the core's spec says.
 - LICENSE
 
 To run the test engine, build Chibi-Scheme

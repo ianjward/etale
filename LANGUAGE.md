@@ -556,10 +556,12 @@ and the chain stays one step: Rust is built from source one release after anothe
 pins an old version, but here the pin is total.
 
 The core is checked (decided 4 December). The whole project is built from a checked core:
-nothing is trusted because someone is expected to read it.
+nothing is trusted because someone is expected to read it, but the seed and the semantics and
+spec that the engine's proof is measured against (ENGINE.md 5.1).
 
-1. The engine: small enough to read in full, and checked by a second engine giving the same
-   verdict on every file (phase 5). Its reader refuses any form outside the core's part.
+1. The engine: small enough to read in full, and proved, in Etale, to do what the core's spec
+   says under the machine's semantics (phase 6, chosen 17 December). Its reader refuses any
+   form outside the core's part.
 2. The core rules: the first part of language.etale, the core's part of Etale written in
    Etale: its forms, its limits and its names. They check the whole of language.etale,
    themselves included. They are the only Etale not checked by other Etale, so they are kept

@@ -30,9 +30,15 @@ Underneath, an operating system loads and runs each program: Linux at first, lat
 operating system built from the same seed.
 
 What must be right: the seed, the operating system, the four tools' source, the engine's
-source, and the core rules, which check all of language.etale, themselves included (section 4).
-Nothing above the seed is trusted only because a person is expected to read it: the engine
-is checked against a second engine (phase 5), and the rest of language.etale by the core rules.
+source, the semantics and spec (phase 4), and the core rules, which check all of
+language.etale, themselves included (section 4). The engine is proved to do what the core's
+spec says (phase 6), and the rest of language.etale is checked by the core rules. The test
+engine only finds bugs early; nothing rests on it (chosen 17 December).
+
+Two things are still taken on reading. The semantics and spec are what the proof is measured
+against, so if one says the wrong thing, the proof proves the wrong thing; they are kept
+small so a person can read them in full. And the proof is checked by the engine it is about,
+so a bug that also lets a wrong proof through would not be caught by it.
 Everything else is a tool whose output the engine checks: fmt, a faster runner, the display, the graph view, an English
 rendering, the AI pane, and Claude.
 
@@ -181,14 +187,15 @@ gigabytes.
 | Phase | What | Done when |
 |---|---|---|
 | 0 | Corpus | the examples are in files, with a test list of section 6's texts and verdicts, and one file for each mistake listed there. Done 25 November: examples/ and tests/ |
-| 1 | Test engine | a short engine in the small Scheme below, on Chibi-Scheme, runs the frozen core (engine parts 3 to 8). It is a test bench, not part of the chain, and is deleted after phase 5. Done 26 November: test_engine/ (5.6) |
+| 1 | Test engine | a short engine in the small Scheme below, on Chibi-Scheme, runs the frozen core (engine parts 3 to 8). It is a test bench, not part of the chain: nothing is trusted because it gives a verdict, and it is deleted after phase 6. Done 26 November: test_engine/ (5.6) |
 | 2 | Etale as rules | the core rules accept all of language.etale, themselves included; every check has a test that makes it fire; and language.etale's rules rewrite every example into the core and give section 6's verdicts on the test engine. This is the milestone: Etale defined in Etale, from a checked core |
 | 3 | Seed tools | in an empty system holding only the seed and the four tools' pinned sources, the seed builds the four tools, and a test program in assembly copies a file to its output and exits with a value |
-| 4 | The engine in assembly | built part by part, translated by hand from the test engine; each part gives the test engine's output on its tests |
-| 5 | Agreement | both engines give the same verdict on every example; the engine's checksum is recorded with the versions, and the test engine is deleted. Etale now runs from the seed |
-| 6 | No Linux | the same in a virtual machine, with the tiny operating system in place of Linux |
+| 4 | Semantics and spec | two Etale files, accepted by the core rules and each small enough to read in full: what each of the core's five forms means, and what each instruction of the part of 32-bit x86 the engine uses does. Chosen 17 December, in place of trusting the engine because a second engine agrees with it |
+| 5 | The engine in assembly | built part by part, translated by hand from the test engine; each part gives the test engine's output on its tests |
+| 6 | Proof | a proof, in Etale, that the engine's assembly does what the spec says under the machine's semantics, accepted by the engine running the core rules. Before the proof is written, both engines are run on every example, to find bugs cheaply. Once the proof is accepted, the engine's checksum is recorded with the versions, and the test engine is deleted. Etale now runs from the seed |
+| 7 | No Linux | the same in a virtual machine, with the tiny operating system in place of Linux |
 
-The test engine stays only until both engines agree on every example, then it is deleted, so
+The test engine stays only until the proof of phase 6 is accepted, then it is deleted, so
 the repo ends with no language but Etale and the engine's assembly (chosen 25 November). It
 runs on Chibi-Scheme, since Guile cannot be had here (5.5). It uses only this part of Scheme,
 so that it reads as plain code and translates to assembly part by part: `define`, `lambda`, `if`, `cond`, `let`, `let*`, `letrec`, named
@@ -207,7 +214,7 @@ Claude's suggestions, not chosen:
 
 - Before the test engine's rule loop is written, draft the two hardest parts of the rules, names and
   reading, to try the rules' forms on real lines before the engine depends on them.
-- Reach the milestone with the first five parts of the rules, then add the values part before phase 4.
+- Reach the milestone with the first five parts of the rules, then add the values part before phase 5.
   The value checks are the largest part of version 1 and need the rest working first.
 
 ### 5.5 What this workspace can do (checked 25 November)
@@ -223,7 +230,7 @@ Claude's suggestions, not chosen:
   Guile is not installed and cannot be downloaded.
 - The engine in the chain is built only by stage0-posix's own tools. nasm and gdb are for
   trying things out and finding bugs, never for the engine that is trusted.
-- Phase 6 needs QEMU, which is not here.
+- Phase 7 needs QEMU, which is not here.
 - Running the test engine (15 December): after `make install PREFIX=FOLDER`, set PATH to
   FOLDER/bin, LD_LIBRARY_PATH to FOLDER/lib and CHIBI_MODULE_PATH to
   FOLDER/share/chibi:FOLDER/lib/chibi, since the build looks for its modules under
