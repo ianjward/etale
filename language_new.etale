@@ -45,16 +45,16 @@ Fact_Word: " is " | " divisible_by " | " not_divisible_by "
 Printable_Character: Letter | Digit | Mark | Underscore | Space | Quote | Backslash
 Restricted_Ascii: Printable_Character | "\TAB" | Newline | "\CR"
 
-Name_Part_Rest: [Letter_Or_Digit]
+Underscored_Character: [Underscore, Letter_Or_Digit]
+Name_Character: Letter_Or_Digit | Underscored_Character
+
+Name_Characters: [Name_Character]
   count: 0..
 
-Joined_Name_Part: [Underscore, Letter_Or_Digit, Name_Part_Rest]
+Name: [Letter, Name_Characters]
 
-Joined_Name_Parts: [Joined_Name_Part]
-  count: 0..
-
-Name: [Letter, Name_Part_Rest, Joined_Name_Parts]
-Text_Name: ["text", Joined_Name_Parts]
+Second_Text_Name: ["text", Underscored_Character, Name_Characters]
+Text_Name: "text" | Second_Text_Name
 
 Claim_Word: "claim" | "step" | "impossible" | "text"
 Limit_Word: "where" | "unique" | "ordered_by" | "compared_by" | "in" | "text_length"
