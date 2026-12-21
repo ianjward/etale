@@ -97,14 +97,11 @@ with, is open (7.3).
   train.
 - Index_Entry: one index line: a station name.
 - Stop: one stop, as in "Drammen 09:20 +4". It arrives after its delay, past midnight if need
-  be. It is late from 2 minutes, and very late from 10; otherwise it is on time. A stop that
-  arrives before the day starts arrives at night, and any other by day.
-- Every_Stop_Has_A_Kind, as in the train, and Every_Stop_Is_Night_Or_Day: every stop is one of
-  these.
+  be. A stop that arrives before the day starts arrives at night, and any other by day.
+- Every_Stop_Is_Night_Or_Day: every stop arrives at night or by day.
 - Train: a train, as in "R10 60", then its stops in the order it calls at them. No stop is
-  later than its train allows, which with on-time stops at 0 or 1 minutes is the same as no
-  late stop being later (written as the most delay since 17 December, to keep Train within
-  10 items).
+  later than its train allows (written as the most delay since 17 December, to keep Train
+  within 10 items).
 - Timetable: its trains, then "---", then the index in alphabetical order. Every stop's
   station is in the index, and every station in the index has a stop.
 - Accepts this text, in which Drammen arrives at 00:10, so at night, and R10's average delay
@@ -122,13 +119,13 @@ with, is open (7.3).
   Oslo S
   ```
 
-- Refuses: a station missing from the index; an index entry with no stop; a late stop past
-  its train's max_delay_minutes; stops out of time order; a station twice on one train; an
-  index out of alphabetical order (Oslo S above Oslo). Each is the text above with one change:
-  Drammen left out of the index; Lier added to it; R10's max_delay_minutes 10, below
-  Drammen's 20; R10's two stops swapped; a second Asker on R10 at 23:55; and a stop at Oslo
-  on R11, listed below Oslo S. Refuses Drammen's time as 23:5x, which does not read, at the
-  minute's `digits 2`, where reading got furthest, not at the "---" it tried last
+- Refuses: a station missing from the index; an index entry with no stop; a stop past its
+  train's max_delay_minutes; stops out of time order; a station twice on one train; an index
+  out of alphabetical order (Oslo S above Oslo). Each is the text above with one change:
+  Drammen left out of the index; Lier added to it; R10's max_delay_minutes 10, below Drammen's
+  20; R10's two stops swapped; a second Asker on R10 at 23:55; and a stop at Oslo on R11,
+  listed below Oslo S. Refuses Drammen's time as 23:5x, which does not read, at the minute's
+  `digits 2`, where reading got furthest, not at the "---" it tried last
   (timetable_time_does_not_read, 3 December).
 
 ### trip.etale
@@ -374,9 +371,10 @@ an example with one change, kept outside the repo until the tests move to change
 ### Cases as named types (21 December)
 
 Run on a throwaway runner, the examples as they are now give the answers their case tables
-gave: on 809,400 dates, 11,304 trains, 174,240 of the timetable's stops and the 4 pairs of
-bits, none differs, and every claim in them holds. Each mistake below is an example with one
-change, kept outside the repo as above, and is refused at the line given:
+gave: on 809,400 dates, 11,304 trains, 174,240 of the timetable's stops (whether each arrives
+at night or by day) and the 4 pairs of bits, none differs, and every claim in them holds. Each
+mistake below is an example with one change, kept outside the repo as above, and is refused at
+the line given:
 
 - train: Late_Stop with `each.delay_minutes in 3..9`, so a stop 2 minutes late has no kind:
   refused at the claim of Every_Stop_Has_A_Kind, 48, with `delay_minutes 2`.
@@ -385,7 +383,7 @@ change, kept outside the repo as above, and is refused at the line given:
 - train: either refund claim with any one of its steps left out: something then does not
   follow.
 - timetable: Day_Stop with `each.arrives > Day_Starts`, so a stop that arrives as the day
-  starts is neither: refused at the claim of Every_Stop_Is_Night_Or_Day, 69, with
+  starts is neither: refused at the claim of Every_Stop_Is_Night_Or_Day, 56, with
   `arrives 360`.
 - dates: Leap_Day without its `each.year in Leap_Year`, so 2023-02-29 would be a date: refused
   at the claim of February_2023, 47, with `day 29`.

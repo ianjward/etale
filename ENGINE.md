@@ -222,9 +222,10 @@ Claude's suggestions, not chosen:
 
 - 32-bit x86 programs run here: one built with nasm and ld wrote its text and exited with 42.
 - Installed: gcc, GNU as and ld, nasm, gdb, objdump, make and git. Not installed: any Scheme,
-  and QEMU. Chibi-Scheme builds from its source in a few minutes (make, then make install
-  into a folder of the workspace). A new session does not keep the build, so each builds it
-  again. Phase 1 used Chibi-Scheme at commit bf73c0c (24 November 2026).
+  and QEMU. Chibi-Scheme builds from its source in a few minutes (make, then make install into
+  a folder of the workspace). A new session does not keep the build, and none needs it until
+  language_new.etale takes language.etale's place (PLAN.md, section 10). Phase 1 used
+  Chibi-Scheme at commit bf73c0c (24 November 2026).
 - Package installs and downloads from the shell are refused, but git clones public GitHub
   repositories through the session's proxy: stage0-posix and Chibi-Scheme both answered. So
   phase 3's sources can come by git, and Chibi-Scheme can be built with the C compiler here.
@@ -239,6 +240,9 @@ Claude's suggestions, not chosen:
   `chibi-scheme -h 1G -I test_engine -x small_scheme test_engine/engine.scm COMMAND ...`.
 - Memory: each engine process takes about 1 gigabyte, and the workspace stops processes
   past about 6 gigabytes in all, so at most two run at once, such as the corpus's two halves.
+- While working, run only the tests for what changed, from a short test list or with `check` on
+  one file, and the full corpus once, at the end. Long output, such as `made`'s, goes to a
+  file, and only the lines needed are read.
 - The corpus's two halves: tests/test_list.txt up to its line for examples/trip.etale, and
   the rest of it followed by test_engine/tests/test_list.txt; each takes about an hour. Start
   each in a background shell of its own with its `cd` inside it, `( cd FOLDER && ... ) &`:

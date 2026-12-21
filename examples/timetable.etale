@@ -45,19 +45,6 @@ Stop:
   arrives: due_plus_delay % Minutes_Per_Day
   text: [station, " ", due, " +", delay_minutes, Newline]
 
-On_Time_Stop: Stop
-  where: each.delay_minutes in 0..1
-
-Late_Stop: Stop
-  where: each.delay_minutes in 2..9
-
-Very_Late_Stop: Stop
-  where: each.delay_minutes in 10..120
-
-Every_Stop_Has_A_Kind:
-  stop: Stop
-  claim: stop in On_Time_Stop | Late_Stop | Very_Late_Stop
-
 Night_Stop: Stop
   where: each.arrives < Day_Starts
 

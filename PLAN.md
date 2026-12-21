@@ -237,11 +237,9 @@ How work is done:
 - Keep this file under about 250 lines (Claude's choice, to change at review), since every
   session reads it: what is done leaves the list of what comes next, and its details go into
   the file for its topic.
-- Tests: Chibi-Scheme is built in each session (5.5). While working, run only the tests for
-  what changed, from a short test list or with `check` on one file. Run the full corpus
-  once, at the end, in the background, as two halves side by side: it takes about two hours
-  of one core (5.6), and 5.5 says how to start the halves. Long output, such as `made`'s,
-  goes to a file, and only the lines needed are read.
+- Tests: the test engine refuses every example in the new forms, so no session builds it or
+  runs the old tests until language_new.etale takes language.etale's place (agreed
+  21 December). Until then, checks run on throwaway Python, which is not committed.
 - The claude.ai project holds a copy of this file and of the examples, uploaded from the
   repo's files whenever they change, never retyped, and the last session's handoff,
   claude/etale-handoff.md, which only points into the repo and is replaced by the next one.

@@ -136,6 +136,10 @@ Definitions:
   brackets a comma means "followed by"; between facts or a call's inputs it means "and". Inside
   a text's brackets a field that is a list is written by its name alone, so brackets never go
   inside brackets (3.7): `text: [starting_balance, Newline, transactions]`.
+- Inside square brackets, a field that is a list adds all its items, in order (agreed
+  21 December), so brackets have one meaning. `[late_stops]` is the late stops,
+  `[trains.stops]` is every train's stops, `stop in [train.stops]` says that the stop is one of
+  them, and a text has every stop where it names `stops`. A list never holds lists.
 - One of `+ - * /` or `%` between two values, one a line: `%` gives what is left over
   after dividing, so a value wraps round, as `arrives: due_plus_delay % Minutes_Per_Day`
   does at midnight (chosen 15 December, in place of a `wrap_at:` line under the field). A

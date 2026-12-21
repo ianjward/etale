@@ -284,9 +284,6 @@ Names that share values, on one head joined by `|`, are later work (section 8). 
 
 With cases as named types (LANGUAGE.md 3.2):
 
-- timetable.etale's On_Time_Stop, Late_Stop and Very_Late_Stop are used only by the claim that
-  every stop is one of them. They stand for its `status`, which nothing there has used since
-  17 December, and train.etale has the same three. Whether they go is the person's to decide.
 - No example uses True or False any more, nor two facts on one `impossible:` line. By 3.1 a
   form no example uses is not in version 1, but language_new.etale still reads both. Stage 3
   settles whether they leave.
