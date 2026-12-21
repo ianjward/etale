@@ -79,12 +79,13 @@ stays small enough to read in full.
    checked by eye: `(where (each not_divisible_by 100))`.
 4. The file as facts: the tree becomes the built-in types of 5.3, its lines, words and
    paragraphs with their counts, and a text to read becomes its characters.
-5. The rule loop: for each contained-in rule, find every match of its restriction among the
-   facts, fill in the names, and add what its union says follows, until nothing new appears.
-   A match of a rule contained in the empty union is a refusal.
-6. Unions and there exists: a result that is a union of several cases branches, one branch
-   for each. A result that says a value exists makes a new element. Both count against the
-   step budget (3.10): a check that runs out stops with exit value 3, never a wrong verdict.
+5. The rule loop: a rule is a definition read from its parts to the whole (LANGUAGE.md 4.1).
+   For each rule, find every match of its parts among the facts, fill in the names, and add the
+   whole, until nothing new appears. A match of an `impossible:` line is a refusal.
+6. Or, and there is: where one of several things follows, the facts split into branches, one
+   for each. Where it follows that there is a value, a new element is made. Both count against
+   the step budget (3.10): a check that runs out stops with exit value 3, never a wrong
+   verdict.
 7. Numbers: comparing, adding, multiplying, the remainder and `divisible_by`, on whole
    numbers of any size. These are atoms, since arithmetic as rules would be far too slow.
 8. Verdicts: accepted, with the result's printed text on standard output; or every refusal
@@ -190,7 +191,7 @@ gigabytes.
 | 1 | Test engine | a short engine in the small Scheme below, on Chibi-Scheme, runs the frozen core (engine parts 3 to 8). It is a test bench, not part of the chain: nothing is trusted because it gives a verdict, and it is deleted after phase 6. Done 26 November: test_engine/ (5.6) |
 | 2 | Etale as rules | the core rules accept all of language.etale, themselves included; every check has a test that makes it fire; and language.etale's rules rewrite every example into the core and give section 6's verdicts on the test engine. This is the milestone: Etale defined in Etale, from a checked core |
 | 3 | Seed tools | in an empty system holding only the seed and the four tools' pinned sources, the seed builds the four tools, and a test program in assembly copies a file to its output and exits with a value |
-| 4 | Semantics and spec | two Etale files, accepted by the core rules and each small enough to read in full: what each of the core's five forms means, and what each instruction of the part of 32-bit x86 the engine uses does. Chosen 17 December, in place of trusting the engine because a second engine agrees with it |
+| 4 | Semantics and spec | two Etale files, accepted by the core rules and each small enough to read in full: what each of the base's four signs means (LANGUAGE.md 4.1), and what each instruction of the part of 32-bit x86 the engine uses does. Chosen 17 December, in place of trusting the engine because a second engine agrees with it |
 | 5 | The engine in assembly | built part by part, translated by hand from the test engine; each part gives the test engine's output on its tests |
 | 6 | Proof | a proof, in Etale, that the engine's assembly does what the spec says under the machine's semantics, accepted by the engine running the core rules. Before the proof is written, both engines are run on every example, to find bugs cheaply. Once the proof is accepted, the engine's checksum is recorded with the versions, and the test engine is deleted. Etale now runs from the seed |
 | 7 | No Linux | the same in a virtual machine, with the tiny operating system in place of Linux |
@@ -304,19 +305,19 @@ What the engine does, and Claude's choices in it, to change at review:
   a type when it is at depth 0 and has lines under it. A paragraph is a run of lines with no
   blank line in it that are under the same type, so a type's name line is in a paragraph of
   the top of the file, and the lines under it are in the type's paragraphs.
-- Rule files: besides the four forms of section 4, the engine reads one-line definitions (a
-  value, a choice, a range, or a calculation of constants), a worked-out field that is a
-  calculation or a copy of a name or path (with `wrap_at` under it if any), and a call. A
-  part is matched among the facts when its type is a built-in or rule type, a choice of
-  them, or a choice of values such as `Bit: 0 | 1`; only a starred part may have a range. A
-  rule uses whole numbers only, and the engine refuses a rule file that uses a name
-  above its definition, a field its type does not have, or a call that does not give every
-  starred part by name.
+- Rule files: besides a type with its parts, `where:` facts on a part, a field worked out by
+  cases and `impossible:`, the engine reads one-line definitions (a value, a choice, a range,
+  or a calculation of constants), a worked-out field that is a calculation or a copy of a name
+  or path (with `wrap_at` under it if any), and a call. A part is matched among the facts when
+  its type is a built-in or rule type, a choice of them, or a choice of values such as
+  `Bit: 0 | 1`; only a starred part may have a range. A rule uses whole numbers only, and the
+  engine refuses a rule file that uses a name above its definition, a field its type does not
+  have, or a call that does not give every starred part by name.
 - How the forms become the core: each match of a type's parts is a value of the type, made
-  once (there exists); each case of a field is a rule of its own, giving the field its value
-  where the case's facts hold (the union of the cases is on the side of what is given);
-  `impossible:` is a rule contained in nothing. A case's facts are matched, never assumed,
-  so a case naming an absent field matches nothing there (section 4).
+  once; each case of a field is a rule of its own, giving the field its value where the case's
+  facts hold (the "or" of the cases is on the side of what is given); `impossible:` is a rule
+  whose parts make up nothing. A case's facts are matched, never assumed, so a case naming an
+  absent field matches nothing there (section 4).
 - Found while building: with these forms no rule has a union on the side of what follows,
   so the engine never splits its facts into separate branches as 5.2's part 6 expected. A
   union is tried one member at a time instead (a part over `0 | 1` gives a value for each),

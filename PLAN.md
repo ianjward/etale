@@ -45,9 +45,9 @@ The project's aims, and where each one stands:
   25 November (characters, input and output, checks, self-reference, induction), how a claim's
   steps follow and how induction is written (1 and 2 December), how texts are read and the
   seams between their parts (3 December), that no part has a bare range (11 December), one
-  scheme for every line (14 and 15 December), cases as named types in place of case tables
-  (21 December), the frozen core, and the route: a small engine written by hand in assembly on
-  the stage0-posix seed. The language is in LANGUAGE.md, the route in ENGINE.md.
+  scheme for every line (14 and 15 December), cases as named types and the base of four signs
+  that every form is short for (21 December), and the route: a small engine written by hand in
+  assembly on the stage0-posix seed. The language is in LANGUAGE.md, the route in ENGINE.md.
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
   it reads the examples in the forms of 15 December, and runs rules written in the core's
@@ -95,13 +95,13 @@ in order. A stage is done when its test passes, and is then frozen: changing it 
 saying so, naming the stage, and listing what later work it undoes. An idea for a later
 stage goes into OPEN.md, not into the work at hand.
 
-- [ ] 1. The core: the five things (atoms, and, or, there exists, contained in) and what each
-  means, written small, in the core's part of Etale (section 4). Done when the person has
-  read it and says it is right.
-- [ ] 2. Geometric: section 4's table of every form and its translation, with the four rows
-  at risk settled: a fact that something is absent, a filter that takes an opposite,
-  `impossible:` used while reading, and a missing field read as an empty list. Done when
-  every row is geometric. From then on no form enters without its row.
+- [x] 1. The core: the base's four signs and what each means (LANGUAGE.md 4.1). Done
+  21 December: the person read it and said it is right. Its meaning in Etale itself waits for
+  phase 4 of the engine, whose proof needs it (Claude's choice, to change at review).
+- [ ] 2. Geometric: the table of what every form is short for (LANGUAGE.md 4.3), its missing
+  rows added and the four at risk settled: a fact that something is absent, a filter that takes
+  an opposite, `impossible:` used while reading, and a missing field read as an empty list.
+  Done when every row is geometric. From then on no form enters without its row.
 - [ ] 3. The forms: version 1's forms are the table's rows, and the eight examples use only
   them. Done when every line of the examples maps to a row.
 - [x] 4. Reading: language_new.etale reads every form, and each example in exactly one way

@@ -249,16 +249,18 @@ text, and a number has one width in every text it is in (15 December).
 ### 3.7 Meaning (decided 25 November)
 
 - Every form is sugar for the frozen core (section 4).
-- A type may refer to itself only through positive forms (restriction, union, there exists,
-  contained in): never through an opposite, an `impossible`, or a fact that something is
-  absent, such as `[matching_links].count is 0`. A definition built only from positive forms
-  always has a meaning: the smallest set of texts that fits it.
+- A type may refer to itself only through positive forms, the base's four signs (4.1): never
+  through an opposite, an `impossible`, or a fact that something is absent, such as
+  `[matching_links].count is 0`. A definition built only from positive forms always has a
+  meaning: the smallest set of texts that fits it.
 - Nothing may depend on whether a refusal happened. `impossible` only checks values after
   they are built and never helps build them.
 - An opposite in a `where:` is only taken of a type that is fully defined. In version 1 this
   follows from names being defined before use.
-- The loop (`first:`, then `then:` built from `previous`) is the only self-reference in
-  version 1. It is positive, and `first:` grounds it.
+- A list is the only self-reference in version 1: one item (or none, where its `count:` allows
+  it), or a shorter list and one more item (4.1). A loop (`first:`, then `then:` built from
+  `previous`) is a list with these two halves written out. It is positive, and the shortest
+  list grounds it.
 - Version 1 has no types that hold each other (trees such as JSON, XML or bracketed
   expressions). Etale does not need them to read itself: brackets never go inside brackets,
   and a calculation's terms are only paths and numbers.
@@ -308,6 +310,9 @@ text, and a number has one width in every text it is in (15 December).
     a list's first and last items are in it; a list with an item in it has a count of 1 or
     more;
   - one citation of a proved claim (below).
+
+  The named type, the call and the filter are one rule: a definition read from its parts to the
+  whole, or from the whole to a part (4.1, 21 December).
 - Nothing is worked out unwritten: a built-in fact that a named type or a list rule needs is a
   step of its own (chosen 1 December). So Late_Start_Refund writes
   `stop.delay_minutes in 10..120` before `stop in Very_Late_Stop`. A value meets a choice it is
@@ -530,75 +535,192 @@ change at review):
 
 ## 4. How Etale is checked: the frozen core (chosen 25 November)
 
-The engine understands five things and never learns another. Every Etale form is sugar for
-them.
+The engine understands the base below and never learns another form. Every Etale form is
+shorthand for it.
 
-1. Atoms: the starting facts the engine gives itself: a value's field (this stop's delay), a
-   character at a place in a text, and the number facts (less than, `divisible_by` and the
-   rest). They are not sugar for anything.
-2. Restriction, "and": only the values where all of these facts hold.
-3. Union, "or": any one of these.
-4. There exists: forgetting a field. "A train has a late stop" is a restriction on a train
-   and a stop together, with the stop then forgotten. This is how Etale says "some", and how
-   the engine makes new elements.
-5. Contained in: the rule itself. Everything in this restriction is also in that union. This
-   is what a sequent of geometric logic is.
+### 4.1 The base (the person read it and said it is right, 21 December)
 
-These are what geometric formulas are built from, plus the sequent, so the core adds nothing
-to geometric logic and leaves nothing out.
+An Etale file, like any text it reads, is places in a row, each holding one ASCII character.
+The starting facts are which character each place holds, which place is next and, for now,
+facts about numbers such as 2 < 10, which the engine gives. Four signs build everything else:
 
-Every form and its translation (the person, 17 December). Etale stays geometric because a
-file can only be written in forms that each have a translation into the five core things:
-there is no way to write anything else, so no file needs checking for it. So no form enters
-the language without its row here, and a form's row is checked once, not file by file. A
+- `:` names. A part's name says there is such a thing, and wherever the name is used it is the
+  same thing. A type's name stands for the whole that its parts make up.
+- `|` is or.
+- `[ ]` repeats: one after another, each starting where the one before it ends, so order comes
+  with it.
+- Everything else is and.
+
+Every definition reads both ways:
+
+```
+Refund_Train: Train
+  where: each.kind is "fast"
+  where: [each.late_stops].count in 1..
+```
+
+- From the whole to its parts: a Refund_Train is a Train, it is fast, and it has a late stop.
+- From the parts to the whole: whenever a Train is fast and has a late stop, it is a
+  Refund_Train. With `|`, any one option makes up the whole.
+
+The second is the "whenever this, then that" of geometric logic, so it needs no sign of its
+own. A claim is the same reading, starting from parts the definition does not list, so its
+steps have to show that they make up the whole:
+
+```
+Very_Late_Refund:
+  train: Train
+    where: train.kind is "fast"
+  stop: Stop
+    where: stop in [train.stops]
+    where: stop.delay_minutes in 10..120
+  claim: train in Refund_Train
+    step: stop in Very_Late_Stop
+    step: stop in [train.late_stops]
+    step: [train.late_stops].count in 1..
+```
+
+`where:` marks the parts a claim starts from, and `claim:` the whole it ends at.
+
+`[ ]` makes an ordered list, the one kind of thing built from a smaller one of itself. A list
+of stops, `stops: [Stop]` with `count: 1..`, is one stop, or a shorter list and one more stop:
+
+```
+One_Stop:
+  last_stop: Stop
+  total_delay: last_stop.delay_minutes
+
+Longer_Stops:
+  shorter: Stops
+  last_stop: Stop
+  total_delay: shorter.total_delay + last_stop.delay_minutes
+
+Stops: One_Stop | Longer_Stops
+```
+
+- The order is in the names: `shorter` holds every stop before, and `last_stop` comes after it.
+  In a text, `last_stop` also starts at the place where `shorter` ends, and
+  `[hour, ":", minute]` is three parts that each start where the one before it ends.
+- `.sum` is a part of this type, as total_delay is here, and so are `.count`, `.min`, `.max`,
+  `.first` and `.last`.
+- `first:` and `then:`, written under a `[ ]`, are its two halves: `first:` is One_Stop,
+  `then:` is Longer_Stops, and `previous` does the job of `shorter`. A plain `[Stop]` has them
+  too, but they only hand on the place, so they are not written.
+- Only `[ ]` can repeat. The other three signs build from names above them, so all they build
+  has a largest size. The type above gets round that by using Stops before it is defined, which
+  a file may not do.
+
+A fixed run such as `[hour, ":", minute]` does not repeat, so there `[ ]` is only short for the
+order.
+
+`( )` is short for facts about one thing's parts. `ab: Xor(left: a, right: b)` says that ab is
+an Xor, its left is a and its right is b, which can also be written out:
+
+```
+  ab: Xor
+    where: ab.left is a
+    where: ab.right is b
+```
+
+Two things with the same parts are the same thing, so giving the parts is enough to say which
+one is meant. The inputs have names, so they have no order, and nothing repeats. `first:`,
+`then:` and `step:` lines cannot have lines under them, so there the brackets are the only way.
+
+The other signs add nothing either:
+
+| Sign | What it is |
+|---|---|
+| `*` after a name | a mark: this part has to be given, not read from the text |
+| `.` as in `train.kind` | a part's name, used from outside its type |
+| `..` as in `0..9` | short for `\|` |
+| `" "` | short for a fixed run: `"late"` is `["l", "a", "t", "e"]` |
+| `,` | and; inside `[ ]`, the next one |
+| `+ - * / %` and `< <= > >=` | the facts about numbers |
+
+Two things are the same when their parts are the same, name by name. Two lists are the same
+when their last items are the same and their shorter lists are the same. No sign says "not".
+
+### 4.2 What geometric logic needs, and what says it
+
+| What it needs | What says it in the base |
+|---|---|
+| starting facts | this place holds this character, and this place is next |
+| and | everything else: lines, and facts side by side |
+| or, endless if need be | `\|`, and `[ ]` where there is no end |
+| there is | `:`, the first use of a part's name |
+| the same | `:`, every later use of the name; `is` between two names |
+| whenever this, then that (a sequent) | `:`, a definition read from its parts to the whole; `impossible:` is parts that make up nothing |
+
+So the base adds nothing to geometric logic. It leaves one thing out: geometric logic allows
+any "or" with no end, and the base has only two, a list and a range of numbers with no top.
+
+### 4.3 Every form and what it is short for
+
+Etale stays geometric because a file can only be written in forms that are each short for the
+base: there is no way to write anything else, so no file needs checking for it. So no form
+enters the language without its row here, and a form's row is checked once, not file by file. A
 form whose row is at risk is not settled until its translation stays positive or the form
-changes.
+changes (the person, 17 December; into the four signs, 21 December).
 
-| Form | Its translation into the core | Geometric |
+| Form | What it is short for | Geometric |
 |---|---|---|
-| a range, `0..9999` | a restriction of the numbers | yes |
-| a choice, `A \| B` | a union | yes |
-| a type's parts | there exists, one value for each part | yes |
-| a type's facts, and `where:` on a part | a restriction | yes |
-| a named type, `Very_Late_Stop: Stop` with `where:` lines | a restriction: a Stop, and these facts | yes |
-| a claim that every value has a named type | "every value is contained in the union" of them | yes |
-| followed by, `[A, B]` | there exists a place where A ends and B starts | yes |
-| a list with `count:` | a rule that refers to itself, positively: a list is empty, or an item followed by a list, within its count | yes |
-| a loop, `first:` and `then:` | the same, grounded by `first:` | yes |
-| a calculation, `%`, a comparison | an atom of the numbers | yes |
-| `not_divisible_by` | a union of the possible remainders | yes |
-| `impossible:` | a restriction contained in nothing | yes |
-| `claim:` | a restriction contained in another, shown by its steps | yes |
+| a one-line name, `Minutes_Per_Hour: 60`, and a worked-out value | `:`, a name for what is on its right | yes |
+| a path, `train.kind` | `:`, a part's name used from outside its type | yes |
+| `is` | the same thing under two names | yes |
+| a range, `0..9999` | `\|`: 0, or 1, and so on | yes |
+| a choice, `A \| B` | `\|` | yes |
+| `in` a choice, a range or a type | the same as one of these | yes |
+| `in` a list | there is an item that is the same | yes |
+| a type's parts | `:`, there is one thing for each part | yes |
+| a type's facts, and `where:` on a part | and | yes |
+| a named type, `Very_Late_Stop: Stop` with `where:` lines | and: a Stop, and these facts | yes |
+| a call, `Xor(left: a, right: b)` | and: an Xor, its left is a, and its right is b | yes |
+| followed by, `[A, B]`, and a quoted text | parts, each starting at the place where the one before it ends | yes |
+| a list with `count:` | `[ ]`, stopping at a length in its count | yes |
+| a list used, `[stops.delay_minutes]` or `[trains.stops]` | `[ ]` again: what each item gives, one after another | yes |
+| a loop, `first:` and `then:` | `[ ]`, with its two halves written out | yes |
+| `.count`, `.sum`, `.min`, `.max`, `.first`, `.last` | parts of the list type, each a running value read at the last item | yes |
+| a calculation, `%`, a comparison, `divisible_by` | facts about numbers, which the engine gives | yes |
+| `not_divisible_by` | `\|` of the possible remainders | yes |
+| `impossible:` | parts that make up nothing | yes |
+| `claim:` | whenever these parts, then this fact: a definition read from its parts to the whole, shown by steps or by trying every value | yes |
 | `[x].count is 0`, and any fact that something is absent | needs "nothing is there", which is only geometric once the list is complete before it is counted | at risk |
 | a `where:` filter that takes a fact's opposite | an opposite is a "not" | at risk |
 | `impossible:` used while reading (3.7) | reading would depend on a refusal | at risk |
 | a path to a field a value does not have, read as an empty list | "no such field" taken as "nothing there" | at risk |
 
-How the core is written (chosen 25 November): the rules are written in a small part of Etale
-itself, using only four forms the examples already use: a type with its parts, `where:` lines
-on a part or under a type's name, a choice, and `impossible:`. These are the five core things
-in Etale's own words: a type's parts are there exists, `where:` lines a restriction, a choice a
-union, `impossible:` contained in nothing, and the atoms are the engine's built-in facts. No
-new word is needed. A field worked out by cases was one of the four until 21 December;
-language.etale still uses it. Two things differ from version 1 files. First, a type's values
-are every match among the facts the engine holds, not texts read from outside: an unstarred
-part is matched among those facts, and a starred part is given by a call, as in version 1.
-Second, a type may call itself one step on, as in
-`earlier: Name_Above(name: name, line: line.above)`, with the walk's end stated as one of its
-cases, so a rule can walk through a file's lines (chosen 25 November). Version 1 files keep the
-loop as their only way to refer to themselves, and the the rules define the loop on top of such
+These have no row yet, and get one in stage 2 (PLAN.md): `unique:`, `ordered_by:`,
+`compared_by:`, `until:`, `text_length:` and `in:`.
+
+### 4.4 How the core is written
+
+The rules are written in a small part of Etale itself (chosen 25 November), using only forms
+the examples already use: a type with its parts, `where:` lines on a part or under a type's
+name, a choice, `impossible:`, and `claim:` (18 December). A field worked out by cases was one
+of them until 21 December, and language.etale still uses it. The facts the engine gives itself,
+its atoms, are a value's field, a character at a place, and the facts about numbers.
+
+Two things differ from version 1 files. First, a type's values are every match among the facts
+the engine holds, not texts read from outside: an unstarred part is matched among those facts,
+and a starred part is given by a call, as in version 1. Second, a type may call itself one step
+on, as in `earlier: Name_Above(name: name, line: line.above)`, with the walk's end stated as
+one of its cases, so a rule can walk through a file's lines (chosen 25 November). Version 1
+files keep the list as their only way to repeat, and the rules define the loop on top of such
 calls. A call to itself carries back only a fixed answer such as True or False; handing back a
 value would need a case whose value is another field, which version 1 does not have, so that is
-decided if a rule needs it. The file being checked comes in as built-in types, as Letter and
-Digit are built in (5.3).
+decided if a rule needs it. In the base only `[ ]` repeats, so whether these walks become lists
+is open (7.13). The file being checked comes in as built-in types, as Letter and Digit are
+built in (5.3).
 
-New forms come only as rules that rewrite them into these five. The engine never grows,
-and the chain stays one step: Rust is built from source one release after another, and Go
-pins an old version, but here the pin is total.
+New forms come only as rules that rewrite them into the base. The engine never grows, and the
+chain stays one step: Rust is built from source one release after another, and Go pins an old
+version, but here the pin is total.
 
-The core is checked (decided 4 December). The whole project is built from a checked core:
-nothing is trusted because someone is expected to read it, but the seed and the semantics and
-spec that the engine's proof is measured against (ENGINE.md 5.1).
+### 4.5 The core is checked (decided 4 December)
+
+The whole project is built from a checked core: nothing is trusted because someone is expected
+to read it, but the seed and the semantics and spec that the engine's proof is measured against
+(ENGINE.md 5.1).
 
 1. The engine: small enough to read in full, and proved, in Etale, to do what the core's spec
    says under the machine's semantics (phase 6, chosen 17 December). Its reader refuses any
