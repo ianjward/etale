@@ -238,12 +238,10 @@ counts below are from the rules as they stood that day.
   partners: a Day_Of_Month with starred `year` and `month`, its `day` typed by a name, and the
   limit in an impossible block. A record would make one with a call, as in
   `Day_Of_Month(year: year, month: month)`. The limit then has one home, and the record says
-  which fields it pairs. Liked on 11 December, not decided. No example yet makes a single
-  field with a call and reads the rest of it from the text: Trip and Bank_Account do that
-  only inside loops. Moving a case table into a type of its own, so that its starred fields
-  name its inputs, puts its result one step deeper: a filter or claim that reads it from
-  outside, as Train's do with Stop's `status`, would need a path with two dots, or a line to
-  bring it back up, as in `status: delay_status.status` (found 15 December).
+  which fields it pairs. Liked on 11 December, not decided. No example yet makes a single field
+  with a call and reads the rest of it from the text: Trip and Bank_Account do that only inside
+  loops. Since 21 December dates.etale limits its day with a named type for each kind of month
+  instead (LANGUAGE.md 3.2), so no example needs this.
 
 ### 7.11 One scheme for every line (14 and 15 December)
 
@@ -252,10 +250,6 @@ its entries, and the lines under a head limit it in the same shape (LANGUAGE.md 
 examples and LANGUAGE.md use it; the tests and language.etale catch up later (PLAN.md).
 Names that share values, on one head joined by `|`, are later work (section 8). Still open:
 
-- How a field worked out by cases shows which fields its cases read, which today a reader
-  finds only by scanning the cases. Its inputs in round brackets on its name
-  (`days_in_month(month, is_leap): 28..31`), required on every such field, were chosen and
-  then dropped on 15 December; a type of its own whose starred fields are the inputs is 7.10.
 - Whether `text_length:` also fixes the width of a number with places, so a length of 7
   writes 12.5 as 0012.50. No example gives a number with places a `text_length:`.
 - Whether the engine can show that a worked-out value stays in its `in:` range when each
@@ -285,6 +279,24 @@ Names that share values, on one head joined by `|`, are later work (section 8). 
   `where` 2, `sum` 2, `min` 2, `max` 2 and `previous` 1 (counted again on 15 December against
   3.6's words as they are now, with `step` and without `wrap_at`). Nothing checks it, since
   the core rules are not written yet (7.9).
+
+### 7.13 Found on 21 December
+
+With cases as named types (LANGUAGE.md 3.2):
+
+- timetable.etale's On_Time_Stop, Late_Stop and Very_Late_Stop are used only by the claim that
+  every stop is one of them. They stand for its `status`, which nothing there has used since
+  17 December, and train.etale has the same three. Whether they go is the person's to decide.
+- No example uses True or False any more, nor two facts on one `impossible:` line. By 3.1 a
+  form no example uses is not in version 1, but language_new.etale still reads both. Stage 3
+  settles whether they leave.
+- Only the side of a case that is needed is written, so a case left out is not always noticed.
+  A case table without the rule of 400 gave 2000 no answer, and was refused. Now 2000 would
+  only stop being a leap year. A text, as 2000-02-29 is in tests/, or a claim has to catch it.
+- No kind of step takes a value that is one of several named types and rules out all but one,
+  so February_2023 has no steps and is tried on its days.
+- `in` a type now carries every case, and nothing checks it yet. The older rules do not take
+  `in` a range named by a constant either (PLAN.md, section 2).
 
 ## 8. Later
 
@@ -333,8 +345,8 @@ Reuse and organizing code:
   models: a sort would be a starred field whose value is a type, and a model the call that
   fills it in; its claims need step proofs, since there are no values to try. The 23 October
   rule that a model's link to its theory is a data text stands for then. Later.
-- A case table passed as a value, a list given to a call, imports, private names, a library
-  file, packages, and citing claims across files. Later.
+- A list given to a call, imports, private names, a library file, packages, and citing claims
+  across files. Later.
 
 Proofs and correctness:
 
@@ -403,22 +415,20 @@ The larger goals:
   hash-based signatures. Later.
 - Other languages: their values checked at boundaries, and the checker as a library. Later.
 
-Decided against: a limit of three on the fields a case table reads (15 December: a case
-too long for its line is split instead); confidentiality (proven physical paths are
-preferred to encryption);
-warnings (every check refuses); grapheme clusters in the engine; ranges written as `0_to_59`
+Decided against: confidentiality (proven physical paths are preferred to encryption); warnings
+(every check refuses); grapheme clusters in the engine; ranges written as `0_to_59`
 (11 December: it changes no meaning, every range would change, and `to` is already a field
 name); limits declared on types and applied to every record whose fields include those types
 (11 December: a record's limits would come from lines it never names, where a type that asks
 for its partners, 7.10, keeps a limit in one place); a list marked by `(s)` after its type,
 which reads as a call (`Leg(s)` above `Leg(from: start, network: network)`), or by `*` after
-its name, which already marks a starred input (14 December, 7.11); and a number's width
-written as zeros in its range (`Month: 01..12`), or one `shape:` word for its width and its
-places, since zeros in front never change a value and places do (15 December, 7.11); and
-square brackets for a call (`Leg[from: start, network: network]`), since a call's inputs are
-named, not in order, and it would look like the list `[Leg]` above it (15 December, 7.11);
-and a way to write a quote inside a quoted text (15 December: the quote has a built-in name
-instead, as the newline has).
+its name, which already marks a starred input (14 December, 7.11); and a number's width written
+as zeros in its range (`Month: 01..12`), or one `shape:` word for its width and its places,
+since zeros in front never change a value and places do (15 December, 7.11); and square
+brackets for a call (`Leg[from: start, network: network]`), since a call's inputs are named,
+not in order, and it would look like the list `[Leg]` above it (15 December, 7.11); and a way
+to write a quote inside a quoted text (15 December: the quote has a built-in name instead, as
+the newline has).
 
 ## 9. Tried and retired
 
@@ -434,6 +444,8 @@ Not to come back unless the person asks.
 - Lean for Etale's bounds and meaning: replaced on 19 November by Etale's meaning in Etale.
 - GNU Mes and its C compiler in the chain (24 November): replaced on 25 November by the
   engine in assembly.
+- Case tables, a field's values listed under it, each with the facts that give it, as in
+  `"late": delay_minutes in 2..9` (to 21 December): replaced by named types. At commit a114d14.
 - Comments, with the Simplified Technical English writing rules (11 November): refused since
   24 November. The plain-English sentences live in section 6.
 - Chains with `otherwise`, where a lower line wins (23 November); the walk

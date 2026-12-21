@@ -4,9 +4,10 @@ Section 5.7 of the plan: language.etale, Etale's rules, part by part. What they 
 corpus is in tests/README.md, and what comes next for them is in PLAN.md. PLAN.md is the
 plan's core and says which file holds each section.
 
-language.etale reads the examples in the one scheme for every line (LANGUAGE.md 3.3): each
-line is a head, a colon and its entries, which the engine hands over as facts (ENGINE.md 5.3).
-Its own lines are still in the forms before 15 December, until they move (PLAN.md, section 2).
+language.etale reads the examples in the one scheme for every line (LANGUAGE.md 3.3): each line
+is a head, a colon and its entries, which the engine hands over as facts (ENGINE.md 5.3). Its
+own lines are still in the forms before 15 December, until they move (PLAN.md, section 2). It
+still checks case tables, which version 1 replaced with named types on 21 December.
 
 ## 5.7 The rules (phase 2, started 26 November)
 

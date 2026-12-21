@@ -200,14 +200,14 @@ Compared_Limit:
   order: Name
   text: ["compared_by: ", order]
 
-Definition_Limit: Count_Limit | Length_Limit | Compared_Limit
-
 Item_Path: [Name, ".", Name]
 Item_Field: Name | Item_Path
 
 Where_Limit:
   fact: Fact
   text: ["where: ", fact]
+
+Definition_Limit: Count_Limit | Length_Limit | Compared_Limit | Where_Limit
 
 Unique_Limit:
   field: Name
@@ -242,14 +242,7 @@ Claim_Step:
   entry: Step_Entry
   text: ["step: ", entry]
 
-Case_Value: Number | Quoted_Text | Truth
-
-Case:
-  value: Case_Value
-  facts: Facts
-  text: [value, ": ", facts]
-
-Under_Item: List_Limit | Length_Limit | In_Limit | Loop_Limit | Claim_Step | Case
+Under_Item: List_Limit | Length_Limit | In_Limit | Loop_Limit | Claim_Step
 Star: "*"
 
 Field:
@@ -361,7 +354,7 @@ Etale_File:
   later_names: [later_blocks.names]
   text: [block, later_blocks]
 
-Defined_Use:
+Name_Use:
   use: Written_Name
   block: Block
     where: block.start_line <= use.start_line
@@ -370,17 +363,29 @@ Defined_Use:
   use_name: use.name
   use_line: use.start_line
   first_names_above: [file.first_names]
-    where: each is Defined_Use.use_name
-    where: each.start_line < Defined_Use.use_line
+    where: each is Name_Use.use_name
+    where: each.start_line < Name_Use.use_line
   later_names_above: [file.later_names]
-    where: each is Defined_Use.use_name
-    where: each.start_line < Defined_Use.use_line
+    where: each is Name_Use.use_name
+    where: each.start_line < Name_Use.use_line
   items_above: [block.items]
-    where: each.name is Defined_Use.use_name
-    where: each.start_line < Defined_Use.use_line
-  found: True
-    True: use_name in Built_In_Name
-    True: [first_names_above].count in 1..
-    True: [later_names_above].count in 1..
-    True: [items_above].count in 1..
-  claim: found is True
+    where: each.name is Name_Use.use_name
+    where: each.start_line < Name_Use.use_line
+
+Built_In_Use: Name_Use
+  where: each.use_name in Built_In_Name
+
+First_Block_Use: Name_Use
+  where: [each.first_names_above].count in 1..
+
+Later_Block_Use: Name_Use
+  where: [each.later_names_above].count in 1..
+
+Same_Block_Use: Name_Use
+  where: [each.items_above].count in 1..
+
+Defined_Use: Built_In_Use | First_Block_Use | Later_Block_Use | Same_Block_Use
+
+Every_Use_Defined:
+  name_use: Name_Use
+  claim: name_use in Defined_Use

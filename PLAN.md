@@ -42,12 +42,12 @@ The project's aims, and where each one stands:
 ## 2. Where things stand
 
 - Decided: the forms of version 1 (the eight files in examples/), the five decisions of
-  25 November (characters, input and output, checks, self-reference, induction), how a
-  claim's steps follow and how induction is written (1 and 2 December), how texts are read
-  and the seams between their parts (3 December), that no part has a bare range
-  (11 December), one scheme for every line (14 and 15 December), the frozen core, and the
-  route: a small engine written by hand in assembly on the stage0-posix seed. The language is
-  in LANGUAGE.md, the route in ENGINE.md.
+  25 November (characters, input and output, checks, self-reference, induction), how a claim's
+  steps follow and how induction is written (1 and 2 December), how texts are read and the
+  seams between their parts (3 December), that no part has a bare range (11 December), one
+  scheme for every line (14 and 15 December), cases as named types in place of case tables
+  (21 December), the frozen core, and the route: a small engine written by hand in assembly on
+  the stage0-posix seed. The language is in LANGUAGE.md, the route in ENGINE.md.
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
   it reads the examples in the forms of 15 December, and runs rules written in the core's
@@ -66,22 +66,22 @@ The project's aims, and where each one stands:
   docs and tests first, and language.etale's own lines after them.
 - Chosen 16 December: language.etale is replaced by a new file, language_new.etale, written
   beside it and moved into its place once it gives section 6's verdicts. It builds up from
-  characters with nothing built in but three escapes: every character is defined in it,
-  each limit is a `count:` or `text_length:` line under what it limits, and the types from
-  Path on have named parts. Every value read knows the lines it starts and ends on, and a
-  name used must be defined on an earlier line: a block's name anywhere above, a field only
-  in its own block (chosen 16 December, in place of a chain of blocks; Defined_Use). Its reading
-  reads each of the eight examples in exactly one way and refuses copies that break each
-  limit, tested with a throwaway reader. Defined_Use runs (17 December, on a throwaway
-  Python runner, not committed): it accepts every use in the eight examples and in the file
-  itself, and refuses each of the twelve name mistakes listed in tests/README.md at its line.
-  It rests on a missing field read as an empty list (`block.items` when the block is not a
-  Type), one of the four rows at risk below. `found` is a field with one value, `True`, a
-  condition (LANGUAGE.md 3.3, 17 December).
-- Not yet true (17 December): the examples are now written with no blank lines inside a
-  type and at most 10 items (LANGUAGE.md 3.4), and language_new.etale reads them so, but
-  language.etale still asks for paragraphs, so on the test engine it refuses every example
-  until language_new.etale takes its place.
+  characters with nothing built in but three escapes: every character is defined in it, each
+  limit is a `count:` or `text_length:` line under what it limits, and the types from Path on
+  have named parts. Every value read knows the lines it starts and ends on, and a name used
+  must be defined on an earlier line: a block's name anywhere above, a field only in its own
+  block (chosen 16 December, in place of a chain of blocks; Defined_Use). Its reading reads
+  each of the eight examples in exactly one way and refuses copies that break each limit,
+  tested with a throwaway reader. Defined_Use, the check on names, runs (17 December, and again
+  on 21 December as a choice of four named types, on a throwaway Python runner, not committed):
+  it accepts every use in the eight examples and in the file itself, and refuses each of the
+  name mistakes listed in tests/README.md at its line. It rests on a missing field read as an
+  empty list (`block.items` when the block is not a Type), one of the four rows at risk below.
+- Not yet true (17 and 21 December): the examples, language_new.etale and LANGUAGE.md have no
+  blank lines inside a type, at most 10 items in one, and named types in place of case tables.
+  language.etale still asks for paragraphs and case tables, so on the test engine it refuses
+  every example until language_new.etale takes its place. RULES.md describes language.etale,
+  and the tests that copy the older examples to make another mistake still have case tables.
 - Not yet true (found 4 December): the core is not checked. language.etale is held only to
   the layout limits and to what the test engine can read; it uses forms the core's part
   has not been given, 14 types have four starred fields, and some checks have no test that
@@ -105,10 +105,13 @@ stage goes into OPEN.md, not into the work at hand.
 - [ ] 3. The forms: version 1's forms are the table's rows, and the eight examples use only
   them. Done when every line of the examples maps to a row.
 - [x] 4. Reading: language_new.etale reads every form, and each example in exactly one way
-  (done 17 December, ahead of stages 1 to 3: characters, escapes and layout are frozen
-  unless a row of stage 2 needs them changed).
+  (done 17 December, ahead of stages 1 to 3: characters, escapes and layout are frozen unless a
+  row of stage 2 needs them changed). Reopened by the person on 21 December, for cases as named
+  types, and done again that day: a one-line definition may have `where:` lines under it, and
+  the case form is gone. It undoes the checks on case tables, planned in stage 5 and built in
+  language.etale, and the tests made for them.
 - [ ] 5. Checks: one claim for each rule in LANGUAGE.md, each with a mistake in tests/ that
-  makes it fail, in this order: names (Defined_Use is in), values, case tables, claims and
+  makes it fail, in this order: names (Defined_Use is in), values, named types, claims and
   their steps, texts. Done when every rule has its claim and its mistake.
 - [ ] 6. The swap: language_new.etale takes language.etale's place, the tests catch up, and
   the full corpus gives section 6's verdicts.

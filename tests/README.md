@@ -6,9 +6,11 @@ plan's core and says which file holds each section.
 
 Not yet true on 15 December: the examples moved to the one scheme for every line that day
 (LANGUAGE.md 3.3). Every text here should read and print as before, since no change of form
-changed what a type accepts, but the mistakes, the line numbers in the verdicts and the
-forms this file quotes are those of the examples before it (commit 7ef66de), until the tests
-catch up (PLAN.md, section 2).
+changed what a type accepts, but the mistakes, the line numbers in the verdicts and the forms
+this file quotes are those of the examples before it (commit 7ef66de), until the tests catch up
+(PLAN.md, section 2). On 21 December cases became named types (LANGUAGE.md 3.2), again with no
+change to what a type accepts. The 24 mistakes that were about case tables themselves are gone,
+and the last part of this file lists the mistakes in named types that take their place.
 
 ## 6. The corpus: what each example must do
 
@@ -21,7 +23,7 @@ with its verdict, grouped by example in this order (done 25 November). Its lines
 space between words:
 
 - `examples/dates.etale accepted`: the file is accepted (exit value 0).
-- `tests/dates_two_answers.etale refused at 18`: the file is refused at its line 18 (exit
+- `tests/train_hour_runs_on.etale refused at 11`: the file is refused at its line 11 (exit
   value 2).
 - `Date tests/dates_2026-10-15.txt accepted`, one step under an accepted file: that file reads
   the text as a Date and prints it back exactly as it was (exit value 0).
@@ -47,12 +49,12 @@ with, is open (7.3).
 - Accepts 2026-10-15, 2024-02-29 and 2000-02-29. Refuses 2023-02-29 and 1900-02-29, and
   2026-1x-15, which does not read, at the month's `digits 2` (dates_2026-1x-15, 3 December).
   Prints 2026-10-15 as european, 15.10.2026. February_2023 holds.
-- Mistakes it must refuse: the 29 case without `month is 2` (a value gets two answers: month 1
-  in a leap year gets both 31 and 29); the 400 case dropped (no year divisible by 400 gets an
-  answer, the first being year 0); February_2023's second step as `date.is_leap is True`,
-  which does not follow; and February_2023 without its first step, so `date.is_leap is False`
-  would need the built-in fact 2023 `not_divisible_by` 4 and the case at once
-  (dates_unwritten_built_in_fact, 1 December).
+- Mistakes it must refuse: February_2023's second step as `date.is_leap is True`, which does
+  not follow (dates_wrong_step); and February_2023 without its first step, so
+  `date.is_leap is False` would need the built-in fact 2023 `not_divisible_by` 4 and the case
+  at once (dates_unwritten_built_in_fact, 1 December). February_2023 has had no steps since
+  21 December, so when the tests catch up, both are made again from Late_Start_Refund in
+  train.etale.
 
 ### train.etale
 
@@ -63,9 +65,10 @@ with, is open (7.3).
   name's characters were spaces or letters, which a stop's space after the name ran into).
 - Stop: one stop, as in "Drammen 09:20 +4": the station, when it is due, and how many minutes
   late. A stop is late from 2 minutes, and very late from 10. Otherwise it is on time.
+- Every_Stop_Has_A_Kind: every stop is on time, late or very late.
 - Train: a train, as in "R10 fast 60", then its stops in the order it calls at them. No late
-  stop is later than its train allows. A fast train gives a refund when any stop is late,
-  and none when no stop is late. A slow train never gives a refund.
+  stop is later than its train allows.
+- Refund_Train: a fast train with a late stop gives a refund. No other train is said to.
 - Very_Late_Refund: a very late stop on a fast train gives a refund.
 - Late_Start_Refund: a fast train whose first stop is 30 minutes late gives a refund, since
   30 minutes is very late.
@@ -74,20 +77,18 @@ with, is open (7.3).
   with a delay of 121, and the first text with a line "---" after its stops, which does not
   read, at the first letter of a station name (train_line_does_not_read, 3 December).
   Very_Late_Refund and Late_Start_Refund hold.
-- Mistakes: a refund case that overlaps another (the second taking a count in 0..1, so a fast
-  train with one late stop gets both answers); a step that does not follow (Very_Late_Refund
-  without its first step, so `stop in (train.late_stops)` would need the status case and the
-  list rule at once); a built-in fact that does not hold (Late_Start_Refund's
-  first stop 5 minutes late, so its step `stop.delay_minutes in 10..120` does not follow:
-  train_built_in_fact_fails, in place of citing Very_Late_Refund for that stop,
-  1 December); and a claim one step short (Very_Late_Refund without its last step, so every
-  step follows but the claim would need the count's list rule and the refund case at once,
-  refused at its claim line: train_claim_one_step_short, 1 December). Three seams that are
-  not exact (3 December), each refused at its list's or number's line: the station names
-  before 3 December, whose spaces a stop's space after the name runs into
-  (train_station_name_runs_on); a time whose hour has no `digits`, so it runs into the
-  minute's digits (train_hour_runs_on); and the same hour followed by a point, which it
-  would read as its own (train_hour_runs_on_a_point).
+- Mistakes: a step that does not follow (Very_Late_Refund without its first step, so
+  `stop in (train.late_stops)` would need the status case and the list rule at once); a
+  built-in fact that does not hold (Late_Start_Refund's first stop 5 minutes late, so its step
+  `stop.delay_minutes in 10..120` does not follow: train_built_in_fact_fails, in place of
+  citing Very_Late_Refund for that stop, 1 December); and a claim one step short
+  (Very_Late_Refund without its last step, so every step follows but the claim would need the
+  count's list rule and the refund case at once, refused at its claim line:
+  train_claim_one_step_short, 1 December). Three seams that are not exact (3 December), each
+  refused at its list's or number's line: the station names before 3 December, whose spaces a
+  stop's space after the name runs into (train_station_name_runs_on); a time whose hour has no
+  `digits`, so it runs into the minute's digits (train_hour_runs_on); and the same hour
+  followed by a point, which it would read as its own (train_hour_runs_on_a_point).
 
 ### timetable.etale
 
@@ -97,7 +98,9 @@ with, is open (7.3).
 - Index_Entry: one index line: a station name.
 - Stop: one stop, as in "Drammen 09:20 +4". It arrives after its delay, past midnight if need
   be. It is late from 2 minutes, and very late from 10; otherwise it is on time. A stop that
-  arrives before the day starts arrives at night.
+  arrives before the day starts arrives at night, and any other by day.
+- Every_Stop_Has_A_Kind, as in the train, and Every_Stop_Is_Night_Or_Day: every stop is one of
+  these.
 - Train: a train, as in "R10 60", then its stops in the order it calls at them. No stop is
   later than its train allows, which with on-time stops at 0 or 1 minutes is the same as no
   late stop being later (written as the most delay since 17 December, to keep Train within
@@ -220,7 +223,10 @@ with, is open (7.3).
 
 ## What the rules give on the corpus
 
-What they give now: every line of the eight examples reads as its form, and every definition
+This is what language.etale gave on the examples as they were before 17 December. It names the
+24 mistakes about case tables, which are in the history (commit a114d14).
+
+What they gave then: every line of the eight examples reads as its form, and every definition
 and fact is read. On the corpus, the eight examples are accepted, and section 6's three
 case-table mistakes are refused at their lines: dates_two_answers at 18, dates_no_answer at
 6, train_refund_cases_overlap at 55. Six mistakes were added for the rules' own checks
@@ -342,23 +348,49 @@ The corpus takes about 3,730 seconds of one core, run as two halves side by side
 28 minutes; dates.etale takes about 20 seconds, train.etale 24 and timetable.etale 20, and
 reading timetable.txt about 155, since every member of a choice is now tried.
 
-### language_new.etale's name check (17 December)
+### language_new.etale's name check (17 December, run again on 21 December)
 
-Defined_Use, run on a throwaway runner, refuses each of these at the line given. Each is an
-example with one change, kept outside the repo until the tests move to change files:
+Every_Use_Defined, run on a throwaway runner, refuses each of these at the line given. Each is
+an example with one change, kept outside the repo until the tests move to change files:
 
-- xor: `ab_c` written on the line above `ab`, which it uses: refused at 16.
-- xor: `ab: Xor(left: a, right: left)`, `left` being a field of Xor: refused at 16.
-- xor: `a: Bits`, a name defined nowhere: refused at 13.
+- xor: `ab_c` written on the line above `ab`, which it uses: refused at 28.
+- xor: `ab: Xor(left: a, right: left)`, `left` being a field of Three_Bits: refused at 28.
+- xor: `a: Bits`, a name defined nowhere: refused at 25.
 - bank_account: `balance_after: balance_after + amount`, a field used on its own line:
   refused at 7.
 - bank_account: Starting_Balance moved below Bank_Account: refused at 12.
 - timetable: `Day_Start_Hour: 6` moved below `Day_Starts`: refused at 4.
-- dates: `days_in_month` moved above `is_leap`, which its cases use: refused at 17.
-- dates: `text: [year, "-", month, "-", days]`: refused at 25.
-- train: `step: stops.status is "very late"`, a path whose owner is not defined: refused at
-  68.
-- train: `where: status in "late" | "very late"`, a field of Stop used in Train: refused at
-  51.
+- dates: Leap_Year moved below Date, though Leap_Day uses it: refused at 36.
+- dates: `text: [year, "-", month, "-", days]`: refused at 23.
+- dates: `Date: Long_Month_Date | Short_Month_Date | February_Date | Leap_Days`, a kind of date
+  defined nowhere: refused at 42.
+- train: `step: stops.delay_minutes in 10..120`, a path whose owner is not defined: refused at
+  89.
+- train: `where: delay_minutes > Train.max_delay_minutes`, a field of Stop used in Train:
+  refused at 62.
 - trip: `first: Legs(from: start, network: network)`: refused at 34.
 - binary_conversion: Result_Not_Bigger moved below the claim that cites it: refused at 34.
+
+### Cases as named types (21 December)
+
+Run on a throwaway runner, the examples as they are now give the answers their case tables
+gave: on 809,400 dates, 11,304 trains, 174,240 of the timetable's stops and the 4 pairs of
+bits, none differs, and every claim in them holds. Each mistake below is an example with one
+change, kept outside the repo as above, and is refused at the line given:
+
+- train: Late_Stop with `each.delay_minutes in 3..9`, so a stop 2 minutes late has no kind:
+  refused at the claim of Every_Stop_Has_A_Kind, 48, with `delay_minutes 2`.
+- train: Very_Late_Stop with `each.delay_minutes in 121..130`, which no stop has: refused at
+  its line, 43.
+- train: either refund claim with any one of its steps left out: something then does not
+  follow.
+- timetable: Day_Stop with `each.arrives > Day_Starts`, so a stop that arrives as the day
+  starts is neither: refused at the claim of Every_Stop_Is_Night_Or_Day, 69, with
+  `arrives 360`.
+- dates: Leap_Day without its `each.year in Leap_Year`, so 2023-02-29 would be a date: refused
+  at the claim of February_2023, 47, with `day 29`.
+- xor: Only_Right with `each.out is 0`: refused at the claim of Xor_Associativity, 32, with
+  `a 1, b 0, c 1` and `a 1, b 1, c 1`.
+- xor: Only_Right left out of Xor, so no Xor has left 0 and right 1: refused at `ab`, 28.
+- xor: Only_Left without its `each.right is 0`, so two Xors have left 1 and right 1: refused at
+  `ab`, 27.

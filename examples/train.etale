@@ -32,11 +32,20 @@ Stop:
   station: Station_Name
   due: Time
   delay_minutes: Delay_Minutes
-  status: "on time" | "late" | "very late"
-    "late": delay_minutes in 2..9
-    "very late": delay_minutes in 10..120
-    "on time": delay_minutes in 0..1
   text: [station, " ", due, " +", delay_minutes, Newline]
+
+On_Time_Stop: Stop
+  where: each.delay_minutes in 0..1
+
+Late_Stop: Stop
+  where: each.delay_minutes in 2..9
+
+Very_Late_Stop: Stop
+  where: each.delay_minutes in 10..120
+
+Every_Stop_Has_A_Kind:
+  stop: Stop
+  claim: stop in On_Time_Stop | Late_Stop | Very_Late_Stop
 
 Train_Kind: "fast" | "slow"
 Max_Delay_Minutes: 10 | 30 | 60
@@ -48,15 +57,15 @@ Train:
   stops: [Stop]
     count: 1..
   late_stops: [stops]
-    where: each.status in "late" | "very late"
+    where: each in Late_Stop | Very_Late_Stop
   too_late_stops: [late_stops]
     where: each.delay_minutes > Train.max_delay_minutes
-  refund: True | False
-    True: kind is "fast", [late_stops].count in 1..
-    False: kind is "fast", [late_stops].count is 0
-    False: kind is "slow"
   impossible: [too_late_stops].count in 1..
   text: [line, " ", kind, " ", max_delay_minutes, Newline, stops]
+
+Refund_Train: Train
+  where: each.kind is "fast"
+  where: [each.late_stops].count in 1..
 
 Very_Late_Refund:
   train: Train
@@ -64,8 +73,8 @@ Very_Late_Refund:
   stop: Stop
     where: stop in [train.stops]
     where: stop.delay_minutes in 10..120
-  claim: train.refund is True
-    step: stop.status is "very late"
+  claim: train in Refund_Train
+    step: stop in Very_Late_Stop
     step: stop in [train.late_stops]
     step: [train.late_stops].count in 1..
 
@@ -75,9 +84,9 @@ Late_Start_Refund:
   stop: Stop
     where: stop is [train.stops].first
     where: stop.delay_minutes is 30
-  claim: train.refund is True
+  claim: train in Refund_Train
     step: stop in [train.stops]
     step: stop.delay_minutes in 10..120
-    step: stop.status is "very late"
+    step: stop in Very_Late_Stop
     step: stop in [train.late_stops]
     step: [train.late_stops].count in 1..

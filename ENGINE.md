@@ -76,7 +76,7 @@ stays small enough to read in full.
    closed by the other kind, a second colon outside brackets, a colon with no head before it
    or after a comma, and an entry with nothing in it. A command prints the tree as bracketed
    lists, each line as its head and then each entry in round brackets, so the reader can be
-   checked by eye: `(True (year divisible_by 4) (year not_divisible_by 100))`.
+   checked by eye: `(where (each not_divisible_by 100))`.
 4. The file as facts: the tree becomes the built-in types of 5.3, its lines, words and
    paragraphs with their counts, and a text to read becomes its characters.
 5. The rule loop: for each contained-in rule, find every match of its restriction among the
@@ -99,12 +99,12 @@ into the core and checks them. Each form's rewrite should be short enough to che
    limits (3.4), with the checks on how code is written (3.9).
 2. Names: every name is defined above where it is used; a path has one dot; a call gives every
    starred field, by name.
-3. Case tables: every field worked out by cases gets exactly one value, tried by parts of each
-   input's range, not every value: each input is split at the numbers the cases name and by
-   the divisors they test, so is_leap needs 400 parts, not 10,000 years (built on
-   26 November with fewer: five values for year, 5.7). A refusal names a
-   value with no answer or two ("month 4 in a leap year gets both 30 and 29"). Then the case
-   checks of 3.9.
+3. Named types for cases (21 December, in place of case tables, which language.etale still
+   has): a claim tried on values, such as the one that every stop has a kind (3.8), is tried by
+   parts of each input's range, not every value: each input is split at the numbers the facts
+   name and by the divisors they test, so a leap year needs 400 parts, not 10,000 years. A
+   refusal names a value that breaks it ("delay_minutes 2" has no kind). A call to a choice of
+   named types finds exactly one value (3.9).
 4. Claims: each numbered step follows (3.8), and so does the claim from its steps; with
    induction, citations and the number rules (3.8).
 5. Texts: a text reads as its type in exactly one way; printing a value as a text, such as
@@ -113,12 +113,12 @@ into the core and checks them. Each form's rewrite should be short enough to che
 
 Alphabetical (3.6) is written here too.
 
-Finding that a text has exactly one reading, splitting ranges into parts for case tables, and
-the number checks of 3.9 all start as rules (chosen 25 November). The engine's atoms stay as
-section 4 has them: a value's field, a character at a place, and the number facts. A check
-moves into the engine only if phase 2 measures it as too slow, and then as a general routine
-over facts the rules produce, so the engine still never learns a form. Reading is the
-check most likely to move.
+Finding that a text has exactly one reading, splitting ranges into parts for claims tried on
+values, and the number checks of 3.9 all start as rules (chosen 25 November). The engine's
+atoms stay as section 4 has them: a value's field, a character at a place, and the number
+facts. A check moves into the engine only if phase 2 measures it as too slow, and then as a
+general routine over facts the rules produce, so the engine still never learns a form. Reading
+is the check most likely to move.
 
 Every file is checked by the whole of language.etale, always. A file never names its own
 rules, so nothing can opt out of a check, and the file's checksum is recorded with the engine's

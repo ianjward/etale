@@ -43,14 +43,30 @@ Stop:
   delay_minutes: Delay_Minutes
   due_plus_delay: due.minutes_since_midnight + delay_minutes
   arrives: due_plus_delay % Minutes_Per_Day
-  status: "on time" | "late" | "very late"
-    "late": delay_minutes in 2..9
-    "very late": delay_minutes in 10..120
-    "on time": delay_minutes in 0..1
-  part_of_day: "night" | "day"
-    "night": arrives < Day_Starts
-    "day": arrives >= Day_Starts
   text: [station, " ", due, " +", delay_minutes, Newline]
+
+On_Time_Stop: Stop
+  where: each.delay_minutes in 0..1
+
+Late_Stop: Stop
+  where: each.delay_minutes in 2..9
+
+Very_Late_Stop: Stop
+  where: each.delay_minutes in 10..120
+
+Every_Stop_Has_A_Kind:
+  stop: Stop
+  claim: stop in On_Time_Stop | Late_Stop | Very_Late_Stop
+
+Night_Stop: Stop
+  where: each.arrives < Day_Starts
+
+Day_Stop: Stop
+  where: each.arrives >= Day_Starts
+
+Every_Stop_Is_Night_Or_Day:
+  stop: Stop
+  claim: stop in Night_Stop | Day_Stop
 
 Max_Delay_Minutes: 10 | 30 | 60
 

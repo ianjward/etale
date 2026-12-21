@@ -1,13 +1,25 @@
 Bit: 0 | 1
 
-Xor:
+Three_Bits:
   left*: Bit
   right*: Bit
   out: Bit
-    0: left is 0, right is 0
-    1: left is 0, right is 1
-    1: left is 1, right is 0
-    0: left is 1, right is 1
+
+Same_Bits: Three_Bits
+  where: each.left is each.right
+  where: each.out is 0
+
+Only_Left: Three_Bits
+  where: each.left is 1
+  where: each.right is 0
+  where: each.out is 1
+
+Only_Right: Three_Bits
+  where: each.left is 0
+  where: each.right is 1
+  where: each.out is 1
+
+Xor: Same_Bits | Only_Left | Only_Right
 
 Xor_Associativity:
   a: Bit
