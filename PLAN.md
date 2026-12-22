@@ -72,11 +72,10 @@ The project's aims, and where each one stands:
   have named parts. Every value read knows the lines it starts and ends on, and a name used
   must be defined on an earlier line: a block's name anywhere above, a field only in its own
   block (chosen 16 December, in place of a chain of blocks; Defined_Use). Its reading reads
-  each of the eight examples in exactly one way and refuses copies that break each limit,
-  tested with a throwaway reader. Its checks on names, listed with their mistakes at the end of
-  tests/README.md, run on a throwaway Python runner, not committed: they accept the eight
-  examples and the file itself, and refuse each mistake at its line. Every path in it names a
-  part that each value there has.
+  each of the eight examples in exactly one way and refuses copies that break each limit. Its
+  checks on names accept the examples, programs/ and the file itself, and refuse each mistake
+  listed at the end of tests/README.md at its line. Both run on throwaway Python, not
+  committed. Every path in it names a part that each value there has.
 - Not yet true (17 and 21 December): the examples, language_new.etale and LANGUAGE.md have no
   blank lines inside a type, at most 10 items in one, and named types in place of case tables.
   language.etale still asks for paragraphs and case tables, so on the test engine it refuses
@@ -112,7 +111,8 @@ stage goes into OPEN.md, not into the work at hand.
   the case form is gone. It undoes the checks on case tables, planned in stage 5 and built in
   language.etale, and the tests made for them. What stage 3 took out of it undoes nothing.
 - [ ] 5. Checks: one claim for each rule in LANGUAGE.md, each with a mistake in tests/ that
-  makes it fail, in this order: names (under way), values, named types, claims and their steps, texts. Done when every rule has
+  makes it fail, in this order: names (under way: the last three rules wait on a question,
+  OPEN.md 7.15), values, named types, claims and their steps, texts. Done when every rule has
   its claim and its mistake.
 - [ ] 6. The swap: language_new.etale takes language.etale's place, the tests catch up, and
   the full corpus gives section 6's verdicts.
