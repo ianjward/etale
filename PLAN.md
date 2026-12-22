@@ -74,8 +74,8 @@ The project's aims, and where each one stands:
   block (chosen 16 December, in place of a chain of blocks; Defined_Use). Its reading reads
   each of the eight examples in exactly one way and refuses copies that break each limit. Its
   checks on names accept the examples, programs/ and the file itself, and refuse each mistake
-  listed at the end of tests/README.md at its line. Both run on throwaway Python, not
-  committed. Every path in it names a part that each value there has.
+  listed at the end of tests/README.md at its line. Both run on the Python in checks/. Every
+  path in it names a part that each value there has.
 - Not yet true (17 and 21 December): the examples, language_new.etale and LANGUAGE.md have no
   blank lines inside a type, at most 10 items in one, and named types in place of case tables.
   language.etale still asks for paragraphs and case tables, so on the test engine it refuses
@@ -112,8 +112,8 @@ stage goes into OPEN.md, not into the work at hand.
   language.etale, and the tests made for them. What stage 3 took out of it undoes nothing.
 - [ ] 5. Checks: one claim for each rule in LANGUAGE.md, each with a mistake in tests/ that
   makes it fail, in this order: names (under way: the last three rules wait on a question,
-  OPEN.md 7.15), values, named types, claims and their steps, texts. Done when every rule has
-  its claim and its mistake.
+  OPEN.md 7.15, and three more are suggested in 7.17), values, named types, claims and their
+  steps, texts. Done when every rule has its claim and its mistake.
 - [ ] 6. The swap: language_new.etale takes language.etale's place, the tests catch up, and
   the full corpus gives section 6's verdicts.
 - [ ] 7. The engine: phases 3 to 7 of ENGINE.md, from the seed to the proof.
@@ -198,6 +198,9 @@ The repo holds:
 - RULES.md: language.etale part by part (5.7).
 - test_engine/: the test engine (phase 1, 5.6), small_scheme.sld, and in tests/ its own
   tests and test list. Nothing rests on its verdicts; it is deleted after phase 6.
+- checks/: Python that nothing rests on (22 December), deleted once an engine runs
+  language_new.etale. etale-checks.py runs its checks, and etale-overnight.py has a local model
+  try for a night to get wrong files past them (OPEN.md 7.17).
 - LICENSE.
 
 All work is on main, from 25 November; the old branches kernel and minimal are fully inside
@@ -240,7 +243,8 @@ How work is done:
   the file for its topic.
 - Tests: the test engine refuses every example in the new forms, so no session builds it or
   runs the old tests until language_new.etale takes language.etale's place (agreed
-  21 December). Until then, checks run on throwaway Python, which is not committed.
+  21 December). Until then, run `python3 -I checks/etale-checks.py .`, about half a minute. A
+  rule and its mistakes there change in one commit.
 - The claude.ai project holds a copy of this file and of the examples, uploaded from the
   repo's files whenever they change, never retyped, and the last session's handoff,
   claude/etale-handoff.md, which only points into the repo and is replaced by the next one.

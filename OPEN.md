@@ -419,6 +419,53 @@ With the table of opposites (LANGUAGE.md 4.3):
   quoted text may stand before `in`, as in `"ready" in [each.states_here]`. The examples, the
   other programs and language_new.etale have neither.
 
+### 7.17 Found on 22 December, with files made to get past the checks
+
+Eleven files that should be refused get past every check so far (checks/etale-checks.py). Each is
+a file here with one change.
+
+- Open: what refuses a thing that rests on itself? LANGUAGE.md 3.7 says that a type never refers to
+  itself through an opposite, an `impossible` or an absence, and that an opposite is only taken of a
+  type that is fully defined, which follows from names being defined before use. It does not
+  follow, since the lines under a name are below it and so may use it. In train.etale, this keeps a
+  stop only when no stop is kept, so a train with any stop has no answer:
+
+  ```
+    late_stops: [stops]
+      where: [Train.late_stops].count is 0
+  ```
+
+  The others of this kind: `where: each in [Train.late_stops]` in the same place, and
+  `where: each in Late_Stop` under `Late_Stop: Stop`, which fit both when everything is kept and
+  when nothing is; `until: [Binary_Conversion.divisions].count is 5` under
+  `divisions: [Division]`, the count of a list that the loop is still making; and
+  `impossible: name in Written_Name` in language_new.etale's Written_Name.
+- Open: what refuses a claim that cites itself? In binary_conversion.etale,
+  `step: Result_Not_Bigger(division: division)` in place of Result_Not_Bigger's six steps gets
+  through, and so does the same step under a false claim, `division.result > division.number`.
+  LANGUAGE.md 3.8 says that defining names before use rules out claims that prove each other in a
+  circle, which leaves out one that proves itself. It belongs with stage 5's claims.
+- Open: where may `previous` and `each` stand? No rule says. In bank_account.etale these get
+  through: `first: Transaction(balance_before: previous.balance_after)`, though the first item has
+  none before it; `balance_after: previous.balance_after + amount`, with no loop; and
+  `impossible: each < 0`, with no filter. So does `where: each.delay_minutes in 10..120` under
+  `stop: Stop` in train.etale's Very_Late_Refund, where the part should be named (LANGUAGE.md 3.3).
+
+Claude suggests three rules. A plain search of the lines with them refuses all eleven, and none of
+the 16 files in examples/, programs/ and language_new.etale:
+
+1. A type's own name never stands alone on the type's own lines, only before a dot, as in
+   `Train.max_delay_minutes`. If a type in Etale's own checks may have a part of its own type
+   (7.15), that part is an exception.
+2. A path from the type's own name, such as `Train.late_stops`, names a part whose own lines are
+   all above it.
+3. `previous` stands only on a `then:` or an `until:` line, and `each` only on a `where:` line
+   under a list used or a named type.
+
+A local model can look for more, for a night at a time: checks/etale-overnight.py. Run it before
+these rules are added, since the model reads language_new.etale, and what it finds by itself of the
+eleven says whether it is worth another night.
+
 ## 8. Later
 
 Nothing here is in version 1. "After the GUI" waits until the GUI works; "later" has no time

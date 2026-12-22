@@ -25,6 +25,8 @@ It says which file holds the rest of the plan.
 - test_engine/: the test engine, in a small part of Scheme, and its own tests. It is a test
   bench that only finds bugs: nothing rests on its verdicts, and it is deleted once the engine
   in assembly is proved to do what the core's spec says.
+- checks/: Python that runs language_new.etale's checks until an engine can, and a script that has
+  a local model look for wrong files that get past them. Nothing rests on either.
 - LICENSE
 
 To run the test engine, build Chibi-Scheme
