@@ -99,10 +99,9 @@ stage goes into OPEN.md, not into the work at hand.
   21 December: the person read it and said it is right. Its meaning in Etale itself waits for
   phase 4 of the engine, whose proof needs it (Claude's choice, to change at review). Stage 2
   added a starting fact, where a text starts and ends, which undoes nothing.
-- [ ] 2. Geometric: the table of what every form is short for, and of the facts that have an
-  opposite (LANGUAGE.md 4.3). The four rows at risk are settled (the person, 22 December) and
-  the missing ones are in; the person has still to say it is right. Done when every row is
-  geometric. From then on no form enters, and no fact is turned round, without its row.
+- [x] 2. Geometric: the table of what every form is short for, and of the facts that have an
+  opposite (LANGUAGE.md 4.3). Done 22 December: every row is geometric, and the person read the
+  table and said it is fine. No form enters, and no fact is turned round, without its row.
 - [ ] 3. The forms: version 1's forms are the table's rows, and the eight examples use only
   them. Done when every line of the examples maps to a row.
 - [x] 4. Reading: language_new.etale reads every form, and each example in exactly one way

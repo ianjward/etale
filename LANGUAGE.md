@@ -668,7 +668,7 @@ when their last items are the same and their shorter lists are the same. No sign
 So the base adds nothing to geometric logic. It leaves one thing out: geometric logic allows
 any "or" with no end, and the base has only two, a list and a range of numbers with no top.
 
-### 4.3 Every form and what it is short for
+### 4.3 Every form and what it is short for (the person read it and said it is fine, 22 December)
 
 Etale stays geometric because a file can only be written in forms that are each short for the
 base: there is no way to write anything else, so no file needs checking for it. So no form
@@ -705,7 +705,7 @@ changes (the person, 17 December; into the four signs, 21 December).
 | a count of 0, `[matching_links].count is 0` | a fact about a number: a list is finished before it is counted, so it has one count, and that is 0 when it has no items | yes |
 | a calculation, `%`, a comparison, `divisible_by` | facts about numbers, which the engine gives | yes |
 | `not_divisible_by` | `\|` of the possible remainders | yes |
-| `in: 0.0..120.0` | facts about numbers: the value is the nearest number with the range's places, a tie going to the even one, and it is inside the range | yes |
+| `in: 0.0..120.0` | facts about numbers: the value rounded to as many places as the range shows, so 4.333 is 4.3, and inside the range; a value exactly halfway goes to the even digit, so 3.25 is 3.2 | yes |
 | `impossible:` | parts that make up nothing; so every value of the type has the opposite of its facts, which reading may use (3.7) | yes |
 | `claim:` | whenever these parts, then this fact: a definition read from its parts to the whole, shown by steps, by trying every value or, for a list's items, by its two halves (3.8) | yes |
 
