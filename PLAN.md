@@ -46,8 +46,9 @@ The project's aims, and where each one stands:
   steps follow and how induction is written (1 and 2 December), how texts are read and the
   seams between their parts (3 December), that no part has a bare range (11 December), one
   scheme for every line (14 and 15 December), cases as named types and the base of four signs
-  that every form is short for (21 December), and the route: a small engine written by hand in
-  assembly on the stage0-posix seed. The language is in LANGUAGE.md, the route in ENGINE.md.
+  that every form is short for (21 December), which facts have an opposite (22 December), and
+  the route: a small engine written by hand in assembly on the stage0-posix seed. The language
+  is in LANGUAGE.md, the route in ENGINE.md.
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
   it reads the examples in the forms of 15 December, and runs rules written in the core's
@@ -73,10 +74,9 @@ The project's aims, and where each one stands:
   block (chosen 16 December, in place of a chain of blocks; Defined_Use). Its reading reads
   each of the eight examples in exactly one way and refuses copies that break each limit,
   tested with a throwaway reader. Defined_Use, the check on names, runs (17 December, and again
-  on 21 December as a choice of four named types, on a throwaway Python runner, not committed):
-  it accepts every use in the eight examples and in the file itself, and refuses each of the
-  name mistakes listed in tests/README.md at its line. It rests on a missing field read as an
-  empty list (`block.items` when the block is not a Type), one of the four rows at risk below.
+  on 21 and 22 December, on a throwaway Python runner, not committed): it accepts every use in
+  the eight examples and in the file itself, and refuses each of the name mistakes listed in
+  tests/README.md at its line. Every path in it names a part that each value there has.
 - Not yet true (17 and 21 December): the examples, language_new.etale and LANGUAGE.md have no
   blank lines inside a type, at most 10 items in one, and named types in place of case tables.
   language.etale still asks for paragraphs and case tables, so on the test engine it refuses
@@ -97,11 +97,12 @@ stage goes into OPEN.md, not into the work at hand.
 
 - [x] 1. The core: the base's four signs and what each means (LANGUAGE.md 4.1). Done
   21 December: the person read it and said it is right. Its meaning in Etale itself waits for
-  phase 4 of the engine, whose proof needs it (Claude's choice, to change at review).
-- [ ] 2. Geometric: the table of what every form is short for (LANGUAGE.md 4.3), its missing
-  rows added and the four at risk settled: a fact that something is absent, a filter that takes
-  an opposite, `impossible:` used while reading, and a missing field read as an empty list.
-  Done when every row is geometric. From then on no form enters without its row.
+  phase 4 of the engine, whose proof needs it (Claude's choice, to change at review). Stage 2
+  added a starting fact, where a text starts and ends, which undoes nothing.
+- [ ] 2. Geometric: the table of what every form is short for, and of the facts that have an
+  opposite (LANGUAGE.md 4.3). The four rows at risk are settled (the person, 22 December) and
+  the missing ones are in; the person has still to say it is right. Done when every row is
+  geometric. From then on no form enters, and no fact is turned round, without its row.
 - [ ] 3. The forms: version 1's forms are the table's rows, and the eight examples use only
   them. Done when every line of the examples maps to a row.
 - [x] 4. Reading: language_new.etale reads every form, and each example in exactly one way

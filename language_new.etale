@@ -290,7 +290,6 @@ Definition_Limit_Line:
 
 Item_Line:
   body: Item_Body
-  name: body.name
   text: [Indent, body]
     text_length: 1..100
 
@@ -307,13 +306,15 @@ Item:
   line: Item_Line
   under_lines: [Ended_Under_Item_Line]
     count: 0..7
-  name: line.name
+  body: line.body
   text: [line, Newline, under_lines]
 
 Type:
   name_line: Name_Line
   items: [Item]
     count: 1..10
+  named_lines: [items.body]
+    where: each in Field | Text_Line
   names: [name_line.name]
   text: [name_line, Newline, items]
 
@@ -368,7 +369,9 @@ Name_Use:
   later_names_above: [file.later_names]
     where: each is Name_Use.use_name
     where: each.start_line < Name_Use.use_line
-  items_above: [block.items]
+  own_type: [block]
+    where: each in Type
+  fields_above: [own_type.named_lines]
     where: each.name is Name_Use.use_name
     where: each.start_line < Name_Use.use_line
 
@@ -382,7 +385,7 @@ Later_Block_Use: Name_Use
   where: [each.later_names_above].count in 1..
 
 Same_Block_Use: Name_Use
-  where: [each.items_above].count in 1..
+  where: [each.fields_above].count in 1..
 
 Defined_Use: Built_In_Use | First_Block_Use | Later_Block_Use | Same_Block_Use
 

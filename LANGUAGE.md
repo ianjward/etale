@@ -149,12 +149,9 @@ Facts: `is`, `in` (a choice, a range, a list, or a type, as in `name in Reserved
 its texts, 16 December, or `stop in Very_Late_Stop`: one of its values, 21 December),
 `divisible_by`, `not_divisible_by`, `<`, `<=`, `>`, `>=`. A filter's `where:` fact names the
 item as `each` and the value the line is in by its type's name, with no bare names
-(`where: each.from is Leg.from`), and takes only a fact whose opposite the engine knows: `is`,
-`in` (a choice, a range or a list), the four comparisons, and `divisible_by` (see 7.2). With
-`in` named types, the opposite is the other named types, once a claim says every item is one of
-them: train.etale's late_stops keeps a Late_Stop or a Very_Late_Stop and skips an On_Time_Stop,
-and Every_Stop_Has_A_Kind says there is no fourth (Claude's reading, 21 December, to change at
-review).
+(`where: each.from is Leg.from`). It keeps an item where the fact holds and leaves it out where
+the fact's opposite does, so it takes only a fact that has an opposite in 4.3's table (the
+person, 22 December).
 
 Text positions: a field; a text in quotes; `Letter`, `Digit` or `Newline`; a type that is
 only a text; a field that is a list, by its name. A list inside a text is named first, as a
@@ -162,8 +159,12 @@ type of its own with its count: `Sku_Letters: [Letter]` with `count: 3` under it
 `Sku: [Sku_Letters, "-", Sku_Digits]` (15 December).
 
 Loops: `previous` is the item before the one being made; `last` means only a list's last
-item. `until:` is checked on `previous` before each item after the first, and the top of the
-count still caps the list. A list read from a text has no `until:`: the text ends it.
+item. `until:` is checked on `previous` before each item after the first, and the list ends at
+the first item where it holds. A loop whose count runs out before that is refused (the person,
+22 December): a number of 65 binary digits has no Binary_Conversion, whose divisions have
+`count: 1..64`. The file itself is not refused for it, since only a given number shows how many
+items the loop needs (Claude's reading, to change at review). A list read from a text has no
+`until:`: the text ends it.
 
 Numbers: a minus right before a number belongs to it. A value read from a text has exactly
 its range's places. A worked-out value that needs places has an `in:` line and rounds to its
@@ -257,10 +258,14 @@ text, and a number has one width in every text it is in (15 December).
   through an opposite, an `impossible`, or a fact that something is absent, such as
   `[matching_links].count is 0`. A definition built only from positive forms always has a
   meaning: the smallest set of texts that fits it.
-- Nothing may depend on whether a refusal happened. `impossible` only checks values after
-  they are built and never helps build them.
-- An opposite in a `where:` is only taken of a type that is fully defined. In version 1 this
-  follows from names being defined before use.
+- Nothing may depend on whether a refusal happened. An `impossible:` line says that every value
+  of its type has the opposite of its facts (4.3). That is a plain fact about the value's own
+  parts, so reading may use it (the person, 22 December): `each` holds the same characters as a
+  reserved word, so it is no Written_Name, and `Written_Name | Item_Word` reads it in one way.
+  The checks on texts (3.9) likewise take a type's texts to be the ones its `impossible:` lines
+  allow (Claude's reading, 22 December, to change at review).
+- An opposite is only taken of a type that is fully defined. In version 1 this follows from
+  names being defined before use.
 - A list is the only self-reference in version 1: one item (or none, where its `count:` allows
   it), or a shorter list and one more item (4.1). A loop (`first:`, then `then:` built from
   `previous`) is a list with these two halves written out. It is positive, and the shortest
@@ -271,12 +276,8 @@ text, and a number has one width in every text it is in (15 December).
 - A list item cannot be the empty text.
 - Every value read from a text has the line it starts on and the line it ends on, counted
   from 1, so "above" is an earlier line (16 December).
-- Why the forms are geometric: an `impossible:` line is a rule whose conclusion is false;
-  `not_divisible_by` is an "or" of the possible remainders; and an opposite such as
-  `name in Reserved_Word` in an `impossible:` line is taken only of a fully defined type.
-- Open (16 December): language_new.etale also uses such `impossible:` lines while reading, to
-  tell a field from a text line and a name from a word; the second point of this list says
-  `impossible` never helps build values.
+- Why the forms are geometric: 4.3 says what each one is short for, and gives each fact that a
+  form turns round its opposite, which is a plain fact too.
 
 ### 3.8 Claims and proofs (decided 24 and 25 November, and 1 and 2 December)
 
@@ -383,6 +384,11 @@ How the code is written (the forms parts of language.etale, 5.7):
   list's `count:` line, an `in:` line and a fact. Not yet true on 15 December: the tests that
   copy the examples, and language.etale, still give parts bare ranges (section 2).
 - At most three starred fields in a type.
+- A path names a part that every value there has (the person, 22 December), so a part is never
+  quietly missing. Where a value may be one of several types, as a Block is a Type, a
+  Limited_Definition or a Definition_Group, each of them must have the part, or a filter first
+  picks the ones that do: `own_type: [block]` with `where: each in Type` under it, and then
+  `[own_type.named_lines]`.
 - A list item cannot be the empty text.
 
 Values (the values parts, using induction for claims about whole lists):
@@ -423,8 +429,8 @@ Texts (the texts parts):
   characters as its `text_length:` says), and a number with no `text_length:` takes a point
   and the digits after it when a digit follows the point; a list takes items until one does
   not read, or until it has as many as its count allows; a choice tries every member and
-  takes the one that reads furthest, the first of them when two read as far. So a text reads
-  in at most one way.
+  takes the one that reads furthest, the first of them when two read as far, passing over a
+  member whose `impossible:` line holds (3.7). So a text reads in at most one way.
 - Named types of one type have the same texts, so a choice of them reads as that type, and then
   at least one of them must hold. 2023-02-29 reads as a Written_Date, but none of Date's four
   kinds holds of it, so it is refused. They make no new values, so a text that two of them hold
@@ -492,8 +498,9 @@ change at review):
   A loop names the field's line, since it is several lines and it is the field's definition
   they do not fit (30 November; the lines new on 15 December by Claude's reading, to change at
   review).
-- A path whose second name is not a field of the first name's type, and a `unique:` or
-  `ordered_by:` line whose name is not a field of the list's items: the line the name is on.
+- A path whose second name is not a field of the first name's type, or of each of its types
+  where it may be one of several, and a `unique:` or `ordered_by:` line whose name is not a
+  field of the list's items: the line the name is on.
   A call that leaves out a starred field of the type it calls, or gives a name that is not
   one: the call's line, a field's or a loop's (30 November).
 - A value that arithmetic or a comparison cannot use, and a path whose first name is not a
@@ -515,6 +522,8 @@ change at review):
 - A seam that is not exact (3 December): the line holding the list's or the number's
   position, a `text:` line or a type's that is only a text, or, for a choice, the choice's
   line.
+- A loop whose count runs out before its `until:` fact holds: its `count:` line (Claude's
+  reading, 22 December, to change at review).
 - A value that holds a refused value, such as the train of a refused stop, is not refused
   again.
 
@@ -545,8 +554,9 @@ shorthand for it.
 ### 4.1 The base (the person read it and said it is right, 21 December)
 
 An Etale file, like any text it reads, is places in a row, each holding one ASCII character.
-The starting facts are which character each place holds, which place is next and, for now,
-facts about numbers such as 2 < 10, which the engine gives. Four signs build everything else:
+The starting facts are which character each place holds, which place is next, where the text
+starts and ends (added 22 December) and, for now, facts about numbers such as 2 < 10, which the
+engine gives. Four signs build everything else:
 
 - `:` names. A part's name says there is such a thing, and wherever the name is used it is the
   same thing. A type's name stands for the whole that its parts make up.
@@ -648,7 +658,7 @@ when their last items are the same and their shorter lists are the same. No sign
 
 | What it needs | What says it in the base |
 |---|---|
-| starting facts | this place holds this character, and this place is next |
+| starting facts | this place holds this character, this place is next, and the text starts or ends here |
 | and | everything else: lines, and facts side by side |
 | or, endless if need be | `\|`, and `[ ]` where there is no end |
 | there is | `:`, the first use of a part's name |
@@ -669,32 +679,65 @@ changes (the person, 17 December; into the four signs, 21 December).
 | Form | What it is short for | Geometric |
 |---|---|---|
 | a one-line name, `Minutes_Per_Hour: 60`, and a worked-out value | `:`, a name for what is on its right | yes |
-| a path, `train.kind` | `:`, a part's name used from outside its type | yes |
+| a path, `train.kind` | `:`, a part's name used from outside its type; every value there has the part (3.9) | yes |
 | `is` | the same thing under two names | yes |
 | a range, `0..9999` | `\|`: 0, or 1, and so on | yes |
 | a choice, `A \| B` | `\|` | yes |
 | `in` a choice, a range or a type | the same as one of these | yes |
 | `in` a list | there is an item that is the same | yes |
-| a type's parts | `:`, there is one thing for each part | yes |
+| a type's parts | `:`, there is one thing for each part; a `*` marks one that a call gives | yes |
 | a type's facts, and `where:` on a part | and | yes |
 | a named type, `Very_Late_Stop: Stop` with `where:` lines | and: a Stop, and these facts | yes |
 | a call, `Xor(left: a, right: b)` | and: an Xor, its left is a, and its right is b | yes |
 | followed by, `[A, B]`, and a quoted text | parts, each starting at the place where the one before it ends | yes |
+| `text:`, and a second text, `text_european:` | `:`, a name for the run on its right: the type's parts in the order they are read or printed | yes |
+| `text_length:` | a `count:` of the text's characters, leaving out a newline at its end | yes |
+| `compared_by: Alphabetical` | an order for a type's texts: at the first place where two of them count differently, the one with the earlier character comes first; or else the one that ends first | yes |
+| the number of the line where a value read from a text starts, `use.start_line`, or ends, `use.end_line` | a number: how many newlines come before the value's first character, or before its last, plus 1 | yes |
 | a list with `count:` | `[ ]`, stopping at a length in its count | yes |
 | a list used, `[stops.delay_minutes]` or `[trains.stops]` | `[ ]` again: what each item gives, one after another | yes |
+| a filter, `[stops]` with `where:` lines | `[ ]` again: each item is kept where the facts hold, and left out where their opposite does | yes |
+| `unique: station` | each item's station differs from that of every item before it | yes |
+| `ordered_by: station` | each item's station comes after that of the item before it, or counts the same | yes |
 | a loop, `first:` and `then:` | `[ ]`, with its two halves written out | yes |
+| `until:` | the loop ends at the first item where the fact holds, and at each item before that the fact's opposite holds; if its count runs out first, it makes up nothing | yes |
 | `.count`, `.sum`, `.min`, `.max`, `.first`, `.last` | parts of the list type, each a running value read at the last item | yes |
+| a count of 0, `[matching_links].count is 0` | a fact about a number: a list is finished before it is counted, so it has one count, and that is 0 when it has no items | yes |
 | a calculation, `%`, a comparison, `divisible_by` | facts about numbers, which the engine gives | yes |
 | `not_divisible_by` | `\|` of the possible remainders | yes |
-| `impossible:` | parts that make up nothing | yes |
-| `claim:` | whenever these parts, then this fact: a definition read from its parts to the whole, shown by steps or by trying every value | yes |
-| `[x].count is 0`, and any fact that something is absent | needs "nothing is there", which is only geometric once the list is complete before it is counted | at risk |
-| a `where:` filter that takes a fact's opposite | an opposite is a "not" | at risk |
-| `impossible:` used while reading (3.7) | reading would depend on a refusal | at risk |
-| a path to a field a value does not have, read as an empty list | "no such field" taken as "nothing there" | at risk |
+| `in: 0.0..120.0` | facts about numbers: the value is the nearest number with the range's places, a tie going to the even one, and it is inside the range | yes |
+| `impossible:` | parts that make up nothing; so every value of the type has the opposite of its facts, which reading may use (3.7) | yes |
+| `claim:` | whenever these parts, then this fact: a definition read from its parts to the whole, shown by steps, by trying every value or, for a list's items, by its two halves (3.8) | yes |
 
-These have no row yet, and get one in stage 2 (PLAN.md): `unique:`, `ordered_by:`,
-`compared_by:`, `until:`, `text_length:` and `in:`.
+Opposites. No form says "not". A filter and the lines `unique:`, `until:` and `impossible:` need
+the opposite of a fact, and each takes it from this table, as another plain fact. A fact that has
+no row here cannot be turned round (the person, 22 December).
+
+| Fact | Its opposite |
+|---|---|
+| `a < b` | `a >= b`, and the other way round |
+| `a > b` | `a <= b`, and the other way round |
+| `a is b`, for numbers | `a < b`, or `a > b` |
+| `a in 2..9` | `a < 2`, or `a > 9` |
+| `[late_stops].count in 1..` | `[late_stops].count < 1`, so it is 0 |
+| `a divisible_by b` | `a not_divisible_by b`, and the other way round |
+| `a is b`, for texts | at some place one holds one character and the other holds another, or one of them ends first |
+| `a in Reserved_Word`, a type of texts | however the type's pieces are laid along a's places, at some place a holds another character, or one of them ends first |
+| `a is b`, for values with parts | one of their parts differs, or they are of different types |
+| `a in Type`, where a may be one of several types | a is one of the others |
+| `a in Late_Stop`, a named type | one of the facts that make it a Late_Stop has its opposite: `a.delay_minutes < 2`, or `a.delay_minutes > 9` |
+| `a in B \| C` | the opposite for B, and the opposite for C |
+| `a in [list]` | a differs from each item, one after another |
+| two facts, both needed | the opposite of one, or the opposite of the other |
+
+- An opposite can be a plain fact because what it is about is finished: a number, or a text or a
+  list that has ended. So a value always has the fact or its opposite, never both and never
+  neither. A "not" that only means "nothing found yet" has no row, since more could be found.
+- "And" turns into "or", and "or" into "and", so only the facts at the bottom need the engine:
+  which of two numbers is less, which character a place holds, and where a text ends.
+- A named type's opposite comes from its own facts, not from the named types beside it. Those may
+  overlap, and then a filter would both keep and leave out the same item. So a filter needs no
+  claim such as Every_Stop_Has_A_Kind.
 
 ### 4.4 How the core is written
 

@@ -161,7 +161,7 @@ Each is Claude's reading, made so that the claims could be checked; to change at
   example does; `>=` as the opposite of `<`, `>` of `<=`, `<=` of `>` and `<` of `>=`; and
   `divisible_by` and `not_divisible_by` as each other's. `> 0` is the opposite of `is 0`
   only for values that are never below 0, as a quotient is here, and nothing checks that
-  yet.
+  yet. LANGUAGE.md 4.3 has it in full since 22 December: less, or more.
 - What a half may have. In a half, the parts other than the one standing for `previous`
   have no given lines, so a half cannot prove less than the whole claim needs, and the
   half's part named like the whole claim's (`binary`) is taken to be of the same type.
@@ -307,6 +307,18 @@ With the base (LANGUAGE.md 4.1):
   decided.
 - `is` between two texts is given by the engine too, since no form reaches the character at
   each place of a text (LANGUAGE.md 3.6).
+
+### 7.14 Found on 22 December
+
+With the table of opposites (LANGUAGE.md 4.3):
+
+- Settled (the person, 22 December): train.etale keeps On_Time_Stop and Every_Stop_Has_A_Kind.
+  The filter late_stops no longer needs them to know which stops to leave out, but the claim
+  notices a gap, such as a Late_Stop from 3 minutes, which leaves a stop 2 minutes late with no
+  kind (tests/README.md).
+- The rule that a path names a part every value there has (LANGUAGE.md 3.9) has no check yet. It
+  belongs with stage 5's names, and has to know that `where: each in Type` leaves only Types in
+  a list.
 
 ## 8. Later
 

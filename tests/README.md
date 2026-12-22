@@ -180,7 +180,8 @@ with, is open (7.3).
   multiple is its number less its remainder, and the quotient is the multiple divided by a
   divisor of 1 or more. Next_Division_Fits cites it.
 - The file is checked. It runs when a call gives it its number; no test runs it yet, since
-  how a call comes from outside is open (7.3). Its four claims hold.
+  how a call comes from outside is open (7.3). Its four claims hold. A number of more than 64
+  binary digits is refused at the `count:` line of its divisions (22 December).
 - Mistakes: First_Division_Fits left out, so Divisions_Fit has no claim for its first half
   (binary_no_first_half, refused at Divisions_Fit's claim line); and Next_Division_Fits
   without its given `before.number <= binary.number_to_convert`, so its claim does not follow
@@ -345,7 +346,7 @@ The corpus takes about 3,730 seconds of one core, run as two halves side by side
 28 minutes; dates.etale takes about 20 seconds, train.etale 24 and timetable.etale 20, and
 reading timetable.txt about 155, since every member of a choice is now tried.
 
-### language_new.etale's name check (17 December, run again on 21 December)
+### language_new.etale's name check (17 December, run again on 21 and 22 December)
 
 Every_Use_Defined, run on a throwaway runner, refuses each of these at the line given. Each is
 an example with one change, kept outside the repo until the tests move to change files:
