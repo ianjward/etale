@@ -1,0 +1,71 @@
+Name_Character: Letter | Digit | "-" | "_" | "."
+
+Name: [Name_Character]
+  count: 1..40
+
+One: 1
+Line_Number: 1..
+
+Log_Line:
+  program: Name
+  state: "ready" | "running" | "waiting" | "stopped"
+  text: [program, " is ", state, Newline]
+
+Log:
+  lines: [Log_Line]
+    count: 1..
+  text: [lines]
+
+Line_Check:
+  log*: Log
+  line_number*: Line_Number
+  next_line_number: line_number + One
+  lines_here: [log.lines]
+    where: each.start_line is Line_Check.line_number
+  programs_here: [lines_here.program]
+  states_here: [lines_here.state]
+  lines_above: [log.lines]
+    where: each.start_line < Line_Check.line_number
+    where: each.program in [Line_Check.programs_here]
+  states_above: [lines_above.state]
+
+Appears: Line_Check
+  where: [each.states_above].count is 0
+  where: "ready" in [each.states_here]
+
+Starts: Line_Check
+  where: [each.states_above].count in 1..
+  where: [each.states_above].last is "ready"
+  where: "running" in [each.states_here]
+
+Pauses: Line_Check
+  where: [each.states_above].count in 1..
+  where: [each.states_above].last is "running"
+  where: "ready" in [each.states_here]
+
+Waits: Line_Check
+  where: [each.states_above].count in 1..
+  where: [each.states_above].last is "running"
+  where: "waiting" in [each.states_here]
+
+Wakes: Line_Check
+  where: [each.states_above].count in 1..
+  where: [each.states_above].last is "waiting"
+  where: "ready" in [each.states_here]
+
+Stops: Line_Check
+  where: [each.states_above].count in 1..
+  where: [each.states_above].last in "ready" | "running" | "waiting"
+  where: "stopped" in [each.states_here]
+
+Programs_Log:
+  log: Log
+  checks: [Line_Check]
+    count: 1..
+    first: Line_Check(log: log, line_number: log.start_line)
+    then: Line_Check(log: log, line_number: previous.next_line_number)
+    until: previous.line_number is log.end_line
+  allowed_checks: [checks]
+    where: each in Appears | Starts | Pauses | Waits | Wakes | Stops
+  impossible: [allowed_checks].count < [checks].count
+  text: [log]

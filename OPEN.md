@@ -56,7 +56,7 @@ Each was a place where two decided things disagree, or a form was missing. All a
   the line is in, and could mean either if a type ever filtered a list of its own type. The
   item is now `each`, so a type's name is only ever the value the line is in.
 - Settled (the person, 22 December): `min` and `last` stay, as the partners of `max` and `first`,
-  though no file uses them (LANGUAGE.md 3.1).
+  though no example uses them (LANGUAGE.md 3.1).
 - Settled for the scheme of 7.11 (15 December): a number's width is a `text_length:` line
   under its named type, so a text position never takes it.
 - Whether a second text, such as `text_european`, also reads, or only prints. Version 1 only
@@ -365,10 +365,13 @@ With the table of opposites (LANGUAGE.md 4.3):
   does (`next`). A type holds itself. Without the two `<` lines, checking the copy never ended.
 
   The other way, a loop that reaches every item before it and not only `previous`, needs a new
-  word, and a list given to a call (section 8). Writing programs/ met that same gap from outside
-  (22 December): a log of several programs at once cannot be written, since each line needs the
-  last line above it about the same program. The suggestion here is for Etale's own checks, so
-  it does not close that one.
+  word, and a list given to a call (section 8). No program needs it so far. A log of several
+  programs at once, where each line needs the last line above it about the same program, is read
+  with a second pass (programs/programs_log.etale): once the log is read, a loop makes one check
+  for each line, and the check keeps the lines whose `start_line` is less. A second pass sees
+  what is written on the lines above, but not what was worked out for them, which is what these
+  three rules need. What it costs is the refusal, which names the log's first line and not the
+  line at fault.
 
   Nothing refuses a type that uses itself yet, as `next: Stop` in Stop would. A rule can say so
   once this is settled.
@@ -382,6 +385,13 @@ With the table of opposites (LANGUAGE.md 4.3):
   a choice's first item are each read apart from the ones after them, so a rule on all of them
   is written twice, as First_Block_Use and Later_Block_Use are. On a copy with that one line,
   language_new.etale is 7 lines shorter and refuses the same mistakes.
+
+### 7.16 Found on 22 December, with the proof viewer and programs/
+
+- Claude's readings, which programs/programs_log.etale rests on, to change at review: a type with
+  a `text:` may also have a loop that is not in that text, as Programs_Log has `checks`; and a
+  quoted text may stand before `in`, as in `"ready" in [each.states_here]`. The examples, the
+  other programs and language_new.etale have neither.
 
 ## 8. Later
 
