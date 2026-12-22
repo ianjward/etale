@@ -7,15 +7,17 @@ which file holds each section.
 
 ## 3. The language, version 1
 
-### 3.1 The examples are the definition
+### 3.1 The examples and Etale's own file are the definition
 
-Version 1 is the eight files in examples/, exactly as written. A form they do not use is not
-in version 1. A change to a form starts as a change to an example. What each example means,
-and what it must accept and refuse, is in section 6.
+Version 1 is the eight files in examples/ and Etale's definition of itself,
+language_new.etale, exactly as written (the person, 22 December). A form that none of them uses
+is not in version 1, but for `.min` and `.last`, which stay as the partners of `.max` and
+`.first`. A change to a form starts as a change to an example. What each example means, and
+what it must accept and refuse, is in section 6.
 
 Why it can be small: every geometric rule has one shape, given some facts, then what follows. A
-file stands for a restricted Lisp: a type is a list of lines, a line is a list of entries, and
-a fact is a list of words. Every line has one shape too, a head, a colon, then its entries, and
+file stands for a restricted Lisp: a type is a list of lines, a line is a head and its entry, and
+a fact is a list of words. Every line has one shape too, a head, a colon, then one entry, and
 the lines under a head limit it in the same shape (3.3, chosen 14 and 15 December). Indentation
 stands for the brackets between lines one to one, as wisp does for Scheme. On a line, square
 brackets hold a run of items in order and round brackets a call, and brackets never go inside
@@ -50,10 +52,9 @@ that copy them still use the forms before it, so the corpus fails until they cat
 
 ### 3.3 Lines
 
-Every line is a head, a colon, then its entries, separated by commas (chosen 14 December), with
-no exception: a claim's steps are `step:` lines, and a line fits in 100 characters with all its
-entries (both chosen 15 December). A line of facts too long for that is split, by naming a type
-for some of them first, as Leap_Year is named before Leap_Day uses it. A text too long for it
+Every line is a head, a colon, then one entry (chosen 14 and 22 December), with no exception: a
+claim's steps are `step:` lines, and a line fits in 100 characters (both chosen 15 December). A
+fact too long for that is split by naming a type for part of it first. A text too long for it
 is split by moving some of its fields into a part of their own, whose text prints in their
 place, as a stop's `due: Time` prints with Time's text. A head is a name being defined, or a
 word. The lines under a head limit it, in the same shape, one step deeper. A line has at most
@@ -65,8 +66,9 @@ In a type:
   makes the type with a call. A part, starred or read from a text, never has a bare range: it is
   `year: Year`, not `year: 0..9999` (3.9). A part that is a list names its item type in square brackets, with its
   count on a line under it: `stops: [Stop]` with `count: 1..`.
-- `impossible:` and its facts, joined by commas, all of which must hold for the line to refuse,
-  as in `impossible: most_delay > max_delay_minutes`. Each line stands alone.
+- `impossible:` and one fact, as in `impossible: most_delay > max_delay_minutes`. Each line
+  stands alone. What is impossible only when two facts hold together is said with named types,
+  as Date says which days a month has (the person, 22 December).
 - `text:`, or a second text whose name starts with `text_`, such as `text_european:`, and
   its positions in square brackets: `text: [year, "-", month, "-", day]`. A field whose name
   starts with `text_` is a text, so a second text that is only a list,
@@ -79,8 +81,9 @@ In a type:
 Under a field or a one-line definition, a word, a colon and one entry:
 
 - `count:` and a range or a number: how many items a list has (`count: 1..`, `count: 3`).
-  Without a `count:` line each entry appears once, so `[Letter]` alone is one letter, and
-  anything that repeats says its count (15 December).
+  A type alone in square brackets is a list, so it always has a `count:` line (the person,
+  22 December): one letter is `Letter`, not `[Letter]`. In a run of several entries, as in
+  `[" ", Letter]`, each appears once.
 - `where:` and one fact. Under a list used it is a filter, a smaller list inside each value:
   `each` is the item it looks at, and a type's name is the value of that type the line is in,
   as in `where: each in Late_Stop | Very_Late_Stop` and
@@ -133,7 +136,7 @@ Definitions:
   `.max`, `.first` or `.last`, as in `[stops].count` (chosen 15 December).
 - Positions in order, in square brackets, in a type that is only a text and on every `text:`
   line: `[" ", Letter]`, `[station, " ", due, " +", delay_minutes, Newline]`. Inside square
-  brackets a comma means "followed by"; between facts or a call's inputs it means "and". Inside
+  brackets a comma means "followed by"; between a call's inputs it means "and". Inside
   a text's brackets a field that is a list is written by its name alone, so brackets never go
   inside brackets (3.7): `text: [starting_balance, Newline, transactions]`.
 - Inside square brackets, a field that is a list adds all its items, in order (agreed
@@ -236,13 +239,12 @@ text, and a number has one width in every text it is in (15 December).
 - Words: `claim`, `step`, `impossible`, `text`, `where`, `first`, `then`, `until`,
   `previous`, `last`, `count`, `sum`, `min`, `max`, `unique`, `ordered_by`, `compared_by`,
   `in`, `text_length`, `is`, `divisible_by`, `not_divisible_by`.
-- Names: `True`, `False`, `each` (the item a filter looks at, or the value a named type does)
-  and `previous` are words of the language. No example uses True or False since 21 December
-  (7.13). `Letter`, `Digit`, `Newline`, `Quote`, `Backslash`, `Restricted_Ascii` and the order
-  `Alphabetical` are defined in the language file and given to every file (16 December;
-  Restricted_Ascii 17 December).
+- Names: `each` (the item a filter looks at, or the value a named type does) and `previous` are
+  words of the language. `Letter`, `Digit`, `Newline`, `Quote`, `Backslash`, `Restricted_Ascii`
+  and the order `Alphabetical` are defined in the language file and given to every file (16
+  December; Restricted_Ascii 17 December).
 - Characters: `:`, `|`, `..`, `.`, `( )` around a call's inputs, `[ ]` around a run of items,
-  `,` between a call's inputs, items in square brackets and an `impossible:` line's facts, `"`,
+  `,` between a call's inputs and between items in square brackets, `"`,
   `*` after a starred field's name, `+ - * / %`, `< <= > >=`, a minus before a number, and a
   point in a decimal.
 - Alphabetical is built in (chosen 25 November) and written in language.etale, since no form
@@ -259,7 +261,7 @@ text, and a number has one width in every text it is in (15 December).
   `[matching_links].count is 0`. A definition built only from positive forms always has a
   meaning: the smallest set of texts that fits it.
 - Nothing may depend on whether a refusal happened. An `impossible:` line says that every value
-  of its type has the opposite of its facts (4.3). That is a plain fact about the value's own
+  of its type has the opposite of its fact (4.3). That is a plain fact about the value's own
   parts, so reading may use it (the person, 22 December): `each` holds the same characters as a
   reserved word, so it is no Written_Name, and `Written_Name | Item_Word` reads it in one way.
   The checks on texts (3.9) likewise take a type's texts to be the ones its `impossible:` lines
@@ -384,6 +386,8 @@ How the code is written (the forms parts of language.etale, 5.7):
   list's `count:` line, an `in:` line and a fact. Not yet true on 15 December: the tests that
   copy the examples, and language.etale, still give parts bare ranges (section 2).
 - At most three starred fields in a type.
+- A type alone in square brackets, in a field or a one-line definition, has a `count:` line (the
+  person, 22 December).
 - A path names a part that every value there has (the person, 22 December), so a part is never
   quietly missing. Where a value may be one of several types, as a Block is a Type, a
   Limited_Definition or a Definition_Group, each of them must have the part, or a filter first
@@ -522,8 +526,9 @@ change at review):
 - A seam that is not exact (3 December): the line holding the list's or the number's
   position, a `text:` line or a type's that is only a text, or, for a choice, the choice's
   line.
-- A loop whose count runs out before its `until:` fact holds: its `count:` line (Claude's
-  reading, 22 December, to change at review).
+- A type alone in square brackets with no `count:` line: the line with the brackets; and a loop
+  whose count runs out before its `until:` fact holds: its `count:` line (Claude's readings,
+  22 December, to change at review).
 - A value that holds a refused value, such as the train of a refused stop, is not refused
   again.
 
@@ -648,7 +653,7 @@ The other signs add nothing either:
 | `.` as in `train.kind` | a part's name, used from outside its type |
 | `..` as in `0..9` | short for `\|` |
 | `" "` | short for a fixed run: `"late"` is `["l", "a", "t", "e"]` |
-| `,` | and; inside `[ ]`, the next one |
+| `,` | inside `( )`, and; inside `[ ]`, the next one |
 | `+ - * / %` and `< <= > >=` | the facts about numbers |
 
 Two things are the same when their parts are the same, name by name. Two lists are the same
@@ -663,7 +668,20 @@ when their last items are the same and their shorter lists are the same. No sign
 | or, endless if need be | `\|`, and `[ ]` where there is no end |
 | there is | `:`, the first use of a part's name |
 | the same | `:`, every later use of the name; `is` between two names |
-| whenever this, then that (a sequent) | `:`, a definition read from its parts to the whole; `impossible:` is parts that make up nothing |
+| whenever this, then that (a sequent) | `:`, a definition read from its parts to the whole |
+| true, an "and" of no facts | no condition to meet: no `where:` lines |
+| false, an "or" with no options | `impossible:`, parts that make up nothing |
+
+True and false are both here, but neither is a word in Etale (the person asked, 22 December):
+
+- False is `impossible:`. In bank_account.etale, `impossible: balance_after < 0` says that a
+  balance below 0 never happens.
+- True is having no condition to meet. In train.etale, Every_Stop_Has_A_Kind has no `where:`
+  line, so its claim holds for any stop.
+- The words `True` and `False` would be something else: two values a field could have, the way a
+  train's kind is "fast" or "slow". Etale has no such values. What is so or not so is said with a
+  named type, as dates.etale says `each.year in Leap_Year`, and not with a field `is_leap` that is
+  True or False.
 
 So the base adds nothing to geometric logic. It leaves one thing out: geometric logic allows
 any "or" with no end, and the base has only two, a list and a range of numbers with no top.
@@ -706,7 +724,7 @@ changes (the person, 17 December; into the four signs, 21 December).
 | a calculation, `%`, a comparison, `divisible_by` | facts about numbers, which the engine gives | yes |
 | `not_divisible_by` | `\|` of the possible remainders | yes |
 | `in: 0.0..120.0` | facts about numbers: the value rounded to as many places as the range shows, so 4.333 is 4.3, and inside the range; a value exactly halfway goes to the even digit, so 3.25 is 3.2 | yes |
-| `impossible:` | parts that make up nothing; so every value of the type has the opposite of its facts, which reading may use (3.7) | yes |
+| `impossible:` | parts that make up nothing; so every value of the type has the opposite of its fact, which reading may use (3.7) | yes |
 | `claim:` | whenever these parts, then this fact: a definition read from its parts to the whole, shown by steps, by trying every value or, for a list's items, by its two halves (3.8) | yes |
 
 Opposites. No form says "not". A filter and the lines `unique:`, `until:` and `impossible:` need
@@ -728,7 +746,7 @@ no row here cannot be turned round (the person, 22 December).
 | `a in Late_Stop`, a named type | one of the facts that make it a Late_Stop has its opposite: `a.delay_minutes < 2`, or `a.delay_minutes > 9` |
 | `a in B \| C` | the opposite for B, and the opposite for C |
 | `a in [list]` | a differs from each item, one after another |
-| two facts, both needed | the opposite of one, or the opposite of the other |
+| two `where:` facts, both needed | the opposite of one, or the opposite of the other |
 
 - An opposite can be a plain fact because what it is about is finished: a number, or a text or a
   list that has ended. So a value always has the fact or its opposite, never both and never
@@ -789,7 +807,7 @@ enough, since every type of the grammar is reachable from the file. A claim that
 no rule here justifies nothing, and nor does one no test makes fail, such as
 `claim: entry is entry`. For now the check reports breaks in the chain and does not refuse:
 most types are waiting for checks not yet written. Open: whether the types that only carry
-a separator, such as Further_Fact and Ended_Under_Item_Line, count as choices or stay
+a separator, such as Further_Input and Ended_Under_Item_Line, count as choices or stay
 reported until a form for separated lists replaces them.
 
 What "checked" means for now: language.etale keeps to the core's forms and limits, and every

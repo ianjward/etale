@@ -41,14 +41,14 @@ The project's aims, and where each one stands:
 
 ## 2. Where things stand
 
-- Decided: the forms of version 1 (the eight files in examples/), the five decisions of
-  25 November (characters, input and output, checks, self-reference, induction), how a claim's
-  steps follow and how induction is written (1 and 2 December), how texts are read and the
-  seams between their parts (3 December), that no part has a bare range (11 December), one
-  scheme for every line (14 and 15 December), cases as named types and the base of four signs
-  that every form is short for (21 December), which facts have an opposite (22 December), and
-  the route: a small engine written by hand in assembly on the stage0-posix seed. The language
-  is in LANGUAGE.md, the route in ENGINE.md.
+- Decided: the forms of version 1 (the eight files in examples/ and language_new.etale), the
+  five decisions of 25 November (characters, input and output, checks, self-reference,
+  induction), how a claim's steps follow and how induction is written (1 and 2 December), how
+  texts are read and the seams between their parts (3 December), that no part has a bare range
+  (11 December), one scheme for every line (14 and 15 December), cases as named types and the
+  base of four signs that every form is short for (21 December), which facts have an opposite
+  (22 December), and the route: a small engine written by hand in assembly on the stage0-posix
+  seed. The language is in LANGUAGE.md, the route in ENGINE.md.
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
   it reads the examples in the forms of 15 December, and runs rules written in the core's
@@ -102,14 +102,15 @@ stage goes into OPEN.md, not into the work at hand.
 - [x] 2. Geometric: the table of what every form is short for, and of the facts that have an
   opposite (LANGUAGE.md 4.3). Done 22 December: every row is geometric, and the person read the
   table and said it is fine. No form enters, and no fact is turned round, without its row.
-- [ ] 3. The forms: version 1's forms are the table's rows, and the eight examples use only
-  them. Done when every line of the examples maps to a row.
+- [x] 3. The forms: version 1's forms are the table's rows, and the eight examples use only
+  them. Done 22 December: every line of the examples and of language_new.etale maps to a row.
+  What no file uses left version 1: True, False and a second fact on an `impossible:` line.
 - [x] 4. Reading: language_new.etale reads every form, and each example in exactly one way
   (done 17 December, ahead of stages 1 to 3: characters, escapes and layout are frozen unless a
   row of stage 2 needs them changed). Reopened by the person on 21 December, for cases as named
   types, and done again that day: a one-line definition may have `where:` lines under it, and
   the case form is gone. It undoes the checks on case tables, planned in stage 5 and built in
-  language.etale, and the tests made for them.
+  language.etale, and the tests made for them. What stage 3 took out of it undoes nothing.
 - [ ] 5. Checks: one claim for each rule in LANGUAGE.md, each with a mistake in tests/ that
   makes it fail, in this order: names (Defined_Use is in), values, named types, claims and
   their steps, texts. Done when every rule has its claim and its mistake.
@@ -183,8 +184,8 @@ The repo holds:
   phases, what this workspace can do, and the test engine.
 - OPEN.md: open questions (section 7), later work (section 8), and what was tried and
   retired (section 9).
-- examples/: the eight example files, version 1's definition. language.etale reads every line
-  of them as its form and checks their names (5.7).
+- examples/: the eight example files, version 1's definition with language_new.etale.
+  language.etale reads every line of them as its form and checks their names (5.7).
 - tests/: section 6's texts, a file for each of its mistakes, and test_list.txt with every
   verdict (phase 0), and below them the mistakes written for the rules' own checks
   (phase 2). A mistake that copies an example is a change file: the lines it changes

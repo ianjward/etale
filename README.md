@@ -12,10 +12,12 @@ It says which file holds the rest of the plan.
 - LANGUAGE.md: version 1 of the language, and the frozen core it is checked by.
 - ENGINE.md: the build in phases, and the test engine.
 - OPEN.md: open questions, later work, and what was tried and retired.
-- examples/: the eight example files that define version 1.
+- examples/: the eight example files that, with language_new.etale, define version 1.
 - tests/: the texts each example must accept or refuse, a copy of an example for each mistake
   it must refuse, and test_list.txt with every verdict; tests/README.md says what each
   example must do.
+- language_new.etale: Etale's definition of itself, built up from characters, which takes
+  language.etale's place once all its checks are in.
 - language.etale: Etale's rules, its definition of itself in Etale in one file that builds
   up in order, run by the engine; RULES.md describes it part by part.
 - test_engine/: the test engine, in a small part of Scheme, and its own tests. It is a test

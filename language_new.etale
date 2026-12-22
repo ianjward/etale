@@ -61,11 +61,10 @@ Limit_Word: "where" | "unique" | "ordered_by" | "compared_by" | "in" | "text_len
 Fact_Name: "is" | "divisible_by" | "not_divisible_by"
 
 List_Operation: "count" | "sum" | "min" | "max" | "first" | "last"
-Truth: "True" | "False"
 Item_Word: "each" | "previous"
 Iterative_Word: Item_Word | "then" | "until"
 
-Reserved_Word: Claim_Word | Limit_Word | Fact_Name | List_Operation | Truth | Iterative_Word
+Reserved_Word: Claim_Word | Limit_Word | Fact_Name | List_Operation | Iterative_Word
 Built_In_Type_Name: "Letter" | "Digit" | "Newline" | "Quote" | "Backslash" | "Restricted_Ascii"
 Built_In_Name: Built_In_Type_Name | "Alphabetical"
 
@@ -121,7 +120,7 @@ List_With_Operation:
   operation: List_Operation
   text: [list, ".", operation]
 
-Value: Named_Value | Number | Quoted_Text | Truth | Bracketed_List | List_With_Operation
+Value: Named_Value | Number | Quoted_Text | Bracketed_List | List_With_Operation
 Calculation_Sign: " + " | " - " | " * " | " / " | " % "
 
 Calculation:
@@ -130,7 +129,7 @@ Calculation:
   right: Named_Value
   text: [left, operation, right]
 
-Choice_Item: Written_Name | Number | Quoted_Text | Truth
+Choice_Item: Written_Name | Number | Quoted_Text
 
 Further_Choice:
   item: Choice_Item
@@ -158,16 +157,6 @@ In_Fact:
   text: [value, " in ", group]
 
 Fact: Plain_Fact | In_Fact
-
-Further_Fact:
-  fact: Fact
-  text: [", ", fact]
-
-Facts:
-  fact: Fact
-  more_facts: [Further_Fact]
-    count: 0..
-  text: [fact, more_facts]
 
 Input:
   field: Name
@@ -259,15 +248,15 @@ Text_Line:
   entries: Bracketed_List
   text: [name, ": ", entries]
 
-Impossible_Facts:
-  facts: Facts
-  text: ["impossible: ", facts]
+Impossible_Fact:
+  fact: Fact
+  text: ["impossible: ", fact]
 
 Claimed_Fact:
   fact: Fact
   text: ["claim: ", fact]
 
-Item_Body: Field | Text_Line | Impossible_Facts | Claimed_Fact
+Item_Body: Field | Text_Line | Impossible_Fact | Claimed_Fact
 Indent: [Space, Space]
 
 Name_Line:

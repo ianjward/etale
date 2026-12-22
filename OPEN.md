@@ -55,7 +55,8 @@ Each was a place where two decided things disagree, or a form was missing. All a
 - Settled (15 December): in a filter, `Stop.station` could name the list's item or the type
   the line is in, and could mean either if a type ever filtered a list of its own type. The
   item is now `each`, so a type's name is only ever the value the line is in.
-- Whether `min` and `max` earn their words.
+- Settled (the person, 22 December): `min` and `last` stay, as the partners of `max` and `first`,
+  though no file uses them (LANGUAGE.md 3.1).
 - Settled for the scheme of 7.11 (15 December): a number's width is a `text_length:` line
   under its named type, so a text position never takes it.
 - Whether a second text, such as `text_european`, also reads, or only prints. Version 1 only
@@ -284,9 +285,8 @@ Names that share values, on one head joined by `|`, are later work (section 8). 
 
 With cases as named types (LANGUAGE.md 3.2):
 
-- No example uses True or False any more, nor two facts on one `impossible:` line. By 3.1 a
-  form no example uses is not in version 1, but language_new.etale still reads both. Stage 3
-  settles whether they leave.
+- Settled (the person, 22 December): True, False and two facts on one `impossible:` line left
+  version 1, since no file uses them (section 9).
 - Only the side of a case that is needed is written, so a case left out is not always noticed.
   A case table without the rule of 400 gave 2000 no answer, and was refused. Now 2000 would
   only stop being a leap year. A text, as 2000-02-29 is in tests/, or a claim has to catch it.
@@ -468,6 +468,8 @@ Not to come back unless the person asks.
   engine in assembly.
 - Case tables, a field's values listed under it, each with the facts that give it, as in
   `"late": delay_minutes in 2..9` (to 21 December): replaced by named types. At commit a114d14.
+- True and False as the values of a field, and two facts on one `impossible:` line, joined by a
+  comma (to 22 December): no file used them once cases became named types. At commit 7a8ff90.
 - Comments, with the Simplified Technical English writing rules (11 November): refused since
   24 November. The plain-English sentences live in section 6.
 - Chains with `otherwise`, where a lower line wins (23 November); the walk
