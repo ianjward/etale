@@ -435,7 +435,8 @@ a file here with one change.
       where: [Train.late_stops].count is 0
   ```
 
-  The others of this kind: `where: each in [Train.late_stops]` in the same place, and
+  The rule still to come, that a path names a part every value there has (7.15), would accept it
+  too, since a Train does have a part late_stops. The others of this kind: `where: each in [Train.late_stops]` in the same place, and
   `where: each in Late_Stop` under `Late_Stop: Stop`, which fit both when everything is kept and
   when nothing is; `until: [Binary_Conversion.divisions].count is 5` under
   `divisions: [Division]`, the count of a list that the loop is still making; and
@@ -444,7 +445,9 @@ a file here with one change.
   `step: Result_Not_Bigger(division: division)` in place of Result_Not_Bigger's six steps gets
   through, and so does the same step under a false claim, `division.result > division.number`.
   LANGUAGE.md 3.8 says that defining names before use rules out claims that prove each other in a
-  circle, which leaves out one that proves itself. It belongs with stage 5's claims.
+  circle, which leaves out one that proves itself. The older rules would not refuse it either: they
+  leave a step unchecked when it cites a claim that is not proved (read in RULES.md, not run). It
+  belongs with stage 5's claims.
 - Open: where may `previous` and `each` stand? No rule says. In bank_account.etale these get
   through: `first: Transaction(balance_before: previous.balance_after)`, though the first item has
   none before it; `balance_after: previous.balance_after + amount`, with no loop; and
