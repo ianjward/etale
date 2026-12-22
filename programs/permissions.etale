@@ -1,0 +1,53 @@
+Name_Character: Letter | Digit | "/" | "-" | "_" | "."
+
+Name: [Name_Character]
+  count: 1..60
+
+Action: "read" | "write" | "use"
+
+Private_Thing:
+  thing: Name
+  text: [thing, " is private", Newline]
+
+Permission:
+  program: Name
+  action: Action
+  thing: Name
+  text: [program, " may ", action, " ", thing, Newline]
+
+Permissions:
+  private_things: [Private_Thing]
+    count: 0..
+  permitted: [Permission]
+    count: 1..
+  private_names: [private_things.thing]
+  private_reads: [permitted]
+    where: each.action is "read"
+    where: each.thing in [Permissions.private_names]
+  network_uses: [permitted]
+    where: each.thing is "network"
+  network_programs: [network_uses.program]
+  leaks: [private_reads]
+    where: each.program in [Permissions.network_programs]
+  impossible: [leaks].count in 1..
+  text: [private_things, permitted, "---", Newline]
+
+Log_Line:
+  permissions*: Permissions
+  program: Name
+  action: Action
+  thing: Name
+  matching: [permissions.permitted]
+    where: each.program is Log_Line.program
+    where: each.action is Log_Line.action
+    where: each.thing is Log_Line.thing
+  impossible: [matching].count is 0
+  text: [program, " did ", action, " ", thing, Newline]
+
+Access_Log:
+  permissions: Permissions
+  log: [Log_Line]
+    count: 0..
+    first: Log_Line(permissions: permissions)
+    then: Log_Line(permissions: permissions)
+  text: [permissions, log]

@@ -1,0 +1,44 @@
+Name_Character: Letter | Digit | "-" | "_" | "."
+
+Name_Characters: [Name_Character]
+  count: 0..39
+
+Name: [Letter, Name_Characters]
+
+Listed_Program:
+  name: Name
+  text: [name, Newline]
+
+Program_List:
+  programs: [Listed_Program]
+    count: 2..
+    unique: name
+  text: [programs, "---", Newline]
+
+Build_Step:
+  list*: Program_List
+  program: Name
+  tool: Name
+  listed: [list.programs]
+    where: each.name is Build_Step.program
+  program_line: [listed.start_line].sum
+  tools_above: [list.programs]
+    where: each.name is Build_Step.tool
+    where: each.start_line < Build_Step.program_line
+  impossible: [tools_above].count is 0
+  text: [program, " is built by ", tool, Newline]
+
+Build_Order:
+  list: Program_List
+  steps: [Build_Step]
+    count: 1..
+    first: Build_Step(list: list)
+    then: Build_Step(list: list)
+  built_names: [steps.program]
+  built: [list.programs]
+    where: each.name in [Build_Order.built_names]
+  program_count: [list.programs].count
+  built_count: [built].count
+  trusted_count: program_count - built_count
+  impossible: trusted_count > 1
+  text: [list, steps]

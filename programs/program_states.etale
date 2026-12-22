@@ -1,0 +1,50 @@
+State: "ready" | "running" | "waiting" | "stopped"
+
+Change:
+  before*: State
+  after: State
+  text: [after, Newline]
+
+Starts: Change
+  where: each.before is "ready"
+  where: each.after is "running"
+
+Pauses: Change
+  where: each.before is "running"
+  where: each.after is "ready"
+
+Waits: Change
+  where: each.before is "running"
+  where: each.after is "waiting"
+
+Wakes: Change
+  where: each.before is "waiting"
+  where: each.after is "ready"
+
+Stops: Change
+  where: each.before in "ready" | "running" | "waiting"
+  where: each.after is "stopped"
+
+Allowed_Change: Starts | Pauses | Waits | Wakes | Stops
+
+Stopped_Programs_Never_Run_Again:
+  change: Allowed_Change
+  claim: change.before in "ready" | "running" | "waiting"
+
+Only_Ready_Programs_Start:
+  change: Allowed_Change
+    where: change.after is "running"
+  claim: change.before is "ready"
+
+Waiting_Programs_Never_Run_Next:
+  change: Allowed_Change
+    where: change.before is "waiting"
+  claim: change.after in "ready" | "stopped"
+
+Program_Log:
+  state: State
+  changes: [Allowed_Change]
+    count: 0..
+    first: Allowed_Change(before: state)
+    then: Allowed_Change(before: previous.after)
+  text: [state, Newline, changes]

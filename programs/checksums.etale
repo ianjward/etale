@@ -1,0 +1,30 @@
+Hex_Digit: Digit | "a" | "b" | "c" | "d" | "e" | "f"
+
+Checksum: [Hex_Digit]
+  count: 64
+
+File_Name_Character: Letter | Digit | "/" | "-" | "_" | "." | "+"
+
+File_Name: [File_Name_Character]
+  count: 1..
+
+Listed_File:
+  checksum: Checksum
+  name: File_Name
+  text: [checksum, "  ", name, Newline]
+
+File_Check:
+  published: [Listed_File]
+    count: 1..
+    unique: name
+  yours: [Listed_File]
+    count: 1..
+    unique: name
+  published_names: [published.name]
+  known: [yours]
+    where: each.name in [File_Check.published_names]
+  unchanged: [known]
+    where: each in [File_Check.published]
+  impossible: [known].count < [yours].count
+  impossible: [unchanged].count < [known].count
+  text: [published, "---", Newline, yours]

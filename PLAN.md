@@ -186,6 +186,8 @@ The repo holds:
   retired (section 9).
 - examples/: the eight example files, version 1's definition with language_new.etale.
   language.etale reads every line of them as its form and checks their names (5.7).
+- programs/: useful programs in version 1's forms (22 December). They define nothing: a form that
+  one needs has to come in through an example first.
 - tests/: section 6's texts, a file for each of its mistakes, and test_list.txt with every
   verdict (phase 0), and below them the mistakes written for the rules' own checks
   (phase 2). A mistake that copies an example is a change file: the lines it changes

@@ -13,6 +13,8 @@ It says which file holds the rest of the plan.
 - ENGINE.md: the build in phases, and the test engine.
 - OPEN.md: open questions, later work, and what was tried and retired.
 - examples/: the eight example files that, with language_new.etale, define version 1.
+- programs/: useful programs in version 1's forms. They define nothing, so any of them can change
+  or go without a change to the language.
 - tests/: the texts each example must accept or refuse, a copy of an example for each mistake
   it must refuse, and test_list.txt with every verdict; tests/README.md says what each
   example must do.

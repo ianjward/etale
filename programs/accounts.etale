@@ -1,0 +1,54 @@
+Path_Character: Letter | Digit | "/" | "-" | "_" | "." | "+"
+Free_Character: Path_Character | " " | "," | "(" | ")" | "'" | "&"
+
+Account_Name: [Path_Character]
+  count: 1..32
+
+File_Path: [Path_Character]
+  count: 1..
+
+Free_Text: [Free_Character]
+  count: 0..
+
+User_Number: 0..4294967295
+
+Account:
+  name: Account_Name
+  user: User_Number
+  group: User_Number
+  full_name: Free_Text
+  home: File_Path
+  shell: File_Path
+  text: [name, ":x:", user, ":", group, ":", full_name, ":", home, ":", shell, Newline]
+
+Root_Account: Account
+  where: each.user is 0
+
+System_Account: Account
+  where: each.user in 1..999
+
+Person_Account: Account
+  where: each.user in 1000..60000
+
+Special_Account: Account
+  where: each.user in 60001..
+
+Every_Account_Has_A_Kind:
+  account: Account
+  claim: account in Root_Account | System_Account | Person_Account | Special_Account
+
+Folder: "/bin/" | "/sbin/" | "/usr/bin/" | "/usr/sbin/"
+No_Login_Program: "nologin" | "false" | "sync" | "shutdown" | "halt"
+No_Login_Shell: [Folder, No_Login_Program]
+
+Account_List:
+  accounts: [Account]
+    count: 1..
+    unique: name
+    unique: user
+  services: [accounts]
+    where: each in System_Account | Special_Account
+  closed_services: [services]
+    where: each.shell in No_Login_Shell
+  impossible: [closed_services].count < [services].count
+  text: [accounts]

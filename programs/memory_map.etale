@@ -1,0 +1,30 @@
+Name_Character: Letter | Digit | "-" | "_" | "."
+
+Name: [Name_Character]
+  count: 1..40
+
+No_Pages: 0
+One: 1
+Page: 0..1048575
+Page_Count: 0..1048576
+
+Region:
+  pages_used*: Page_Count
+  owner: Name
+  right: "read" | "write" | "run"
+  first_page: Page
+  last_page: Page
+  pages_used_after: last_page + One
+  impossible: first_page < pages_used
+  impossible: last_page < first_page
+  text: [owner, " may ", right, " pages ", first_page, " to ", last_page, Newline]
+
+Memory_Map:
+  page_count: Page_Count
+  regions: [Region]
+    count: 1..
+    first: Region(pages_used: No_Pages)
+    then: Region(pages_used: previous.pages_used_after)
+  highest_page: [regions.last_page].max
+  impossible: highest_page >= page_count
+  text: ["memory has ", page_count, " pages", Newline, regions]
