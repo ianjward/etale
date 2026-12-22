@@ -348,9 +348,9 @@ reading timetable.txt about 155, since every member of a choice is now tried.
 
 ### language_new.etale's checks on names (17 December, run again on 21 and 22 December)
 
-Run on a throwaway runner, language_new.etale refuses each of these at the line given, by the
-rule named above it and by no other. Each is an example with one change, kept outside the repo
-until the tests move to change files.
+Run by checks/etale-checks.py, language_new.etale refuses each of these at the line given, by the
+rule named above it. Each is an example with one change, which that script makes until the tests
+move to change files. Every rule has one here that no other rule refuses.
 
 A name is used only below its definition:
 
@@ -400,12 +400,66 @@ A step's call names a claim:
 - binary_conversion: `step: Positive_Number(division: before)`, a one-line definition: refused
   at 44.
 
+A path names a part that every value there has, and so do the names on `unique:` and
+`ordered_by:` lines:
+
+- timetable: `due_plus_delay: due.hours + delay_minutes`, where Time has an `hour`: refused at 44.
+- timetable: `where: each.stations in [Timetable.index_stations]`: refused at 86.
+- timetable: `indexed_stops: [all_stops, trains]`, where a Train has no station, and
+  `[all_stops, "---"]`: refused at 86. A part that joins two lists is not in version 1 (OPEN.md
+  7.15), but it reads, so the check asks every entry.
+- bank_account: `previous.balance` in place of `previous.balance_after`: refused at 18.
+- bank_account: `transactions: Balance` with the loop left under it, so that `previous` is a
+  number: refused at 18.
+- train: `late_lines: [late_stops.start_line]` under the late stops, and then
+  `late_stations: [late_lines.station]`, where a line number has no parts: refused at 62.
+- xor: `where: each.start_line is 1` in Only_Right, where an Xor has no text and so stands on no
+  line: refused at 19.
+- dates: `where: date.text_european is 2023`, which is a text and not a part: refused at 46.
+- binary_conversion: `[number_to_convert.left_over]`, a part of a number: refused at 18.
+- timetable: `unique: line` under the stops: refused at 65.
+- timetable: `ordered_by: due.hours`: refused at 66.
+- language_new.etale: `fields_above: [block.named_lines]` in Name_Use, where only a block that is
+  a Type has them: refused at that line.
+
+A call names a type, and gives each of its starred parts by name, once, and no other. A step's
+call gives the parts of its claim in the same way:
+
+- trip: `first: Leg(from: start)`: refused at 34.
+- trip: `first: Leg(from: start, network: network, to: start)`: refused at 34.
+- trip: `first: Leg(from: start, from: start, network: network)`: refused at 34.
+- trip: `first: Leg(from: start, network: network, network: network)`: refused at 34.
+- trip: `then: Station_Name(from: previous.to, network: network)`, a one-line definition: refused
+  at 35.
+- xor: `ab: Xor(left: a, left: b)`: refused at 28.
+- xor: `ab_c: ab(left: ab.out, right: c)`, a call to a part: refused at 29.
+- binary_conversion: `step: Result_Not_Bigger(divided_by: before)`: refused at 44.
+- binary_conversion: `step: Next_Division_Fits(binary: binary)` under the last claim: refused at
+  52.
+
+A part of its own type stands only in one of Etale's own checks, where a `where:` line puts it on a
+line further up:
+
+- train: `next_stop: Stop` in Stop, below `delay_minutes`, with
+  `where: next_stop.delay_minutes < delay_minutes`: refused at 35, since Stop has a text.
+- binary_conversion: `before: Division` in Division, with `where: before.number < number`:
+  refused at 7, since Division has starred parts.
+- binary_conversion: `number: binary.number_to_convert` in that claim, and then
+  `other: First_Division_Fits` with `where: other.number < number`: refused at 33.
+- language_new.etale: the part `next` of Holds without
+  `where: next.line_number < use.line_number`, or with `<=` in it: refused at `next`.
+
+Alphabetical is the only order, so a file with another does not read:
+
+- timetable: `compared_by: Numerical`: refused at 27.
+
 No name is a reserved word. A file with one does not read, so it is refused where reading got
 furthest:
 
 - train: Time's part minutes_since_midnight named `count`: refused at 13.
 - train: the same part named `text_minutes`, as only a text may be: refused at 13.
 - train: `max: 10 | 30 | 60` in place of Max_Delay_Minutes: refused at 51.
+- train: `where: each.delay_minutes > last.max_delay_minutes`: refused at 62.
 - train: `stop in On_Time_Stop | Late_Stop | last`: refused at 48.
 - dates: `claim:` in place of `February_2023:`: refused at 44.
 
@@ -414,8 +468,7 @@ furthest:
 Run on a throwaway runner, the examples as they are now give the answers their case tables
 gave: on 809,400 dates, 11,304 trains, 174,240 of the timetable's stops (whether each arrives
 at night or by day) and the 4 pairs of bits, none differs, and every claim in them holds. Each
-mistake below is an example with one change, kept outside the repo as above, and is refused at
-the line given:
+mistake below is an example with one change, made as above, and is refused at the line given:
 
 - train: Late_Stop with `each.delay_minutes in 3..9`, so a stop 2 minutes late has no kind:
   refused at the claim of Every_Stop_Has_A_Kind, 48, with `delay_minutes 2`.

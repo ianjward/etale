@@ -100,7 +100,8 @@ Under a field or a one-line definition, a word, a colon and one entry:
   `ordered_by: due.minutes_since_midnight`.
 - `compared_by:` and an order, under a type that is only a text: how two of its texts
   compare, as `Station_Name: [Letter, Name_Characters]` with `compared_by: Alphabetical`
-  (chosen 15 December, so `ordered_by:` only ever asks that a list be in order).
+  (chosen 15 December, so `ordered_by:` only ever asks that a list be in order). Alphabetical
+  is the only order (3.6), so a line with another does not read.
 - `in:` and a range, under a worked-out value that needs places:
   `average_delay: total_delay / stop_count` with `in: 0.0..120.0` under it. The value rounds
   to the range's places, and the engine checks that it stays in the range (15 December).
@@ -127,8 +128,9 @@ Definitions:
   gives them, so `0..9.99` holds numbers with two places, as `0.00..9.99` does (chosen
   15 December).
 - A choice of values or type names, with `|`. A type name.
-- A call: `Xor(left: a, right: b)`. Every starred field is given by name, as a name or a path
-  with one dot, never a list. Round brackets hold only a call.
+- A call: `Xor(left: a, right: b)`. It names a type, never a part, and gives each of the type's
+  starred fields by name, once, and no other. What it gives is a name or a path with one dot,
+  never a list. Round brackets hold only a call.
 - A list declared: its item type in square brackets, `[Stop]`, with a `count:` line under it.
   The item must be a named type.
 - A list used: `[stops]`, `[stops.delay_minutes]`, `[network.links]`. `[trains.stops]` is
@@ -280,6 +282,23 @@ text, and a number has one width in every text it is in (15 December).
   it), or a shorter list and one more item (4.1). A loop (`first:`, then `then:` built from
   `previous`) is a list with these two halves written out. It is positive, and the shortest
   list grounds it.
+- In Etale's own checks, an item of a list may be made from any item before it, found by its
+  number, and not only from `previous` (the person, 22 December). `Holds`, in language_new.etale,
+  says what each line of a file holds, such as a Stop. That is a list with an item for each line,
+  and an item's number is its line: in timetable.etale, `all_stops: [trains.stops]` on line 82
+  needs what was found at lines 76 and 63. It is written as a part of its own type, with a
+  `where:` line that puts that part on a line further up:
+
+  ```
+    owner: Holds_Itself | Holds
+      where: owner.line is use.start
+      where: owner.line_number < use.line_number
+  ```
+
+  So each item rests only on lines above its own, and the file's first line ends it. A part of its
+  own type is refused anywhere else: in a type with a `text:`, a starred field or a `claim:`, and
+  where no `where:` line under it has `<`. That the line compares the two numbers is not checked
+  yet (7.15).
 - Version 1 has no types that hold each other (trees such as JSON, XML or bracketed
   expressions). Etale does not need them to read itself: brackets never go inside brackets,
   and a calculation's terms are only paths and numbers.
@@ -360,9 +379,12 @@ text, and a number has one width in every text it is in (15 December).
   (chosen 2 December). Only claims in the same file, and only proved ones, not claims tried
   on some values. Defining names before use rules out claims proving each other in a circle.
 - A step cites a claim by calling it, giving its parts by name, as Next_Division_Fits's step
-  `Result_Not_Bigger(division: before)` does (chosen 25 November). The engine checks that the
-  cited claim's `where:` lines hold for those values, and its claim then holds for them: a
-  fact about every Division is proved once, then used where it is needed.
+  `Result_Not_Bigger(division: before)` does (chosen 25 November). The parts it gives are those
+  with only a type's name or a choice after the colon, since the claim works out the others, as
+  Next_Division_Fits works out its `division` (Claude's reading, 22 December, to change at
+  review). The engine checks that the cited claim's `where:` lines hold for those values, and
+  its claim then holds for them: a fact about every Division is proved once, then used where it
+  is needed.
 - No proof search: someone writes the steps, or the engine tries every value.
 
 ### 3.9 Checks (decided 25 November)
@@ -400,7 +422,15 @@ How the code is written (the forms parts of language.etale, 5.7):
   quietly missing. Where a value may be one of several types, as a Block is a Type, a
   Limited_Definition or a Definition_Group, each of them must have the part, or a filter first
   picks the ones that do: `own_type: [block]` with `where: each in Type` under it, and then
-  `[own_type.named_lines]`.
+  `[own_type.named_lines]`. The names on a `unique:` or an `ordered_by:` line are parts of the
+  items that the list keeps, in the same way.
+- Which parts a value has (Claude's readings, 22 December, to change at review). In a filter,
+  `each` is any item of the list in the brackets, so a part that only some of them have waits
+  for the next list, as above. A named type has the parts of the type it is made from, whatever
+  its `where:` lines say. A one-line definition in square brackets is a text, with a `count:` line
+  or without one, so it has no parts. A `text:` is not a part, so no path names one. Only a value
+  read from a text has a `start_line` and an `end_line`, so a type with no `text:` has neither.
+  That a number worked out has none is not checked yet (7.15).
 - A list item cannot be the empty text.
 
 Values (the values parts, using induction for claims about whole lists):
@@ -516,7 +546,9 @@ change at review):
   where it may be one of several, and a `unique:` or `ordered_by:` line whose name is not a
   field of the list's items: the line the name is on.
   A call that leaves out a starred field of the type it calls, or gives a name that is not
-  one: the call's line, a field's or a loop's (30 November).
+  one: the call's line, a field's or a loop's (30 November). The same for a call that gives a
+  name twice, or that names a part and not a type (22 December).
+- A part of its own type where 3.7 does not allow one: the part's line (22 December).
 - A value that arithmetic or a comparison cannot use, and a path whose first name is not a
   record: the line it is used on, a calculation's, a fact's, a list use's or an
   `ordered_by:` line. `in:` on a value that is not a number, or on a list: that line
@@ -637,7 +669,8 @@ Stops: One_Stop | Longer_Stops
   too, but they only hand on the place, so they are not written.
 - Only `[ ]` can repeat. The other three signs build from names above them, so all they build
   has a largest size. The type above gets round that by using Stops before it is defined, which
-  a file may not do.
+  a file may not do. Only a check of Etale's own may, for a list whose items are found by their
+  number (3.7).
 
 A fixed run such as `[hour, ":", minute]` does not repeat, so there `[ ]` is only short for the
 order.
@@ -724,6 +757,7 @@ changes (the person, 17 December; into the four signs, 21 December).
 | the number of the line where a value read from a text starts, `use.start_line`, or ends, `use.end_line` | a number: how many newlines come before the value's first character, or before its last, plus 1 | yes |
 | a list with `count:` | `[ ]`, stopping at a length in its count | yes |
 | a list used, `[stops.delay_minutes]` or `[trains.stops]` | `[ ]` again: what each item gives, one after another | yes |
+| an earlier item by its number, `owner: Holds_Itself \| Holds` with a `where:` line that puts it further up | `[ ]` with its items numbered: each is made from ones before it, and not only from the last (3.7) | yes |
 | a filter, `[stops]` with `where:` lines | `[ ]` again: each item is kept where the facts hold, and left out where their opposite does | yes |
 | `unique: station` | each item's station differs from that of every item before it | yes |
 | `ordered_by: station` | each item's station comes after that of the item before it, or counts the same | yes |
@@ -777,15 +811,12 @@ its atoms, are a value's field, a character at a place, and the facts about numb
 
 Two things differ from version 1 files. First, a type's values are every match among the facts
 the engine holds, not texts read from outside: an unstarred part is matched among those facts,
-and a starred part is given by a call, as in version 1. Second, a type may call itself one step
-on, as in `earlier: Name_Above(name: name, line: line.above)`, with the walk's end stated as
-one of its cases, so a rule can walk through a file's lines (chosen 25 November). Version 1
-files keep the list as their only way to repeat, and the rules define the loop on top of such
-calls. A call to itself carries back only a fixed answer such as True or False; handing back a
-value would need a case whose value is another field, which version 1 does not have, so that is
-decided if a rule needs it. In the base only `[ ]` repeats, so whether these walks become lists
-is open (7.13). The file being checked comes in as built-in types, as Letter and Digit are
-built in (5.3).
+and a starred part is given by a call, as in version 1. Second, a check may look at any line
+further up by its number, so a rule can walk through a file's lines (3.7; chosen 25 November, and
+in this form 22 December). That is a list too, so the list stays the only way to repeat, and the
+rules define the loop on top of it. language.etale walks with a type that calls itself instead,
+as in `earlier: Name_Above(name: name, line: line.above)`, until language_new.etale takes its
+place. The file being checked comes in as built-in types, as Letter and Digit are built in (5.3).
 
 New forms come only as rules that rewrite them into the base. The engine never grows, and the
 chain stays one step: Rust is built from source one release after another, and Go pins an old

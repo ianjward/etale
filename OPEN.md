@@ -297,9 +297,9 @@ With cases as named types (LANGUAGE.md 3.2):
 
 With the base (LANGUAGE.md 4.1):
 
-- In the base only `[ ]` repeats, but the core's part of Etale lets a type call itself one step
-  on (LANGUAGE.md 4.4, 25 November). Whether such walks become lists is open (7.15).
-  language.etale has many, and language_new.etale none.
+- Settled (the person, 22 December): a walk through a file's lines is a list, whose items are
+  found by their number (LANGUAGE.md 3.7). language.etale walks with types that call themselves
+  instead, which go when language_new.etale takes its place.
 - Settled (the person, 22 December): a name given twice is refused, since a name is one thing
   wherever it is used (LANGUAGE.md 3.4).
 - Numbers are not built from the base yet: `+`, `<` and the rest are facts the engine gives,
@@ -316,75 +316,37 @@ With the table of opposites (LANGUAGE.md 4.3):
   The filter late_stops no longer needs them to know which stops to leave out, but the claim
   notices a gap, such as a Late_Stop from 3 minutes, which leaves a stop 2 minutes late with no
   kind (tests/README.md).
-- The rule that a path names a part every value there has (LANGUAGE.md 3.9) has no check yet. It
-  waits on 7.15, and has to know that `where: each in Type` leaves only Types in a list.
 
 ### 7.15 Found on 22 December, with the checks on names
 
-- Open, and the last three rules on names wait on it: may a type in Etale's own checks be built
-  from another of itself? The rules are that a call gives each starred part of its type by name,
-  once, and no other; that `unique:` and `ordered_by:` name a part of the list's items; and that
-  a path names a part every value there has. Each needs to know what a name holds, and that can
-  take any number of steps. In train.etale, `each.delay_minutes` under
-  `too_late_stops: [late_stops]` is a part of a Stop, because late_stops is `[stops]` and stops
-  is `[Stop]`. A loop gives only `previous`, so it can follow one chain of names, but not every
-  way a choice such as Xor goes, nor a path, where what the name before the dot holds has to be
-  found first.
+- Settled (the person, 22 December): in Etale's own checks, an item of a list may be made from any
+  item before it, found by its number, and not only from `previous` (LANGUAGE.md 3.7). Four rules
+  on names rest on it, since what a name holds can take any number of steps to find: a path names
+  a part every value there has, `unique:` and `ordered_by:` name parts of the list's items, a call
+  gives its type's starred parts, and a step's call the parts of its claim.
 
-  LANGUAGE.md says both things. The rules may have a type that calls itself one step on (4.4,
-  25 November), but in the base only `[ ]` repeats (4.1, 21 December), and the list is the only
-  self-reference (3.7).
+  Tried beside it, with the same answers: a loop down the file's lines. It is longer, and needs a
+  list given to a call (section 8) and a part that joins two lists (below).
 
-  Claude suggests that a type with no `text:` may have a part of its own type, when `where:`
-  lines put that part on a line further up. The base builds a list the same way, from a smaller
-  one of itself, and nothing in it is an opposite. Tried on a copy: about 120 lines, all in forms
-  version 1 already has, find the types that each name holds in the eight examples, in
-  programs/, in language_new.etale and in the copy itself, the same ones that a separate program
-  finds. Only this type uses itself:
-
-  ```
-  Holds:
-    step_up: Step_Up
-    owner: Holds_Itself | Holds
-      where: owner.line is step_up.start
-      where: owner.line_number < step_up.line_number
-    given: Name_Given
-      where: given.scope is owner.type
-      where: given.name is step_up.part_name
-    next: Holds_Itself | Holds
-      where: next.line is given.line
-      where: next.line_number < step_up.line_number
-    line: step_up.line
-    line_number: step_up.line_number
-    type: next.type
-  ```
-
-  A step up is a line and a name on it that says what the line holds. The name is looked up in
-  the line's own type, in the file or, after a dot, in what the name before the dot holds
-  (`owner`). It is given on some line further up (`given`), and the line holds whatever that one
-  does (`next`). A type holds itself. Without the two `<` lines, checking the copy never ended.
-
-  The other way, a loop that reaches every item before it and not only `previous`, needs a new
-  word, and a list given to a call (section 8). No program needs it so far. A log of several
-  programs at once, where each line needs the last line above it about the same program, is read
-  with a second pass (programs/programs_log.etale): once the log is read, a loop makes one check
-  for each line, and the check keeps the lines whose `start_line` is less. A second pass sees
-  what is written on the lines above, but not what was worked out for them, which is what these
-  three rules need. What it costs is the refusal, which names the log's first line and not the
-  line at fault.
-
-  Nothing refuses a type that uses itself yet, as `next: Stop` in Stop would. A rule can say so
-  once this is settled.
-- A step's call names a claim, but nothing checks yet that it gives that claim's parts by name,
-  each of them once and no other. It goes with the rule on calls above, which compares the same
-  things.
+  No program needs to look past `previous` so far. A log of several programs at once, where each
+  line needs the last line above it about the same program, is read with a second pass
+  (programs/programs_log.etale): once the log is read, a loop makes one check for each line, and
+  the check keeps the lines whose `start_line` is less. What it costs is the refusal, which names
+  the log's first line and not the line at fault.
+- What the checks on names still let through, beside 7.17:
+  - A part of its own type whose `<` line compares something other than the two numbers. Its walk
+    might never end.
+  - A path through a list kept by quoted texts, as with `where: each in "fast" | "slow"`: the walk
+    finds nothing that it holds, so it has nothing to refuse.
+  - `start_line` and `end_line` of a number that was worked out, which starts on no line.
 - Suggested by Claude, not decided: a part that joins two lists, such as
   `names: [block.names, later_blocks.names]` in Etale_File. LANGUAGE.md 3.3 already says what it
   means, since a list in square brackets adds all its items, and the grammar reads it, but no
-  file uses it, so it is not in version 1 (3.1). A file's first block, a call's first input and
-  a choice's first item are each read apart from the ones after them, so a rule on all of them
-  is written twice, as First_Block_Use and Later_Block_Use are. On a copy with that one line,
-  language_new.etale is 7 lines shorter and refuses the same mistakes.
+  file uses it, so it is not in version 1 (3.1). Nothing refuses it yet, and the rule on paths
+  already asks the items of every list it names. A file's first block and a call's first input
+  are each read apart from the ones after them, so a rule on all of them is written twice, as
+  First_Block_Use and Later_Block_Use are. On a copy that joins them, language_new.etale is 13
+  lines shorter and refuses the same mistakes.
 
 ### 7.16 Found on 22 December, with the proof viewer and programs/
 
@@ -435,10 +397,10 @@ a file here with one change.
       where: [Train.late_stops].count is 0
   ```
 
-  The rule still to come, that a path names a part every value there has (7.15), would accept it
-  too, since a Train does have a part late_stops. The others of this kind: `where: each in [Train.late_stops]` in the same place, and
-  `where: each in Late_Stop` under `Late_Stop: Stop`, which fit both when everything is kept and
-  when nothing is; `until: [Binary_Conversion.divisions].count is 5` under
+  The rule that a path names a part every value there has (7.15) accepts it too, since a Train
+  does have a part late_stops. The others of this kind: `where: each in [Train.late_stops]` in the
+  same place, and `where: each in Late_Stop` under `Late_Stop: Stop`, which fit both when
+  everything is kept and when nothing is; `until: [Binary_Conversion.divisions].count is 5` under
   `divisions: [Division]`, the count of a list that the loop is still making; and
   `impossible: name in Written_Name` in language_new.etale's Written_Name.
 - Open: what refuses a claim that cites itself? In binary_conversion.etale,
@@ -458,12 +420,15 @@ Claude suggests three rules. A plain search of the lines with them refuses all e
 the 16 files in examples/, programs/ and language_new.etale:
 
 1. A type's own name never stands alone on the type's own lines, only before a dot, as in
-   `Train.max_delay_minutes`. If a type in Etale's own checks may have a part of its own type
-   (7.15), that part is an exception.
+   `Train.max_delay_minutes`. A part of its own type in one of Etale's own checks is the exception
+   (LANGUAGE.md 3.7).
 2. A path from the type's own name, such as `Train.late_stops`, names a part whose own lines are
    all above it.
 3. `previous` stands only on a `then:` or an `until:` line, and `each` only on a `where:` line
    under a list used or a named type.
+
+They are written and tried on a copy of language_new.etale: 58 more lines, which refuse the
+eleven and eight more files like them.
 
 A local model can look for more, for a night at a time: checks/etale-overnight.py. Run it before
 these rules are added, since the model reads language_new.etale, and what it finds by itself of the

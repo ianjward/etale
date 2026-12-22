@@ -71,7 +71,7 @@ The project's aims, and where each one stands:
   limit is a `count:` or `text_length:` line under what it limits, and the types from Path on
   have named parts. Every value read knows the lines it starts and ends on, and a name used
   must be defined on an earlier line: a block's name anywhere above, a field only in its own
-  block (chosen 16 December, in place of a chain of blocks; Defined_Use). Its reading reads
+  block (chosen 16 December, in place of a chain of blocks; Every_Use_Defined). Its reading reads
   each of the eight examples in exactly one way and refuses copies that break each limit. Its
   checks on names accept the examples, programs/ and the file itself, and refuse each mistake
   listed at the end of tests/README.md at its line. Both run on the Python in checks/. Every
@@ -96,24 +96,25 @@ stage goes into OPEN.md, not into the work at hand.
 
 - [x] 1. The core: the base's four signs and what each means (LANGUAGE.md 4.1). Done
   21 December: the person read it and said it is right. Its meaning in Etale itself waits for
-  phase 4 of the engine, whose proof needs it (Claude's choice, to change at review). Stage 2
-  added a starting fact, where a text starts and ends, which undoes nothing.
+  phase 4 of the engine, whose proof needs it (Claude's choice, to change at review). Two things
+  were added since and undo nothing: a starting fact, where a text starts and ends, and that
+  Etale's own checks may find a list's items by their number (the person, 22 December, 3.7).
 - [x] 2. Geometric: the table of what every form is short for, and of the facts that have an
   opposite (LANGUAGE.md 4.3). Done 22 December: every row is geometric, and the person read the
-  table and said it is fine. No form enters, and no fact is turned round, without its row.
+  table and said it is fine; the row for items found by their number came after. No form enters,
+  and no fact is turned round, without its row.
 - [x] 3. The forms: version 1's forms are the table's rows, and the eight examples use only
   them. Done 22 December: every line of the examples and of language_new.etale maps to a row.
   What no file uses left version 1: True, False and a second fact on an `impossible:` line.
-- [x] 4. Reading: language_new.etale reads every form, and each example in exactly one way
-  (done 17 December, ahead of stages 1 to 3: characters, escapes and layout are frozen unless a
-  row of stage 2 needs them changed). Reopened by the person on 21 December, for cases as named
-  types, and done again that day: a one-line definition may have `where:` lines under it, and
-  the case form is gone. It undoes the checks on case tables, planned in stage 5 and built in
-  language.etale, and the tests made for them. What stage 3 took out of it undoes nothing.
+- [x] 4. Reading: language_new.etale reads every form, and each example in exactly one way (done
+  17 December, ahead of stages 1 to 3, and again on 21 December, when the person made cases named
+  types). Characters, escapes and layout are frozen unless a row of stage 2 needs them changed.
+  Named types undid the checks on case tables in language.etale, and their tests. What stages 3
+  and 5 changed in it since undoes nothing: what should read still does.
 - [ ] 5. Checks: one claim for each rule in LANGUAGE.md, each with a mistake in tests/ that
-  makes it fail, in this order: names (under way: the last three rules wait on a question,
-  OPEN.md 7.15, and three more are suggested in 7.17), values, named types, claims and their
-  steps, texts. Done when every rule has its claim and its mistake.
+  makes it fail, in this order: names (done, but for three rules that wait on the person, OPEN.md
+  7.17), values (next), named types, claims and their steps, texts. Done when every rule has its
+  claim and its mistake.
 - [ ] 6. The swap: language_new.etale takes language.etale's place, the tests catch up, and
   the full corpus gives section 6's verdicts.
 - [ ] 7. The engine: phases 3 to 7 of ENGINE.md, from the seed to the proof.
@@ -161,11 +162,9 @@ What stages 5 and 6 must cover, carried over from language.etale's catch-up:
   text reads in at most one way; what is left is that printing and reading agree.
 - Values: the value checks of 3.9; a worked-out value rounded to its places, and
   arithmetic on values with places (both need a decision on how such values are kept);
-  and `.sum`, `.min`, `.max`, `.first` and `.last` on lists read from a text.
+  `.sum`, `.min`, `.max`, `.first` and `.last` on lists read from a text; and `in` a range named
+  by a constant, such as `month in Months`, taken as arithmetic.
 - Claims: the places where they can still miss, in 7.7.
-- Smaller gaps in the names and values, found on 30 November: `in` a range named by a
-  constant, such as `month in Months`, is not yet taken as arithmetic; and a call may give a
-  starred field twice.
 - Reading misreads a `digits` of 1,000 or more, and caps every number at 1,000 digits
   without saying so (found 15 December, OPEN.md 7.12); a `text_length:` needs the same fix
   when reading moves to it.
@@ -243,7 +242,7 @@ How work is done:
   the file for its topic.
 - Tests: the test engine refuses every example in the new forms, so no session builds it or
   runs the old tests until language_new.etale takes language.etale's place (agreed
-  21 December). Until then, run `python3 -I checks/etale-checks.py .`, about half a minute. A
+  21 December). Until then, run `python3 -I checks/etale-checks.py .`, about a minute. A
   rule and its mistakes there change in one commit.
 - The claude.ai project holds a copy of this file and of the examples, uploaded from the
   repo's files whenever they change, never retyped, and the last session's handoff,

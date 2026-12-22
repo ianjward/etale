@@ -60,7 +60,9 @@ Claim_Word: "claim" | "step" | "impossible" | "text"
 Limit_Word: "where" | "unique" | "ordered_by" | "compared_by" | "in" | "text_length"
 Fact_Name: "is" | "divisible_by" | "not_divisible_by"
 
-List_Operation: "count" | "sum" | "min" | "max" | "first" | "last"
+Number_Operation: "count" | "sum" | "min" | "max"
+Item_Operation: "first" | "last"
+List_Operation: Number_Operation | Item_Operation
 Item_Word: "each" | "previous"
 Iterative_Word: Item_Word | "then" | "until"
 
@@ -73,8 +75,13 @@ Written_Name:
   impossible: name in Reserved_Word
   text: [name]
 
+Owner_Name:
+  name: Name
+  impossible: name in Reserved_Word
+  text: [name]
+
 Path:
-  owner: Written_Name | Item_Word
+  owner: Owner_Name | Item_Word
   field: Name
   text: [owner, ".", field]
 
@@ -118,6 +125,7 @@ Bracketed_List:
 List_With_Operation:
   list: Bracketed_List
   operation: List_Operation
+  entry: list.entry
   text: [list, ".", operation]
 
 Value: Named_Value | Number | Quoted_Text | Bracketed_List | List_With_Operation
@@ -158,6 +166,10 @@ In_Fact:
 
 Fact: Plain_Fact | In_Fact
 
+Type_Filter: In_Fact
+  where: each.value is "each"
+  where: each.group in Written_Name | Choice
+
 Input:
   field: Name
   value: Named_Value
@@ -165,6 +177,7 @@ Input:
 
 Further_Input:
   input: Input
+  field: input.field
   text: [", ", input]
 
 Call:
@@ -172,6 +185,8 @@ Call:
   input: Input
   more_inputs: [Further_Input]
     count: 0..2
+    unique: field
+  impossible: input.field in [more_inputs.field]
   text: [type, "(", input, more_inputs, ")"]
 
 Definition: Value | Range | Choice | Calculation | Call
@@ -185,12 +200,7 @@ Length_Limit:
   how_many: How_Many
   text: ["text_length: ", how_many]
 
-Compared_Limit:
-  order: Name
-  text: ["compared_by: ", order]
-
-Item_Path: [Name, ".", Name]
-Item_Field: Name | Item_Path
+Compared_Limit: "compared_by: Alphabetical"
 
 Where_Limit:
   fact: Fact
@@ -202,9 +212,15 @@ Unique_Limit:
   field: Name
   text: ["unique: ", field]
 
+Further_Field:
+  field: Name
+  text: [".", field]
+
 Order_Limit:
-  field: Item_Field
-  text: ["ordered_by: ", field]
+  field: Name
+  further_field: [Further_Field]
+    count: 0..1
+  text: ["ordered_by: ", field, further_field]
 
 In_Limit:
   range: Range
@@ -289,6 +305,7 @@ Under_Item_Line:
 
 Ended_Under_Item_Line:
   line: Under_Item_Line
+  body: line.body
   text: [line, Newline]
 
 Item:
@@ -296,6 +313,16 @@ Item:
   under_lines: [Ended_Under_Item_Line]
     count: 0..7
   body: line.body
+  limits: [under_lines.body]
+  where_lines: [limits]
+    where: each in Where_Limit
+  facts: [where_lines.fact]
+  type_filters: [facts]
+    where: each in Type_Filter
+  fields: [body]
+    where: each in Field
+  lists: [fields.definition]
+    where: each in Bracketed_List
   text: [line, Newline, under_lines]
 
 Type:
@@ -305,7 +332,16 @@ Type:
   named_lines: [items.body]
     unique: name
     where: each in Field | Text_Line
-  names: [name_line.name]
+  fields: [items.body]
+    where: each in Field
+  starred: [fields]
+    where: [each.star].count in 1..
+  claims: [items.body]
+    where: each in Claimed_Fact
+  texts: [items.body]
+    where: each in Text_Line
+  name: name_line.name
+  names: [name]
   text: [name_line, Newline, items]
 
 Ended_Definition_Limit_Line:
@@ -352,7 +388,7 @@ Name_Given_Twice:
   impossible: line_above.name is line.name
 
 Name_Use:
-  use: Written_Name
+  use: Written_Name | Owner_Name
   block: Block
     where: block.start_line <= use.start_line
     where: block.end_line >= use.end_line
@@ -383,42 +419,254 @@ Later_Block_Use: Name_Use
 Same_Block_Use: Name_Use
   where: [each.fields_above].count in 1..
 
-Defined_Use: Built_In_Use | First_Block_Use | Later_Block_Use | Same_Block_Use
-
 Every_Use_Defined:
   name_use: Name_Use
-  claim: name_use in Defined_Use
-
-Path_Through_Another_Type:
-  path: Path
-  owner: Written_Name
-    where: owner is path.owner
-  block_above: Block
-    where: block_above.end_line < path.start_line
-  impossible: owner.name in [block_above.names]
+  claim: name_use in Built_In_Use | First_Block_Use | Later_Block_Use | Same_Block_Use
 
 Own_Part_In_A_Filter:
   name_use: Same_Block_Use
   filter: Where_Limit
     where: filter.start_line is name_use.use_line
   item: Item
-    where: item.start_line < filter.start_line
-    where: item.end_line >= filter.end_line
-  field: Field
-    where: field.start_line is item.start_line
-  impossible: field.definition in Bracketed_List
+    where: filter in [item.where_lines]
+  impossible: [item.lists].count in 1..
 
-Step_Calls_No_Claim:
+Part_Given:
+  scope: Type
+  line: Field
+    where: line in [scope.fields]
+  name: line.name
+
+Block_Given:
+  scope: Etale_File
+  line: Type | Definition_Line
+  name: line.name
+
+Name_Given: Part_Given | Block_Given
+
+Bare_Use:
+  name: Written_Name | Owner_Name
+  start: Type | Etale_File
+    where: start.start_line <= name.start_line
+    where: start.end_line >= name.end_line
+  line_number: name.start_line
+  part_name: name.name
+
+Path_Use:
+  name: Path
+  owner: Bare_Use
+    where: owner.name is name.owner
+  given: Name_Given
+    where: given.scope is owner.start
+    where: given.name is owner.part_name
+  start: Type | Definition_Line | Field
+    where: start is given.line
+    where: start.start_line < name.start_line
+  line_number: owner.line_number
+  part_name: name.field
+
+Path_Through_Another_Type:
+  path_use: Path_Use
+  block: Type | Definition_Line
+    where: block is path_use.start
+  impossible: block.end_line < path_use.line_number
+
+Followed_Name:
+  line: Field | Definition_Line
+    where: line.definition in Written_Name | Path | Choice
+  name: Written_Name | Path
+    where: name.start_line is line.start_line
+
+Followed_Call:
+  line: Field | Call
+  call: Call
+    where: call.start_line is line.start_line
+  name: Written_Name
+    where: name is call.type
+
+Item_Of_A_List: List_With_Operation
+  where: each.operation in Item_Operation
+
+Followed_List:
+  item: Item
+    where: [item.type_filters].count is 0
+  line: Field
+    where: line is item.body
+    where: line.definition in Bracketed_List | Item_Of_A_List
+  name: Written_Name | Path
+    where: name.start_line is line.start_line
+
+Followed_Filter:
+  item: Item
+    where: [item.lists].count in 1..
+  type_filter: Type_Filter
+    where: type_filter in [item.type_filters]
+  name: Written_Name
+    where: name.start_line is type_filter.start_line
+  line: item.body
+
+Followed_Entry:
+  line: Bracketed_List | Further_Bracket_Entry
+  name: Written_Name | Path
+    where: name is line.entry
+
+Text_Definition: Definition_Line
+  where: each.definition in Bracketed_List
+
+Holds_Itself:
+  line: Type | Etale_File | Text_Definition
+  line_number: line.start_line
+  end: line
+
+Line_Number_Path: Path
+  where: each.field in "start_line" | "end_line"
+
+Holds_A_Word:
+  line: Field | Definition_Line
+    where: line.definition in Value | Range | Choice | Calculation
+  word: Number | Quoted_Text | Calculation_Sign | Number_Operation | Line_Number_Path
+    where: word.start_line is line.start_line
+  line_number: line.start_line
+  end: line
+
+Holds:
+  followed: Followed_Name | Followed_Call | Followed_List | Followed_Filter | Followed_Entry
+  use: Bare_Use | Path_Use
+    where: use.name is followed.name
+  owner: Holds_Itself | Holds
+    where: owner.line is use.start
+    where: owner.line_number < use.line_number
+  given: Name_Given
+    where: given.scope is owner.end
+    where: given.name is use.part_name
+  next: Holds_Itself | Holds_A_Word | Holds
+    where: next.line is given.line
+    where: next.line_number < use.line_number
+  line: followed.line
+  line_number: use.line_number
+  end: next.end
+
+What_It_Holds: Holds_Itself | Holds_A_Word | Holds
+
+Item_Path_Use:
+  path: Path
+    where: path.owner in Item_Word
+  holder: Item | Limited_Definition
+    where: holder.start_line < path.start_line
+    where: holder.end_line >= path.end_line
+  start: Bracketed_List | Further_Bracket_Entry | Field | Definition_Line
+    where: start.start_line is holder.start_line
+  part_name: path.field
+
+Limit_Use:
+  limit: Unique_Limit | Order_Limit
+  item: Item
+    where: limit in [item.limits]
+  start: item.body
+  part_name: limit.field
+  line_number: limit.start_line
+
+Further_Limit_Use:
+  limit_use: Limit_Use
+  further_field: Further_Field
+    where: further_field.start_line is limit_use.line_number
+  held: Holds
+    where: held.line is limit_use.start
+  given: Name_Given
+    where: given.scope is held.end
+    where: given.name is limit_use.part_name
+  start: given.line
+  part_name: further_field.field
+
+Part_Looked_Up:
+  part_use: Path_Use | Item_Path_Use | Limit_Use | Further_Limit_Use
+  held: What_It_Holds
+    where: held.line is part_use.start
+  part_name: part_use.part_name
+  types: [held.end]
+    where: each in Type
+  parts: [types.fields]
+    where: each.name is Part_Looked_Up.part_name
+  types_with_no_text: [types]
+    where: [each.texts].count is 0
+
+Part_There: Part_Looked_Up
+  where: [each.parts].count in 1..
+
+Line_Number_There: Part_Looked_Up
+  where: each.part_name in "start_line" | "end_line"
+  where: [each.types_with_no_text].count is 0
+
+Every_Part_Is_There:
+  part_looked_up: Part_Looked_Up
+  claim: part_looked_up in Part_There | Line_Number_There
+
+Call_To_A_Part:
+  name_use: Same_Block_Use
+  call: Call
+  impossible: call.type is name_use.use
+
+Made_By_A_Call:
+  call: Call
+  place: Field | First_Limit | Then_Limit
+    where: place.start_line is call.start_line
+  held: What_It_Holds
+    where: held.line is call
+  types: [held.end]
+    where: each in Type
+  asked: [types.starred]
+
+Cited_By_A_Call:
   claim_step: Claim_Step
   call: Call
     where: call is claim_step.entry
-  called: Written_Name
-    where: called is call.type
-  block: Block
-    where: called.name in [block.names]
-  own_type: [block]
+  held: What_It_Holds
+    where: held.line is call
+  types: [held.end]
     where: each in Type
-  items: [own_type.items]
-  claims: [items.body]
-    where: each in Claimed_Fact
+  claims: [types.claims]
+  asked: [types.fields]
+    where: each.definition in Written_Name | Choice
   impossible: [claims].count is 0
+
+Asking_Call: Made_By_A_Call | Cited_By_A_Call
+
+Input_Not_Asked_For:
+  asking_call: Asking_Call
+  call: Call
+    where: call is asking_call.call
+  input: Input
+    where: input.start_line is call.start_line
+  input_name: input.field
+  asked: [asking_call.asked]
+    where: each.name is Input_Not_Asked_For.input_name
+  impossible: [asked].count is 0
+
+One: 1
+
+Input_Left_Out:
+  asking_call: Asking_Call
+  call: asking_call.call
+  asked_count: [asking_call.asked].count
+  further_count: [call.more_inputs].count
+  input_count: further_count + One
+  impossible: asked_count > input_count
+
+Part_Of_Its_Own_Type:
+  use: Bare_Use
+  own_type: Type
+    where: own_type is use.start
+    where: own_type.name is use.part_name
+  part: Field
+    where: part.start_line is use.line_number
+    where: part.definition in Written_Name | Choice
+  item: Item
+    where: item.body is part
+  plain_facts: [item.facts]
+    where: each in Plain_Fact
+  further_up: [plain_facts]
+    where: each.sign is " < "
+  impossible: [own_type.starred].count in 1..
+  impossible: [own_type.claims].count in 1..
+  impossible: [own_type.texts].count in 1..
+  impossible: [further_up].count is 0
