@@ -303,6 +303,7 @@ Type:
   items: [Item]
     count: 1..10
   named_lines: [items.body]
+    unique: name
     where: each in Field | Text_Line
   names: [name_line.name]
   text: [name_line, Newline, items]
@@ -343,6 +344,12 @@ Etale_File:
   first_names: [block.names]
   later_names: [later_blocks.names]
   text: [block, later_blocks]
+
+Name_Given_Twice:
+  line: Name_Line | Definition_Line | Field | Text_Line
+  line_above: Name_Line | Definition_Line
+    where: line_above.start_line < line.start_line
+  impossible: line_above.name is line.name
 
 Name_Use:
   use: Written_Name

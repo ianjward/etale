@@ -98,8 +98,8 @@ into the core and checks them. Each form's rewrite should be short enough to che
 
 1. Forms: every block and line is a form of version 1, in the paragraph order and within the
    limits (3.4), with the checks on how code is written (3.9).
-2. Names: every name is defined above where it is used; a path has one dot; a call gives every
-   starred field, by name.
+2. Names: every name is given once, and defined above where it is used; a path has one dot; a
+   call gives every starred field, by name.
 3. Named types for cases (21 December, in place of case tables, which language.etale still
    has): a claim tried on values, such as the one that every stop has a kind (3.8), is tried by
    parts of each input's range, not every value: each input is split at the numbers the facts

@@ -300,8 +300,8 @@ With the base (LANGUAGE.md 4.1):
 - In the base only `[ ]` repeats, but the core's part of Etale lets a type call itself one step
   on (LANGUAGE.md 4.4, 25 November). Whether such walks become lists is open. language.etale
   has many, and language_new.etale none.
-- Nothing refuses a part named twice in one type: no rule and no test says so. Claude suggests
-  refusing it, since a name is one thing wherever it is used.
+- Settled (the person, 22 December): a name given twice is refused, since a name is one thing
+  wherever it is used (LANGUAGE.md 3.4).
 - Numbers are not built from the base yet: `+`, `<` and the rest are facts the engine gives,
   and 02 and 2 are the same number but not the same text. They could be built from digits. Not
   decided.

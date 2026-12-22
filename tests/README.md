@@ -346,10 +346,13 @@ The corpus takes about 3,730 seconds of one core, run as two halves side by side
 28 minutes; dates.etale takes about 20 seconds, train.etale 24 and timetable.etale 20, and
 reading timetable.txt about 155, since every member of a choice is now tried.
 
-### language_new.etale's name check (17 December, run again on 21 and 22 December)
+### language_new.etale's checks on names (17 December, run again on 21 and 22 December)
 
-Every_Use_Defined, run on a throwaway runner, refuses each of these at the line given. Each is
-an example with one change, kept outside the repo until the tests move to change files:
+Run on a throwaway runner, language_new.etale refuses each of these at the line given, by the
+rule named above it and by no other. Each is an example with one change, kept outside the repo
+until the tests move to change files.
+
+A name is used only below its definition:
 
 - xor: `ab_c` written on the line above `ab`, which it uses: refused at 28.
 - xor: `ab: Xor(left: a, right: left)`, `left` being a field of Three_Bits: refused at 28.
@@ -368,6 +371,26 @@ an example with one change, kept outside the repo until the tests move to change
   refused at 62.
 - trip: `first: Legs(from: start, network: network)`: refused at 34.
 - binary_conversion: Result_Not_Bigger moved below the claim that cites it: refused at 34.
+
+No name is given twice:
+
+- train: a second `station: Station_Name` in Stop, below `due`: refused at 34.
+- dates: Written_Date's `text_european:` written `text:`, a second text of that name: refused
+  at 24.
+- train: a second Hour, `Hour: 1..12`, below Minute: refused at 9.
+- timetable: `Hours_Per_Day: 12` on the line below `Hours_Per_Day: 24`: refused at 3.
+- train: Time's part minutes_since_midnight named Minutes_Per_Hour, as the constant above it is:
+  refused at 13.
+- timetable: `Digit: 5`, a built-in name, below `Hours_Per_Day: 24`: refused at 3.
+
+No name is a reserved word. A file with one does not read, so it is refused where reading got
+furthest:
+
+- train: Time's part minutes_since_midnight named `count`: refused at 13.
+- train: the same part named `text_minutes`, as only a text may be: refused at 13.
+- train: `max: 10 | 30 | 60` in place of Max_Delay_Minutes: refused at 51.
+- train: `stop in On_Time_Stop | Late_Stop | last`: refused at 48.
+- dates: `claim:` in place of `February_2023:`: refused at 44.
 
 ### Cases as named types (21 December)
 

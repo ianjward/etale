@@ -197,6 +197,11 @@ text, and a number has one width in every text it is in (15 December).
   line below it, as with a Transaction's `balance_after`, or a named type for each case, as
   with Date's day.
 - No name is used above its definition, between types or inside one. No exception.
+- No name is given twice (the person, 22 December): not to two blocks of a file, and not to two
+  parts of a type, its texts among them. A part may not have the name of a block above it
+  either, its own type's among them, since inside the type that name would mean two things
+  (Claude's reading, to change at review). Two types may each have a part of the same name, as
+  Stop and Index_Entry each have a `station`.
 - Limits, each one a refusal: at most 10 items in a type, 7 choices in a union, 7 one-line
   definitions together, 7 lines directly under any line in a type; at most 100 characters in a
   line, so a call with long names still fits on one line; and indentation 2 steps deep, so a
@@ -242,7 +247,9 @@ text, and a number has one width in every text it is in (15 December).
 - Names: `each` (the item a filter looks at, or the value a named type does) and `previous` are
   words of the language. `Letter`, `Digit`, `Newline`, `Quote`, `Backslash`, `Restricted_Ascii`
   and the order `Alphabetical` are defined in the language file and given to every file (16
-  December; Restricted_Ascii 17 December).
+  December; Restricted_Ascii 17 December). They count as given above the first line of every
+  other file, so a file that gives one again, as in `Digit: 5`, gives a name twice (3.4;
+  Claude's reading, 22 December, to change at review).
 - Characters: `:`, `|`, `..`, `.`, `( )` around a call's inputs, `[ ]` around a run of items,
   `,` between a call's inputs and between items in square brackets, `"`,
   `*` after a starred field's name, `+ - * / %`, `< <= > >=`, a minus before a number, and a
@@ -502,6 +509,7 @@ change at review):
   A loop names the field's line, since it is several lines and it is the field's definition
   they do not fit (30 November; the lines new on 15 December by Claude's reading, to change at
   review).
+- A name given twice: the second line that gives it (22 December).
 - A path whose second name is not a field of the first name's type, or of each of its types
   where it may be one of several, and a `unique:` or `ordered_by:` line whose name is not a
   field of the list's items: the line the name is on.
