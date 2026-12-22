@@ -388,6 +388,32 @@ With the table of opposites (LANGUAGE.md 4.3):
 
 ### 7.16 Found on 22 December, with the proof viewer and programs/
 
+- Open, for when stage 5 reaches claims: may a step use an `impossible:` line? No kind of step in
+  LANGUAGE.md 3.8 does, so a claim that rests on one cannot be shown, though reading and the
+  check on ranges already count such a line as a fact about every value (3.7 and 3.9). In
+  train.etale, Train's `impossible: [too_late_stops].count in 1..` says that no late stop is later
+  than its train allows. So this claim is true, and without that line it would be false:
+
+  ```
+  Late_Stop_Is_Allowed:
+    train: Train
+    stop: Stop
+      where: stop in [train.late_stops]
+    claim: stop.delay_minutes <= train.max_delay_minutes
+      step: [train.too_late_stops].count < 1
+  ```
+
+  Claude suggests two kinds of step. They need no new word or form, and both rest on the table of
+  opposites (LANGUAGE.md 4.3):
+
+  1. A value has the opposite of each `impossible:` fact of its type. That gives the step here.
+  2. When a filter with one `where:` line keeps no item, each item it looked at has the opposite
+     of that line's fact. That gives the claim here.
+
+  The first is enough to show that a balance is never below 0, `transaction.balance_after >= 0`
+  in bank_account.etale. Tried on a copy of a throwaway checker, neither step was wrong for any
+  value tried. LANGUAGE.md 3.8 adds a kind of step when an example needs it, so these would come
+  in with this claim in train.etale.
 - Claude's readings, which programs/programs_log.etale rests on, to change at review: a type with
   a `text:` may also have a loop that is not in that text, as Programs_Log has `checks`; and a
   quoted text may stand before `in`, as in `"ready" in [each.states_here]`. The examples, the
