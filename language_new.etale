@@ -388,3 +388,37 @@ Defined_Use: Built_In_Use | First_Block_Use | Later_Block_Use | Same_Block_Use
 Every_Use_Defined:
   name_use: Name_Use
   claim: name_use in Defined_Use
+
+Path_Through_Another_Type:
+  path: Path
+  owner: Written_Name
+    where: owner is path.owner
+  block_above: Block
+    where: block_above.end_line < path.start_line
+  impossible: owner.name in [block_above.names]
+
+Own_Part_In_A_Filter:
+  name_use: Same_Block_Use
+  filter: Where_Limit
+    where: filter.start_line is name_use.use_line
+  item: Item
+    where: item.start_line < filter.start_line
+    where: item.end_line >= filter.end_line
+  field: Field
+    where: field.start_line is item.start_line
+  impossible: field.definition in Bracketed_List
+
+Step_Calls_No_Claim:
+  claim_step: Claim_Step
+  call: Call
+    where: call is claim_step.entry
+  called: Written_Name
+    where: called is call.type
+  block: Block
+    where: called.name in [block.names]
+  own_type: [block]
+    where: each in Type
+  items: [own_type.items]
+  claims: [items.body]
+    where: each in Claimed_Fact
+  impossible: [claims].count is 0

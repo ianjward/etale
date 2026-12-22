@@ -151,10 +151,11 @@ Definitions:
 Facts: `is`, `in` (a choice, a range, a list, or a type, as in `name in Reserved_Word`: one of
 its texts, 16 December, or `stop in Very_Late_Stop`: one of its values, 21 December),
 `divisible_by`, `not_divisible_by`, `<`, `<=`, `>`, `>=`. A filter's `where:` fact names the
-item as `each` and the value the line is in by its type's name, with no bare names
-(`where: each.from is Leg.from`). It keeps an item where the fact holds and leaves it out where
-the fact's opposite does, so it takes only a fact that has an opposite in 4.3's table (the
-person, 22 December).
+item as `each` and the value the line is in by its type's name, as in
+`where: each.from is Leg.from`, so a part of that type never stands bare in it. No path, in a
+filter or out of one, starts with the name of another type. A filter keeps an item where the
+fact holds and leaves it out where the fact's opposite does, so it takes only a fact that has an
+opposite in 4.3's table (the person, 22 December).
 
 Text positions: a field; a text in quotes; `Letter`, `Digit` or `Newline`; a type that is
 only a text; a field that is a list, by its name. A list inside a text is named first, as a
@@ -509,7 +510,8 @@ change at review):
   A loop names the field's line, since it is several lines and it is the field's definition
   they do not fit (30 November; the lines new on 15 December by Claude's reading, to change at
   review).
-- A name given twice: the second line that gives it (22 December).
+- A name given twice: the second line that gives it. A path that starts with another type's
+  name, and a part that stands bare in a filter: the line it is on (22 December).
 - A path whose second name is not a field of the first name's type, or of each of its types
   where it may be one of several, and a `unique:` or `ordered_by:` line whose name is not a
   field of the list's items: the line the name is on.

@@ -73,10 +73,10 @@ The project's aims, and where each one stands:
   must be defined on an earlier line: a block's name anywhere above, a field only in its own
   block (chosen 16 December, in place of a chain of blocks; Defined_Use). Its reading reads
   each of the eight examples in exactly one way and refuses copies that break each limit,
-  tested with a throwaway reader. Its checks on names run on a throwaway Python runner, not
-  committed: a name is used only below its definition (Defined_Use), and no name is given twice.
-  They accept the eight examples and the file itself, and refuse each of the name mistakes
-  listed in tests/README.md at its line. Every path in it names a part that each value there has.
+  tested with a throwaway reader. Its checks on names, listed with their mistakes at the end of
+  tests/README.md, run on a throwaway Python runner, not committed: they accept the eight
+  examples and the file itself, and refuse each mistake at its line. Every path in it names a
+  part that each value there has.
 - Not yet true (17 and 21 December): the examples, language_new.etale and LANGUAGE.md have no
   blank lines inside a type, at most 10 items in one, and named types in place of case tables.
   language.etale still asks for paragraphs and case tables, so on the test engine it refuses
@@ -112,9 +112,8 @@ stage goes into OPEN.md, not into the work at hand.
   the case form is gone. It undoes the checks on case tables, planned in stage 5 and built in
   language.etale, and the tests made for them. What stage 3 took out of it undoes nothing.
 - [ ] 5. Checks: one claim for each rule in LANGUAGE.md, each with a mistake in tests/ that
-  makes it fail, in this order: names (under way: a name is given once and used below its
-  definition), values, named types, claims and their steps, texts. Done when every rule has its
-  claim and its mistake.
+  makes it fail, in this order: names (under way), values, named types, claims and their steps, texts. Done when every rule has
+  its claim and its mistake.
 - [ ] 6. The swap: language_new.etale takes language.etale's place, the tests catch up, and
   the full corpus gives section 6's verdicts.
 - [ ] 7. The engine: phases 3 to 7 of ENGINE.md, from the seed to the proof.
@@ -164,11 +163,9 @@ What stages 5 and 6 must cover, carried over from language.etale's catch-up:
   arithmetic on values with places (both need a decision on how such values are kept);
   and `.sum`, `.min`, `.max`, `.first` and `.last` on lists read from a text.
 - Claims: the places where they can still miss, in 7.7.
-- Smaller gaps in the names and values, found on 30 November: in a filter a type's name,
-  as in `where: each.delay_minutes > Train.max_delay_minutes`, is checked to have the field,
-  but not yet to be the type the line is in; `in` a range named by a constant, such as
-  `month in Months`, is not yet taken as arithmetic; and a call may give a starred field
-  twice.
+- Smaller gaps in the names and values, found on 30 November: `in` a range named by a
+  constant, such as `month in Months`, is not yet taken as arithmetic; and a call may give a
+  starred field twice.
 - Reading misreads a `digits` of 1,000 or more, and caps every number at 1,000 digits
   without saying so (found 15 December, OPEN.md 7.12); a `text_length:` needs the same fix
   when reading moves to it.

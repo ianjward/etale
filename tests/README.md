@@ -383,6 +383,23 @@ No name is given twice:
   refused at 13.
 - timetable: `Digit: 5`, a built-in name, below `Hours_Per_Day: 24`: refused at 3.
 
+No path starts with another type's name:
+
+- trip: `where: each.from is Nonstop_Link.from` in Leg: refused at 24.
+- dates: `where: Date.year is 2023` under `date: Date`, the type's name in place of the part's:
+  refused at 46.
+
+In a filter, no part of the type the line is in stands bare:
+
+- train: `where: each.delay_minutes > max_delay_minutes`: refused at 62.
+
+A step's call names a claim:
+
+- binary_conversion: `step: Division(number: before.result, divided_by: Base)` in place of the
+  citation: refused at 44.
+- binary_conversion: `step: Positive_Number(division: before)`, a one-line definition: refused
+  at 44.
+
 No name is a reserved word. A file with one does not read, so it is refused where reading got
 furthest:
 
