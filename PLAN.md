@@ -112,9 +112,8 @@ stage goes into OPEN.md, not into the work at hand.
   Named types undid the checks on case tables in language.etale, and their tests. What stages 3
   and 5 changed in it since undoes nothing: what should read still does.
 - [ ] 5. Checks: one claim for each rule in LANGUAGE.md, each with a mistake in tests/ that
-  makes it fail, in this order: names (done, but for three rules that wait on the person, OPEN.md
-  7.17), values (next), named types, claims and their steps, texts. Done when every rule has its
-  claim and its mistake.
+  makes it fail, in this order: names (done), values (next), named types, claims and their steps,
+  texts. Done when every rule has its claim and its mistake.
 - [ ] 6. The swap: language_new.etale takes language.etale's place, the tests catch up, and
   the full corpus gives section 6's verdicts.
 - [ ] 7. The engine: phases 3 to 7 of ENGINE.md, from the seed to the proof.

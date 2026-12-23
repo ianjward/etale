@@ -534,6 +534,9 @@ NO_CLAIM, PART_THERE = ("Cited_By_A_Call", "impossible: [claims].count is 0"), (
 NOT_ASKED, LEFT_OUT = ("Input_Not_Asked_For", "impossible: [asked].count is 0"), ("Input_Left_Out", "impossible: asked_count > input_count")
 FIRST_AGAIN, FURTHER_AGAIN = ("Call", "impossible: input.field in [more_inputs.field]"), ("Call", "unique: field")
 PART_CALLED = ("Call_To_A_Part", "impossible: call.type is name_use.use")
+EACH, PREVIOUS = ("Each_Out_Of_Place", "impossible: place.start_line is word.start_line"), ("Previous_Out_Of_Place", "impossible: place.start_line is word.start_line")
+OWN_ALONE, OWN_PATH = ("Own_Name_Alone", "impossible: place.start_line is own_name.start_line"), ("Own_Path", "impossible: place.start_line is path_use.line_number")
+OWN_EARLY, OWN_LOOP = ("Own_Path", "impossible: item.end_line >= path_use.line_number"), ("List_In_Its_Own_Loop", "impossible: list_line.name is name_use.use_name")
 OWN_STARRED, OWN_CLAIM, OWN_TEXT, NOT_FURTHER_UP = (("Part_Of_Its_Own_Type", f"impossible: {fact}") for fact in ("[own_type.starred].count in 1..", "[own_type.claims].count in 1..", "[own_type.texts].count in 1..", "[further_up].count is 0"))
 RULE_MISTAKES = [
     (USED_BELOW, "xor", 28, swap("  ab: Xor(left: a, right: b)\n  ab_c: Xor(left: ab.out, right: c)\n", "  ab_c: Xor(left: ab.out, right: c)\n  ab: Xor(left: a, right: b)\n")),
@@ -582,6 +585,22 @@ RULE_MISTAKES = [
     (FIRST_AGAIN, "xor", 28, swap("ab: Xor(left: a, right: b)", "ab: Xor(left: a, left: b)")),
     (FURTHER_AGAIN, "trip", 34, swap("first: Leg(from: start, network: network)", "first: Leg(from: start, network: network, network: network)")),
     (PART_CALLED, "xor", 29, swap("ab_c: Xor(left: ab.out", "ab_c: ab(left: ab.out")),
+    (EACH, "trip", 35, swap("then: Leg(from: previous.to", "then: Leg(from: each.to")),
+    (EACH, "dates", 46, swap("where: date.year is 2023", "where: each.year is 2023")),
+    (EACH, "train", 74, swap("  stop: Stop\n    where: stop in [train.stops]\n    where: stop.delay_minutes in 10..120\n", "  stop: Stop\n    where: each in Train\n    where: stop.delay_minutes in 10..120\n")),
+    (EACH, "timetable", 69, swap("most_delay: [stops.delay_minutes].max", "most_delay: [each.delay_minutes].max")),
+    (PREVIOUS, "trip", 34, swap("first: Leg(from: start", "first: Leg(from: previous.to")),
+    (PREVIOUS, "trip", 24, swap("where: each.from is Leg.from", "where: previous.from is Leg.from")),
+    (OWN_PATH, "train", 63, swap("impossible: [too_late_stops].count in 1..", "impossible: [Train.too_late_stops].count in 1..")),
+    (OWN_ALONE, "train", 41, swap("where: each.delay_minutes in 2..9", "where: each in Late_Stop")),
+    (OWN_ALONE, "train", 62, swap("where: each.delay_minutes > Train.max_delay_minutes", "where: each is Train")),
+    (OWN_ALONE, "binary_conversion", 28, swap("step: division.result <= division.number_without_left_over", "step: Result_Not_Bigger(division: division)")),
+    (OWN_ALONE, "language_new", "  impossible: name in Written_Name", swap("Written_Name:\n  name: Name\n", "Written_Name:\n  name: Name\n  impossible: name in Written_Name\n")),
+    (OWN_EARLY, "train", 60, swap("where: each in Late_Stop | Very_Late_Stop", "where: [Train.late_stops].count is 0")),
+    (OWN_EARLY, "train", 60, swap("where: each in Late_Stop | Very_Late_Stop", "where: each in [Train.late_stops]")),
+    (OWN_EARLY, "train", 60, swap("where: each in Late_Stop | Very_Late_Stop", "where: each in [Train.too_late_stops]")),
+    (OWN_LOOP, "binary_conversion", 17, swap("until: previous.result is 0", "until: [divisions].count is 5")),
+    (OWN_EARLY, "trip", 24, lambda text: swap("    where: each.to is Leg.to\n", "    where: each.to is Leg.to\n  to: Station_Name\n")(swap("  network*: Network\n  to: Station_Name\n", "  network*: Network\n")(text))),
     (OWN_TEXT, "train", 35, swap("  delay_minutes: Delay_Minutes\n", "  delay_minutes: Delay_Minutes\n  next_stop: Stop\n    where: next_stop.delay_minutes < delay_minutes\n")),
     (OWN_STARRED, "binary_conversion", 7, swap("  divided_by*: Positive_Number\n", "  divided_by*: Positive_Number\n  before: Division\n    where: before.number < number\n")),
     (OWN_CLAIM, "binary_conversion", 33, swap("First_Division_Fits:\n  binary: Binary_Conversion\n", "First_Division_Fits:\n  binary: Binary_Conversion\n  number: binary.number_to_convert\n  other: First_Division_Fits\n    where: other.number < number\n")),

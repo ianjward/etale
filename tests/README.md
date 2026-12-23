@@ -449,6 +449,35 @@ line further up:
 - language_new.etale: the part `next` of Holds without
   `where: next.line_number < use.line_number`, or with `<=` in it: refused at `next`.
 
+A type's own name stands before a dot only in a filter, for a part whose lines are all above, and
+no list is used on its own lines:
+
+- train: `impossible: [Train.too_late_stops].count in 1..`: refused at 63.
+- train: under late_stops, `where: [Train.late_stops].count is 0`,
+  `where: each in [Train.late_stops]` or `where: each in [Train.too_late_stops]`, a list further
+  down: refused at 60.
+- trip: Leg's part `to` below matching_links, whose line `where: each.to is Leg.to` uses it: refused
+  at 24.
+- binary_conversion: `until: [divisions].count is 5` under divisions: refused at 17.
+
+A type's own name never stands alone on its own lines, but for an earlier item of its own list:
+
+- train: `where: each in Late_Stop` under `Late_Stop: Stop`: refused at 41.
+- train: `where: each is Train` in a filter: refused at 62.
+- binary_conversion: `step: Result_Not_Bigger(division: division)` in that claim: refused at 28.
+- language_new.etale: `impossible: name in Written_Name` in Written_Name: refused at that line.
+
+`each` stands only in a filter or under a one-line definition, and `previous` only in a loop's
+`then:` and `until:` lines:
+
+- trip: `then: Leg(from: each.to, network: network)`: refused at 35.
+- dates: `where: each.year is 2023` under `date: Date`: refused at 46.
+- train: `where: each in Train` as the first line under `stop: Stop` in Very_Late_Refund: refused
+  at 74.
+- timetable: `most_delay: [each.delay_minutes].max`: refused at 69.
+- trip: `first: Leg(from: previous.to, network: network)`: refused at 34.
+- trip: `where: previous.from is Leg.from`: refused at 24.
+
 Alphabetical is the only order, so a file with another does not read:
 
 - timetable: `compared_by: Numerical`: refused at 27.

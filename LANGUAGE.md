@@ -199,7 +199,13 @@ text, and a number has one width in every text it is in (15 December).
 - A range holds only fixed values. A limit that depends on another part is an `impossible:`
   line below it, as with a Transaction's `balance_after`, or a named type for each case, as
   with Date's day.
-- No name is used above its definition, between types or inside one. No exception.
+- No name is used above its definition, between types or inside one. No exception. A list is not
+  defined until the lines under it are done, so none of them uses the list: under late_stops,
+  `where: [Train.late_stops].count is 0` would keep a stop only when it keeps none.
+- A type's own name stands before a dot only in a filter, where it is the value the line is in
+  (3.3), and names a part whose lines are all above; no file uses it anywhere else (Claude's
+  reading, 22 December, to change at review). It stands alone only for an earlier item of its own
+  list, in one of Etale's own checks (3.7). So no type, named type or claim rests on itself.
 - No name is given twice (the person, 22 December): not to two blocks of a file, and not to two
   parts of a type, its texts among them. A part may not have the name of a block above it
   either, its own type's among them, since inside the type that name would mean two things
@@ -248,11 +254,12 @@ text, and a number has one width in every text it is in (15 December).
   `previous`, `last`, `count`, `sum`, `min`, `max`, `unique`, `ordered_by`, `compared_by`,
   `in`, `text_length`, `is`, `divisible_by`, `not_divisible_by`.
 - Names: `each` (the item a filter looks at, or the value a named type does) and `previous` are
-  words of the language. `Letter`, `Digit`, `Newline`, `Quote`, `Backslash`, `Restricted_Ascii`
-  and the order `Alphabetical` are defined in the language file and given to every file (16
-  December; Restricted_Ascii 17 December). They count as given above the first line of every
-  other file, so a file that gives one again, as in `Digit: 5`, gives a name twice (3.4;
-  Claude's reading, 22 December, to change at review).
+  words of the language. `each` stands only on a `where:` line under a list or a one-line
+  definition, and `previous` only on a loop's `then:` and `until:` lines. `Letter`, `Digit`,
+  `Newline`, `Quote`, `Backslash`, `Restricted_Ascii` and the order `Alphabetical` are defined in
+  the language file and given to every file (16 December; Restricted_Ascii 17 December). They
+  count as given above the first line of every other file, so a file that gives one again, as in
+  `Digit: 5`, gives a name twice (3.4; Claude's reading, 22 December, to change at review).
 - Characters: `:`, `|`, `..`, `.`, `( )` around a call's inputs, `[ ]` around a run of items,
   `,` between a call's inputs and between items in square brackets, `"`,
   `*` after a starred field's name, `+ - * / %`, `< <= > >=`, a minus before a number, and a
@@ -276,8 +283,8 @@ text, and a number has one width in every text it is in (15 December).
   reserved word, so it is no Written_Name, and `Written_Name | Item_Word` reads it in one way.
   The checks on texts (3.9) likewise take a type's texts to be the ones its `impossible:` lines
   allow (Claude's reading, 22 December, to change at review).
-- An opposite is only taken of a type that is fully defined. In version 1 this follows from
-  names being defined before use.
+- An opposite is only taken of a type that is fully defined. In version 1 this follows from names
+  being defined before use, and from no line asking about the type or the list it is part of (3.4).
 - A list is the only self-reference in version 1: one item (or none, where its `count:` allows
   it), or a shorter list and one more item (4.1). A loop (`first:`, then `then:` built from
   `previous`) is a list with these two halves written out. It is positive, and the shortest
@@ -377,7 +384,8 @@ text, and a number has one width in every text it is in (15 December).
   form.
 - A step may cite another claim by its name, inside a proof only, never as its last step
   (chosen 2 December). Only claims in the same file, and only proved ones, not claims tried
-  on some values. Defining names before use rules out claims proving each other in a circle.
+  on some values. Defining names before use rules out claims proving each other in a circle, and a
+  claim never cites itself, since its own name does not stand on its lines (3.4).
 - A step cites a claim by calling it, giving its parts by name, as Next_Division_Fits's step
   `Result_Not_Bigger(division: before)` does (chosen 25 November). The parts it gives are those
   with only a type's name or a choice after the colon, since the claim works out the others, as
@@ -541,7 +549,8 @@ change at review):
   they do not fit (30 November; the lines new on 15 December by Claude's reading, to change at
   review).
 - A name given twice: the second line that gives it. A path that starts with another type's
-  name, and a part that stands bare in a filter: the line it is on (22 December).
+  name, a part that stands bare in a filter, a list used on its own lines, and `each`, `previous`
+  or a type's own name where it may not stand: the line it is on (22 December).
 - A path whose second name is not a field of the first name's type, or of each of its types
   where it may be one of several, and a `unique:` or `ordered_by:` line whose name is not a
   field of the list's items: the line the name is on.

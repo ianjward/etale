@@ -652,6 +652,64 @@ Input_Left_Out:
   input_count: further_count + One
   impossible: asked_count > input_count
 
+Where_Under_A_Part:
+  limit: Where_Limit
+  item: Item
+    where: limit in [item.where_lines]
+    where: [item.lists].count is 0
+  start_line: limit.start_line
+
+Worked_Out_Field: Field
+  where: each.definition in Path | Bracketed_List | List_With_Operation | Calculation | Call
+
+Not_A_Filter: Loop_Limit | Claim_Step | Where_Under_A_Part
+Not_A_Part: Worked_Out_Field | Text_Line | Impossible_Fact | Claimed_Fact
+
+Each_Out_Of_Place:
+  word: Item_Word
+    where: word is "each"
+  place: Item_Line | Definition_Line | Not_A_Filter
+  impossible: place.start_line is word.start_line
+
+Previous_Out_Of_Place:
+  word: Item_Word
+    where: word is "previous"
+  place: Item_Line | Definition_Line | First_Limit | Claim_Step | Where_Limit
+  impossible: place.start_line is word.start_line
+
+Own_Name_Alone:
+  own_name: Written_Name
+  block: Type | Limited_Definition
+    where: block.start_line < own_name.start_line
+    where: block.end_line >= own_name.end_line
+    where: own_name.name in [block.names]
+  place: Not_A_Part | Under_Item_Line | Definition_Limit_Line
+  impossible: place.start_line is own_name.start_line
+
+Own_Path:
+  path_use: Path_Use
+  own_type: Type
+    where: own_type is path_use.start
+    where: own_type.end_line >= path_use.line_number
+  part: Field
+    where: part in [own_type.fields]
+    where: part.name is path_use.part_name
+  item: Item
+    where: item.body is part
+  place: Item_Line | Not_A_Filter
+  impossible: item.end_line >= path_use.line_number
+  impossible: place.start_line is path_use.line_number
+
+List_In_Its_Own_Loop:
+  name_use: Same_Block_Use
+  loop_line: Loop_Limit
+    where: loop_line.start_line is name_use.use_line
+  item: Item
+    where: loop_line in [item.limits]
+  list_line: Field
+    where: list_line is item.body
+  impossible: list_line.name is name_use.use_name
+
 Part_Of_Its_Own_Type:
   use: Bare_Use
   own_type: Type
