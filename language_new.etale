@@ -830,6 +830,12 @@ Every_Part_Is_There:
   part_looked_up: Part_Looked_Up
   claim: part_looked_up in Part_There | Line_Number_There
 
+Every_Path_Leads_To_Something:
+  part_use: Path_Use | Item_Path_Use | Limit_Use | Further_Limit_Use
+  found: [Part_Looked_Up]
+    where: each.part_use is Every_Path_Leads_To_Something.part_use
+  claim: [found].count in 1..
+
 Made_By_A_Call:
   call: Call
   place: Field | Definition_Line | First_Limit | Then_Limit
@@ -1151,11 +1157,29 @@ Given_Or_Looked_For:
     where: name is place.value
     where: name.start_line is place.start_line
 
+List_Of_A_Type: Bracketed_List
+  where: each.entry in Written_Type
+  where: [each.more_entries].count is 0
+
 Used_In_A_Part:
   limits: Not_Counted
   part: Field
     where: part.start_line is limits.start_line
+  own_type: Type
+    where: own_type.start_line < part.start_line
+    where: own_type.end_line >= part.start_line
+  file: Etale_File
+  texts: own_type.texts
+  starred: own_type.starred
+  character_lines: [file.name_lines]
+    where: each.name is "Character"
+    where: each.start_line in 1..
   start_line: part.start_line
+
+Used_In_A_Check: Used_In_A_Part
+  where: [each.texts].count is 0
+  where: [each.starred].count is 0
+  where: [each.character_lines].count in 1..
 
 In_A_Used_List:
   list: Bracketed_List | Further_Bracket_Entry
@@ -1165,15 +1189,18 @@ In_A_Used_List:
     where: name is list.entry
     where: name.start_line is list.start_line
 
+All_That_Fit: In_A_Used_List
+  where: each.list in List_Of_A_Type
+  where: each.place in Used_In_A_Check
+
 Value_Asked_For: Beside_A_Sign | Given_Or_Looked_For | In_A_Used_List
 
 No_Type_For_A_Value:
   value_asked_for: Value_Asked_For
   name: value_asked_for.name
-  use_line: name.start_line
   type_above: Type | Several_Values | Second_Name
     where: type_above.name is name.name
-  claim: type_above.start_line >= use_line
+  claim: value_asked_for in All_That_Fit
 
 Of_A_List: Under_A_Line
   where: [each.lists].count in 1..
@@ -1228,10 +1255,6 @@ Of_A_Case: Under_A_Name
 Every_Limit_Has_Its_Place:
   under: Under_A_Name
   claim: under in Of_A_Text_Type | Of_A_Range | Of_A_Case
-
-List_Of_A_Type: Bracketed_List
-  where: each.entry in Written_Type
-  where: [each.more_entries].count is 0
 
 Every_Counted_List_Is_Of_A_Type:
   count_limit: Count_Limit

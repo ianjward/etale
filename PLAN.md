@@ -124,7 +124,8 @@ stage goes into OPEN.md, not into the work at hand.
   3. every fact holds or its opposite does, and both are plain facts (done);
   4. a text reads in at most one way, and what is printed reads back the same (texts);
   5. a claim that is accepted holds (proved; the Python in checks/ asks it of any file, and the rules in
-     language_new.etale come next, looking for each step's reason in lists, OPEN.md 7.18).
+     language_new.etale come after the ones on values, as the person chose on 23 December; they list and
+     count each step's reasons, OPEN.md 7.15, and take about 500 lines).
 - [ ] 6. The swap: language_new.etale takes language.etale's place, the tests catch up, and
   the full corpus gives section 6's verdicts.
 - [ ] 7. The engine: phases 3 to 7 of ENGINE.md, from the seed to the proof.

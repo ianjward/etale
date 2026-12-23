@@ -87,7 +87,8 @@ Under a field or a one-line definition, a word, a colon and one entry:
 
 - `count:` and a range or a number: how many items a list has (`count: 1..`, `count: 3`).
   A type alone in square brackets is a list, so it always has a `count:` line (the person,
-  22 December): one letter is `Letter`, not `[Letter]`. In a run of several entries, as in
+  22 December): one letter is `Letter`, not `[Letter]`. Only one of Etale's own rules may leave it
+  out (3.7). In a run of several entries, as in
   `[" ", Letter]`, each appears once.
 - `where:` and one fact. Under a list used it is a filter, a smaller list inside each value:
   `each` is the item it looks at, and a type's name is the value of that type the line is in,
@@ -232,7 +233,8 @@ text, and a number has one width in every text it is in (15 December).
   - A value is made only from values, and never from a type: both sides of a calculation, what a call
     gives, and a list used. A value is a part, or a one-line name for a number, a text in quotes or
     something worked out. So `[Stop].count` is refused, since Stop is no list of stops but all that a
-    stop can be. The same goes for both sides of a fact.
+    stop can be. The same goes for both sides of a fact. Only one of Etale's own rules may list all that
+    fits a type (3.7).
   - A claim's parts need no source, since a claim is about any value.
 - The name of a type, and of any other block, starts with a capital letter, and the name of a part, a
   text's among them, with a small one (the person, 23 December). So a name shows which of the two it
@@ -337,6 +339,22 @@ text, and a number has one width in every text it is in (15 December).
   own type is refused anywhere else: in a type with a `text:`, a starred field or a `claim:`, and
   where no `where:` line under it has `<`. That the line compares the two numbers is not checked
   yet (7.15).
+- In Etale's own checks, a type's name alone in square brackets is everything in the file that fits the
+  type (the person, 23 December), so that a rule can count what it finds. A rule says something of each
+  value it has, so where it finds none it says nothing. With a count it does:
+
+  ```
+  Every_Path_Leads_To_Something:
+    part_use: Path_Use | Item_Path_Use | Limit_Use | Further_Limit_Use
+    found: [Part_Looked_Up]
+      where: each.part_use is Every_Path_Leads_To_Something.part_use
+    claim: [found].count in 1..
+  ```
+
+  A file ends, so its pieces are a list that ends, and so are the ways to choose a type's parts from
+  them. In any other file such a line means nothing and is refused: there `[Stop]` is a list read from the
+  text, with its `count:`. The rules tell the language file by its own line for `Character`, which no
+  other file may give again (3.6).
 - Version 1 has no types that hold each other (trees such as JSON, XML or bracketed
   expressions). Etale does not need them to read itself: brackets never go inside brackets,
   and a calculation's terms are only paths and numbers.
@@ -850,6 +868,7 @@ the rows are in English (OPEN.md 7.18).
 | a list with `count:` | `[ ]`, stopping at a length in its count | yes |
 | a list used, `[stops.delay_minutes]` or `[trains.stops]`, and lists joined, `[file.name_lines, own_type.fields]` | `[ ]` again: what each item gives, one after another | yes |
 | an earlier item by its number, `owner: Holds_Itself \| Holds` with a `where:` line that puts it further up | `[ ]` with its items numbered: each is made from ones before it, and not only from the last (3.7) | yes |
+| everything that fits a type, `found: [Part_Looked_Up]` with no `count:`, in Etale's own rules | `[ ]`: each way to choose the type's parts from the pieces of a file, one after another (3.7) | yes |
 | a filter, `[stops]` with `where:` lines | `[ ]` again: each item is kept where the facts hold, and left out where their opposite does | yes |
 | `unique: station` | each item's station differs from that of every item before it | yes |
 | `ordered_by: station` | each item's station comes after that of the item before it, or counts the same | yes |
@@ -999,7 +1018,7 @@ one of them. A claim's parts are left out, since a claim is about any value.
 |---|---|---|
 | a name stands for one thing, on a line above | 3.3, 3.4 | Every_Use_Defined, `unique: name` in Etale_File and in Type, No_Bare_Part_In_A_Filter |
 | a name shows whether it is a block's or a part's | 3.4 | Type_Name and Part_Name, as which every name is read |
-| a path leads to a part that is there | 3.9 | Every_Part_Is_There, Every_Type_Before_A_Dot_Is_Around_It |
+| a path leads to a part that is there | 3.9 | Every_Path_Leads_To_Something, Every_Part_Is_There, Every_Type_Before_A_Dot_Is_Around_It |
 | a line uses only values already made | 3.4, 3.6 | Every_Own_Path_Names_A_Part_Above, Every_Own_Path_Is_In_A_Filter, Every_Own_Name_Is_A_Parts_Type, Every_Own_Part_Is_Found_Further_Up, No_Loop_Uses_Its_Own_List, Every_Word_In_Its_Place |
 | a value is made only from values | 3.4 | No_Type_For_A_Value |
 | a type's name is read, has a star, or fits only one | 3.4 | Every_Part_Has_A_Source, Every_Part_Is_Read_Once, Every_Entry_Has_A_Text, No_Called_Part_Has_A_Text, No_Called_Name_Has_A_Text, No_Ending_Loop_Has_A_Text |
@@ -1007,7 +1026,7 @@ one of them. A claim's parts are left out, since a claim is about any value.
 | a value with a star is made only by a call | 3.4 | No_Star_Without_A_Loop, No_Star_In_A_Text, Every_Loop_Is_Whole, Every_Loop_Makes_Its_Items |
 | only one fits | 3.9, a call to a choice of named types | nothing yet: named types, stage 5 |
 
-So the last row is still to be carried out, and OPEN.md 7.15 lists three small gaps in the rows on paths
+So the last row is still to be carried out, and OPEN.md 7.15 lists two small gaps in the rows on paths
 and on values already made.
 
 #### Nothing needs a "not"

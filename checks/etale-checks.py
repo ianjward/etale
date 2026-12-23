@@ -152,7 +152,6 @@ def layout(text):
         if "items" in a_type:
             if len(a_type["items"]) > 10: wrong.append(f"{name} has {len(a_type['items'])} items")
             wrong += [f"{name}, {head}: {len(limits)} lines under it" for head, definition, limits in a_type["items"] if len(limits) > 7]
-            wrong += [f"{name}, {head}: a type alone in brackets with no count: line" for head, definition, limits in a_type["items"] if not head.startswith("text") and re.fullmatch(r"\[[A-Z]\w*\]", definition) and "count" not in dict(limits)]
         elif re.fullmatch(r"\[[A-Z]\w*\]", a_type["line"]) and "count" not in dict(a_type["limits"]): wrong.append(f"{name}: a type alone in brackets with no count: line")
         elif len(a_type["limits"]) > 7 or len(split(a_type["line"], " | ")) > 7: wrong.append(f"{name} has too many lines or choices")
     bare = re.sub(r'"(?:[^"\\]|\\.)*"', '""', text)
@@ -254,8 +253,20 @@ class File:
     def worked_out(self, definition, limits, made, owner):
         calculation = re.fullmatch(r"([\w.]+) ([-+*]) ([\w.]+)", definition)
         if calculation: left, right = (self.term(calculation[side], made, None, owner) for side in (1, 3)); return left + right if calculation[2] == "+" else left - right if calculation[2] == "-" else left * right
-        found = self.term(definition, made, None, owner); facts = [fact for word, fact in limits if word == "where"]
+        facts = [fact for word, fact in limits if word == "where"]
+        found = self.all_that_fit(definition[1:-1], facts, made, owner) if definition[1:-1] in self.types else self.term(definition, made, None, owner)
         return [each for each in found if all(self.holds(fact, made, each, owner) for fact in facts)] if facts else found
+    def all_that_fit(self, name, facts, made, owner):
+        """every value of a type, looked up by the first fact that says what a part of each is, where there is one"""
+        for left, sign, right in map(fact_parts, facts):
+            if sign == "is" and left.startswith("each.") and not right.startswith("["): return self.with_part(name, left[len("each."):]).get(self.says(self.term(right, made, None, owner)), [])
+        return self.values(name)
+    def with_part(self, definition, part):
+        """the values of a type, or of one of several, by what one of their parts says"""
+        if (definition, part) not in self.by_part:
+            every = [value for word in split(definition, " | ") for value in self.values(word)]; self.by_part[definition, part] = values = {}
+            for value in every: values.setdefault(self.says(self.part(value, part) if part else value), []).append(value)
+        return self.by_part[definition, part]
     def in_type(self, value, name):
         """a text is in a type that reads all of it; any other value is in the type it was read as, and in a named type whose facts it has"""
         if name.startswith('"'): return self.says(value) == self.says(unquote(name))
@@ -308,11 +319,7 @@ class File:
             for this, other in ((left, right), (right, left)) if sign == "is" else ():
                 name, _, part = this.partition(".")
                 if name != head or other.partition(".")[0] == head: continue
-                every = [value for word in words for value in self.values(word)] if (definition, part) not in self.by_part else ()
-                if (definition, part) not in self.by_part:
-                    self.by_part[definition, part] = values = {}
-                    for value in every: values.setdefault(self.says(self.part(value, part) if part else value), []).append(value)
-                return self.by_part[definition, part].get(self.says(self.term(other, made, None, owner)), [])
+                return self.with_part(definition, part).get(self.says(self.term(other, made, None, owner)), [])
         return [value for word in words for value in self.values(word)]
     def chosen(self, name, made, at):
         items = self.types[name]["items"]
@@ -730,6 +737,7 @@ def rows_used(types, text, read):
         if name == "Where_Limit": row = "a filter" if ": [" in above else "a type's own" if above or next(words for words in reversed(lines[:line]) if words[:1].isalpha()).endswith(":") else "a named type"
         elif name == "Path": row = "the number of the line" if words.endswith((".start_line", ".end_line")) else "a path"
         elif name == "Field" and re.search(rf"(?<![\w.]){next(lines[at][:-1] for at in range(line - 1, -1, -1) if lines[at][:1].isalpha())}(?!\w)", words): row = "an earlier item by its number"
+        elif name == "Field" and re.fullmatch(r"\w+: \[[A-Z]\w*\]", words) and not "".join(lines[line:line + 1]).startswith("    count:"): row = "everything that fits a type"
         elif name == "Field": row = "a type's parts" if re.fullmatch(r"\w+\*?: ([A-Z]\w*|\[[A-Z]\w*\])", words) else "a one-line name"
         elif name in ("Plain_Fact", "Bracketed_List") and re.search(r" is \[[^]]*\]$", lines[line - 1]): row = "square brackets after `is`"
         elif name == "Bracketed_List": row = "a list used" if re.match(r"\[[a-z]", words) and not re.match(r"\s*text\w*:", lines[line - 1]) else "followed by"
@@ -902,9 +910,10 @@ READ_TWICE, STAR_NOT_GIVEN = ("Every_Part_Is_Read_Once", "claim: [part_source.re
 STAR_IN_A_TEXT, NO_TEXT = ("No_Star_In_A_Text", "claim: [types.starred].count is 0"), ("Every_Entry_Has_A_Text", "claim: [types_with_no_text].count is 0")
 CALL_NOT_READ, NAMED_NOT_READ = (("No_Called_Part_Has_A_Text", "claim: [called_types.texts].count is 0"), ("No_Called_Name_Has_A_Text", "claim: [called_types.texts].count is 0"))
 LOOP_NOT_READ, OTHER_ITEMS = ("No_Ending_Loop_Has_A_Text", "claim: [types.texts].count is 0"), ("Every_Loop_Makes_Its_Items", "claim: call.type is list.entry")
-A_TYPE, STAR_ON_A_VALUE = ("No_Type_For_A_Value", "claim: type_above.start_line >= use_line"), ("Starred_Part", "claim: part in Named_Part")
+A_TYPE, STAR_ON_A_VALUE = ("No_Type_For_A_Value", "claim: value_asked_for in All_That_Fit"), ("Starred_Part", "claim: part in Named_Part")
 NO_PLACE, NO_LIMIT_PLACE = ("Every_Line_Has_Its_Place", "claim: under in Of_A_List | Of_A_Used_List | Of_A_Part | Of_A_Value | Of_A_Text | Of_A_Claim"), ("Every_Limit_Has_Its_Place", "claim: under in Of_A_Text_Type | Of_A_Range | Of_A_Case")
 COUNTED, PATH_IN_TEXT = ("Every_Counted_List_Is_Of_A_Type", "claim: list in List_Of_A_Type"), ("Every_Entry_Of_A_Text", "claim: entry in Written_Name | Quoted_Text")
+LEADS_NOWHERE = "Every_Path_Leads_To_Something", "claim: [found].count in 1.."
 OWN_CLAIM_TYPE, RESERVED = ("Every_Claim_Has_Its_Own_Type", "claim: own_type in Claim_Type"), ("Part_Name", "where: [taken].count is 0")
 LEG_FIRST, LEG_THEN = "    first: Leg(from: start, network: network)\n", "    then: Leg(from: previous.to, network: network)\n"
 RULE_MISTAKES = [
@@ -945,6 +954,7 @@ RULE_MISTAKES = [
     (PART_THERE, "timetable", 65, swap("    unique: station\n    ordered_by: due", "    unique: line\n    ordered_by: due")),
     (PART_THERE, "timetable", 66, swap("ordered_by: due.minutes_since_midnight", "ordered_by: due.hours")),
     (PART_THERE, "language_new", "  given_above: [file.name_lines, block.fields]", swap("  given_above: [file.name_lines, own_type.fields]", "  given_above: [file.name_lines, block.fields]")),
+    (LEADS_NOWHERE, "train", 65, swap("  where: [too_late_stops]", '  large_places: [stops.station]\n    where: each in "Oslo" | "Bergen"\n  sizes: [large_places.size]\n  where: [too_late_stops]')),
     (LEFT_OUT, "trip", 34, swap("first: Leg(from: start, network: network)", "first: Leg(from: start)")),
     (NOT_ASKED, "trip", 34, swap("first: Leg(from: start, network: network)", "first: Leg(from: start, network: network, to: start)")),
     (NOT_ASKED, "trip", 35, swap("then: Leg(", "then: Station_Name(")),
@@ -990,6 +1000,10 @@ RULE_MISTAKES = [
     (A_TYPE, "trip", 36, lambda text: swap("first: Leg(from: start", "first: Leg(from: Place")(swap("\nTrip:\n", "\nPlace: Station_Name\n\nTrip:\n")(text))),
     (A_TYPE, "train", 63, swap("  where: [too_late_stops]", "  others: [stops, Stop]\n  where: [too_late_stops]")),
     (A_TYPE, "train", 63, swap("  where: [too_late_stops]", "  others: [Stop].count\n  where: [too_late_stops]")),
+    (A_TYPE, "train", 57, swap("  stops: [Stop]\n    count: 1..\n", "  stops: [Stop]\n")),
+    (A_TYPE, "train", 48, swap("  stop: Stop\n  claim:", "  stop: Stop\n  every_stop: [Stop]\n    where: each.delay_minutes > 5\n  claim:")),
+    (A_TYPE, "language_new", "  every_field: [Field]", swap("Beside_A_Sign:\n  place: Calculation | Plain_Fact\n", "Beside_A_Sign:\n  every_field: [Field]\n  place*: Calculation | Plain_Fact\n")),
+    (A_TYPE, "language_new", "  every_field: [Field]", swap("  list: Bracketed_List\n  operation: List_Operation\n", "  list: Bracketed_List\n  every_field: [Field]\n  operation: List_Operation\n")),
     (A_TYPE, "timetable", 5, swap("Day_Start_Hour * Minutes_Per_Hour", "Digit * Minutes_Per_Hour")),
     (A_TYPE, "train", 63, swap("where: [too_late_stops].count is 0", "where: Stop in [too_late_stops]")),
     (A_TYPE, "train", 63, swap("where: [too_late_stops].count is 0", "where: kind is Train_Kind")),

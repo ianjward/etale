@@ -73,8 +73,10 @@ Each was a place where two decided things disagree, or a form was missing. All a
   takes them as `check FILE TYPE TEXT print NAME` (26 November, 5.6), so the test list's
   printed line runs; what the engine in assembly takes is still open.
 - How a call is given from outside, so that binary_conversion's 6 can be a test: it has only
-  a starred part and no text. Suggested by Claude: as a file writes it,
-  `Binary_Conversion(number_to_convert: 6)`.
+  a starred part and no text. A call takes no plain number, so a file would name the 6 first, `Six: 6`,
+  and then write `Six_In_Binary: Binary_Conversion(number_to_convert: Six)`. The rules accept a call as a
+  one-line name, and LANGUAGE.md 3.4 allows for it, but no file uses one and 3.2 does not list it. So by
+  3.1 it is not in version 1, until the person says so.
 - The test list's shape is written in plain words in section 6. Claude's suggestion, not
   chosen: write it as an Etale type, so the engine checks the list as well. Its lines have
   three shapes, so it needs a choice of record types read from a text, which no example uses.
@@ -347,9 +349,11 @@ With the table of opposites (LANGUAGE.md 4.3):
 - What the checks on names still let through:
   - A part of its own type whose `<` line compares something other than the two numbers. Its walk
     might never end.
-  - A path through a list kept by quoted texts, as with `where: each in "fast" | "slow"`: the walk
-    finds nothing that it holds, so it has nothing to refuse.
   - `start_line` and `end_line` of a number that was worked out, which starts on no line.
+- Settled (the person, 23 December): one of Etale's own rules may list everything in the file that fits a
+  type, `found: [Part_Looked_Up]`, and count it (LANGUAGE.md 3.7). So a path that leads nowhere is
+  refused, as `[fast_kinds.speed]` is where `fast_kinds` keeps the texts `"fast" | "slow"`: the walk finds
+  nothing that they hold, and the rule on paths said nothing of it before.
 - Settled (the person, 23 December): a part may join lists, as
   `name_lines: [block.name_lines, later_blocks.name_lines]` does in Etale_File (LANGUAGE.md 3.3). A
   file's first block, a call's first input and the first entry in square brackets are each read apart
@@ -412,8 +416,8 @@ are mended. These are for the person:
   a train that is both fast and slow, is refused. Nothing checks it yet.
 - Settled (the person, 23 December): no new form says "there is" on a `claim:` line. `count in 1..` says
   that there is at least one, so a rule looks for something in a list and counts what it finds, as
-  Every_Use_Defined does with the lines above that give a name. A rule with no list to count, if there
-  is one, comes back here.
+  Every_Use_Defined does with the lines above that give a name. Where the file holds no such list, as
+  with the reasons for a claim's step, the rule lists everything that fits a type (7.15).
 - Another way for order not to matter. LANGUAGE.md 4.6 lets in only one of the orders of a list, with
   `unique:` and `ordered_by:`. Geometric logic can also say that two lists are the same whenever each has
   the items of the other (S. Vickers, Issues of logic, algebra and topology in ontology, 2008, section

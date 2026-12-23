@@ -416,11 +416,12 @@ A path names a part that every value there has, and so do the names on `unique:`
 - timetable: `due_plus_delay: due.hours + delay_minutes`, where Time has an `hour`: refused at 44.
 - timetable: `where: each.stations in [Timetable.index_stations]`: refused at 86.
 - timetable: `indexed_stops: [all_stops, trains]`, where a Train has no station, and
-  `[all_stops, "---"]`: refused at 86. A part that joins two lists is not in version 1 (OPEN.md
-  7.15), but it reads, so the check asks every entry.
+  `[all_stops, "---"]`: refused at 86. A part may join two lists, so the check asks every entry.
 - bank_account: `previous.balance` in place of `previous.balance_after`: refused at 18.
 - train: `late_lines: [late_stops.start_line]` under the late stops, and then
   `late_stations: [late_lines.station]`, where a line number has no parts: refused at 62.
+- train: `large_places: [stops.station]` with `where: each in "Oslo" | "Bergen"` above the train's own
+  `where:` line, and then `sizes: [large_places.size]`, where a text has no parts: refused at 65.
 - xor: `where: each.start_line is 1` in Only_Right, where an Xor has no text and so stands on no
   line: refused at 19.
 - binary_conversion: `[number_to_convert.left_over]`, a part of a number: refused at 18.
@@ -478,6 +479,10 @@ Every value has a source (23 December):
   for `Leg` on Trip's `text:` line: at 36.
 - trip: `first: Leg(from: Station_Name, network: network)`, a type where a value belongs: refused at 34.
   The same through a second name, `Place: Station_Name`: at 36. With `Alphabetical`: at 34.
+- train: `stops: [Stop]` with no `count:`: refused at 57. In Every_Stop_Has_A_Kind, `every_stop: [Stop]` with
+  a `where:` line and no count, which only one of Etale's own rules may have: at 48.
+- language_new.etale: `every_field: [Field]` in a type with a star, or in one with a `text:`: refused at that
+  line.
 - train: `others: [stops, Stop]` and `others: [Stop].count` in Train: refused at 63, and so are
   `where: Stop in [too_late_stops]` and `where: kind is Train_Kind`.
 - timetable: `Day_Starts: Digit * Minutes_Per_Hour`: refused at 5.
