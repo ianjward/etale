@@ -12,7 +12,7 @@ says, and never the file itself: a file that could say so would let itself off a
    exactly one way.
 2. Layout: at most 10 items in a type, 7 lines under a line and 7 choices; no path with two dots; a type
    alone in square brackets has a count: line.
-3. Rules: every impossible:, claim: and unique: line of language_new.etale, run from its own lines on the
+3. Rules: every claim: and unique: line of language_new.etale, run from its own lines on the
    values a file was read as. A type with a part of its own type is run again and again, until nothing new
    appears. A path to a part that a value does not have stops the run. One more file, ACCEPTED, is made to be
    right where the examples are plain: types that share the names of parts, and a list filtered by type.
@@ -26,7 +26,7 @@ says, and never the file itself: a file that could say so would let itself off a
    does. That finds a line changed by mistake, and proves nothing (LANGUAGE.md 4.7 and 4.8 do).
 Each mistake listed at the end of tests/README.md is made too, and has to be refused at its line, by the rule
 it is listed under in RULE_MISTAKES. Each rule needs a mistake that nothing else refuses, so that with the rule's
-line left out the file gets through. A rule without one is reported. All of it takes about a minute and a half.
+line left out the file gets through. A rule without one is reported. All of it takes about two minutes.
 """
 import functools, glob, itertools, multiprocessing, os, re, sys
 from fractions import Fraction
@@ -77,7 +77,7 @@ def bounds(limit):
 
 def parts_of(a_type):
     return {head.rstrip("*"): (definition, limits) for head, definition, limits in a_type["items"]
-            if head not in ("text", "impossible", "claim")}
+            if head not in ("text", "where", "claim")}
 
 # ---------------------------------------------------------------- 1. reading
 
@@ -120,8 +120,8 @@ class Reader:
         if "line" in a_type: return self.definition(a_type["line"], a_type["limits"], at)
         parts, line = parts_of(a_type), next((item for item in a_type["items"] if item[0] == "text"), None)
         if not line: return {}
-        barred = [definition.split(" in ") for head, definition, limits in a_type["items"]
-                  if head == "impossible" and " in " in definition]
+        empty = [definition[1:-len("].count is 0")] for head, definition, _ in a_type["items"] if head == "where" and definition.endswith("].count is 0")]
+        barred = [(parts[one][0][1:-1], group) for one in empty for head, fact in parts[one][1] if fact.startswith("each in ") for group in split(fact[len("each in "):], " | ")]
         allowed = lambda word, start, end: not any(word == part and self.name(group, start).get(end) for part, group in barred)
         ends = {at: 1}
         for word in split(line[1][1:-1], ", "): ends = self.step(ends, word, parts, allowed)
@@ -170,11 +170,11 @@ def fact_parts(fact):
 
 @functools.lru_cache(None)
 def term_parts(word):
-    """a number or a quoted text as its value; a name, a path, a list or its count as the names in it"""
+    """a number or a quoted text as its value; a name, a path, a list or its count as the names in each of its entries"""
     if re.fullmatch(NUMBER, word): return "value", int(word)
     if word.startswith('"'): return "value", unquote(word)
     counted = word.endswith("].count"); word = word[:-6] if counted else word
-    return "count" if counted else "list" if word.startswith("[") else "one", tuple(word.strip("[]").split("."))
+    return "count" if counted else "list" if word.startswith("[") else "one", tuple(tuple(one.split(".")) for one in split(word.strip("[]"), ", "))
 
 def flat(values): return [item for value in values for item in (value if isinstance(value, list) else [value])]
 
@@ -190,9 +190,9 @@ class File:
         self.file = self.build("Etale_File", 0, len(text))
         if not is_language:
             above = {"start_line": 0, "end_line": 0}; pairs = built_in_names(types); lines = [{" type": "Definition_Line", " says": f"{name}: {definition}", **above, "name": name, "definition": definition} for name, definition in pairs]
-            self.file.update(above, end_line=self.file["end_line"]); self.made["Quoted_Text"] = self.made.get("Quoted_Text", []) + [pairs[0][1]]
+            self.file.update(above, end_line=self.file["end_line"], name_lines=lines + self.file["name_lines"]); self.made["Quoted_Text"] = self.made.get("Quoted_Text", []) + [pairs[0][1]]
             self.made["Definition_Line"] = self.made.get("Definition_Line", []) + lines
-            self.made["Definition_Group"] = self.made.get("Definition_Group", []) + [{" type": "Definition_Group", " says": "".join(line[" says"] + "\n" for line in lines), **above, "lines": lines, "names": [line["name"] for line in lines]}]
+            self.made["Definition_Group"] = self.made.get("Definition_Group", []) + [{" type": "Definition_Group", " says": "".join(line[" says"] + "\n" for line in lines), **above, "lines": lines, "name_lines": lines}]
     def line(self, at): return 1 + self.text.count("\n", 0, at)
     def leaf(self, start, end):
         leaf = Text(self.text[start:end]); leaf.start_line, leaf.end_line = self.line(start), self.line(max(start, end - 1)); return leaf
@@ -239,8 +239,10 @@ class File:
         if isinstance(value, dict) and name in value: return value[name]
         raise LookupError(f"{value[' type'] if isinstance(value, dict) else value!r} has no {name}")
     def term(self, word, made, each, owner):
-        kind, names = term_parts(word)
-        if kind == "value": return names
+        kind, entries = term_parts(word)
+        if kind == "value": return entries
+        if kind != "one" and len(entries) > 1: found = [one for names in entries for one in self.term(f"[{'.'.join(names)}]", made, each, owner)]; return len(found) if kind == "count" else found
+        names = entries[0]
         if names[0] in self.types and "line" in self.types[names[0]] and names[0] != owner: return term_parts(self.types[names[0]]["line"])[1]      # a constant
         value = each if names[0] == "each" else made if names[0] == owner else self.part(made, names[0])
         if kind == "one":
@@ -316,7 +318,9 @@ class File:
         items = self.types[name]["items"]
         if at == len(items): yield made; return
         head, definition, limits = items[at]; facts = [fact for word, fact in limits if word == "where"]
-        if head in ("impossible", "claim"): yield from self.chosen(name, made, at + 1)
+        if head == "where":
+            if self.holds(definition, made, None, name): yield from self.chosen(name, made, at + 1)
+        elif head == "claim": yield from self.chosen(name, made, at + 1)
         elif all(word in self.types for word in split(definition, " | ")):
             for value in list(self.candidates(head, definition, facts, made, name)):
                 more = {**made, head: value}
@@ -326,13 +330,13 @@ class File:
         """the line a refusal names: that of the first part, in order, that has one (ENGINE.md 5.6)"""
         return value.start_line if isinstance(value, Text) else value["start_line"] if " says" in value else next(filter(None, (self.at(part) for part in value.values() if isinstance(part, (dict, Text)))), None)
     def refusals(self):
-        """each line that a rule refuses, with the rule: its type, and its impossible:, claim: or unique: line"""
+        """each line that a rule refuses, with the rule: its type, and its claim: or unique: line, or its own where: line where it has a text"""
         found = set()
         for name, a_type in self.types.items():
-            lines = [(head, fact) for head, fact, _ in a_type.get("items", ()) if head in ("impossible", "claim")]
+            lines = [(head, fact) for head, fact, _ in a_type.get("items", ()) if head == "claim" or head == "where" and reads_text(self.types, name)]
             uniques = [(head, field) for head, _, limits in a_type.get("items", ()) for word, field in limits if word == "unique"]
             for value in self.values(name) if lines or uniques else ():
-                found |= {(self.at(value), (name, f"{head}: {fact}")) for head, fact in lines if self.holds(fact, value, None, name) != (head == "claim")}
+                found |= {(self.at(value), (name, f"{head}: {fact}")) for head, fact in lines if not self.holds(fact, value, None, name)}
                 for head, field in uniques:
                     names = [self.says(self.part(item, field)) for item in value[head]]
                     found |= {(self.at(item), (name, f"unique: {field}")) for place, item in enumerate(value[head]) if names[place] in names[:place]}
@@ -440,9 +444,12 @@ class Claims:
     # what a file says of a claim's parts
     def parts(self, name): return parts_of(self.types[name])
     def givens(self, name):
-        """the where: facts of its parts, and for a part that is another by a second name, that it is"""
+        """its where: facts and those of its parts, and for a part that is another by a second name, that it is"""
         parts = self.parts(name).items()
-        return [fact for _, (definition, limits) in parts if not definition.startswith("[") for word, fact in limits if word == "where"] + [f"{part} is {definition}" for part, (definition, _) in parts if re.fullmatch(r"[a-z]\w*(\.\w+)?", definition)]
+        return self.own_facts(name) + [fact for _, (definition, limits) in parts if not definition.startswith("[") for word, fact in limits if word == "where"] + [f"{part} is {definition}" for part, (definition, _) in parts if re.fullmatch(r"[a-z]\w*(\.\w+)?", definition)]
+    def own_facts(self, name):
+        """the facts on a type's own where: lines"""
+        return [fact for head, fact, _ in self.types[name].get("items", ()) if head == "where"]
     def records(self, definition):
         """the types with parts that a type's name or a call leads to"""
         name = definition.split("(")[0]; a_type = self.types.get(name, {"line": ""})
@@ -469,6 +476,9 @@ class Claims:
         if not kept or "count" in dict(limits): return []
         owner = listed[1] + "." if listed[1] else ""
         return [f"{left} in [{owner}{kept[1]}]"] + [renamed(fact.replace(record + ".", owner), {"each": left}) for word, fact in limits if word == "where"]
+    def said_of(self, value, record, fact):
+        """a fact on a type's own where: line, said of one value of that type"""
+        parts = self.parts(min(record)); return renamed(fact, {part: f"{value}.{part}" for part in parts})
     def met(self, name, known, fact):
         """whether a fact is known, or says only that a part is of its own type, or that it is one of several, with one of them known"""
         left, sign, right = fact_parts(fact); words = split(right, " | ")
@@ -482,6 +492,7 @@ class Claims:
         if sign == "in" and len(words) > 1 and any(self.met(name, known, f"{left} in {word}") for word in words): return True
         wholes = [(thing, group) for thing, is_in, group in known_parts if is_in == "in"] + [(path, self.type_name(name, path)) for path in {left, owner}]
         if any(goal in self.meaning(name, *one) for one in wholes): return True
+        if any(goal == self.said_of(part, record, fact) for part, (definition, _) in self.parts(name).items() for record in [self.records(definition)] if len(record) == 1 for fact in self.own_facts(min(record))): return True
         call = call_parts(self.defined(name, owner)[0])
         if call and sign == "is" and call[1].get(field) == right: return True
         # fixed values: a number in a range, one of a choice, a range in a range
@@ -571,7 +582,7 @@ class Trial:
         self.at += 1; return self.trail[self.at - 1][0]
     def counterexample(self, claim):
         """the first values for which the claim fails, though its where: facts hold, or None. A call that does not find one value comes first"""
-        givens = [fact for _, limits in self.claims.parts(self.name).values() for word, fact in limits if word == "where"]
+        givens = self.claims.own_facts(self.name) + [fact for _, limits in self.claims.parts(self.name).values() for word, fact in limits if word == "where"]
         def fits(): return all(self.holds(fact, self.whole) for fact in givens) and self.all_fit(self.whole)
         def work():
             try: return not self.holds(claim, self.whole) and fits() and self.shown()
@@ -588,9 +599,9 @@ class Trial:
         except (CannotTry, NotOneValue): return False
     def shown(self): return ", ".join(f"{path} {value.low if isinstance(value, Numbers) else value}" for path, value in self.chosen.items()) or "every value"
     def all_fit(self, *records):
-        """whether every value chosen is one of its type, by the type's impossible: lines, and by the case or the part it was chosen for"""
+        """whether every value chosen is one of its type, by the type's own where: lines, and by the case or the part it was chosen for"""
         self.records.extend(records)
-        return all(condition() for condition in self.conditions) and all(not self.holds(fact, record) for record in self.records for head, fact, _ in self.types[record[" type"]]["items"] if head == "impossible")
+        return all(condition() for condition in self.conditions) and all(self.holds(fact, record) for record in self.records for fact in self.claims.own_facts(record[" type"]))
     def any_of(self, definition, path):
         """any value of a type, a range or a choice"""
         words, ends, a_type = split(definition, " | "), range_ends(definition), self.types.get(definition, {"line": "["})
@@ -697,8 +708,7 @@ class Trial:
 # the row of LANGUAGE.md 4.3, by how it starts, for each type of language_new.etale that is a form
 ROWS = {"Definition_Line": "a one-line name", "Name_Line": "a type's parts", "Star": "a type's parts", "Number": "a one-line name", "Range": "a range", "Choice": "a choice", "Quoted_Text": "followed by",
         "List_With_Operation": "`.count`", "Calculation": "a calculation", "Call": "a call", "Count_Limit": "a list with", "Length_Limit": "`text_length:`", "Compared_Limit": "`compared_by:", "Unique_Limit": "`unique:",
-        "Order_Limit": "`ordered_by:", "In_Limit": "`in: ", "First_Limit": "a loop", "Then_Limit": "a loop", "Until_Limit": "`until:`", "Claim_Step": "`claim:`", "Claimed_Fact": "`claim:`", "Text_Line": "`text:`",
-        "Impossible_Fact": "`impossible:`"}
+        "Order_Limit": "`ordered_by:", "In_Limit": "`in: ", "First_Limit": "a loop", "Then_Limit": "a loop", "Until_Limit": "`until:`", "Claim_Step": "`claim:`", "Claimed_Fact": "`claim:`", "Text_Line": "`text:`"}
 BY_THE_LINE = {"Where_Limit", "Path", "Field", "Bracketed_List", "In_Fact", "Plain_Fact"}      # rows_used gives each of these one of several rows
 # types that only hold other types, so the forms are inside them
 HOLDERS = set("Written_Name Owner_Name Named_Value Decimal_Number Unsigned_Number Negative_Number Closed_Range Open_Range Bracket_Entry Further_Bracket_Entry Value Choice_Item Further_Choice Fact_Sign Group Fact "
@@ -717,7 +727,7 @@ def rows_used(types, text, read):
     lines, used = text.split("\n"), {}
     for line, name, words in read:
         above = next((lines[at] for at in range(line - 1, -1, -1) if len(lines[at]) - len(lines[at].lstrip()) == 2), "") if lines[line - 1].startswith("    ") else ""
-        if name == "Where_Limit": row = "a filter" if ": [" in above else "a type's facts" if above else "a named type"
+        if name == "Where_Limit": row = "a filter" if ": [" in above else "a type's own" if above or next(words for words in reversed(lines[:line]) if words[:1].isalpha()).endswith(":") else "a named type"
         elif name == "Path": row = "the number of the line" if words.endswith((".start_line", ".end_line")) else "a path"
         elif name == "Field" and re.search(rf"(?<![\w.]){next(lines[at][:-1] for at in range(line - 1, -1, -1) if lines[at][:1].isalpha())}(?!\w)", words): row = "an earlier item by its number"
         elif name == "Field": row = "a type's parts" if re.fullmatch(r"\w+\*?: ([A-Z]\w*|\[[A-Z]\w*\])", words) else "a one-line name"
@@ -879,28 +889,23 @@ def move_below(start, after):
     return change
 
 # each rule of language_new.etale, as its type and its line, and the mistakes that break it: an example, the line refused, and the change
-USED_BELOW = ("Every_Use_Defined", "claim: name_use in Built_In_Use | First_Block_Use | Later_Block_Use | Same_Block_Use")
-PART_TWICE, BLOCK_TWICE = ("Type", "unique: name"), ("Name_Given_Twice", "impossible: line_above.name is line.name")
-OTHER_TYPE, OWN_PART = ("Path_Through_Another_Type", "impossible: block.end_line < path_use.line_number"), ("Own_Part_In_A_Filter", "impossible: [item.lists].count in 1..")
-NO_CLAIM, PART_THERE = ("Cited_By_A_Call", "impossible: [claims].count is 0"), ("Every_Part_Is_There", "claim: part_looked_up in Part_There | Line_Number_There")
-NOT_ASKED, LEFT_OUT = ("Input_Not_Asked_For", "impossible: [asked].count is 0"), ("Input_Left_Out", "impossible: asked_count > input_count")
-FIRST_AGAIN, FURTHER_AGAIN = ("Call", "impossible: input.field in [more_inputs.field]"), ("Call", "unique: field")
-EACH, PREVIOUS = ("Each_Out_Of_Place", "impossible: place.start_line is word.start_line"), ("Previous_Out_Of_Place", "impossible: place.start_line is word.start_line")
-OWN_ALONE, OWN_PATH = ("Own_Name_Alone", "impossible: place.start_line is own_name.start_line"), ("Own_Path", "impossible: place.start_line is path_use.line_number")
-OWN_EARLY, OWN_LOOP = ("Own_Path", "impossible: item.end_line >= path_use.line_number"), ("List_In_Its_Own_Loop", "impossible: list_line.name is name_use.use_name")
-OWN_STARRED, OWN_CLAIM, OWN_TEXT, NOT_FURTHER_UP = (("Part_Of_Its_Own_Type", f"impossible: {fact}") for fact in ("[own_type.starred].count in 1..", "[own_type.claims].count in 1..", "[own_type.texts].count in 1..", "[further_up].count is 0"))
-TWO_COUNTS, MORE_FIRSTS, MORE_UNTILS = (("Limits_By_Kind", f"impossible: {fact}") for fact in ("[counts].count > 1", "[firsts].count > [counts].count", "[untils].count > [firsts].count"))
-OTHER_THENS = ("Limits_By_Kind", "claim: [thens].count is [firsts].count")
-NO_SOURCE, STAR_NOT_GIVEN = ("Every_Part_Has_A_Source", "claim: part_source in Read_Part | Worked_Out_Part | Used_List_Part | Loop_Part"), ("Star_Nobody_Gives", "impossible: [stars].count in 1..")
-NO_TEXT, CALL_NOT_READ = ("Entry_With_No_Text", "impossible: [types_with_no_text].count in 1.."), ("Called_But_Not_Read", "impossible: [texts].count in 1..")
-LOOP_NOT_READ, OTHER_ITEMS = ("Loop_But_Not_Read", "impossible: [texts].count in 1.."), ("Every_Loop_Makes_Its_Items", "claim: call.type is list.entry")
-A_TYPE = ("Type_For_A_Value", "impossible: type_above.start_line < use_line")
-STAR_IN_A_TEXT, NAMED_NOT_READ = ("Star_In_A_Text", "impossible: [stars].count in 1.."), ("Named_But_Not_Read", "impossible: [texts].count in 1..")
-READ_TWICE, READ_AGAIN = ("Read_Twice", "impossible: part_source.part_name in [part_source.further_entries]"), ("Read_Again", "impossible: [read_here].count > 1")
+USED_BELOW, PART_THERE = ("Every_Use_Defined", "claim: [name_use.given_above].count in 1.."), ("Every_Part_Is_There", "claim: part_looked_up in Part_There | Line_Number_There")
+PART_TWICE, BLOCK_TWICE, INPUT_TWICE = ("Type", "unique: name"), ("Etale_File", "unique: name"), ("Call", "unique: field")
+OTHER_TYPE, OWN_PART = ("Every_Type_Before_A_Dot_Is_Around_It", "claim: block.end_line >= path_use.line_number"), ("No_Bare_Part_In_A_Filter", "claim: [item.lists].count is 0")
+NO_CLAIM, NOT_ASKED = ("Cited_By_A_Call", "claim: [claims].count in 1.."), ("Every_Input_Is_Asked_For", "claim: [asked].count in 1..")
+LEFT_OUT = ("Every_Part_Asked_For_Is_Given", "claim: [asking_call.asked].count is [call.inputs].count")
+WORD, OWN_ALONE = ("Every_Word_In_Its_Place", "claim: line_of_a_word in Each_In_A_Filter | Previous_In_A_Loop"), ("Every_Own_Name_Is_A_Parts_Type", "claim: line in Part_Line")
+OWN_PATH, OWN_EARLY = ("Every_Own_Path_Is_In_A_Filter", "claim: line in Filter_Line"), ("Every_Own_Path_Names_A_Part_Above", "claim: item.end_line < path_use.line_number")
+OWN_LOOP, OWN_TYPE = ("No_Loop_Uses_Its_Own_List", "claim: [own_list].count is 0"), ("Every_Own_Part_Is_Found_Further_Up", "claim: own_part in Found_Further_Up")
+LOOP, NO_SOURCE = ("Every_Loop_Is_Whole", "claim: limits in Limits_That_Fit"), ("Every_Part_Has_A_Source", "claim: part_source in Read_Part | Worked_Out_Part | Used_List_Part | Loop_Part")
+READ_TWICE, STAR_NOT_GIVEN = ("Every_Part_Is_Read_Once", "claim: [part_source.read_here].count <= 1"), ("No_Star_Without_A_Loop", "claim: [types.starred].count is 0")
+STAR_IN_A_TEXT, NO_TEXT = ("No_Star_In_A_Text", "claim: [types.starred].count is 0"), ("Every_Entry_Has_A_Text", "claim: [types_with_no_text].count is 0")
+CALL_NOT_READ, NAMED_NOT_READ = (("No_Called_Part_Has_A_Text", "claim: [called_types.texts].count is 0"), ("No_Called_Name_Has_A_Text", "claim: [called_types.texts].count is 0"))
+LOOP_NOT_READ, OTHER_ITEMS = ("No_Ending_Loop_Has_A_Text", "claim: [types.texts].count is 0"), ("Every_Loop_Makes_Its_Items", "claim: call.type is list.entry")
+A_TYPE, STAR_ON_A_VALUE = ("No_Type_For_A_Value", "claim: type_above.start_line >= use_line"), ("Starred_Part", "claim: part in Named_Part")
 NO_PLACE, NO_LIMIT_PLACE = ("Every_Line_Has_Its_Place", "claim: under in Of_A_List | Of_A_Used_List | Of_A_Part | Of_A_Value | Of_A_Text | Of_A_Claim"), ("Every_Limit_Has_Its_Place", "claim: under in Of_A_Text_Type | Of_A_Range | Of_A_Case")
-COUNTED_RUN, COUNTED_VALUE = ("Counted_List", "impossible: [more_entries].count in 1.."), ("Counted_List", "impossible: entry in Path | Quoted_Text | Written_Part")
-PATH_IN_TEXT, STAR_ON_A_VALUE = ("Path_In_A_Text", "impossible: place.start_line is path.start_line"), ("Starred_Part", "claim: part in Named_Part")
-CLAIM_READ, CLAIM_CALLED, TWO_CLAIMS = (("Claim_In_Another_Type", f"impossible: {fact}") for fact in ("[own_type.texts].count in 1..", "[own_type.starred].count in 1..", "[own_type.claims].count > 1"))
+COUNTED, PATH_IN_TEXT = ("Every_Counted_List_Is_Of_A_Type", "claim: list in List_Of_A_Type"), ("Every_Entry_Of_A_Text", "claim: entry in Written_Name | Quoted_Text")
+OWN_CLAIM_TYPE, RESERVED = ("Every_Claim_Has_Its_Own_Type", "claim: own_type in Claim_Type"), ("Part_Name", "where: [taken].count is 0")
 LEG_FIRST, LEG_THEN = "    first: Leg(from: start, network: network)\n", "    then: Leg(from: previous.to, network: network)\n"
 RULE_MISTAKES = [
     (USED_BELOW, "xor", 28, swap("  ab: Xor(left: a, right: b)\n  ab_c: Xor(left: ab.out, right: c)\n", "  ab_c: Xor(left: ab.out, right: c)\n  ab: Xor(left: a, right: b)\n")),
@@ -935,88 +940,94 @@ RULE_MISTAKES = [
     (PART_THERE, "bank_account", 18, swap("previous.balance_after", "previous.balance")),
     (PART_THERE, "train", 62, swap("  too_late_stops: [late_stops]\n", "  late_lines: [late_stops.start_line]\n  late_stations: [late_lines.station]\n  too_late_stops: [late_stops]\n")),
     (PART_THERE, "xor", 19, swap("  where: each.left is 0\n  where: each.right is 1\n", "  where: each.left is 0\n  where: each.start_line is 1\n")),
-    (PART_THERE, "dates", 46, swap("where: date.year is 2023", "where: date.text_european is 2023")),
+    (RESERVED, "dates", 46, swap("where: date.year is 2023", "where: date.text_european is 2023")),
     (PART_THERE, "binary_conversion", 18, swap("[divisions.left_over]", "[number_to_convert.left_over]")),
     (PART_THERE, "timetable", 65, swap("    unique: station\n    ordered_by: due", "    unique: line\n    ordered_by: due")),
     (PART_THERE, "timetable", 66, swap("ordered_by: due.minutes_since_midnight", "ordered_by: due.hours")),
-    (PART_THERE, "language_new", "  fields_above: [block.fields]", swap("  fields_above: [own_type.fields]", "  fields_above: [block.fields]")),
+    (PART_THERE, "language_new", "  given_above: [file.name_lines, block.fields]", swap("  given_above: [file.name_lines, own_type.fields]", "  given_above: [file.name_lines, block.fields]")),
     (LEFT_OUT, "trip", 34, swap("first: Leg(from: start, network: network)", "first: Leg(from: start)")),
     (NOT_ASKED, "trip", 34, swap("first: Leg(from: start, network: network)", "first: Leg(from: start, network: network, to: start)")),
     (NOT_ASKED, "trip", 35, swap("then: Leg(", "then: Station_Name(")),
     (NOT_ASKED, "binary_conversion", 44, swap("step: Result_Not_Bigger(division: before)", "step: Result_Not_Bigger(divided_by: before)")),
     (LEFT_OUT, "binary_conversion", 52, lambda text: text + "    step: Next_Division_Fits(binary: binary)\n"),
-    (FIRST_AGAIN, "trip", 34, swap("first: Leg(from: start, network: network)", "first: Leg(from: start, from: start, network: network)")),
-    (FIRST_AGAIN, "xor", 28, swap("ab: Xor(left: a, right: b)", "ab: Xor(left: a, left: b)")),
-    (FURTHER_AGAIN, "trip", 34, swap("first: Leg(from: start, network: network)", "first: Leg(from: start, network: network, network: network)")),
-    (EACH, "trip", 35, swap("then: Leg(from: previous.to", "then: Leg(from: each.to")),
-    (EACH, "dates", 46, swap("where: date.year is 2023", "where: each.year is 2023")),
-    (EACH, "train", 74, swap("  stop: Stop\n    where: stop in [train.stops]\n    where: stop.delay_minutes in 10..120\n", "  stop: Stop\n    where: each in Train\n    where: stop.delay_minutes in 10..120\n")),
-    (EACH, "timetable", 69, swap("most_delay: [stops.delay_minutes].max", "most_delay: [each.delay_minutes].max")),
-    (PREVIOUS, "trip", 34, swap("first: Leg(from: start", "first: Leg(from: previous.to")),
-    (PREVIOUS, "trip", 24, swap("where: each.from is Leg.from", "where: previous.from is Leg.from")),
-    (OWN_PATH, "train", 63, swap("impossible: [too_late_stops].count in 1..", "impossible: [Train.too_late_stops].count in 1..")),
+    (INPUT_TWICE, "trip", 34, swap("first: Leg(from: start, network: network)", "first: Leg(from: start, from: start, network: network)")),
+    (INPUT_TWICE, "xor", 28, swap("ab: Xor(left: a, right: b)", "ab: Xor(left: a, left: b)")),
+    (INPUT_TWICE, "trip", 34, swap("first: Leg(from: start, network: network)", "first: Leg(from: start, network: network, network: network)")),
+    (WORD, "trip", 35, swap("then: Leg(from: previous.to", "then: Leg(from: each.to")),
+    (WORD, "dates", 46, swap("where: date.year is 2023", "where: each.year is 2023")),
+    (WORD, "train", 74, swap("  stop: Stop\n    where: stop in [train.stops]\n    where: stop.delay_minutes in 10..120\n", "  stop: Stop\n    where: each in Train\n    where: stop.delay_minutes in 10..120\n")),
+    (WORD, "timetable", 69, swap("most_delay: [stops.delay_minutes].max", "most_delay: [each.delay_minutes].max")),
+    (WORD, "trip", 34, swap("first: Leg(from: start", "first: Leg(from: previous.to")),
+    (WORD, "trip", 24, swap("where: each.from is Leg.from", "where: previous.from is Leg.from")),
+    (OWN_PATH, "train", 63, swap("where: [too_late_stops].count is 0", "where: [Train.too_late_stops].count is 0")),
     (OWN_ALONE, "train", 41, swap("where: each.delay_minutes in 2..9", "where: each in Late_Stop")),
     (OWN_ALONE, "train", 62, swap("where: each.delay_minutes > Train.max_delay_minutes", "where: each is Train")),
     (OWN_ALONE, "binary_conversion", 28, swap("step: division.result <= division.number_without_left_over", "step: Result_Not_Bigger(division: division)")),
-    (OWN_ALONE, "language_new", "  impossible: name in Written_Part", swap("Written_Part:\n  name: Part_Name\n", "Written_Part:\n  name: Part_Name\n  impossible: name in Written_Part\n")),
+    (OWN_ALONE, "language_new", "  where: name in Written_Part", swap("Written_Part:\n  name: Part_Name\n", "Written_Part:\n  name: Part_Name\n  where: name in Written_Part\n")),
     (OWN_EARLY, "train", 60, swap("where: each in Late_Stop | Very_Late_Stop", "where: [Train.late_stops].count is 0")),
     (OWN_EARLY, "train", 60, swap("where: each in Late_Stop | Very_Late_Stop", "where: each in [Train.late_stops]")),
     (OWN_EARLY, "train", 60, swap("where: each in Late_Stop | Very_Late_Stop", "where: each in [Train.too_late_stops]")),
     (OWN_LOOP, "binary_conversion", 17, swap("until: previous.result is 0", "until: [divisions].count is 5")),
     (OWN_EARLY, "trip", 24, lambda text: swap("    where: each.to is Leg.to\n", "    where: each.to is Leg.to\n  to: Station_Name\n")(swap("  network*: Network\n  to: Station_Name\n", "  network*: Network\n")(text))),
-    (OWN_TEXT, "train", 35, lambda text: swap('" +", delay_minutes, Newline]', '" +", delay_minutes, Newline, next_stop]')(swap("  delay_minutes: Delay_Minutes\n", "  delay_minutes: Delay_Minutes\n  next_stop: Stop\n    where: next_stop.delay_minutes < delay_minutes\n")(text))),
-    (OWN_STARRED, "binary_conversion", 7, swap("  divided_by*: Positive_Number\n", "  divided_by*: Positive_Number\n  before: Division\n    where: before.number < number\n")),
-    (OWN_CLAIM, "binary_conversion", 33, swap("First_Division_Fits:\n  binary: Binary_Conversion\n", "First_Division_Fits:\n  binary: Binary_Conversion\n  number: binary.number_to_convert\n  other: First_Division_Fits\n    where: other.number < number\n")),
-    (NOT_FURTHER_UP, "language_new", "  next: Holds_Itself | Holds_A_Word | Holds", swap("    where: next.line_number < use.line_number\n", "")),
-    (NOT_FURTHER_UP, "language_new", "  next: Holds_Itself | Holds_A_Word | Holds", swap("where: next.line_number < use.line_number", "where: next.line_number <= use.line_number")),
+    (OWN_TYPE, "train", 35, lambda text: swap('" +", delay_minutes, Newline]', '" +", delay_minutes, Newline, next_stop]')(swap("  delay_minutes: Delay_Minutes\n", "  delay_minutes: Delay_Minutes\n  next_stop: Stop\n    where: next_stop.delay_minutes < delay_minutes\n")(text))),
+    (OWN_TYPE, "binary_conversion", 7, swap("  divided_by*: Positive_Number\n", "  divided_by*: Positive_Number\n  before: Division\n    where: before.number < number\n")),
+    (OWN_TYPE, "binary_conversion", 33, swap("First_Division_Fits:\n  binary: Binary_Conversion\n", "First_Division_Fits:\n  binary: Binary_Conversion\n  number: binary.number_to_convert\n  other: First_Division_Fits\n    where: other.number < number\n")),
+    (OWN_TYPE, "language_new", "  next: Holds_Itself | Holds_A_Word | Holds", swap("    where: next.line_number < use.line_number\n", "")),
+    (OWN_TYPE, "language_new", "  next: Holds_Itself | Holds_A_Word | Holds", swap("where: next.line_number < use.line_number", "where: next.line_number <= use.line_number")),
     (NO_SOURCE, "train", 35, swap("  delay_minutes: Delay_Minutes\n", "  delay_minutes: Delay_Minutes\n  other: Station_Name\n")),
     (NO_SOURCE, "train", 34, swap('" +", delay_minutes, Newline]', '" +", Newline]')),
     (NO_SOURCE, "train", 57, swap(", max_delay_minutes, Newline, stops]", ", max_delay_minutes, Newline]")),
     (STAR_NOT_GIVEN, "trip", 32, swap(LEG_FIRST + LEG_THEN, "")),
-    (OTHER_THENS, "trip", 32, swap(LEG_THEN, "")),
-    (OTHER_THENS, "trip", 32, swap(LEG_THEN, LEG_THEN * 2)),
-    (MORE_FIRSTS, "trip", 32, swap(LEG_FIRST + LEG_THEN, (LEG_FIRST + LEG_THEN) * 2)),
-    (MORE_UNTILS, "binary_conversion", 13, swap("    until: previous.result is 0\n", "    until: previous.result is 0\n" * 2)),
+    (LOOP, "trip", 32, swap(LEG_THEN, "")),
+    (LOOP, "trip", 32, swap(LEG_THEN, LEG_THEN * 2)),
+    (LOOP, "trip", 32, swap(LEG_FIRST + LEG_THEN, (LEG_FIRST + LEG_THEN) * 2)),
+    (LOOP, "binary_conversion", 13, swap("    until: previous.result is 0\n", "    until: previous.result is 0\n" * 2)),
     (NO_TEXT, "binary_conversion", 19, swap("[divisions.left_over]\n", "[divisions.left_over]\n  text: [divisions]\n")),
     (CALL_NOT_READ, "trip", 36, swap(LEG_THEN, LEG_THEN + "  last_leg: Leg(from: start, network: network)\n")),
     (LOOP_NOT_READ, "trip", 36, swap(LEG_THEN, LEG_THEN + "  more_legs: [Leg]\n    count: 1..9\n" + LEG_FIRST + LEG_THEN + "    until: previous.to is start\n")),
     (OTHER_ITEMS, "bank_account", 21, lambda text: swap("first: Transaction(", "first: Payment(")(swap("Starting_Balance: 0..1000000\n", "Starting_Balance: 0..1000000\n\nPayment:\n  balance_before*: Balance\n  text: [\"paid\", Newline]\n")(text))),
     (A_TYPE, "trip", 34, swap("first: Leg(from: start", "first: Leg(from: Station_Name")),
     (A_TYPE, "trip", 36, lambda text: swap("first: Leg(from: start", "first: Leg(from: Place")(swap("\nTrip:\n", "\nPlace: Station_Name\n\nTrip:\n")(text))),
-    (A_TYPE, "train", 63, swap("  impossible: [too_late_stops]", "  others: [stops, Stop]\n  impossible: [too_late_stops]")),
-    (A_TYPE, "train", 63, swap("  impossible: [too_late_stops]", "  others: [Stop].count\n  impossible: [too_late_stops]")),
+    (A_TYPE, "train", 63, swap("  where: [too_late_stops]", "  others: [stops, Stop]\n  where: [too_late_stops]")),
+    (A_TYPE, "train", 63, swap("  where: [too_late_stops]", "  others: [Stop].count\n  where: [too_late_stops]")),
     (A_TYPE, "timetable", 5, swap("Day_Start_Hour * Minutes_Per_Hour", "Digit * Minutes_Per_Hour")),
-    (A_TYPE, "train", 63, swap("impossible: [too_late_stops].count in 1..", "impossible: Stop in [too_late_stops]")),
-    (A_TYPE, "train", 63, swap("impossible: [too_late_stops].count in 1..", "impossible: kind is Train_Kind")),
+    (A_TYPE, "train", 63, swap("where: [too_late_stops].count is 0", "where: Stop in [too_late_stops]")),
+    (A_TYPE, "train", 63, swap("where: [too_late_stops].count is 0", "where: kind is Train_Kind")),
     (A_TYPE, "trip", 34, swap("first: Leg(from: start", "first: Leg(from: Alphabetical")),
     (STAR_IN_A_TEXT, "trip", 29, swap("\nTrip:\n", "\nTwo_Legs: [Leg, Leg]\n\nTrip:\n")),
     (STAR_IN_A_TEXT, "trip", 36, swap("Newline, legs]", "Newline, legs, Leg]")),
     (NAMED_NOT_READ, "trip", 29, swap("\nTrip:\n", "\nFirst_Leg: Leg(from: Newline, network: Newline)\n\nTrip:\n")),
     (LEFT_OUT, "trip", 29, swap("\nTrip:\n", "\nFirst_Leg: Leg(from: Newline)\n\nTrip:\n")),
     (READ_TWICE, "trip", 10, swap('text: [from, " > ", to, Newline]', 'text: [from, " > ", to, " > ", from, Newline]')),
-    (READ_AGAIN, "trip", 11, swap('text: [from, " > ", to, Newline]', 'text: [from, " > ", to, " > ", to, Newline]')),
+    (READ_TWICE, "trip", 11, swap('text: [from, " > ", to, Newline]', 'text: [from, " > ", to, " > ", to, Newline]')),
     (NO_PLACE, "bank_account", 8, swap("balance_before + amount\n", "balance_before + amount\n    count: 2\n")),
     (NO_PLACE, "bank_account", 8, swap("balance_before + amount\n", "balance_before + amount\n    where: balance_after >= 0\n")),
     (NO_PLACE, "train", 35, swap("  delay_minutes: Delay_Minutes\n", "  delay_minutes: Delay_Minutes\n    in: 0..60\n")),
     (NO_PLACE, "train", 13, swap("  hours_as_minutes: ", "  copy: hour\n    where: copy < 12\n  hours_as_minutes: ")),
-    (TWO_COUNTS, "train", 57, swap("    count: 1..\n", "    count: 1..\n    count: 5\n")),
+    (LOOP, "train", 57, swap("    count: 1..\n", "    count: 1..\n    count: 5\n")),
     (NO_PLACE, "train", 59, swap("    count: 1..\n", "    count: 1..\n    where: each in Late_Stop\n")),
-    (NO_PLACE, "train", 64, swap("[too_late_stops].count in 1..\n", "[too_late_stops].count in 1..\n    step: kind is \"fast\"\n")),
+    (NO_PLACE, "train", 60, swap("  late_stops: [stops]\n", "  late_stops: [stops]\n    in: 0..9\n")),
+    (NO_PLACE, "train", 35, swap("  delay_minutes: Delay_Minutes\n", "  delay_minutes: Delay_Minutes\n    text_length: 2\n")),
+    (NO_PLACE, "train", 65, swap(", max_delay_minutes, Newline, stops]\n", ", max_delay_minutes, Newline, stops]\n    count: 2\n")),
+    (NO_PLACE, "train", 49, swap("On_Time_Stop | Late_Stop | Very_Late_Stop\n", "On_Time_Stop | Late_Stop | Very_Late_Stop\n    where: stop.delay_minutes < 9\n")),
+    (NO_PLACE, "train", 64, swap("[too_late_stops].count is 0\n", "[too_late_stops].count is 0\n    step: kind is \"fast\"\n")),
     (NO_LIMIT_PLACE, "train", 30, swap("Delay_Minutes: 0..120\n", "Delay_Minutes: 0..120\n  where: each < 60\n")),
     (NO_LIMIT_PLACE, "train", 32, swap("\nStop:\n", "\nSmall_Number: 0 | 1\n  text_length: 1\n\nStop:\n")),
-    (COUNTED_RUN, "trip", 8, swap("Station_Name: [Letter, Name_Characters]\n", "Station_Name: [Letter, Name_Characters]\n  count: 2\n")),
-    (COUNTED_VALUE, "trip", 5, swap("Name_Characters: [Name_Character]", 'Name_Characters: ["a"]')),
-    (COUNTED_VALUE, "binary_conversion", 20, swap("[divisions.left_over]\n", "[divisions.left_over]\n  first_two: [divisions]\n    count: 2\n")),
+    (NO_LIMIT_PLACE, "trip", 8, swap("Station_Name: [Letter, Name_Characters]\n", "Station_Name: [Letter, Name_Characters]\n  where: each is \"Oslo\"\n")),
+    (NO_LIMIT_PLACE, "train", 41, swap("Late_Stop: Stop\n  where: each.delay_minutes in 2..9\n", "Late_Stop: Stop\n  count: 2\n  where: each.delay_minutes in 2..9\n")),
+    (COUNTED, "trip", 8, swap("Station_Name: [Letter, Name_Characters]\n", "Station_Name: [Letter, Name_Characters]\n  count: 2\n")),
+    (COUNTED, "trip", 5, swap("Name_Characters: [Name_Character]", 'Name_Characters: ["a"]')),
+    (COUNTED, "binary_conversion", 20, swap("[divisions.left_over]\n", "[divisions.left_over]\n  first_two: [divisions]\n    count: 2\n")),
     (PATH_IN_TEXT, "train", 35, swap('" +", delay_minutes, Newline]', '" +", delay_minutes, due.hour, Newline]')),
     (STAR_ON_A_VALUE, "bank_account", 5, swap("  balance_before*: Balance\n", "  balance_before*: 5\n")),
     (STAR_ON_A_VALUE, "binary_conversion", 6, swap("  divided_by*: Positive_Number\n", "  divided_by*: number\n")),
-    (CLAIM_READ, "train", 46, swap("Late_Stop | Very_Late_Stop\n\nTrain_Kind", "Late_Stop | Very_Late_Stop\n  text: [stop]\n\nTrain_Kind")),
-    (CLAIM_CALLED, "train", 46, swap("  stop: Stop\n  claim:", "  stop*: Stop\n  claim:")),
-    (TWO_CLAIMS, "xor", 24, swap("  claim: ab_c.out is a_bc.out\n", "  claim: ab_c.out is a_bc.out\n" * 2)),
-    (("Field", "impossible: name in Reserved_Word"), "train", 13, swap("  minutes_since_midnight: ", "  count: ")),
-    (("Field", "impossible: name in Text_Name"), "train", 13, swap("  minutes_since_midnight: ", "  text_minutes: ")),
-    (("Owner_Name", "impossible: name in Reserved_Word"), "train", 62, swap("> Train.max_delay_minutes", "> last.max_delay_minutes")),
-    (("Written_Part", "impossible: name in Reserved_Word"), "train", 12, swap("hour * Minutes_Per_Hour", "count * Minutes_Per_Hour")),
+    (OWN_CLAIM_TYPE, "train", 46, swap("Late_Stop | Very_Late_Stop\n\nTrain_Kind", "Late_Stop | Very_Late_Stop\n  text: [stop]\n\nTrain_Kind")),
+    (OWN_CLAIM_TYPE, "train", 46, swap("  stop: Stop\n  claim:", "  stop*: Stop\n  claim:")),
+    (OWN_CLAIM_TYPE, "xor", 24, swap("  claim: ab_c.out is a_bc.out\n", "  claim: ab_c.out is a_bc.out\n" * 2)),
+    (RESERVED, "train", 13, swap("  minutes_since_midnight: ", "  count: ")),
+    (RESERVED, "train", 13, swap("  minutes_since_midnight: ", "  text_minutes: ")),
+    (RESERVED, "train", 62, swap("> Train.max_delay_minutes", "> last.max_delay_minutes")),
+    (RESERVED, "train", 12, swap("hour * Minutes_Per_Hour", "count * Minutes_Per_Hour")),
 ]
 UNREAD_MISTAKES = [
     ("timetable", 27, swap("compared_by: Alphabetical", "compared_by: Numerical")),
@@ -1024,7 +1035,7 @@ UNREAD_MISTAKES = [
     ("train", 50, swap("Train_Kind: ", "train_kind: ")),
     ("train", 51, swap("Max_Delay_Minutes: 10", "max: 10")),
     ("train", 48, swap("Late_Stop | Very_Late_Stop\n\n", "Late_Stop | last\n\n")),
-    ("train", 63, swap("impossible: [too_late_stops].count in 1..", "impossible: kind in line")),
+    ("train", 63, swap("where: [too_late_stops].count is 0", "where: kind in line")),
     ("dates", 44, swap("February_2023:", "claim:")),
     ("xor", 29, swap("ab_c: Xor(left: ab.out", "ab_c: ab(left: ab.out")),
 ]
@@ -1072,7 +1083,8 @@ NUMBER_MISTAKES = [
     ("a minus sign lost", swap('counted: Number_Below_Zero\n    where: counted is ["-", above.counted]', "counted: Whole_Number\n    where: counted is above.counted")),
 ]
 
-# a file to be accepted: types that share names, lists filtered by type, a call given a line number, and a claim that is cited
+# a file to be accepted: types that share names, lists filtered by type, a call given a line number, a value by a second name, a claim that
+# makes a part whose type has a text and rests on that type's own where: line, and a claim that is cited
 ACCEPTED = '''Size: 1..9
 Color: "red" | "blue"
 
@@ -1120,6 +1132,34 @@ House:
   sizes: [shelf_boxes.size]
   text: [rooms, shelf]
 
+Most_Boxes: 3
+Most_Boxes_Again: Most_Boxes
+
+Stacked_Box:
+  below*: Size
+  size: Size
+  room_for: size * Most_Boxes_Again
+  where: size <= below
+  text: [size, Newline]
+
+Stack:
+  lowest: Size
+  boxes: [Stacked_Box]
+    count: 1..
+    first: Stacked_Box(below: lowest)
+    then: Stacked_Box(below: previous.size)
+  text: [lowest, Newline, boxes]
+
+A_Box_Fits_On_The_One_Below:
+  box: Stacked_Box
+  next_box: Stacked_Box(below: box.size)
+  claim: next_box.size <= box.below
+    step: next_box.below is box.size
+    step: next_box.size <= next_box.below
+    step: next_box.below <= box.size
+    step: next_box.size <= box.size
+    step: box.size <= box.below
+
 Board: "wood" | "glass"
 
 Table:
@@ -1165,7 +1205,7 @@ def shown(found): return sorted({(line, rule[0]) for line, rule in found})
 
 def rule_lines(grammar):
     return [(name, f"{word}: {fact}") for name, a_type in grammar.items() for head, definition, limits in a_type.get("items", ())
-            for word, fact in [(head, definition)] + limits if word in ("impossible", "claim", "unique")]
+            for word, fact in [(head, definition)] + limits if word in ("claim", "unique") or (word, fact) == ("where", definition) and reads_text(grammar, name)]
 
 def without(language, rule):
     """language_new.etale with one rule's line left out"""

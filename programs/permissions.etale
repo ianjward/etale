@@ -29,7 +29,7 @@ Permissions:
   network_programs: [network_uses.program]
   leaks: [private_reads]
     where: each.program in [Permissions.network_programs]
-  impossible: [leaks].count in 1..
+  where: [leaks].count is 0
   text: [private_things, permitted, "---", Newline]
 
 Log_Line:
@@ -41,7 +41,7 @@ Log_Line:
     where: each.program is Log_Line.program
     where: each.action is Log_Line.action
     where: each.thing is Log_Line.thing
-  impossible: [matching].count is 0
+  where: [matching].count in 1..
   text: [program, " did ", action, " ", thing, Newline]
 
 Access_Log:

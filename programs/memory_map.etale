@@ -15,8 +15,8 @@ Region:
   first_page: Page
   last_page: Page
   pages_used_after: last_page + One
-  impossible: first_page < pages_used
-  impossible: last_page < first_page
+  where: first_page >= pages_used
+  where: last_page >= first_page
   text: [owner, " may ", right, " pages ", first_page, " to ", last_page, Newline]
 
 Memory_Map:
@@ -26,5 +26,5 @@ Memory_Map:
     first: Region(pages_used: No_Pages)
     then: Region(pages_used: previous.pages_used_after)
   highest_page: [regions.last_page].max
-  impossible: highest_page >= page_count
+  where: highest_page < page_count
   text: ["memory has ", page_count, " pages", Newline, regions]

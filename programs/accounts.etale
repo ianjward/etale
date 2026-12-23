@@ -50,5 +50,5 @@ Account_List:
     where: each in System_Account | Special_Account
   closed_services: [services]
     where: each.shell in No_Login_Shell
-  impossible: [closed_services].count < [services].count
+  where: [closed_services].count is [services].count
   text: [accounts]

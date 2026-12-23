@@ -69,7 +69,7 @@ Train:
   most_delay: [stops.delay_minutes].max
   average_delay: total_delay / stop_count
     in: 0.0..120.0
-  impossible: most_delay > max_delay_minutes
+  where: most_delay <= max_delay_minutes
   text: [line, " ", max_delay_minutes, Newline, stops]
 
 Timetable:
@@ -86,6 +86,6 @@ Timetable:
     where: each.station in [Timetable.index_stations]
   entries_with_stops: [index]
     where: each.station in [Timetable.all_stations]
-  impossible: [indexed_stops].count < [all_stops].count
-  impossible: [entries_with_stops].count < [index].count
+  where: [indexed_stops].count is [all_stops].count
+  where: [entries_with_stops].count is [index].count
   text: [trains, "---", Newline, index]

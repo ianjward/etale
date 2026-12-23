@@ -67,5 +67,5 @@ Programs_Log:
     until: previous.line_number is log.end_line
   allowed_checks: [checks]
     where: each in Appears | Starts | Pauses | Waits | Wakes | Stops
-  impossible: [allowed_checks].count < [checks].count
+  where: [allowed_checks].count is [checks].count
   text: [log]

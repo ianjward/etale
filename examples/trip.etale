@@ -23,7 +23,7 @@ Leg:
   matching_links: [network.links]
     where: each.from is Leg.from
     where: each.to is Leg.to
-  impossible: [matching_links].count is 0
+  where: [matching_links].count in 1..
   text: [to, Newline]
 
 Trip:

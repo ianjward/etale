@@ -81,7 +81,8 @@ stays small enough to read in full.
    paragraphs with their counts, and a text to read becomes its characters.
 5. The rule loop: a rule is a definition read from its parts to the whole (LANGUAGE.md 4.1).
    For each rule, find every match of its parts among the facts, fill in the names, and add the
-   whole, until nothing new appears. A match of an `impossible:` line is a refusal.
+   whole, until nothing new appears. A match of a check is a refusal where the fact on its `claim:`
+   line has its opposite (LANGUAGE.md 4.3).
 6. Or, and there is: where one of several things follows, the facts split into branches, one
    for each. Where it follows that there is a value, a new element is made. Both count against
    the step budget (3.10): a check that runs out stops with exit value 3, never a wrong

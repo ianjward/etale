@@ -49,7 +49,8 @@ The project's aims, and where each one stands:
   base of four signs that every form is short for (21 December), which facts have an opposite
   (22 December), that everything is made from the characters, numbers by counting up from their digits
   and Alphabetical order too, that a type's name starts with a capital letter and a part's with a small
-  one, and that what holds is proved and not tested (23 December, LANGUAGE.md 3.4, 4.1 and 4.6 to 4.8),
+  one, that a type says what every value of it has, and never what is impossible, and that what holds is
+  proved and not tested (23 December, LANGUAGE.md 3.3, 3.4, 4.1 and 4.6 to 4.8),
   and the route: a small engine written by hand in assembly on the stage0-posix seed. The language is in
   LANGUAGE.md, the route in ENGINE.md.
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
@@ -100,13 +101,14 @@ stage goes into OPEN.md, not into the work at hand.
   for phase 4 of the engine, whose proof needs it (Claude's choice, to change at review).
 - [x] 2. Geometric: the table of what every form is short for, and of the facts that have an
   opposite (LANGUAGE.md 4.3). Done 22 December: every row is geometric, and the person read the
-  table and said it is fine. No form enters, and no fact is turned round, without its row. Square brackets
-  after `is` came in on 23 December, with a row (LANGUAGE.md 3.3), and undid nothing. That all
-  made in the base is geometric is proved (4.6); that a form is short for what its row says is still
-  read (OPEN.md 7.18).
+  table and said it is fine. No form enters, and no fact is turned round, without its row. Square
+  brackets after `is` and joined lists came in on 23 December (3.3), and undid nothing. That all made in
+  the base is geometric is proved (4.6); that a form is short for what its row says is still read
+  (OPEN.md 7.18).
 - [x] 3. The forms: version 1's forms are the table's rows, and the eight examples use only
   them. Done 22 December: every line of the examples and of language_new.etale maps to a row.
-  What no file uses left version 1: True, False and a second fact on an `impossible:` line.
+  What no file uses left version 1: True and False, and on 23 December `impossible:`, for a type's own
+  `where:` line with the opposite fact. That undid its row in the table, and nothing else.
 - [x] 4. Reading: language_new.etale reads every form, and each example in exactly one way (done
   17 December, ahead of stages 1 to 3, and again on 21 December, when the person made cases named
   types). Characters, escapes and layout are frozen unless a row of stage 2 needs them changed.
@@ -122,7 +124,7 @@ stage goes into OPEN.md, not into the work at hand.
   3. every fact holds or its opposite does, and both are plain facts (done);
   4. a text reads in at most one way, and what is printed reads back the same (texts);
   5. a claim that is accepted holds (proved; the Python in checks/ asks it of any file, and the rules in
-     language_new.etale wait for the person, OPEN.md 7.18).
+     language_new.etale come next, looking for each step's reason in lists, OPEN.md 7.18).
 - [ ] 6. The swap: language_new.etale takes language.etale's place, the tests catch up, and
   the full corpus gives section 6's verdicts.
 - [ ] 7. The engine: phases 3 to 7 of ENGINE.md, from the seed to the proof.
@@ -249,8 +251,8 @@ How work is done:
   the file for its topic.
 - Tests: the test engine refuses every example in the new forms, so no session builds it or
   runs the old tests until language_new.etale takes language.etale's place (agreed
-  21 December). Until then, run `python3 -I checks/etale-checks.py .`, about a minute and a
-  half. A rule and its mistakes there change in one commit.
+  21 December). Until then, run `python3 -I checks/etale-checks.py .`, about two
+  minutes. A rule and its mistakes there change in one commit.
 - The claude.ai project holds a copy of this file and of the examples, uploaded from the
   repo's files whenever they change, never retyped, and the last session's handoff,
   claude/etale-handoff.md, which only points into the repo and is replaced by the next one.

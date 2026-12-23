@@ -380,7 +380,7 @@ another name does not read, so it is refused where reading got furthest:
 - train: Time's part minutes_since_midnight named Minutes_Per_Hour, as the constant above it is:
   refused at 13.
 - train: `train_kind: "fast" | "slow"`, a type with a small letter: refused at 50.
-- train: `impossible: kind in line` in Train, a part where `in` asks for a type: refused at 63.
+- train: `where: kind in line` in Train, a part where `in` asks for a type: refused at 63.
 - xor: `ab_c: ab(left: ab.out, right: c)`, a call to a part: refused at 29.
 
 No name is given twice:
@@ -423,12 +423,11 @@ A path names a part that every value there has, and so do the names on `unique:`
   `late_stations: [late_lines.station]`, where a line number has no parts: refused at 62.
 - xor: `where: each.start_line is 1` in Only_Right, where an Xor has no text and so stands on no
   line: refused at 19.
-- dates: `where: date.text_european is 2023`, which is a text and not a part: refused at 46.
 - binary_conversion: `[number_to_convert.left_over]`, a part of a number: refused at 18.
 - timetable: `unique: line` under the stops: refused at 65.
 - timetable: `ordered_by: due.hours`: refused at 66.
-- language_new.etale: `fields_above: [block.fields]` in Name_Use, where only a block that is a Type
-  has them: refused at that line.
+- language_new.etale: `given_above: [file.name_lines, block.fields]` in Name_Use, where only a block
+  that is a Type has `fields`: refused at that line.
 
 A call names a type, and gives each of its starred parts by name, once, and no other. A step's
 call gives the parts of its claim in the same way:
@@ -480,7 +479,7 @@ Every value has a source (23 December):
 - trip: `first: Leg(from: Station_Name, network: network)`, a type where a value belongs: refused at 34.
   The same through a second name, `Place: Station_Name`: at 36. With `Alphabetical`: at 34.
 - train: `others: [stops, Stop]` and `others: [Stop].count` in Train: refused at 63, and so are
-  `impossible: Stop in [too_late_stops]` and `impossible: kind is Train_Kind`.
+  `where: Stop in [too_late_stops]` and `where: kind is Train_Kind`.
 - timetable: `Day_Starts: Digit * Minutes_Per_Hour`: refused at 5.
 
 A line stands only where it means something (LANGUAGE.md 3.3; 23 December):
@@ -491,10 +490,15 @@ A line stands only where it means something (LANGUAGE.md 3.3; 23 December):
 - train: `copy: hour` in Time with `where: copy < 12` under it, a copy being worked out: refused at 13.
 - train: `where: each in Late_Stop` under `stops: [Stop]`, below its count: refused at 59. A second
   `count:` there: refused at 57.
-- train: a `step:` under Train's `impossible:`: refused at 64.
+- train: `in: 0..9` under late_stops, a list: refused at 60. `text_length: 2` under a stop's
+  `delay_minutes`: at 35. `count: 2` under Train's `text:` line: at 65.
+- train: a `step:` under Train's own `where:` line: refused at 64. A `where:` line under the `claim:` of
+  Every_Stop_Has_A_Kind: at 49.
 - train: `where: each < 60` under the range Delay_Minutes: refused at 30. `Small_Number: 0 | 1` with a
   `text_length:` under it, above Stop: refused at 32.
-- trip: `count: 2` under Station_Name, whose brackets hold a run of two: refused at 8.
+- train: `count: 2` under `Late_Stop: Stop`: refused at 41.
+- trip: `count: 2` under Station_Name, whose brackets hold a run of two: refused at 8. So is
+  `where: each is "Oslo"` there.
 - trip: `Name_Characters: ["a"]` with its count, where a type's name belongs: refused at 5.
 - binary_conversion: `first_two: [divisions]` with `count: 2`, a part where a type's name belongs:
   refused at 20.
@@ -507,7 +511,7 @@ A line stands only where it means something (LANGUAGE.md 3.3; 23 December):
 A type's own name stands before a dot only in a filter, for a part whose lines are all above, and
 no list is used on its own lines:
 
-- train: `impossible: [Train.too_late_stops].count in 1..`: refused at 63.
+- train: `where: [Train.too_late_stops].count is 0`: refused at 63.
 - train: under late_stops, `where: [Train.late_stops].count is 0`,
   `where: each in [Train.late_stops]` or `where: each in [Train.too_late_stops]`, a list further
   down: refused at 60.
@@ -520,7 +524,7 @@ A type's own name never stands alone on its own lines, but for an earlier item o
 - train: `where: each in Late_Stop` under `Late_Stop: Stop`: refused at 41.
 - train: `where: each is Train` in a filter: refused at 62.
 - binary_conversion: `step: Result_Not_Bigger(division: division)` in that claim: refused at 28.
-- language_new.etale: `impossible: name in Written_Part` in Written_Part: refused at that line.
+- language_new.etale: `where: name in Written_Part` in Written_Part: refused at that line.
 
 `each` stands only in a filter or under a one-line definition, and `previous` only in a loop's
 `then:` and `until:` lines:
@@ -537,11 +541,12 @@ Alphabetical is the only order, so a file with another does not read:
 
 - timetable: `compared_by: Numerical`: refused at 27.
 
-No name is a reserved word. A file with one does not read, so it is refused where reading got
-furthest:
+No part's name is a reserved word or a text's name, and no path names one. A file with one does not
+read, so it is refused where reading got furthest:
 
 - train: Time's part minutes_since_midnight named `count`: refused at 13.
 - train: the same part named `text_minutes`, as only a text may be: refused at 13.
+- dates: `where: date.text_european is 2023`: refused at 46.
 - train: `max: 10 | 30 | 60` in place of Max_Delay_Minutes: refused at 51.
 - train: `where: each.delay_minutes > last.max_delay_minutes`: refused at 62.
 - train: `hours_as_minutes: count * Minutes_Per_Hour`: refused at 12.

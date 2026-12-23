@@ -273,12 +273,12 @@ Name_Characters: [Name_Character]
   count: 0..
 
 Type_Name: [Capital_Letter, Name_Characters]
-Part_Name: [Small_Letter, Name_Characters]
+Small_Name: [Small_Letter, Name_Characters]
 
 Second_Text_Name: ["text", Underscored_Character, Name_Characters]
 Text_Name: "text" | Second_Text_Name
 
-Claim_Word: "claim" | "step" | "impossible" | "text"
+Claim_Word: "claim" | "step" | "text"
 Limit_Word: "where" | "unique" | "ordered_by" | "compared_by" | "in" | "text_length"
 Fact_Name: "is" | "divisible_by" | "not_divisible_by"
 
@@ -292,20 +292,25 @@ Reserved_Word: Claim_Word | Limit_Word | Fact_Name | List_Operation | Iterative_
 Built_In_Type_Name: "Letter" | "Digit" | "Newline" | "Quote" | "Backslash" | "Restricted_Ascii"
 Built_In_Name: Built_In_Type_Name | "Character" | "Text" | "Alphabetical"
 
+Part_Name:
+  name: Small_Name
+  taken: [name]
+    where: each in Reserved_Word | Text_Name
+  where: [taken].count is 0
+  text: [name]
+
 Written_Type:
   name: Type_Name
   text: [name]
 
 Written_Part:
   name: Part_Name
-  impossible: name in Reserved_Word
   text: [name]
 
 Written_Name: Written_Type | Written_Part
 
 Owner_Name:
   name: Type_Name | Part_Name
-  impossible: name in Reserved_Word
   text: [name]
 
 Path:
@@ -340,6 +345,7 @@ Bracketed_List:
   entry: Bracket_Entry
   more_entries: [Further_Bracket_Entry]
     count: 0..
+  entries: [entry, more_entries.entry]
   text: ["[", entry, more_entries, "]"]
 
 List_With_Operation:
@@ -397,7 +403,6 @@ Input:
 
 Further_Input:
   input: Input
-  field: input.field
   text: [", ", input]
 
 Call:
@@ -405,8 +410,8 @@ Call:
   input: Input
   more_inputs: [Further_Input]
     count: 0..2
+  inputs: [input, more_inputs.input]
     unique: field
-  impossible: input.field in [more_inputs.field]
   text: [type, "(", input, more_inputs, ")"]
 
 Definition: Value | Range | Choice | Calculation | Call
@@ -475,30 +480,22 @@ Field:
   star: [Star]
     count: 0..1
   definition: Definition
-  impossible: name in Reserved_Word
-  impossible: name in Text_Name
   text: [name, star, ": ", definition]
 
 Text_Line:
   name: Text_Name
-  entries: Bracketed_List
-  first_entry: entries.entry
-  more_entries: entries.more_entries
-  further_entries: [more_entries.entry]
-  text: [name, ": ", entries]
+  list: Bracketed_List
+  entries: list.entries
+  text: [name, ": ", list]
 
 Read_Line: Text_Line
   where: each.name is "text"
-
-Impossible_Fact:
-  fact: Fact
-  text: ["impossible: ", fact]
 
 Claimed_Fact:
   fact: Fact
   text: ["claim: ", fact]
 
-Item_Body: Field | Text_Line | Impossible_Fact | Claimed_Fact
+Item_Body: Field | Text_Line | Where_Limit | Claimed_Fact
 Indent: [Space, Space]
 
 Name_Line:
@@ -565,7 +562,7 @@ Type:
   texts: [items.body]
     where: each in Read_Line
   name: name_line.name
-  names: [name]
+  name_lines: [name_line]
   text: [name_line, Newline, items]
 
 Ended_Definition_Limit_Line:
@@ -576,40 +573,34 @@ Limited_Definition:
   line: Definition_Line
   limits: [Ended_Definition_Limit_Line]
     count: 1..7
-  names: [line.name]
+  name: line.name
+  name_lines: [line]
   text: [line, Newline, limits]
 
 Ended_Definition_Line:
   line: Definition_Line
-  name: line.name
   text: [line, Newline]
 
 Definition_Group:
   lines: [Ended_Definition_Line]
     count: 1..7
-  names: [lines.name]
+  name_lines: [lines.line]
   text: [lines]
 
 Block: Type | Limited_Definition | Definition_Group
 
 Later_Block:
   block: Block
-  names: [block.names]
+  name_lines: [block.name_lines]
   text: [Newline, block]
 
 Etale_File:
   block: Block
   later_blocks: [Later_Block]
     count: 0..
-  first_names: [block.names]
-  later_names: [later_blocks.names]
+  name_lines: [block.name_lines, later_blocks.name_lines]
+    unique: name
   text: [block, later_blocks]
-
-Name_Given_Twice:
-  line: Name_Line | Definition_Line
-  line_above: Name_Line | Definition_Line
-    where: line_above.start_line < line.start_line
-  impossible: line_above.name is line.name
 
 Name_Use:
   use: Written_Name | Owner_Name
@@ -619,42 +610,27 @@ Name_Use:
   file: Etale_File
   use_name: use.name
   use_line: use.start_line
-  first_names_above: [file.first_names]
-    where: each is Name_Use.use_name
-    where: each.start_line < Name_Use.use_line
-  later_names_above: [file.later_names]
-    where: each is Name_Use.use_name
-    where: each.start_line < Name_Use.use_line
   own_type: [block]
     where: each in Type
-  fields_above: [own_type.fields]
+  given_above: [file.name_lines, own_type.fields]
     where: each.name is Name_Use.use_name
     where: each.start_line < Name_Use.use_line
 
-Built_In_Use: Name_Use
-  where: each.use_name in Built_In_Name
-
-First_Block_Use: Name_Use
-  where: [each.first_names_above].count in 1..
-
-Later_Block_Use: Name_Use
-  where: [each.later_names_above].count in 1..
-
-Same_Block_Use: Name_Use
-  where: [each.fields_above].count in 1..
-
 Every_Use_Defined:
   name_use: Name_Use
-  claim: name_use in Built_In_Use | First_Block_Use | Later_Block_Use | Same_Block_Use
+  claim: [name_use.given_above].count in 1..
 
-Own_Part_In_A_Filter:
-  name_use: Same_Block_Use
+Part_Use: Name_Use
+  where: each.use_name in Part_Name
+
+No_Bare_Part_In_A_Filter:
+  part_use: Part_Use
   filter: Where_Limit
-    where: filter.start_line is name_use.use_line
+    where: filter.start_line is part_use.use_line
   item: Item
-    where: item.start_line < name_use.use_line
-    where: item.end_line >= name_use.use_line
-  impossible: [item.lists].count in 1..
+    where: item.start_line < part_use.use_line
+    where: item.end_line >= part_use.use_line
+  claim: [item.lists].count is 0
 
 Part_Given:
   scope: Type
@@ -695,11 +671,11 @@ Path_Use:
   line_number: name.start_line
   part_name: name.field
 
-Path_Through_Another_Type:
+Every_Type_Before_A_Dot_Is_Around_It:
   path_use: Path_Use
   block: Type | Definition_Line
     where: block is path_use.start
-  impossible: block.end_line < path_use.line_number
+  claim: block.end_line >= path_use.line_number
 
 Followed_Name:
   line: Field | Definition_Line
@@ -882,91 +858,111 @@ Cited_By_A_Call:
   asked: [types.fields]
     where: each in Named_Part
   start_line: call.start_line
-  impossible: [claims].count is 0
+  claim: [claims].count in 1..
 
 Asking_Call: Made_By_A_Call | Cited_By_A_Call
 
-Input_Not_Asked_For:
+Every_Input_Is_Asked_For:
   asking_call: Asking_Call
   input: Input
     where: input.start_line is asking_call.start_line
   input_name: input.field
   asked: [asking_call.asked]
-    where: each.name is Input_Not_Asked_For.input_name
-  impossible: [asked].count is 0
+    where: each.name is Every_Input_Is_Asked_For.input_name
+  claim: [asked].count in 1..
 
-One: 1
-
-Input_Left_Out:
+Every_Part_Asked_For_Is_Given:
   asking_call: Asking_Call
   call: asking_call.call
-  asked_count: [asking_call.asked].count
-  further_count: [call.more_inputs].count
-  input_count: further_count + One
-  impossible: asked_count > input_count
-
-Where_Under_A_Part:
-  limit: Where_Limit
-  item: Item
-    where: item.start_line < limit.start_line
-    where: item.end_line >= limit.end_line
-    where: [item.lists].count is 0
-  start_line: limit.start_line
+  claim: [asking_call.asked].count is [call.inputs].count
 
 Made_Value: Written_Part | Path | List_With_Operation | Calculation | Call
 
 Worked_Out_Field: Field
   where: each.definition in Made_Value | Bracketed_List
 
-Not_A_Filter: Loop_Limit | Claim_Step | Where_Under_A_Part
-Not_A_Part: Worked_Out_Field | Text_Line | Impossible_Fact | Claimed_Fact
+Under_A_Line:
+  line: Under_Item_Line
+  item: Item
+    where: item.start_line < line.start_line
+    where: item.end_line >= line.end_line
+  limit: line.body
+  body: item.body
+  lists: item.lists
+  counts: [item.limits]
+    where: each in Count_Limit
+  start_line: line.start_line
 
-Each_Out_Of_Place:
+Filter_Line: Under_A_Line
+  where: [each.lists].count in 1..
+  where: each.limit in Where_Limit
+
+Loop_Line: Under_A_Line
+  where: each.limit in Then_Limit | Until_Limit
+
+Line_Of_A_Word:
   word: Item_Word
-    where: word is "each"
-  place: Item_Line | Definition_Line | Not_A_Filter
-  impossible: place.start_line is word.start_line
+  line: Definition_Line | Definition_Limit_Line | Item_Line | Under_A_Line
+    where: line.start_line is word.start_line
 
-Previous_Out_Of_Place:
-  word: Item_Word
-    where: word is "previous"
-  place: Item_Line | Definition_Line | First_Limit | Claim_Step | Where_Limit
-  impossible: place.start_line is word.start_line
+Each_In_A_Filter: Line_Of_A_Word
+  where: each.word is "each"
+  where: each.line in Filter_Line | Definition_Limit_Line
 
-Own_Name_Alone:
+Previous_In_A_Loop: Line_Of_A_Word
+  where: each.word is "previous"
+  where: each.line in Loop_Line
+
+Every_Word_In_Its_Place:
+  line_of_a_word: Line_Of_A_Word
+  claim: line_of_a_word in Each_In_A_Filter | Previous_In_A_Loop
+
+Part_Line: Item_Line
+  where: each.body in Named_Part
+
+Every_Own_Name_Is_A_Parts_Type:
   own_name: Written_Type
   block: Type | Limited_Definition
     where: block.start_line < own_name.start_line
     where: block.end_line >= own_name.end_line
-    where: own_name.name in [block.names]
-  place: Not_A_Part | Under_Item_Line | Definition_Limit_Line
-  impossible: place.start_line is own_name.start_line
+    where: own_name.name is block.name
+  line: Definition_Limit_Line | Item_Line | Under_A_Line
+    where: line.start_line is own_name.start_line
+  claim: line in Part_Line
 
 Own_Path:
   path_use: Path_Use
   own_type: Type
     where: own_type is path_use.start
-    where: own_type.end_line >= path_use.line_number
+
+Every_Own_Path_Is_In_A_Filter:
+  own_path: Own_Path
+  path_use: own_path.path_use
+  line: Item_Line | Under_A_Line
+    where: line.start_line is path_use.line_number
+  claim: line in Filter_Line
+
+Every_Own_Path_Names_A_Part_Above:
+  own_path: Own_Path
+  path_use: own_path.path_use
+  own_type: own_path.own_type
   item: Item
-    where: item.start_line > own_type.start_line
     where: item.end_line <= own_type.end_line
   part: Field
     where: part.start_line is item.start_line
     where: part.name is path_use.part_name
-  place: Item_Line | Not_A_Filter
-  impossible: item.end_line >= path_use.line_number
-  impossible: place.start_line is path_use.line_number
+  claim: item.end_line < path_use.line_number
 
-List_In_Its_Own_Loop:
-  name_use: Same_Block_Use
-  loop_line: Loop_Limit
-    where: loop_line.start_line is name_use.use_line
-  item: Item
-    where: item.start_line < loop_line.start_line
-    where: item.end_line >= loop_line.end_line
-  list_line: Field
-    where: list_line.start_line is item.start_line
-  impossible: list_line.name is name_use.use_name
+No_Loop_Uses_Its_Own_List:
+  part_use: Part_Use
+  line: Under_A_Line
+    where: line.start_line is part_use.use_line
+    where: line.limit in Loop_Limit
+  item: line.item
+  list_line: item.start_line
+  own_list: [part_use.given_above]
+    where: each.start_line is No_Loop_Uses_Its_Own_List.list_line
+  claim: [own_list].count is 0
 
 Part_Of_Its_Own_Type:
   use: Bare_Use
@@ -981,10 +977,19 @@ Part_Of_Its_Own_Type:
     where: each in Plain_Fact
   further_up: [plain_facts]
     where: each.sign is " < "
-  impossible: [own_type.starred].count in 1..
-  impossible: [own_type.claims].count in 1..
-  impossible: [own_type.texts].count in 1..
-  impossible: [further_up].count is 0
+
+Type_Of_A_Check: Type
+  where: [each.starred].count is 0
+  where: [each.claims].count is 0
+  where: [each.texts].count is 0
+
+Found_Further_Up: Part_Of_Its_Own_Type
+  where: each.own_type in Type_Of_A_Check
+  where: [each.further_up].count in 1..
+
+Every_Own_Part_Is_Found_Further_Up:
+  own_part: Part_Of_Its_Own_Type
+  claim: own_part in Found_Further_Up
 
 Limits_By_Kind:
   item: Item
@@ -997,10 +1002,16 @@ Limits_By_Kind:
   untils: [item.limits]
     where: each in Until_Limit
   start_line: item.start_line
-  impossible: [counts].count > 1
-  impossible: [firsts].count > [counts].count
-  impossible: [untils].count > [firsts].count
-  claim: [thens].count is [firsts].count
+
+Limits_That_Fit: Limits_By_Kind
+  where: [each.counts].count <= 1
+  where: [each.firsts].count <= [each.counts].count
+  where: [each.thens].count is [each.firsts].count
+  where: [each.untils].count <= [each.firsts].count
+
+Every_Loop_Is_Whole:
+  limits: Limits_By_Kind
+  claim: limits in Limits_That_Fit
 
 Not_Counted: Limits_By_Kind
   where: [each.counts].count is 0
@@ -1021,15 +1032,12 @@ Part_Source:
     where: limits.start_line is part.start_line
   part_name: part.name
   definition: part.definition
-  first_entry: read_line.first_entry
-  further_entries: read_line.further_entries
+  read_here: [read_line.entries]
+    where: each is Part_Source.part_name
   start_line: part.start_line
 
-First_Read_Part: Part_Source
-  where: each.part_name is each.first_entry
-
-Further_Read_Part: Part_Source
-  where: each.part_name in [each.further_entries]
+Read_Part: Part_Source
+  where: [each.read_here].count in 1..
 
 Worked_Out_Part: Part_Source
   where: each.definition in Made_Value | Number | Quoted_Text
@@ -1041,13 +1049,15 @@ Used_List_Part: Part_Source
 Loop_Part: Part_Source
   where: each.limits in Ending_Loop
 
-Read_Part: First_Read_Part | Further_Read_Part
-
 Every_Part_Has_A_Source:
   part_source: Part_Source
   claim: part_source in Read_Part | Worked_Out_Part | Used_List_Part | Loop_Part
 
-Star_Nobody_Gives:
+Every_Part_Is_Read_Once:
+  part_source: Part_Source
+  claim: [part_source.read_here].count <= 1
+
+No_Star_Without_A_Loop:
   part_source: Read_Part
   limits: Limits_By_Kind
     where: limits.start_line is part_source.start_line
@@ -1057,48 +1067,32 @@ Star_Nobody_Gives:
     where: held.start_line is part_source.start_line
   types: [held.end]
     where: each in Type
-  stars: [types.starred]
-  impossible: [stars].count in 1..
+  claim: [types.starred].count is 0
 
-Star_In_A_Text:
+No_Star_In_A_Text:
   line: Text_Line | Text_Definition
   name: Written_Type
     where: name.start_line is line.start_line
   given: Block_Given
     where: given.name is name.name
-    where: given.start_line < line.start_line
   held: What_It_Holds
     where: held.line is given.line
     where: held.start_line is given.start_line
   types: [held.end]
     where: each in Type
-  stars: [types.starred]
-  impossible: [stars].count in 1..
+  claim: [types.starred].count is 0
 
-Entry_With_No_Text:
+Every_Entry_Has_A_Text:
   line: Text_Line | Text_Definition
   held: Holds
     where: held.start_line is line.start_line
-    where: held.followed in Followed_Entry
   types: [held.end]
     where: each in Type
   types_with_no_text: [types]
     where: [each.texts].count is 0
-  impossible: [types_with_no_text].count in 1..
+  claim: [types_with_no_text].count is 0
 
-Read_Twice:
-  part_source: First_Read_Part
-  impossible: part_source.part_name in [part_source.further_entries]
-
-Read_Again:
-  part_source: Further_Read_Part
-  part_name: part_source.part_name
-  further_entries: part_source.further_entries
-  read_here: [further_entries]
-    where: each is Read_Again.part_name
-  impossible: [read_here].count > 1
-
-Called_But_Not_Read:
+No_Called_Part_Has_A_Text:
   made_by_a_call: Made_By_A_Call
     where: made_by_a_call.place in Field
   own_type: Type
@@ -1106,25 +1100,21 @@ Called_But_Not_Read:
     where: own_type.end_line >= made_by_a_call.start_line
     where: [own_type.claims].count is 0
   called_types: made_by_a_call.types
-  texts: [called_types.texts]
-  impossible: [texts].count in 1..
+  claim: [called_types.texts].count is 0
 
-Named_But_Not_Read:
+No_Called_Name_Has_A_Text:
   made_by_a_call: Made_By_A_Call
     where: made_by_a_call.place in Definition_Line
   called_types: made_by_a_call.types
-  texts: [called_types.texts]
-  impossible: [texts].count in 1..
+  claim: [called_types.texts].count is 0
 
-Loop_But_Not_Read:
+No_Ending_Loop_Has_A_Text:
   limits: Ending_Loop
   held: Holds
     where: held.start_line is limits.start_line
-    where: held.followed in Followed_List
   types: [held.end]
     where: each in Type
-  texts: [types.texts]
-  impossible: [texts].count in 1..
+  claim: [types.texts].count is 0
 
 Every_Loop_Makes_Its_Items:
   limit: First_Limit | Then_Limit
@@ -1177,36 +1167,20 @@ In_A_Used_List:
 
 Value_Asked_For: Beside_A_Sign | Given_Or_Looked_For | In_A_Used_List
 
-Type_For_A_Value:
+No_Type_For_A_Value:
   value_asked_for: Value_Asked_For
   name: value_asked_for.name
   use_line: name.start_line
   type_above: Type | Several_Values | Second_Name
     where: type_above.name is name.name
-  impossible: type_above.start_line < use_line
-
-Under_A_Line:
-  line: Under_Item_Line
-    where: line.body in List_Limit | Length_Limit | In_Limit | Claim_Step
-  item: Item
-    where: item.start_line < line.start_line
-    where: item.end_line >= line.end_line
-  limit: line.body
-  body: item.body
-  lists: item.lists
-  limits: item.limits
-  counts: [limits]
-    where: each in Count_Limit
+  claim: type_above.start_line >= use_line
 
 Of_A_List: Under_A_Line
   where: [each.lists].count in 1..
-  where: [each.counts].count in 1..
   where: each.limit in Count_Limit | Unique_Limit | Order_Limit
 
-Of_A_Used_List: Under_A_Line
-  where: [each.lists].count in 1..
+Of_A_Used_List: Filter_Line
   where: [each.counts].count is 0
-  where: each.limit in Where_Limit | Unique_Limit | Order_Limit
 
 Of_A_Part: Under_A_Line
   where: each.body in Named_Part
@@ -1227,6 +1201,7 @@ Of_A_Claim: Under_A_Line
 
 Every_Line_Has_Its_Place:
   under: Under_A_Line
+    where: under.limit in List_Limit | Length_Limit | In_Limit | Claim_Step
   claim: under in Of_A_List | Of_A_Used_List | Of_A_Part | Of_A_Value | Of_A_Text | Of_A_Claim
 
 Under_A_Name:
@@ -1254,31 +1229,36 @@ Every_Limit_Has_Its_Place:
   under: Under_A_Name
   claim: under in Of_A_Text_Type | Of_A_Range | Of_A_Case
 
-Counted_List:
+List_Of_A_Type: Bracketed_List
+  where: each.entry in Written_Type
+  where: [each.more_entries].count is 0
+
+Every_Counted_List_Is_Of_A_Type:
   count_limit: Count_Limit
   holder: Item | Limited_Definition
     where: holder.start_line < count_limit.start_line
     where: holder.end_line >= count_limit.end_line
   list: Bracketed_List
     where: list.start_line is holder.start_line
-  entry: list.entry
-  more_entries: list.more_entries
-  impossible: [more_entries].count in 1..
-  impossible: entry in Path | Quoted_Text | Written_Part
+  claim: list in List_Of_A_Type
 
-Path_In_A_Text:
-  path: Path
-  place: Text_Line | Text_Definition
-  impossible: place.start_line is path.start_line
+Every_Entry_Of_A_Text:
+  line: Text_Line | Text_Definition
+  entry: Bracket_Entry
+    where: entry.start_line is line.start_line
+  claim: entry in Written_Name | Quoted_Text
 
 Starred_Part:
   part: Field
     where: [part.star].count in 1..
   claim: part in Named_Part
 
-Claim_In_Another_Type:
+Claim_Type: Type
+  where: [each.claims].count is 1
+  where: [each.starred].count is 0
+  where: [each.texts].count is 0
+
+Every_Claim_Has_Its_Own_Type:
   own_type: Type
     where: [own_type.claims].count in 1..
-  impossible: [own_type.texts].count in 1..
-  impossible: [own_type.starred].count in 1..
-  impossible: [own_type.claims].count > 1
+  claim: own_type in Claim_Type

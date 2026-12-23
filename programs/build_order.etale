@@ -25,7 +25,7 @@ Build_Step:
   tools_above: [list.programs]
     where: each.name is Build_Step.tool
     where: each.start_line < Build_Step.program_line
-  impossible: [tools_above].count is 0
+  where: [tools_above].count in 1..
   text: [program, " is built by ", tool, Newline]
 
 Build_Order:
@@ -40,5 +40,5 @@ Build_Order:
   program_count: [list.programs].count
   built_count: [built].count
   trusted_count: program_count - built_count
-  impossible: trusted_count > 1
+  where: trusted_count <= 1
   text: [list, steps]

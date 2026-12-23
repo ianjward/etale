@@ -5,7 +5,7 @@ Transaction:
   balance_before*: Balance
   amount: Amount
   balance_after: balance_before + amount
-  impossible: balance_after < 0
+  where: balance_after >= 0
   text: [amount, Newline]
 
 Starting_Balance: 0..1000000

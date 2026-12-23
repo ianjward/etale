@@ -25,6 +25,6 @@ File_Check:
     where: each.name in [File_Check.published_names]
   unchanged: [known]
     where: each in [File_Check.published]
-  impossible: [known].count < [yours].count
-  impossible: [unchanged].count < [known].count
+  where: [known].count is [yours].count
+  where: [unchanged].count is [known].count
   text: [published, "---", Newline, yours]

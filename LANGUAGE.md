@@ -67,9 +67,13 @@ In a type:
   A part, starred or read from a text, never has a bare range: it is `year: Year`, not
   `year: 0..9999` (3.9). A part that is a list names its item type in square brackets, with its
   count on a line under it: `stops: [Stop]` with `count: 1..`.
-- `impossible:` and one fact, as in `impossible: most_delay > max_delay_minutes`. Each line
-  stands alone. What is impossible only when two facts hold together is said with named types,
-  as Date says which days a month has (the person, 22 December).
+- `where:` and one fact that every value of the type has: `where: balance_after >= 0` (the person,
+  23 December, in place of `impossible:` and the opposite fact). A text without it does not fit the
+  type, so it is refused. Each line stands alone. What holds only in some cases is said with named
+  types, as Date says which days a month has (the person, 22 December). No fact says that two things
+  differ, but a list does: in language_new.etale a part's name is none of the reserved words, since
+  `taken: [name]` with `where: each in Reserved_Word | Text_Name` under it has
+  `where: [taken].count is 0`.
 - `text:`, or a second text whose name starts with `text_`, such as `text_european:`, and
   its positions in square brackets: `text: [year, "-", month, "-", day]`. A field whose name
   starts with `text_` is a text, so a second text that is only a list,
@@ -94,8 +98,8 @@ Under a field or a one-line definition, a word, a colon and one entry:
   the part, not its type, since two parts can share a type: `where: date.year is 2023` (chosen
   25 November, written `where:` from 15 December). A part or a list narrowed by two facts has
   two `where:` lines, and a `where:` that ties two parts together goes under the later one.
-  Neither refuses anything; only `impossible:` does. In version 1 files only claim types narrow
-  their parts; language.etale does too.
+  Neither refuses a text: the one leaves items out, and the other narrows what a claim is about. In
+  version 1 files only claim types narrow their parts; language_new.etale does too.
 - `unique:` and a field of the list's items: `unique: station`. `ordered_by:` and a field or
   a path of the list's items, which must come in that order: `ordered_by: station`,
   `ordered_by: due.minutes_since_midnight`.
@@ -115,8 +119,8 @@ Under a field or a one-line definition, a word, a colon and one entry:
   list (a loop): `first: Division(number: number_to_convert, divided_by: Base)`, and
   `until: previous.result is 0` (moved up from under `then:`, 15 December).
 - Which line each may sit under, as the examples use them: `count:` only under a list declared;
-  `where:` only under a list used, a part, or a type's name in a one-line definition, never
-  under a value worked out; `unique:` and `ordered_by:` only under a list, declared or used;
+  `where:` only in a type, or under a list used, a part, or a type's name in a one-line definition,
+  never under a value worked out; `unique:` and `ordered_by:` only under a list, declared or used;
   `compared_by:` only under a type that is only a text; `in:` only under a value worked out;
   `text_length:` only under a type that is only a text, a number's range or a `text:` line; a loop
   only under a list declared; and `step:` only under `claim:`. A list has one `count:`. Anywhere else
@@ -136,8 +140,10 @@ Definitions:
 - A list declared: its item type in square brackets, `[Stop]`, with a `count:` line under it.
   The item must be a named type.
 - A list used: `[stops]`, `[stops.delay_minutes]`, `[network.links]`. `[trains.stops]` is
-  every train's stops, joined in order. A list word goes after it: `.count`, `.sum`, `.min`,
-  `.max`, `.first` or `.last`, as in `[stops].count` (chosen 15 December).
+  every train's stops, joined in order. Several lists in the same brackets are joined too:
+  `[block.name_lines, later_blocks.name_lines]` holds the name lines of a file's first block, and
+  then those of the others (the person, 23 December). A list word goes after it: `.count`, `.sum`,
+  `.min`, `.max`, `.first` or `.last`, as in `[stops].count` (chosen 15 December).
 - Positions in order, in square brackets, in a type that is only a text and on every `text:`
   line: `[" ", Letter]`, `[station, " ", due, " +", delay_minutes, Newline]`. Inside square
   brackets a comma means "followed by"; between a call's inputs it means "and". Inside
@@ -196,17 +202,17 @@ text, and a number has one width in every text it is in (15 December).
   is split, by moving some fields into a part of their own.
 - A type's items come in this order: parts (starred inputs first, then what is read from the
   text, or in a claim type what the claim is about), each with its lines one step under it;
-  then the values worked out, each after what it uses; then `impossible:` lines; then the
-  claim with its steps; then the texts.
+  then the values worked out, each after what it uses; then the type's own `where:` lines; then
+  the claim with its steps; then the texts.
 - A blank line around every type, and around every one-line definition with lines under it;
   other one-line definitions may stand together (Claude's choice for the definitions with
   lines under them, 15 December, to change at review). Never two blank lines together.
 - Under a list, its `count:` line comes first, then its `unique:`, `ordered_by:` and `where:`
   lines, then a loop: `first:`, `then:` and `until:` (Claude's choice, 15 December, to
   change at review).
-- A range holds only fixed values. A limit that depends on another part is an `impossible:`
-  line below it, as with a Transaction's `balance_after`, or a named type for each case, as
-  with Date's day.
+- A range holds only fixed values. A limit that depends on another part is a `where:` line of the
+  type, below it, as with a Transaction's `balance_after`, or a named type for each case, as with
+  Date's day.
 - No name is used above its definition, between types or inside one. No exception. A list is not
   defined until the lines under it are done, so none of them uses the list: under late_stops,
   `where: [Train.late_stops].count is 0` would keep a stop only when it keeps none.
@@ -274,7 +280,7 @@ text, and a number has one width in every text it is in (15 December).
 
 ### 3.6 Reserved words and built-in names
 
-- Words: `claim`, `step`, `impossible`, `text`, `where`, `first`, `then`, `until`,
+- Words: `claim`, `step`, `text`, `where`, `first`, `then`, `until`,
   `previous`, `last`, `count`, `sum`, `min`, `max`, `unique`, `ordered_by`, `compared_by`,
   `in`, `text_length`, `is`, `divisible_by`, `not_divisible_by`.
 - Names: `each` (the item a filter looks at, or the value a named type does) and `previous` are
@@ -300,15 +306,14 @@ text, and a number has one width in every text it is in (15 December).
 
 - Every form is sugar for the frozen core (section 4).
 - A type may refer to itself only through positive forms, the base's four signs (4.1): never
-  through an opposite, an `impossible`, or a fact that something is absent, such as
+  through an opposite, or a fact that something is absent, such as
   `[matching_links].count is 0`. A definition built only from positive forms always has a
   meaning: the smallest set of texts that fits it.
-- Nothing may depend on whether a refusal happened. An `impossible:` line says that every value
-  of its type has the opposite of its fact (4.3). That is a plain fact about the value's own
-  parts, so reading may use it (the person, 22 December): `each` holds the same characters as a
-  reserved word, so it is no Written_Name, and `Written_Name | Item_Word` reads it in one way.
-  The checks on texts (3.9) likewise take a type's texts to be the ones its `impossible:` lines
-  allow (Claude's reading, 22 December, to change at review).
+- Nothing may depend on whether a refusal happened. A type's own `where:` line says a plain fact
+  about the value's own parts, so reading may use it (the person, 22 December): `each` holds the same
+  characters as a reserved word, so it is no Part_Name, and `Written_Name | Item_Word` reads it in one
+  way. The checks on texts (3.9) likewise take a type's texts to be the ones its `where:` lines allow
+  (Claude's reading, 22 December, to change at review).
 - An opposite is only taken of a type that is fully defined. In version 1 this follows from names
   being defined before use, and from no line asking about the type or the list it is part of (3.4).
 - A list is the only self-reference in version 1: one item (or none, where its `count:` allows
@@ -352,6 +357,8 @@ text, and a number has one width in every text it is in (15 December).
   - one named type, each of whose facts is a `where:` fact or a step above:
     `stop in Very_Late_Stop` from `stop.delay_minutes in 10..120`, and `train in Refund_Train`
     from its two facts (21 December, in place of one case of a case table);
+  - one line of a type's own: a value has each fact on its type's `where:` lines, so a Transaction
+    gives `transaction.balance_after >= 0` (23 December);
   - one call: a value made by a call has each starred field the call gives it, so
     `division: Division(number: before.result, divided_by: Base)` gives
     `division.number is before.result` (chosen 2 December);
@@ -381,8 +388,8 @@ text, and a number has one width in every text it is in (15 December).
     more;
   - one citation of a proved claim (below).
 
-  The named type, the call and the filter are one rule: a definition read from its parts to the
-  whole, or from the whole to a part (4.1, 21 December).
+  The named type, the type's own line, the call and the filter are one rule: a definition read from its
+  parts to the whole, or from the whole to a part (4.1, 21 December).
 - Nothing is worked out unwritten: a built-in fact that a named type or a list rule needs is a
   step of its own (chosen 1 December). So Late_Start_Refund writes
   `stop.delay_minutes in 10..120` before `stop in Very_Late_Stop`. A value meets a choice it is
@@ -483,13 +490,13 @@ Values (the values parts, using induction for claims about whole lists):
   `[each.late_stops].count in 1..`; or by a claim step above it (agreed 17 December). The same
   holds for a divisor that is a list's count.
 - A quotient that might not be exact and has no `in:` line.
-- A value that might not fit its range. Impossible lines count as facts about every value
-  of their type, so the bank account's `previous.balance_after`, which every Transaction keeps
-  at 0 or more, fits `balance_before*: Balance` with `Balance: 0..` (chosen 25 November).
-- A rule that never refuses.
+- A value that might not fit its range. A type's own `where:` lines are facts about every value of
+  it, so the bank account's `previous.balance_after`, which every Transaction keeps at 0 or more,
+  fits `balance_before*: Balance` with `Balance: 0..` (chosen 25 November).
+- A `where:` line of a type that never refuses, since every value has its fact anyway.
 - A `%` that never wraps.
 - A type no value can have: whatever it reads from a text or is given by a call, its ranges,
-  `where:` lines and impossible lines leave nothing. This covers a text shape no text can
+  `where:` lines leave nothing. This covers a text shape no text can
   match, a type no call could make, a named type that keeps no value, and a claim whose
   `where:` lines leave nothing, which would otherwise pass whatever it claims (chosen
   25 November).
@@ -512,7 +519,7 @@ Texts (the texts parts):
   and the digits after it when a digit follows the point; a list takes items until one does
   not read, or until it has as many as its count allows; a choice tries every member and
   takes the one that reads furthest, the first of them when two read as far, passing over a
-  member whose `impossible:` line holds (3.7). So a text reads in at most one way.
+  member without the facts of its type's own `where:` lines (3.7). So a text reads in at most one way.
 - Named types of one type have the same texts, so a choice of them reads as that type, and then
   at least one of them must hold. 2023-02-29 reads as a Written_Date, but none of Date's four
   kinds holds of it, so it is refused. They make no new values, so a text that two of them hold
@@ -601,8 +608,8 @@ change at review):
   `ordered_by:` line. `in:` on a value that is not a number, or on a list: that line
   (30 November; `in:` from 15 December).
 - A refused text names two lines: the line of the Etale file that refused it (a part's line,
-  for its range; a list's `count:` line; a `unique:` or `ordered_by:` line; an `impossible:`
-  line; or a choice of named types when none of them holds of it), and the line of the text
+  for its range; a list's `count:` line; a `unique:` or `ordered_by:` line; a type's own
+  `where:` line; or a choice of named types when none of them holds of it), and the line of the text
   where the refused value starts. For `unique:` and `ordered_by:`, that value is the item that
   breaks it: the second item with the same value, or the first item that comes before the one
   above it. A text that does not read names the line holding the position being read where
@@ -793,12 +800,13 @@ one piece. Where one of Etale's own rules means that, it uses a name or a path, 
 | the same | `:`, every later use of the name, which is the same piece; `is`, where two things say the same |
 | whenever this, then that (a sequent) | `:`, a definition read from its parts to the whole |
 | true, an "and" of no facts | no condition to meet: no `where:` lines |
-| false, an "or" with no options | `impossible:`, parts that make up nothing |
+| false, an "or" with no options | a type that no value fits |
 
 True and false are both here, but neither is a word in Etale (the person asked, 22 December):
 
-- False is `impossible:`. In bank_account.etale, `impossible: balance_after < 0` says that a
-  balance below 0 never happens.
+- False would be a type that no value fits, and such a type is refused (3.9). That something never
+  happens is said by its opposite, which every fact has (4.3): in bank_account.etale,
+  `where: balance_after >= 0` says that a balance is never below 0 (the person, 23 December).
 - True is having no condition to meet. In train.etale, Every_Stop_Has_A_Kind has no `where:`
   line, so its claim holds for any stop.
 - The words `True` and `False` would be something else: two values a field could have, the way a
@@ -831,7 +839,7 @@ the rows are in English (OPEN.md 7.18).
 | `in` a choice, a range or a type | the same as one of these | yes |
 | `in` a list | there is an item that is the same | yes |
 | a type's parts | `:`, there is one thing for each part; a `*` marks one that a call gives | yes |
-| a type's facts, and `where:` on a part | and | yes |
+| a type's own `where:` lines, and `where:` on a part | and | yes |
 | a named type, `Very_Late_Stop: Stop` with `where:` lines | and: a Stop, and these facts | yes |
 | a call, `Xor(left: a, right: b)` | and: an Xor, its left is a, and its right is b | yes |
 | followed by, `[A, B]`, and a quoted text | parts, each starting at the place where the one before it ends | yes |
@@ -840,7 +848,7 @@ the rows are in English (OPEN.md 7.18).
 | `compared_by: Alphabetical` | an order for a type's texts, Alphabetical in language_new.etale: at the first place where two of them differ in capitals, or else as they are, the one with the earlier character comes first, or the one that ends (4.8) | yes |
 | the number of the line where a value read from a text starts, `use.start_line`, or ends, `use.end_line` | a number: how many newlines come before the value's first character, or before its last, plus 1 | yes |
 | a list with `count:` | `[ ]`, stopping at a length in its count | yes |
-| a list used, `[stops.delay_minutes]` or `[trains.stops]` | `[ ]` again: what each item gives, one after another | yes |
+| a list used, `[stops.delay_minutes]` or `[trains.stops]`, and lists joined, `[file.name_lines, own_type.fields]` | `[ ]` again: what each item gives, one after another | yes |
 | an earlier item by its number, `owner: Holds_Itself \| Holds` with a `where:` line that puts it further up | `[ ]` with its items numbered: each is made from ones before it, and not only from the last (3.7) | yes |
 | a filter, `[stops]` with `where:` lines | `[ ]` again: each item is kept where the facts hold, and left out where their opposite does | yes |
 | `unique: station` | each item's station differs from that of every item before it | yes |
@@ -852,12 +860,11 @@ the rows are in English (OPEN.md 7.18).
 | a calculation, `%`, a comparison, `divisible_by` | counting up, as the table in 4.7 says for each | yes |
 | `not_divisible_by` | `\|` of the possible remainders | yes |
 | `in: 0.0..120.0` | facts about numbers: the value rounded to as many places as the range shows, so 4.333 is 4.3, and inside the range; a value exactly halfway goes to the even digit, so 3.25 is 3.2 | yes |
-| `impossible:` | parts that make up nothing; so every value of the type has the opposite of its fact, which reading may use (3.7) | yes |
 | `claim:` | whenever these parts, then this fact: a definition read from its parts to the whole, shown by steps, by trying every value or, for a list's items, by its two halves (3.8) | yes |
 
-Opposites. No form says "not". A filter and the lines `unique:`, `until:` and `impossible:` need
-the opposite of a fact, and each takes it from this table, as another plain fact. A fact that has
-no row here cannot be turned round (the person, 22 December).
+Opposites. No form says "not". A filter and the lines `unique:` and `until:` need the opposite of a
+fact, and so does refusing a value that lacks one. Each takes it from this table, as another plain
+fact. A fact that has no row here cannot be turned round (the person, 22 December).
 
 | Fact | Its opposite |
 |---|---|
@@ -889,7 +896,7 @@ no row here cannot be turned round (the person, 22 December).
 
 The rules are written in a small part of Etale itself (chosen 25 November), using only forms
 the examples already use: a type with its parts, `where:` lines on a part or under a type's
-name, a choice, `impossible:`, and `claim:` (18 December). A field worked out by cases was one
+name, a choice, and `claim:` (18 December). A field worked out by cases was one
 of them until 21 December, and language.etale still uses it. The facts the engine gives itself,
 its atoms, are a value's field, a character at a place and, as a shortcut, the facts about numbers (4.7)
 and about which of two texts comes first (4.8).
@@ -926,7 +933,7 @@ to read it, but the seed and the semantics and spec that the engine's proof is m
 
 Every type in the rules has a reason, shown by a chain (agreed 17 December, and from 23 December
 starting at a proof): a step of a proof in 4.6, the rule in this file that the step uses, the claim
-or `impossible:` line that carries it out, the types that claim looks at
+or the `unique:` line that carries it out, the types that claim looks at
 through their names or paths through their fields, and a mistake in tests/ that makes the
 claim fail. A type that is not only a choice, as `Block: Type | Limited_Definition |
 Definition_Group` is, must sit in such a chain. Being reachable from a claim's input is not
@@ -990,14 +997,14 @@ one of them. A claim's parts are left out, since a claim is about any value.
 
 | The proof uses | The rule | What carries it out in language_new.etale |
 |---|---|---|
-| a name stands for one thing, on a line above | 3.4 | Every_Use_Defined, Name_Given_Twice, `unique: name` in Type |
+| a name stands for one thing, on a line above | 3.3, 3.4 | Every_Use_Defined, `unique: name` in Etale_File and in Type, No_Bare_Part_In_A_Filter |
 | a name shows whether it is a block's or a part's | 3.4 | Type_Name and Part_Name, as which every name is read |
-| a path leads to a part that is there | 3.9 | Every_Part_Is_There, Path_Through_Another_Type |
-| a line uses only values already made | 3.4, 3.6 | Own_Path, Own_Name_Alone, List_In_Its_Own_Loop, Previous_Out_Of_Place, Each_Out_Of_Place, Part_Of_Its_Own_Type |
-| a value is made only from values | 3.4 | Type_For_A_Value, Order_For_A_Value |
-| a type's name is read, has a star, or fits only one | 3.4 | Every_Part_Has_A_Source, Read_Twice, Read_Again, Entry_With_No_Text, Called_But_Not_Read, Named_But_Not_Read, Loop_But_Not_Read |
-| a call names a value for each star, once | 3.3 | Input_Left_Out, Input_Not_Asked_For, Call |
-| a value with a star is made only by a call | 3.4 | Star_Nobody_Gives, Star_In_A_Text, Limits_By_Kind, Every_Loop_Makes_Its_Items |
+| a path leads to a part that is there | 3.9 | Every_Part_Is_There, Every_Type_Before_A_Dot_Is_Around_It |
+| a line uses only values already made | 3.4, 3.6 | Every_Own_Path_Names_A_Part_Above, Every_Own_Path_Is_In_A_Filter, Every_Own_Name_Is_A_Parts_Type, Every_Own_Part_Is_Found_Further_Up, No_Loop_Uses_Its_Own_List, Every_Word_In_Its_Place |
+| a value is made only from values | 3.4 | No_Type_For_A_Value |
+| a type's name is read, has a star, or fits only one | 3.4 | Every_Part_Has_A_Source, Every_Part_Is_Read_Once, Every_Entry_Has_A_Text, No_Called_Part_Has_A_Text, No_Called_Name_Has_A_Text, No_Ending_Loop_Has_A_Text |
+| a call names a value for each star, once | 3.3 | Every_Part_Asked_For_Is_Given, Every_Input_Is_Asked_For, `unique: field` in Call |
+| a value with a star is made only by a call | 3.4 | No_Star_Without_A_Loop, No_Star_In_A_Text, Every_Loop_Is_Whole, Every_Loop_Makes_Its_Items |
 | only one fits | 3.9, a call to a choice of named types | nothing yet: named types, stage 5 |
 
 So the last row is still to be carried out, and OPEN.md 7.15 lists three small gaps in the rows on paths
@@ -1018,7 +1025,7 @@ step needs is done before it.
    the second half fails B. A text has an end, so the cuts are a list that ends, and both halves are
    shorter than the text, so they are done.
 4. `[A]` with a `count:`. A list is one A, or a shorter list and one more A, so this is steps 2 and 3.
-5. A type with `where:` lines. A text fails it when it fails the type above, or when one of the facts
+5. A type with `where:` lines. A text fails it when it fails without them, or when one of the facts
    has its opposite: that is the table of opposites in 4.3, whose rows lead to the characters at a
    place, to where a text ends, to types and lists that are done, and to numbers, where counting up from
    one of two gets to the other (4.7).
@@ -1104,7 +1111,8 @@ A claim whose `where:` facts no value can have holds as well, and says nothing (
 |---|---|---|
 | each step, and the claim, follows by one of the kinds | 3.8 | nothing yet in language_new.etale; until then checks/etale-checks.py, for any file |
 | a claim with no steps is tried on every value, or has both its halves | 3.8 | the engine, and until then checks/etale-checks.py |
-| a claim has no text, no star and one `claim:` line | 3.8 | Claim_In_Another_Type |
+| a step's call names a claim | 3.8 | Cited_By_A_Call |
+| a claim has no text, no star and one `claim:` line | 3.8 | Every_Claim_Has_Its_Own_Type |
 
 #### No way around
 
@@ -1133,8 +1141,8 @@ Proof.
 | The proof uses | The rule | What carries it out in language_new.etale |
 |---|---|---|
 | a file is written in the forms, and in nothing else | 3.3, 3.4 | Etale_File, and the types it is built from |
-| a line under another stands where its row fits | 3.3 | Every_Line_Has_Its_Place, Every_Limit_Has_Its_Place, Limits_By_Kind, Counted_List, Counted_Part |
-| a star, a claim and a text's brackets have what their rows ask for | 3.3, 3.8 | Starred_Part, Claim_In_Another_Type, Path_In_A_Text, Entry_With_No_Text |
+| a line under another stands where its row fits | 3.3 | Every_Line_Has_Its_Place, Every_Limit_Has_Its_Place, Every_Loop_Is_Whole, Every_Counted_List_Is_Of_A_Type |
+| a star, a claim and a text's brackets have what their rows ask for | 3.3, 3.8 | Starred_Part, Every_Claim_Has_Its_Own_Type, Every_Entry_Of_A_Text, Every_Entry_Has_A_Text |
 | a name, `each` and `previous` say something where they stand | 3.4, 3.6 | the rules of the first proof |
 | arithmetic, a comparison, `in`, a list word and square brackets after `is` get what they can work on | 3.9 | nothing yet: values, stage 5 |
 | a claim that is accepted holds | 3.8 | the proof above |

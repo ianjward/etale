@@ -60,7 +60,7 @@ Train:
     where: each in Late_Stop | Very_Late_Stop
   too_late_stops: [late_stops]
     where: each.delay_minutes > Train.max_delay_minutes
-  impossible: [too_late_stops].count in 1..
+  where: [too_late_stops].count is 0
   text: [line, " ", kind, " ", max_delay_minutes, Newline, stops]
 
 Refund_Train: Train

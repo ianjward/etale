@@ -350,22 +350,16 @@ With the table of opposites (LANGUAGE.md 4.3):
   - A path through a list kept by quoted texts, as with `where: each in "fast" | "slow"`: the walk
     finds nothing that it holds, so it has nothing to refuse.
   - `start_line` and `end_line` of a number that was worked out, which starts on no line.
-- Suggested by Claude, not decided: a part that joins two lists, such as
-  `names: [block.names, later_blocks.names]` in Etale_File. LANGUAGE.md 3.3 already says what it
-  means, since a list in square brackets adds all its items, and the grammar reads it, but no
-  file uses it, so it is not in version 1 (3.1). Nothing refuses it yet, and the rule on paths
-  already asks the items of every list it names. A file's first block and a call's first input
-  are each read apart from the ones after them, so a rule on all of them is written twice, as
-  First_Block_Use and Later_Block_Use are. On a copy that joins them, language_new.etale is 13
-  lines shorter and refuses the same mistakes.
+- Settled (the person, 23 December): a part may join lists, as
+  `name_lines: [block.name_lines, later_blocks.name_lines]` does in Etale_File (LANGUAGE.md 3.3). A
+  file's first block, a call's first input and the first entry in square brackets are each read apart
+  from the ones after them, and a rule on all of them is now written once.
 
 ### 7.16 Found on 22 December, with the proof viewer and programs/
 
-- Open, for when stage 5 reaches claims: may a step use an `impossible:` line? No kind of step in
-  LANGUAGE.md 3.8 does, so a claim that rests on one cannot be shown, though reading and the
-  check on ranges already count such a line as a fact about every value (3.7 and 3.9). In
-  train.etale, Train's `impossible: [too_late_stops].count in 1..` says that no late stop is later
-  than its train allows. So this claim is true, and without that line it would be false:
+- Open: may a step use that a filter keeps no item? In train.etale, Train's
+  `where: [too_late_stops].count is 0` says that no late stop is later than its train allows. So this
+  claim is true, and without that line it would be false:
 
   ```
   Late_Stop_Is_Allowed:
@@ -373,20 +367,14 @@ With the table of opposites (LANGUAGE.md 4.3):
     stop: Stop
       where: stop in [train.late_stops]
     claim: stop.delay_minutes <= train.max_delay_minutes
-      step: [train.too_late_stops].count < 1
+      step: [train.too_late_stops].count is 0
   ```
 
-  Claude suggests two kinds of step. They need no new word or form, and both rest on the table of
-  opposites (LANGUAGE.md 4.3):
-
-  1. A value has the opposite of each `impossible:` fact of its type. That gives the step here.
-  2. When a filter with one `where:` line keeps no item, each item it looked at has the opposite
-     of that line's fact. That gives the claim here.
-
-  The first is enough to show that a balance is never below 0, `transaction.balance_after >= 0`
-  in bank_account.etale. Tried on a copy of a throwaway checker, neither step was wrong for any
-  value tried. LANGUAGE.md 3.8 adds a kind of step when an example needs it, so these would come
-  in with this claim in train.etale.
+  The step follows, since every value has the facts on its type's own `where:` lines (LANGUAGE.md 3.8,
+  settled by the person, 23 December). The claim needs one more kind of step: when a filter with one
+  `where:` line keeps no item, each item it looked at has the opposite of that line's fact (4.3).
+  Suggested by Claude. LANGUAGE.md 3.8 adds a kind of step when an example needs it, so it would come in
+  with this claim in train.etale.
 - Claude's readings, which programs/programs_log.etale rests on, to change at review: a type with
   a `text:` may also have a loop that is not in that text, as Programs_Log has `checks`; and a
   quoted text may stand before `in`, as in `"ready" in [each.states_here]`. The examples, the
@@ -422,21 +410,10 @@ are mended. These are for the person:
   with a part after `in`; a star on a copy, `divided_by*: number`; and a `where:` line under a copy.
 - Settled before (25 November, LANGUAGE.md 3.9): a claim whose `where:` facts no value can have, such as
   a train that is both fast and slow, is refused. Nothing checks it yet.
-- May a claim say that there is something? Geometric logic has "whenever this, then there is that".
-  Etale's `claim:` can end in an or, `stop in Late_Stop | Very_Late_Stop`, but it can say "there is"
-  only of the items of a list, by a count. The rules on claims need it at every step: whenever there is
-  a step, there is a reason for it. Suggested: a `claim:` line may end in a call, which reads as it does
-  elsewhere, "a Reason whose step is this one":
-
-  ```
-  Every_Step_Follows:
-    step: Fact_Step
-    claim: Reason(step: step)
-  ```
-
-  Reason would be a choice of types, one for each kind of step in LANGUAGE.md 4.6. Without it, each kind
-  is looked for by lists and counts, as First_Block_Use looks for a name, which is longer and hides what
-  is meant.
+- Settled (the person, 23 December): no new form says "there is" on a `claim:` line. `count in 1..` says
+  that there is at least one, so a rule looks for something in a list and counts what it finds, as
+  Every_Use_Defined does with the lines above that give a name. A rule with no list to count, if there
+  is one, comes back here.
 - Another way for order not to matter. LANGUAGE.md 4.6 lets in only one of the orders of a list, with
   `unique:` and `ordered_by:`. Geometric logic can also say that two lists are the same whenever each has
   the items of the other (S. Vickers, Issues of logic, algebra and topology in ontology, 2008, section
@@ -598,6 +575,10 @@ Not to come back unless the person asks.
   engine in assembly.
 - Case tables, a field's values listed under it, each with the facts that give it, as in
   `"late": delay_minutes in 2..9` (to 21 December): replaced by named types. At commit a114d14.
+- `impossible:` and a fact that no value of a type has, as in `impossible: balance_after < 0` (25 November
+  to 23 December): replaced by a `where:` line of the type with the opposite fact, since every fact has
+  one. The language before it said the same as a need, `{Needs} (day <= month_length.days)`. At commit
+  79cf1bf.
 - True and False as the values of a field, and two facts on one `impossible:` line, joined by a
   comma (to 22 December): no file used them once cases became named types. At commit 7a8ff90.
 - Comments, with the Simplified Technical English writing rules (11 November): refused since
