@@ -47,8 +47,9 @@ The project's aims, and where each one stands:
   texts are read and the seams between their parts (3 December), that no part has a bare range
   (11 December), one scheme for every line (14 and 15 December), cases as named types and the
   base of four signs that every form is short for (21 December), which facts have an opposite
-  (22 December), and the route: a small engine written by hand in assembly on the stage0-posix
-  seed. The language is in LANGUAGE.md, the route in ENGINE.md.
+  (22 December), that everything is made from the characters and that what holds is proved and not
+  tested (23 December, LANGUAGE.md 4.1 and 4.6), and the route: a small engine written by hand in
+  assembly on the stage0-posix seed. The language is in LANGUAGE.md, the route in ENGINE.md.
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
   it reads the examples in the forms of 15 December, and runs rules written in the core's
@@ -67,15 +68,10 @@ The project's aims, and where each one stands:
   docs and tests first, and language.etale's own lines after them.
 - Chosen 16 December: language.etale is replaced by a new file, language_new.etale, written
   beside it and moved into its place once it gives section 6's verdicts. It builds up from
-  characters with nothing built in but three escapes: every character is defined in it, each
-  limit is a `count:` or `text_length:` line under what it limits, and the types from Path on
-  have named parts. Every value read knows the lines it starts and ends on, and a name used
-  must be defined on an earlier line: a block's name anywhere above, a field only in its own
-  block (chosen 16 December, in place of a chain of blocks; Every_Use_Defined). Its reading reads
-  each of the eight examples in exactly one way and refuses copies that break each limit. Its
-  checks on names accept the examples, programs/ and the file itself, and refuse each mistake
-  listed at the end of tests/README.md at its line. Both run on the Python in checks/. Every
-  path in it names a part that each value there has.
+  characters with nothing built in but three escapes, and it reads and checks itself as it does
+  every other file: that each name is defined once, on a line above, that a line stands only where
+  it means something, and that every value has a source. Until an engine can run it, the Python in
+  checks/ does.
 - Not yet true (17 and 21 December): the examples, language_new.etale and LANGUAGE.md have no
   blank lines inside a type, at most 10 items in one, and named types in place of case tables.
   language.etale still asks for paragraphs and case tables, so on the test engine it refuses
@@ -94,26 +90,35 @@ in order. A stage is done when its test passes, and is then frozen: changing it 
 saying so, naming the stage, and listing what later work it undoes. An idea for a later
 stage goes into OPEN.md, not into the work at hand.
 
-- [x] 1. The core: the base's four signs and what each means (LANGUAGE.md 4.1). Done
-  21 December: the person read it and said it is right. Its meaning in Etale itself waits for
-  phase 4 of the engine, whose proof needs it (Claude's choice, to change at review). Two things
-  were added since and undo nothing: a starting fact, where a text starts and ends, and that
-  Etale's own checks may find a list's items by their number (the person, 22 December, 3.7).
+- [x] 1. The core: what is given, the base's four signs, and what each means (LANGUAGE.md 4.1). Done
+  21 December, and again 23 December, when the person had everything built from the characters, with a
+  text as a list of them. That undid how the rules on names said "the same piece", and gave three
+  number rules of claims a condition (3.8). Numbers are not built from digits yet (4.7). Its meaning in
+  Etale itself waits for phase 4 of the engine, whose proof needs it (Claude's choice, to change at
+  review).
 - [x] 2. Geometric: the table of what every form is short for, and of the facts that have an
   opposite (LANGUAGE.md 4.3). Done 22 December: every row is geometric, and the person read the
-  table and said it is fine; the row for items found by their number came after. No form enters,
-  and no fact is turned round, without its row.
+  table and said it is fine. No form enters, and no fact is turned round, without its row. That all
+  made in the base is geometric is proved (4.6); that a form is short for what its row says is still
+  read (OPEN.md 7.18).
 - [x] 3. The forms: version 1's forms are the table's rows, and the eight examples use only
   them. Done 22 December: every line of the examples and of language_new.etale maps to a row.
   What no file uses left version 1: True, False and a second fact on an `impossible:` line.
 - [x] 4. Reading: language_new.etale reads every form, and each example in exactly one way (done
   17 December, ahead of stages 1 to 3, and again on 21 December, when the person made cases named
   types). Characters, escapes and layout are frozen unless a row of stage 2 needs them changed.
-  Named types undid the checks on case tables in language.etale, and their tests. What stages 3
+  Named types undid the checks on case tables in language.etale, and their tests. What stages 1, 3
   and 5 changed in it since undoes nothing: what should read still does.
-- [ ] 5. Checks: one claim for each rule in LANGUAGE.md, each with a mistake in tests/ that
-  makes it fail, in this order: names (done), values (next), named types, claims and their steps,
-  texts. Done when every rule has its claim and its mistake.
+- [ ] 5. Checks: five things to prove of every file that Etale accepts (the person, 23 December: proofs
+  and not tests). Done when each has its proof in LANGUAGE.md 4.6, and language_new.etale has every
+  rule that the proofs use:
+  1. every line means something, and every value comes from the text (names and lines: done, but for a
+     call that has to find exactly one value);
+  2. every value that a line works out is there, and there is only one (values and named types);
+  3. every fact holds or its opposite does, and both are plain facts (done);
+  4. a text reads in at most one way, and what is printed reads back the same (texts);
+  5. a claim that is accepted holds (claims and their steps: next, since a false claim is accepted
+     until then).
 - [ ] 6. The swap: language_new.etale takes language.etale's place, the tests catch up, and
   the full corpus gives section 6's verdicts.
 - [ ] 7. The engine: phases 3 to 7 of ENGINE.md, from the seed to the proof.
@@ -139,11 +144,10 @@ What stages 5 and 6 must cover, carried over from language.etale's catch-up:
 - The core's forms, settled 4 December (section 4): language.etale keeps to version 1's
   forms and limits but for the two differences on purpose. Change the 322 calls that give a
   quoted text or a number to name it as a constant first.
-- The core rules: the first part of language.etale, checking the whole file against the
-  core's part, themselves included, with a mistake in tests/ for each of their checks. Their
-  layout check is the core's rows of the same list of which head may sit under which. Then
-  the rest of the file is changed until the core rules accept it: State_Table_Entry and the
-  other types with four starred fields are split so no call gives more than three inputs.
+- The core rules: the first part of language.etale, checking the whole file against the core's part,
+  themselves included. Their layout check is the core's rows of the same list of which head may sit
+  under which. Then the rest of the file is changed until the core rules accept it: State_Table_Entry
+  and the other types with four starred fields are split so no call gives more than three inputs.
 - Readable names (asked 8 December): rename language.etale's names, part by part, to say in
   full what they mean, now that a name may have any number of words and a line 100
   characters. The limits and the abbreviations are done (Max_ in place of Most_, and Gcd,
@@ -154,11 +158,8 @@ What stages 5 and 6 must cover, carried over from language.etale's catch-up:
   Answer and the Look_ types). Next: Pair, Joint, Trial, Term_Ask, the Gap_ walk types,
   Is_Half and No_Half, Own_Fit, Viewed and Any_View, and the reading states named only by
   a word, such as Value, Call, Fact and Member.
-- A test for every check: walk language.etale for any refusal no file in tests/ makes fire,
-  and add a mistake for each, starting with at most three starred fields.
 - The text checks of 3.9 not yet made: a type with exactly the same texts as another, and a
-  printed text that does not read back in exactly one way. With lazy reading and seams, a
-  text reads in at most one way; what is left is that printing and reading agree.
+  printed text that does not read back in exactly one way.
 - Values: the value checks of 3.9; a worked-out value rounded to its places, and
   arithmetic on values with places (both need a decision on how such values are kept);
   `.sum`, `.min`, `.max`, `.first` and `.last` on lists read from a text; and `in` a range named
@@ -224,6 +225,9 @@ How work is done:
   question, not a change.
 - Once the engine runs, try a form on real input before asking about it.
 - From the first working check on, a doc shows an Etale example only if the engine accepts it.
+- What holds is established by a proof (the person, 23 December). A new rule names the step of a proof
+  in LANGUAGE.md 4.6 that needs it. A mistake that gets through shows a gap in a proof; a mistake that
+  is refused, or a run that finds nothing, shows nothing and is not written down as a reason.
 - Docs are in plain words, in the style of the examples: no symbols such as turnstiles or
   Greek letters, no codes for decisions (say what was decided), and whole-word names in code.
 - Read this file first, then only the file the work touches (the table at the top):
@@ -241,8 +245,8 @@ How work is done:
   the file for its topic.
 - Tests: the test engine refuses every example in the new forms, so no session builds it or
   runs the old tests until language_new.etale takes language.etale's place (agreed
-  21 December). Until then, run `python3 -I checks/etale-checks.py .`, about a minute. A
-  rule and its mistakes there change in one commit.
+  21 December). Until then, run `python3 -I checks/etale-checks.py .`, about a minute and a
+  half. A rule and its mistakes there change in one commit.
 - The claude.ai project holds a copy of this file and of the examples, uploaded from the
   repo's files whenever they change, never retyped, and the last session's handoff,
   claude/etale-handoff.md, which only points into the repo and is replaced by the next one.

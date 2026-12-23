@@ -63,7 +63,8 @@ one colon outside a call's brackets and its quoted texts.
 In a type:
 
 - A field, `name: definition`. A starred field, `name*: definition`, is given by whoever
-  makes the type with a call. A part, starred or read from a text, never has a bare range: it is
+  makes the type with a call, so its definition is a type's name or a choice, and never something
+  worked out. A part, starred or read from a text, never has a bare range: it is
   `year: Year`, not `year: 0..9999` (3.9). A part that is a list names its item type in square brackets, with its
   count on a line under it: `stops: [Stop]` with `count: 1..`.
 - `impossible:` and one fact, as in `impossible: most_delay > max_delay_minutes`. Each line
@@ -117,8 +118,9 @@ Under a field or a one-line definition, a word, a colon and one entry:
   `where:` only under a list used, a part, or a type's name in a one-line definition, never
   under a value worked out; `unique:` and `ordered_by:` only under a list, declared or used;
   `compared_by:` only under a type that is only a text; `in:` only under a value worked out;
-  `text_length:` only under a type that is only a text or a `text:` line; a loop only under a
-  list declared; and `step:` only under `claim:`.
+  `text_length:` only under a type that is only a text, a number's range or a `text:` line; a loop
+  only under a list declared; and `step:` only under `claim:`. A list has one `count:`. Anywhere else
+  such a line would mean nothing, so it is refused (4.6).
 
 Definitions:
 
@@ -206,6 +208,20 @@ text, and a number has one width in every text it is in (15 December).
   (3.3), and names a part whose lines are all above; no file uses it anywhere else (Claude's
   reading, 22 December, to change at review). It stands alone only for an earlier item of its own
   list, in one of Etale's own checks (3.7). So no type, named type or claim rests on itself.
+- Every value has a source (the person, 23 December; the first proof in 4.6 needs it):
+  - In a type with a `text:` line, a part stands on that line, once, or has a star, or is made: worked
+    out, copied from another part, a list used, or a loop that ends at its `until:`.
+  - What stands on a `text:` line, or in a type that is only a text, has a text of its own.
+  - A type with a star is read only as the item of a loop, whose calls give what the star asks for. So
+    a loop has `first:` and `then:` once each, both make items of the list's own type, and `until:`
+    stands only beside them. And no whole text is read as a type with a star.
+  - What a call makes for a part or a one-line name, and the items of a loop that ends at its `until:`,
+    have a type with no `text:`, since that text would stand nowhere.
+  - A value is made only from values, and never from a type: both sides of a calculation, what a call
+    gives, and a list used. A value is a part, or a one-line name for a number, a text in quotes or
+    something worked out. So `[Stop].count` is refused, since Stop is no list of stops but all that a
+    stop can be. The same goes for both sides of a fact.
+  - A claim's parts need no source, since a claim is about any value.
 - No name is given twice (the person, 22 December): not to two blocks of a file, and not to two
   parts of a type, its texts among them. A part may not have the name of a block above it
   either, its own type's among them, since inside the type that name would mean two things
@@ -256,10 +272,12 @@ text, and a number has one width in every text it is in (15 December).
 - Names: `each` (the item a filter looks at, or the value a named type does) and `previous` are
   words of the language. `each` stands only on a `where:` line under a list or a one-line
   definition, and `previous` only on a loop's `then:` and `until:` lines. `Letter`, `Digit`,
-  `Newline`, `Quote`, `Backslash`, `Restricted_Ascii` and the order `Alphabetical` are defined in
-  the language file and given to every file (16 December; Restricted_Ascii 17 December). They
-  count as given above the first line of every other file, so a file that gives one again, as in
-  `Digit: 5`, gives a name twice (3.4; Claude's reading, 22 December, to change at review).
+  `Newline`, `Quote`, `Backslash`, `Restricted_Ascii`, `Character`, `Text` and the order
+  `Alphabetical` are defined in the language file and given to every file (16 December;
+  Restricted_Ascii 17 December; Character and Text 23 December). They count as given above the
+  first line of every other file, so a file that gives one again, as in `Digit: 5`, gives a name
+  twice (3.4; Claude's reading, 22 December, to change at review). Which file is the language file
+  is for whoever runs the checks to say, and never for the file itself (23 December).
 - Characters: `:`, `|`, `..`, `.`, `( )` around a call's inputs, `[ ]` around a run of items,
   `,` between a call's inputs and between items in square brackets, `"`,
   `*` after a starred field's name, `+ - * / %`, `< <= > >=`, a minus before a number, and a
@@ -268,7 +286,7 @@ text, and a number has one width in every text it is in (15 December).
   reaches the character at each place of a name. Two names compare at the first place where
   they differ. A space comes before any letter. Letters go from A to Z, a capital and a small
   letter counting the same. A name that is the start of a longer one comes first, so Oslo
-  comes before Oslo S.
+  comes before Oslo S. Two names can tie, as Oslo and OSLO do (open, OPEN.md 7.18).
 
 ### 3.7 Meaning (decided 25 November)
 
@@ -317,8 +335,8 @@ text, and a number has one width in every text it is in (15 December).
 
 ### 3.8 Claims and proofs (decided 24 and 25 November, and 1 and 2 December)
 
-- A claim is its own type. Its fields name what it is about, `where:` lines narrow them, and
-  `claim:` and a fact is what holds for every value left.
+- A claim is its own type, with one `claim:`, no star and no `text:`. Its fields name what it is
+  about, `where:` lines narrow them, and `claim:` and a fact is what holds for every value left.
 - `claim:` marks a fact proved once, for every value. Every other line is a requirement,
   tested on each text.
 - The steps under the claim, each a `step:` line, each follow from its parts' `where:` facts
@@ -342,7 +360,9 @@ text, and a number has one width in every text it is in (15 December).
     6. a number less its own remainder is 0 or more, when the number is 1 or more;
     7. dividing: `x / y` is no more than `x` when `x` is 0 or more and `y` is 1 or more.
 
-    Rules 5 to 7 read a field's calculation: Result_Not_Bigger's third step,
+    Rules 5 to 7 read a field's calculation, and the field has no `in:` line, since such a line
+    rounds: 0.6 divided by 1, with `in: 0..10` under it, is 1, which is more than 0.6 (found
+    23 December, when the rules were proved, 4.7). Result_Not_Bigger's third step,
     `division.number_without_left_over <= division.number`, uses
     `number_without_left_over: number - left_over` with its second step,
     `division.left_over >= 0`. These are the rules the examples use; one is added when an
@@ -558,6 +578,12 @@ change at review):
   one: the call's line, a field's or a loop's (30 November). The same for a call that gives a
   name twice, or that names a part and not a type (22 December).
 - A part of its own type where 3.7 does not allow one: the part's line (22 December).
+- A part with no source, one that stands on its `text:` line twice, one that is read though no call
+  gives a star of its type, one that is made though its type has a `text:`, and one with a star that is
+  worked out: the part's line. A loop with a half missing or twice, and a second `count:`: the field's
+  line. A loop's call to another type: the call's line. A type where a value belongs, a path in a text's
+  brackets, and something there that has no text, or a star that no call gives: the line it is on. A
+  claim with a `text:`, a star or a second `claim:`: the type's line (23 December).
 - A value that arithmetic or a comparison cannot use, and a path whose first name is not a
   record: the line it is used on, a calculation's, a fact's, a list use's or an
   `ordered_by:` line. `in:` on a value that is not a number, or on a list: that line
@@ -607,15 +633,41 @@ change at review):
 The engine understands the base below and never learns another form. Every Etale form is
 shorthand for it.
 
-### 4.1 The base (the person read it and said it is right, 21 December)
+### 4.1 The base (the person, 21 December, and from the characters up 23 December)
 
-An Etale file, like any text it reads, is places in a row, each holding one ASCII character.
-The starting facts are which character each place holds, which place is next, where the text
-starts and ends (added 22 December) and, for now, facts about numbers such as 2 < 10, which the
-engine gives. Four signs build everything else:
+Everything is made from characters. Two things are given, and nothing further down can add to them:
+
+1. There are 128 characters, and no two are the same.
+2. A text is one character, or a shorter text and one more character. Nothing else is a text.
+
+language_new.etale says both, once it has named every character:
+
+```
+Character: Printable_Character | Control_Character
+
+Text: [Character]
+  count: 1..
+```
+
+No text is empty, so a text cut in two gives two shorter ones, and cutting comes to an end, which
+the proofs in 4.6 rest on. Where a list may have no items, as a bank account's transactions,
+`count: 0..` is short for an or: the text with the list, or the text without it.
+
+A piece is any run of a text's characters, so it is a text too. It has two sides:
+
+- what it says: its characters;
+- where it stands: its first place and its last.
+
+A value that is worked out was made and not read, so it says something but stands nowhere. An Etale
+file is a text as well, and Etale's own rules read it as any other.
+
+Not yet true: numbers are to come from digits too, but for now the engine gives the facts about
+them, such as 2 < 10 (4.7).
+
+Four signs build everything else:
 
 - `:` names. A part's name says there is such a thing, and wherever the name is used it is the
-  same thing. A type's name stands for the whole that its parts make up.
+  same piece, in the same place. A type's name stands for the whole that its parts make up.
 - `|` is or.
 - `[ ]` repeats: one after another, each starting where the one before it ends, so order comes
   with it.
@@ -693,8 +745,8 @@ an Xor, its left is a and its right is b, which can also be written out:
     where: ab.right is b
 ```
 
-Two things with the same parts are the same thing, so giving the parts is enough to say which
-one is meant. The inputs have names, so they have no order, and nothing repeats. `first:`,
+Two things with the same parts say the same, so giving the parts is enough to say which one is
+meant. The inputs have names, so they have no order, and nothing repeats. `first:`,
 `then:` and `step:` lines cannot have lines under them, so there the brackets are the only way.
 
 The other signs add nothing either:
@@ -711,15 +763,22 @@ The other signs add nothing either:
 Two things are the same when their parts are the same, name by name. Two lists are the same
 when their last items are the same and their shorter lists are the same. No sign says "not".
 
+So `is` asks what two things say, and never where they stand (told apart 23 December). Two stops
+with the same characters on lines 2 and 5 are the same stop, though `start_line` is 2 for one and 5
+for the other, and programs/checksums.etale finds a file of its second list in its first that way.
+From `a is b`, whatever b says a says too, but not where b stands. A name used twice says more: it is
+one piece. Where one of Etale's own rules means that, it uses a name or a path, or asks for the same
+`start_line` as well.
+
 ### 4.2 What geometric logic needs, and what says it
 
 | What it needs | What says it in the base |
 |---|---|
-| starting facts | this place holds this character, this place is next, and the text starts or ends here |
+| starting facts | the characters, and that a text is one of them or a shorter text and one more (4.1) |
 | and | everything else: lines, and facts side by side |
 | or, endless if need be | `\|`, and `[ ]` where there is no end |
 | there is | `:`, the first use of a part's name |
-| the same | `:`, every later use of the name; `is` between two names |
+| the same | `:`, every later use of the name, which is the same piece; `is`, where two things say the same |
 | whenever this, then that (a sequent) | `:`, a definition read from its parts to the whole |
 | true, an "and" of no facts | no condition to meet: no `where:` lines |
 | false, an "or" with no options | `impossible:`, parts that make up nothing |
@@ -744,13 +803,15 @@ Etale stays geometric because a file can only be written in forms that are each 
 base: there is no way to write anything else, so no file needs checking for it. So no form
 enters the language without its row here, and a form's row is checked once, not file by file. A
 form whose row is at risk is not settled until its translation stays positive or the form
-changes (the person, 17 December; into the four signs, 21 December).
+changes (the person, 17 December; into the four signs, 21 December). That whatever is made in the
+base is geometric is proved in 4.6. That each form is short for what its row says is still read, since
+the rows are in English (OPEN.md 7.18).
 
 | Form | What it is short for | Geometric |
 |---|---|---|
 | a one-line name, `Minutes_Per_Hour: 60`, and a worked-out value | `:`, a name for what is on its right | yes |
 | a path, `train.kind` | `:`, a part's name used from outside its type; every value there has the part (3.9) | yes |
-| `is` | the same thing under two names | yes |
+| `is` | what two things say is the same | yes |
 | a range, `0..9999` | `\|`: 0, or 1, and so on | yes |
 | a choice, `A \| B` | `\|` | yes |
 | `in` a choice, a range or a type | the same as one of these | yes |
@@ -845,11 +906,12 @@ to read it, but the seed and the semantics and spec that the engine's proof is m
    themselves included. They are the only Etale not checked by other Etale, so they are kept
    small.
 3. Version 1's rules: the rest of language.etale, built on the core rules and checked by
-   them, and each of their checks has a test in tests/ that makes it fire.
+   them. That they are enough is proved (4.6).
 4. Version 1 files: checked by version 1's rules.
 
-Every type in the rules has a reason, shown by a chain (agreed 17 December): a rule in this
-file, the claim or `impossible:` line that carries it out, the types that claim looks at
+Every type in the rules has a reason, shown by a chain (agreed 17 December, and from 23 December
+starting at a proof): a step of a proof in 4.6, the rule in this file that the step uses, the claim
+or `impossible:` line that carries it out, the types that claim looks at
 through their names or paths through their fields, and a mistake in tests/ that makes the
 claim fail. A type that is not only a choice, as `Block: Type | Limited_Definition |
 Definition_Group` is, must sit in such a chain. Being reachable from a claim's input is not
@@ -860,9 +922,9 @@ most types are waiting for checks not yet written. Open: whether the types that 
 a separator, such as Further_Input and Ended_Under_Item_Line, count as choices or stay
 reported until a form for separated lists replaces them.
 
-What "checked" means for now: language.etale keeps to the core's forms and limits, and every
-check is shown to fire by a test. Claims proved by the engine that a check refuses exactly
-what it should are an open question (7.9).
+What "checked" means for now: language.etale keeps to the core's forms and limits, and the proofs
+in 4.6 say, in words, which rules are enough for what. A mistake in tests/ shows that a check fires,
+and no more than that. Proofs that the engine checks come with its own (ENGINE.md 5.4).
 
 The core's part keeps every check of 3.4 and every check of 3.9 on how code is written,
 among them at most three starred fields in a type, except where it differs from version 1 on
@@ -876,8 +938,196 @@ the one scheme for every line: language.etale is still written in the forms befo
 and a case's facts one a line, and the test engine reads rule files in those forms
 (PLAN.md).
 
+### 4.6 What is proved of every file (the person, 23 December)
+
+What holds is established by proofs, and not by tests. A test shows what the checks do with one file,
+and never that no rule is missing. The proofs are in words, so for now they are checked by reading,
+and have to stay short enough for that. Later they are written in Etale and the engine checks them
+(ENGINE.md 5.4). A rule is in this file because a step of one of them uses it.
+
+#### Every value comes from the text
+
+In a file that Etale accepts, every value comes from the text being read, or from a text written in the
+file.
+
+Proof. A line gives the value, so look at what can stand after the line's colon. language_new.etale has
+the whole list, `Definition: Value | Range | Choice | Calculation | Call`, and it comes to four cases:
+
+| After the colon | Where the value comes from |
+|---|---|
+| a number, or a text in quotes | it is written in the file |
+| a type's name, a range, a choice, or `[Stop]` with a `count:` | it is read, so it is a piece of the text; or it has a star, and a call names a value for it; or it is the only one that fits |
+| a value's name, a path, a list used, a list with a word after it, or a calculation | it is made from the values that the line names |
+| a call, on a loop's `first:` and `then:` lines too | it is made from the values that the call names |
+
+A piece of the text and what is written in the file end the asking. All the others lead to values, so
+ask the same of those. Etale makes its values one after another: down the lines of a type, along the
+items of a list, and a call makes its whole value before the line it is on is done. A line uses only
+values that are already made. So each answer leads back to something made earlier, and going back comes
+to an end, which can only be a piece of the text or a text written in the file. Both are made of
+characters.
+
+The only one that fits is `out` in xor.etale, once `left` and `right` are given: the type's facts name the
+values that settle it. In Etale's own checks a part is looked for among the pieces of the file, so it is
+one of them. A claim's parts are left out, since a claim is about any value.
+
+| The proof uses | The rule | What carries it out in language_new.etale |
+|---|---|---|
+| a name stands for one thing, on a line above | 3.4 | Every_Use_Defined, Name_Given_Twice, `unique: name` in Type |
+| a path leads to a part that is there | 3.9 | Every_Part_Is_There, Path_Through_Another_Type |
+| a line uses only values already made | 3.4, 3.6 | Own_Path, Own_Name_Alone, List_In_Its_Own_Loop, Previous_Out_Of_Place, Each_Out_Of_Place, Part_Of_Its_Own_Type |
+| a value is made only from values | 3.4 | Type_For_A_Value, Order_For_A_Value |
+| a type's name is read, has a star, or fits only one | 3.4 | Every_Part_Has_A_Source, Read_Twice, Read_Again, Entry_With_No_Text, Called_But_Not_Read, Named_But_Not_Read, Loop_But_Not_Read |
+| a call names a value for each star, once | 3.3 | Input_Left_Out, Input_Not_Asked_For, Call |
+| a value with a star is made only by a call | 3.4 | Star_Nobody_Gives, Star_In_A_Text, Limits_By_Kind, Every_Loop_Makes_Its_Items |
+| only one fits | 3.9, a call to a choice of named types | nothing yet: named types, stage 5 |
+
+So the last row is still to be carried out, and OPEN.md 7.15 lists three small gaps in the rows on paths
+and on values already made.
+
+#### Nothing needs a "not"
+
+For any type and any text, either the text fits, or a plain fact about what it does hold shows that it
+does not. Never both, and never neither.
+
+Proof. Go down the file, and for each type go from short texts to longer ones, so that all that a
+step needs is done before it.
+
+1. `"a"`. A text fails it when it has more than one character, or when its one character is one of
+   the other 127.
+2. `A | B`. A text fails it when it fails A and fails B.
+3. `[A, B]`. Cut the text at each place in turn. It fails when at every cut the first half fails A or
+   the second half fails B. A text has an end, so the cuts are a list that ends, and both halves are
+   shorter than the text, so they are done.
+4. `[A]` with a `count:`. A list is one A, or a shorter list and one more A, so this is steps 2 and 3.
+5. A type with `where:` lines. A text fails it when it fails the type above, or when one of the facts
+   has its opposite: that is the table of opposites in 4.3, whose rows lead to the characters at a
+   place, to where a text ends, to numbers, and to types and lists that are done.
+
+So an opposite is always something found, and never "nothing was found". Every step is made of or, and,
+the same, "there is a place", and a list, and geometric logic has all of these. So whatever is made in
+the base is geometric, its opposites too. The proof uses that every character is on the list, that a
+text ends and is never empty (4.1), and that nothing rests on itself (3.4), or "done before it" would
+not be true.
+
+It leaves out one form: a loop with `until:` whose `count:` has no top, as in
+programs/programs_log.etale. Its items are made and not read, so no end of a text stops it, and nothing
+here shows that it ends. The step budget stops it (3.10; OPEN.md 7.18).
+
+#### Order
+
+Order is where things stand (4.1), so a line has to do with order only if it asks for that:
+
+| Asks where something stands | Asks only what something says |
+|---|---|
+| square brackets on a type's line, a `text:` line or a list's own line | `\|`, `..` and a quoted text |
+| `.first`, `.last` and `ordered_by:` | `is`, `in` and `unique:` |
+| `first:`, `then:`, `until:` and `previous` | `.count`, `.sum`, `.min`, `.max` and `text_length:` |
+| `start_line` and `end_line` | a calculation, `<` and the others like it, `compared_by:` |
+
+So order not mattering needs no form: it is what is left when no line asks for order.
+`[hour, ":", minute]` says that there is an hour, a colon and a minute, and that each starts where the
+one before it ends. Only that last part is order. A text that may hold two things in either order is an
+or of the two orders, `[Letter, Digit]` and `[Digit, Letter]`, each with a name.
+
+A line that asks a list only what its items say gives the same answer in any order of the list.
+
+Proof. Swap two neighbours. Each still says what it said. So `in`, `unique:` and a filter find the
+same. `.count` goes up by 2 either way, `.sum` goes up by the same two numbers, and `.min` and `.max`
+keep the smaller or the larger of the same two. Swapping neighbours again and again puts a list in any
+order, so every order gives the same answer.
+
+A value that is to be the same whatever the order, such as a set of stations, lets in only one of the
+orders, with `unique:` and `ordered_by:` on the same part, as the index of timetable.etale does. Two such
+lists with the same items say the same.
+
+Proof. The first item of each comes before all the rest, so it is the same item in both. Take it off
+both lists. What is left has the same items again, in order, each once, and is shorter. So both run out
+together.
+
+Both proofs use an order in which two different texts never tie. Numbers have one. Alphabetical is not
+one yet (OPEN.md 7.18).
+
+#### No way around
+
+Whatever a writer puts in a file, if Etale accepts it, then what it says is made from characters with the
+four signs.
+
+Proof.
+
+1. An Etale file is a text. Etale accepts only a text that fits the type Etale_File, which
+   language_new.etale builds up from the characters, as it does any other type.
+2. That type lists all that a file can hold. This line is the whole list of what a name can be defined
+   as:
+
+   ```
+   Definition: Value | Range | Choice | Calculation | Call
+   ```
+
+   So `not: kind is "fast"` does not fit, since it defines a name as a fact. It is refused as 25:99 is
+   refused as a Time. `not: Train_Kind` does fit: it is a part that is only called not.
+3. Each thing on the lists is short for the four signs, as its row in 4.3 says, where the row fits: a
+   `count:` says something of a list, and nothing of a sum. So a line is refused where it would mean
+   nothing (the table below).
+4. A file cannot add to the lists. It can only name types of its own, and it has no way to name, change
+   or leave out the language's rules.
+
+| The proof uses | The rule | What carries it out in language_new.etale |
+|---|---|---|
+| a file is written in the forms, and in nothing else | 3.3, 3.4 | Etale_File, and the types it is built from |
+| a line under another stands where its row fits | 3.3 | Every_Line_Has_Its_Place, Every_Limit_Has_Its_Place, Limits_By_Kind, Counted_List, Counted_Part |
+| a star, a claim and a text's brackets have what their rows ask for | 3.3, 3.8 | Starred_Part, Claim_In_Another_Type, Path_In_A_Text, Entry_With_No_Text |
+| a name, `each` and `previous` say something where they stand | 3.4, 3.6 | the rules of the first proof |
+| arithmetic, a comparison, `in` and a list word get what they can work on | 3.9 | nothing yet: values, stage 5 |
+| what is under `claim:` holds | 3.8 | nothing yet: claims, stage 5 |
+
+So nobody is asked to keep to the rules: a text fits, or it is refused. Two things no language can stop.
+Someone may run a changed checker, so whoever relies on a file checks it themselves, with an engine and a
+language file whose checksums they know. And someone may put a strong name on a weak type:
+`Safe_Program: Text` is a correct line, and only reading it shows that it promises nothing. So files have
+to stay easy to read.
+
+### 4.7 Numbers, from digits (23 December; not yet written in Etale)
+
+The engine gives the facts about numbers for now. They are to follow from the characters, as all else
+does. A number is a text of digits, zeros in front left off, and one fact is enough, which number is one
+more:
+
+- 128 and 129: the last digit goes up.
+- 129 and 130: a last 9 becomes 0, and the digits before it go one up.
+- 99 and 100: with no digits before it, a 1 goes in front.
+
+The rest are lists that go up one at a time:
+
+- `a <= b`: counting up from a gets to b.
+- `.count`: 0, then one more for each item.
+- `a + b`: from a, one more, b times. `a * b`: from 0, add a, b times.
+- `a - b`: the number that b has to be added to, to give a.
+- `a / b` and `a % b`: how many times b goes into a, and what is left over, which is always 0 or more
+  (Claude's reading for a b below 0, to change at review).
+
+The engine goes on doing its arithmetic at once, as a shortcut to be proved (ENGINE.md 5.4). Still to be
+worked out: one more for numbers below 0 and for numbers with places, where 19.99 is 1999 hundredths, and
+how all of this is written in Etale's own forms (OPEN.md 7.13).
+
+The seven number rules that a claim's steps use (3.8) follow from this:
+
+| Rule | Proof |
+|---|---|
+| 1. same value | they are one number, so what one says the other says |
+| 2. chain | count up from a to b, and then from b to c |
+| 3. range | each number of a range is its low end, or one more than a number in it |
+| 4. remainder | what is left over is 0 or more |
+| 5. taking away | from `x - y`, one more, y times, gets to x |
+| 6. a number less its own remainder | it is the divisor, added none or more times |
+| 7. dividing | x is `x / y`, added y times, and y is 1 or more |
+
 ## Sources
 
 - wisp (SRFI 119): https://srfi.schemers.org/srfi-119/srfi-119.html
 - Fisher and Bezem, Skolem Machines and Geometric Logic: http://dx.doi.org/10.1007/978-3-540-75292-9_14
+- W. V. Quine, Concatenation as a basis for arithmetic (1946): arithmetic from texts put one after
+  another, with no empty text: https://www.cambridge.org/core/journals/journal-of-symbolic-logic/article/concatenation-as-a-basis-for-arithmetic/4A4E16B4F4B54751FEDD97C30231963D
+- R. M. Smullyan, Elementary formal systems (1961): what can be proved, worked out on texts alone:
+  https://typeset.io/pdf/elementary-formal-systems-4bkko4i3xk.pdf
 - Metamath: https://us.metamath.org/

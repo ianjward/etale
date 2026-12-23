@@ -22,9 +22,8 @@ If the server asks for a key, put it in the environment as SERVER_KEY. If the ma
 nobody uses it, start this with `systemd-inhibit --what=idle:sleep` in front.
 
 Nothing rests on what the model says, as nothing rests on the test engine. A Claude chat reads the
-report, checks each entry against LANGUAGE.md, and brings the person only the real questions. The model
-is never told of the holes that are known already (OPEN.md 7.17). The report counts which of them it
-found by itself, which says whether it is worth another night.
+report, checks each entry against LANGUAGE.md, and brings the person only the real questions. A file that
+gets through shows that a rule is missing or wrong. A night in which none does shows nothing.
 """
 import argparse, ast, collections, concurrent.futures, datetime, difflib, glob, hashlib, json, os, random, re
 import signal, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
@@ -134,25 +133,6 @@ def shape(before, after, words):
     def blanked(word): return word.group() if word.group() in words else "Type" if word.group()[0].isupper() else "name"
     return "\n".join(re.sub(r"[A-Za-z]\w*", blanked, re.sub(r"\d[\d.]*\d|\d", "0", re.sub(r'"(?:[^"\\]|\\.)*"', '""', line))) for line in lines)
 
-KNOWN = ["something that rests on itself", "a claim that cites itself", "`previous` where there is none", "`each` where there is none"]
-
-def known_holes(text):
-    """which of the holes known on 22 December a file has (OPEN.md 7.17). The model is never told of them."""
-    found, block, one_line, above, item, listed = set(), "", False, set(), "", False
-    for line in re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', text).split("\n"):
-        if not line.strip(): continue
-        depth = indentation(line) // 2; head, _, rest = line.strip().partition(":"); head = head.rstrip("*")
-        if depth == 0: block, one_line, above, item = head, bool(rest.strip()), set(), ""; continue
-        if depth == 1 and not one_line: above.add(item); item, listed = head, rest.strip().startswith("[")
-        own = re.escape(block)
-        if re.search(rf"\b{own}\b(?!\.)", rest):
-            is_part = depth == 1 and not one_line and head not in ("impossible", "claim")
-            found.add("a part of its own type (OPEN.md 7.15)" if is_part else KNOWN[1] if head == "step" else KNOWN[0])
-        if any(part not in above for part in re.findall(rf"\b{own}\.(\w+)", rest)): found.add(KNOWN[0])
-        if re.search(r"\bprevious\b", rest) and head not in ("then", "until"): found.add(KNOWN[2])
-        if re.search(r"\beach\b", rest) and not (head == "where" and (one_line or depth == 2 and listed)): found.add(KNOWN[3])
-    return sorted(found)
-
 # ---------------------------------------------------------------- the checks
 
 VERDICT = re.compile(r"^(?:ok|WRONG) +\S+ \| ways it reads: (\d+) \| layout: (.*?) \| refused: (.*?) \| forms or lines with no row: (.*)$", re.M)
@@ -160,13 +140,13 @@ VERDICT = re.compile(r"^(?:ok|WRONG) +\S+ \| ways it reads: (\d+) \| layout: (.*
 def run_checks(*words, seconds=CHECK_SECONDS):
     return subprocess.run([sys.executable, "-I", CHECKS] + list(words), stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, timeout=seconds)
 
-def check(repo, text):
+def check(repo, text, is_language):
     """what the checks say of a file, "gets through", "refused", "does not read" or "stops the checks", and where or why"""
     with tempfile.TemporaryDirectory() as folder:
         path = os.path.join(folder, "changed.etale")
         with open(path, "w", encoding="utf-8", errors="replace") as file: file.write(text)
         try:
-            with CORES: done = run_checks(repo, path)
+            with CORES: done = run_checks(repo, *(["--language"] if is_language else []), path)
         except subprocess.TimeoutExpired: return "stops the checks", f"no answer in {CHECK_SECONDS} seconds"
     found = VERDICT.search(done.stdout)
     if not found:
@@ -406,10 +386,10 @@ class Night:
             if key in self.entries: self.note(what="again", key=key, passage=passage.line)
             else: usable[key] = change, before, after
         with concurrent.futures.ThreadPoolExecutor(CHANGES_AT_ONCE) as pool:
-            verdicts = dict(zip(usable, pool.map(lambda one: check(self.repo, one[2]), usable.values())))
+            verdicts = dict(zip(usable, pool.map(lambda one: check(self.repo, one[2], one[0]["file"] == "language_new"), usable.values())))
         for key, (change, before, after) in usable.items():
             found, detail = verdicts[key]
-            self.note(what="file", key=key, passage=passage.line, found=found, detail=detail, shape=shape(before, after, self.words), known=known_holes(after), **change)
+            self.note(what="file", key=key, passage=passage.line, found=found, detail=detail, shape=shape(before, after, self.words), **change)
         self.note(what="asked", passage=passage.line, changes=len(changes), cut_off=cut_off, nothing=not changes and "NOTHING TO BREAK" in reply.upper(), **cost)
         counts = collections.Counter(found for found, _ in verdicts.values())
         several = {"gets through": "get through", "does not read": "do not read", "stops the checks": "stop the checks"}
@@ -457,25 +437,19 @@ class Night:
         day = lambda moment: datetime.datetime.fromtimestamp(moment).strftime("%d %B %H:%M").lstrip("0")
         average = lambda what: sum(one[what] for one in questions) / max(1, len(questions))
         out = ["# Etale's checks against a local model", "",
-            "For a Claude chat in the Geometry project. Read OPEN.md 7.17 first. The model is small and often wrong, so check each entry against LANGUAGE.md yourself, drop what is wrong, "
+            "For a Claude chat in the Geometry project. Read OPEN.md 7.15 first. The model is small and often wrong, so check each entry against LANGUAGE.md yourself, drop what is wrong, "
             "and bring the person only the real questions, each with its example. Nothing here is decided, and nothing rests on it.", "",
             f"The repo at {self.commit}, {self.server.model or 'no model yet'}, from {day(self.begun)} to {day(time.time())}. {len(questions)} questions, each about {average('seconds'):.0f} seconds and {average('tokens'):.0f} tokens.", "",
             f"- {len(entries)} files made: {found['does not read']} do not read, {found['refused']} are refused, {found['gets through']} get through and {found['stops the checks']} stop the checks. {many(sum(self.unusable.values()), 'more change')} could not be made, since the lines to replace were not in the file exactly once.",
             f"- {len(settled)} of the files that get through were looked at again, and the model kept to its view on {len(agreed)}. {f'{waiting} more were not, or not yet; many are like one that was. ' * (waiting > 0)}Its answers named {', '.join(name + ' ' + many(times, 'time') for name, times in named.most_common()) or 'nothing yet'}.",
             f"- {sum(1 for line in about if self.rounds[line])} of the {len(about)} passages were tried. {many(sum(one['cut_off'] for one in self.asked), 'answer')} to an attack ran out of room."]
         if self.troubles: out.append(f"- Trouble, {many(len(self.troubles), 'time')}. The last: {short(self.troubles[-1], 300)}")
-        likely = [line for line, passage in about.items() if passage.section in ("3.3", "3.6", "3.7", "3.8")]; reached = sum(1 for line in likely if self.rounds[line])
-        out += ["", "## Is it worth another night?", "", f"These are the holes known on 22 December, which the model was not told of. They could turn up in sections 3.3, 3.6, 3.7 and 3.8, and {reached} of the {len(likely)} passages there were tried. "
-            + ("If it found none, stop here." if 2 * reached > len(likely) else "That is too few to judge it by."), ""]
-        for hole in KNOWN:
-            these = [entry for entry in entries if hole in entry["known"]]
-            out.append(f"- {hole}: " + (f"{many(len(these), 'file')}, {sum(entry['found'] == 'gets through' for entry in these)} through the checks, {sum(entry['key'] in kept for entry in these)} kept at the second look" if these else "none"))
         shapes = collections.OrderedDict()
         for entry in agreed: shapes.setdefault(entry["shape"], []).append(entry)
         groups = [(these, list(collections.OrderedDict.fromkeys(line for entry in these for line in entry["passages"]))) for these in shapes.values()]
         past = [group for group in groups if is_checked(group[1][0])]; open_ones = [group for group in groups if group not in past]
-        past.sort(key=lambda group: (bool(group[0][0]["known"]), -sum(len(entry["passages"]) for entry in group[0])))
-        out += ["", f"## Past a rule that is checked: {len(past)}", "", "The checks refuse a good share of the files made for these passages, and not these. Holes that were not known come first."]
+        past.sort(key=lambda group: -sum(len(entry["passages"]) for entry in group[0]))
+        out += ["", f"## Past a rule that is checked: {len(past)}", "", "The checks refuse a good share of the files made for these passages, and not these. Those made most often come first."]
         for these, lines in past[:30]: out += self.entry_lines(these, lines, about, tally)
         out += ["", f"## Where nothing is checked yet: {len(open_ones)}", "", "Few or none of the files made for these passages are refused. Either the check is still to come in stage 5, and these are mistakes for its test, or LANGUAGE.md takes something for granted."]
         shown = collections.Counter()
@@ -498,7 +472,7 @@ class Night:
         rest = sorted(lines[1:]); others = f" Made for {'line' if len(rest) == 1 else 'lines'} {', '.join(map(str, rest[:8]))}{f' and {len(rest) - 8} more' * (len(rest) > 8)} too." if rest else ""
         out = ["", f"### LANGUAGE.md {line}: {short(about[line].text, 90)}", "",
             f"In {entry['file']}, made {many(times, 'time')}{' in ' + str(len(these)) + ' files' if len(these) > 1 else ''}.{others} Of the files made for line {line}, {tally[line]['refused']} were refused and {tally[line]['gets through']} got through."
-            + (f" Known already: {', '.join(entry['known'])}." if entry["known"] else "") + (f" The checks say: {detail}." if detail else ""), "", "```diff"] + lines_that_differ(before, after, 1) + ["```"]
+            + (f" The checks say: {detail}." if detail else ""), "", "```diff"] + lines_that_differ(before, after, 1) + ["```"]
         return out + (["", f"The model: {entry['why']}"] if entry["why"] else []) + (["", f"It quotes: {quote}"] if quote else [])
 
 # ---------------------------------------------------------------- before the night, and the night
@@ -557,8 +531,8 @@ def main():
         if "night" not in locals(): sys.exit(1)
         night.stopped.set()
     with night.lock:
-        night.write_report(); entries = night.entries.values(); kinds = sum(any(hole in entry["known"] for entry in entries) for hole in KNOWN)
-        say(f"\nDone. {many(len(entries), 'file')} made, {sum(night.standing(entry) == 'agreed' for entry in entries)} in the report. By itself it found {kinds} of the {len(KNOWN)} kinds of hole known on 22 December.\nAttach this to a new chat in the Geometry project, and ask Claude to read it:\n{os.path.abspath(night.report_path)}")
+        night.write_report(); entries = night.entries.values()
+        say(f"\nDone. {many(len(entries), 'file')} made, {sum(night.standing(entry) == 'agreed' for entry in entries)} in the report.\nAttach this to a new chat in the Geometry project, and ask Claude to read it:\n{os.path.abspath(night.report_path)}")
         os._exit(0)                                                                    # a question may still be waiting for its answer
 
 if __name__ == "__main__": main()

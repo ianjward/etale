@@ -346,11 +346,12 @@ The corpus takes about 3,730 seconds of one core, run as two halves side by side
 28 minutes; dates.etale takes about 20 seconds, train.etale 24 and timetable.etale 20, and
 reading timetable.txt about 155, since every member of a choice is now tried.
 
-### language_new.etale's checks on names (17 December, run again on 21 and 22 December)
+### language_new.etale's checks on names (17 December, run again on 21, 22 and 23 December)
 
 Run by checks/etale-checks.py, language_new.etale refuses each of these at the line given, by the
 rule named above it. Each is an example with one change, which that script makes until the tests
-move to change files. Every rule has one here that no other rule refuses.
+move to change files. Every rule has one here that no other rule refuses. They show that each rule
+fires, and no more than that: that the rules are enough is proved (LANGUAGE.md 4.6).
 
 A name is used only below its definition:
 
@@ -362,7 +363,7 @@ A name is used only below its definition:
 - bank_account: Starting_Balance moved below Bank_Account: refused at 12.
 - timetable: `Day_Start_Hour: 6` moved below `Day_Starts`: refused at 4.
 - dates: Leap_Year moved below Date, though Leap_Day uses it: refused at 36.
-- dates: `text: [year, "-", month, "-", days]`: refused at 23.
+- dates: `text: [year, "-", month, "-", day, days]`: refused at 23.
 - dates: `Date: Long_Month_Date | Short_Month_Date | February_Date | Leap_Days`, a kind of date
   defined nowhere: refused at 42.
 - train: `step: stops.delay_minutes in 10..120`, a path whose owner is not defined: refused at
@@ -381,7 +382,8 @@ No name is given twice:
 - timetable: `Hours_Per_Day: 12` on the line below `Hours_Per_Day: 24`: refused at 3.
 - train: Time's part minutes_since_midnight named Minutes_Per_Hour, as the constant above it is:
   refused at 13.
-- timetable: `Digit: 5`, a built-in name, below `Hours_Per_Day: 24`: refused at 3.
+- timetable: `Digit: 5`, a built-in name, below `Hours_Per_Day: 24`: refused at 3, also when the
+  file has a type named Etale_File, as the language file does.
 
 No path starts with another type's name:
 
@@ -409,8 +411,6 @@ A path names a part that every value there has, and so do the names on `unique:`
   `[all_stops, "---"]`: refused at 86. A part that joins two lists is not in version 1 (OPEN.md
   7.15), but it reads, so the check asks every entry.
 - bank_account: `previous.balance` in place of `previous.balance_after`: refused at 18.
-- bank_account: `transactions: Balance` with the loop left under it, so that `previous` is a
-  number: refused at 18.
 - train: `late_lines: [late_stops.start_line]` under the late stops, and then
   `late_stations: [late_lines.station]`, where a line number has no parts: refused at 62.
 - xor: `where: each.start_line is 1` in Only_Right, where an Xor has no text and so stands on no
@@ -440,7 +440,7 @@ call gives the parts of its claim in the same way:
 A part of its own type stands only in one of Etale's own checks, where a `where:` line puts it on a
 line further up:
 
-- train: `next_stop: Stop` in Stop, below `delay_minutes`, with
+- train: `next_stop: Stop` in Stop, below `delay_minutes` and at the end of its `text:`, with
   `where: next_stop.delay_minutes < delay_minutes`: refused at 35, since Stop has a text.
 - binary_conversion: `before: Division` in Division, with `where: before.number < number`:
   refused at 7, since Division has starred parts.
@@ -448,6 +448,52 @@ line further up:
   `other: First_Division_Fits` with `where: other.number < number`: refused at 33.
 - language_new.etale: the part `next` of Holds without
   `where: next.line_number < use.line_number`, or with `<=` in it: refused at `next`.
+
+Every value has a source (23 December):
+
+- train: `other: Station_Name` in Stop, and not on its `text:` line: refused at 35.
+- train: `delay_minutes` left out of Stop's `text:` line: refused at 34.
+- train: `stops` left out of Train's `text:` line: refused at 57.
+- trip: `legs: [Leg]` without its `first:` and `then:` lines, so that nothing gives `from` and
+  `network`: refused at 32.
+- trip: `legs` without its `then:` line, with two of them, or with both lines twice: refused at 32.
+- binary_conversion: `until: previous.result is 0` twice: refused at 13.
+- bank_account: `first: Payment(balance_before: starting_balance)` in a list of Transactions, with
+  Payment a type of its own above: refused at that line.
+- trip: Nonstop_Link's `text:` with `from` in it twice: refused at 10; with `to` twice: at 11.
+- binary_conversion: `text: [divisions]` in Binary_Conversion, where a Division has no text: refused
+  at 19.
+- trip: `last_leg: Leg(from: start, network: network)` in Trip, whose text would stand nowhere:
+  refused at 36.
+- trip: `more_legs: [Leg]`, a loop that ends at an `until:`, for the same reason: refused at 36.
+- trip: `First_Leg: Leg(from: Newline, network: Newline)` above Trip, for the same reason: refused at
+  29. With `network` left out too, at the same line.
+- trip: `Two_Legs: [Leg, Leg]` above Trip, where no call gives a Leg its stars: refused at 29. The same
+  for `Leg` on Trip's `text:` line: at 36.
+- trip: `first: Leg(from: Station_Name, network: network)`, a type where a value belongs: refused at 34.
+  The same through a second name, `Place: Station_Name`: at 36. With `Alphabetical`: at 34.
+- train: `others: [stops, Stop]` and `others: [Stop].count` in Train: refused at 63, and so are
+  `impossible: Stop in [too_late_stops]` and `impossible: kind is Train_Kind`.
+- timetable: `Day_Starts: Digit * Minutes_Per_Hour`: refused at 5.
+
+A line stands only where it means something (LANGUAGE.md 3.3; 23 December):
+
+- bank_account: `count: 2` or `where: balance_after >= 0` under `balance_after`, a calculation: refused
+  at 8.
+- train: `in: 0..60` under a stop's `delay_minutes`, which is read and not worked out: refused at 35.
+- train: `where: each in Late_Stop` under `stops: [Stop]`, below its count: refused at 59. A second
+  `count:` there: refused at 57.
+- train: a `step:` under Train's `impossible:`: refused at 64.
+- train: `where: each < 60` under the range Delay_Minutes: refused at 30. `Small_Number: 0 | 1` with a
+  `text_length:` under it, above Stop: refused at 32.
+- trip: `count: 2` under Station_Name, whose brackets hold a run of two: refused at 8.
+- trip: `Name_Characters: ["a"]` with its count, where a type's name belongs: refused at 5.
+- binary_conversion: `first_two: [divisions]` with `count: 2`, a part where a type's name belongs:
+  refused at 20.
+- train: `due.hour`, a path, on Stop's `text:` line: refused at 35.
+- bank_account: `balance_before*: 5`, a star on a number: refused at 5.
+- train: `text: [stop]`, or a star on `stop`, in the claim Every_Stop_Has_A_Kind: refused at 46.
+- xor: Xor_Associativity's `claim:` twice: refused at 24.
 
 A type's own name stands before a dot only in a filter, for a part whose lines are all above, and
 no list is used on its own lines:

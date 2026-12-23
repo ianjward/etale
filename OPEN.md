@@ -242,7 +242,8 @@ counts below are from the rules as they stood that day.
   which fields it pairs. Liked on 11 December, not decided. No example yet makes a single field
   with a call and reads the rest of it from the text: Trip and Bank_Account do that only inside
   loops. Since 21 December dates.etale limits its day with a named type for each kind of month
-  instead (LANGUAGE.md 3.2), so no example needs this.
+  instead (LANGUAGE.md 3.2), so no example needs this. From 23 December such a part is refused
+  (LANGUAGE.md 3.4), until an example brings it in and it may stand on the `text:` line.
 
 ### 7.11 One scheme for every line (14 and 15 December)
 
@@ -302,11 +303,12 @@ With the base (LANGUAGE.md 4.1):
   instead, which go when language_new.etale takes its place.
 - Settled (the person, 22 December): a name given twice is refused, since a name is one thing
   wherever it is used (LANGUAGE.md 3.4).
-- Numbers are not built from the base yet: `+`, `<` and the rest are facts the engine gives,
-  and 02 and 2 are the same number but not the same text. They could be built from digits. Not
-  decided.
-- `is` between two texts is given by the engine too, since no form reaches the character at
-  each place of a text (LANGUAGE.md 3.6).
+- Numbers from digits (the person's "everything is derived from the text", 23 December, which Claude
+  takes to mean numbers too). LANGUAGE.md 4.7 says how, in words. Still to be worked out: numbers
+  below 0, numbers with places, and how it is written in Etale's own forms, since no form takes a
+  text apart into its last character and the ones before it. Until then `+`, `<` and the rest are
+  facts the engine gives.
+- `is` between two texts is given by the engine too, for the same reason (LANGUAGE.md 3.6).
 
 ### 7.14 Found on 22 December
 
@@ -388,6 +390,29 @@ With the table of opposites (LANGUAGE.md 4.3):
   past the checks are refused now, and so are eight more like them; the mistakes listed in
   tests/README.md hold one of each kind.
 - A local model can look for more, for a night at a time: checks/etale-overnight.py.
+
+### 7.18 Found on 23 December, with the proofs
+
+Trying to prove what the checks were only tested for (LANGUAGE.md 4.6) found that a value could come from
+nowhere in more than ten ways, that `is` had two meanings, and that two number rules were false. Those
+are mended. These are for the person:
+
+- Two different names can tie in Alphabetical order: a capital and a small letter count the same, so
+  Oslo and OSLO tie, and an index with both is in order either way. Two proofs in LANGUAGE.md 4.6
+  need an order that never ties. Suggested: where two names differ only in capitals, the one with a
+  capital at the first such place comes first.
+- A loop with `until:` whose `count:` has no top, as in programs/programs_log.etale, may never end.
+  Only the step budget stops it. Suggested: such a loop needs a top, as binary_conversion's `1..64`
+  is, or later a proof that it ends.
+- What each form is short for is a table in English (LANGUAGE.md 4.3), so that a form is geometric is
+  still somebody's word. Suggested: write it in Etale, beside the form, and have it fit a small type
+  for the base, in which a name is defined only as a name, a quoted text, a choice or square brackets,
+  and a fact is only `is` or `in`. Then a form that says "not" could not be added, since there would
+  be nothing for it to be short for.
+- Every file writes the names of its types with a capital letter and the names of its parts with a
+  small one, but no rule says so. Suggested: make it a rule. A reader could then tell `[Stop]` from
+  `[stops]` and `copy: hour` from `hour: Hour` at sight, and so could the checks, which would get
+  shorter.
 
 ## 8. Later
 
