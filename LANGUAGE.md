@@ -228,10 +228,12 @@ text, and a number has one width in every text it is in (15 December).
     something worked out. So `[Stop].count` is refused, since Stop is no list of stops but all that a
     stop can be. The same goes for both sides of a fact.
   - A claim's parts need no source, since a claim is about any value.
+- The name of a type, and of any other block, starts with a capital letter, and the name of a part, a
+  text's among them, with a small one (the person, 23 December). So a name shows which of the two it
+  is: `[Stop]` is all that a stop can be, and `[stops]` is a list of stops. After `in`, in a choice and
+  before a call's brackets stands a type, so a small name does not read there.
 - No name is given twice (the person, 22 December): not to two blocks of a file, and not to two
-  parts of a type, its texts among them. A part may not have the name of a block above it
-  either, its own type's among them, since inside the type that name would mean two things
-  (Claude's reading, to change at review). Two types may each have a part of the same name, as
+  parts of a type, its texts among them. Two types may each have a part of the same name, as
   Stop and Index_Entry each have a `station`.
 - Limits, each one a refusal: at most 10 items in a type, 7 choices in a union, 7 one-line
   definitions together, 7 lines directly under any line in a type; at most 100 characters in a
@@ -288,12 +290,11 @@ text, and a number has one width in every text it is in (15 December).
   `,` between a call's inputs and between items in square brackets, `"`,
   `*` after a starred field's name, `+ - * / %`, `< <= > >=`, a minus before a number, and a
   point in a decimal.
-- Alphabetical is built in (chosen 25 November) and written in language.etale. Square brackets after
-  `is` reach the character at each place of a name, so language_new.etale could say it, but does not
-  yet (OPEN.md 7.13). Two names compare at the first place where
-  they differ. A space comes before any letter. Letters go from A to Z, a capital and a small
-  letter counting the same. A name that is the start of a longer one comes first, so Oslo
-  comes before Oslo S. Two names can tie, as Oslo and OSLO do (open, OPEN.md 7.18).
+- Alphabetical is a type in language_new.etale, so nothing is built in but the characters (4.8). Two
+  names compare at the first place where they differ, a capital and a small letter counting the same.
+  A space comes before any letter, and letters go from A to Z. A name that is the start of a longer
+  one comes first, so Oslo comes before Oslo S. Where two names differ only in capitals, the capital
+  comes first: OSLO, Oslo, oslo (the person, 23 December). So two different names never tie.
 
 ### 3.7 Meaning (decided 25 November)
 
@@ -769,7 +770,7 @@ The other signs add nothing either:
 | `..` as in `0..9` | short for `\|` |
 | `" "` | short for a fixed run: `"late"` is `["l", "a", "t", "e"]` |
 | `,` | inside `( )`, and; inside `[ ]`, the next one |
-| `+ - * / %` and `< <= > >=` | counting up (4.7) |
+| `+ - * / %` and `< <= > >=` | counting up (4.7); between two texts, which one comes first (4.8) |
 
 Two things are the same when their parts are the same, name by name. Two lists are the same
 when their last items are the same and their shorter lists are the same. No sign says "not".
@@ -836,7 +837,7 @@ the rows are in English (OPEN.md 7.18).
 | followed by, `[A, B]`, and a quoted text | parts, each starting at the place where the one before it ends | yes |
 | `text:`, and a second text, `text_european:` | `:`, a name for the run on its right: the type's parts in the order they are read or printed | yes |
 | `text_length:` | a `count:` of the text's characters, leaving out a newline at its end | yes |
-| `compared_by: Alphabetical` | an order for a type's texts: at the first place where two of them count differently, the one with the earlier character comes first; or else the one that ends first | yes |
+| `compared_by: Alphabetical` | an order for a type's texts, Alphabetical in language_new.etale: at the first place where two of them differ in capitals, or else as they are, the one with the earlier character comes first, or the one that ends (4.8) | yes |
 | the number of the line where a value read from a text starts, `use.start_line`, or ends, `use.end_line` | a number: how many newlines come before the value's first character, or before its last, plus 1 | yes |
 | a list with `count:` | `[ ]`, stopping at a length in its count | yes |
 | a list used, `[stops.delay_minutes]` or `[trains.stops]` | `[ ]` again: what each item gives, one after another | yes |
@@ -890,7 +891,8 @@ The rules are written in a small part of Etale itself (chosen 25 November), usin
 the examples already use: a type with its parts, `where:` lines on a part or under a type's
 name, a choice, `impossible:`, and `claim:` (18 December). A field worked out by cases was one
 of them until 21 December, and language.etale still uses it. The facts the engine gives itself,
-its atoms, are a value's field, a character at a place and, as a shortcut, the facts about numbers (4.7).
+its atoms, are a value's field, a character at a place and, as a shortcut, the facts about numbers (4.7)
+and about which of two texts comes first (4.8).
 
 Two things differ from version 1 files. First, a type's values are every match among the facts
 the engine holds, not texts read from outside: an unstarred part is matched among those facts,
@@ -989,6 +991,7 @@ one of them. A claim's parts are left out, since a claim is about any value.
 | The proof uses | The rule | What carries it out in language_new.etale |
 |---|---|---|
 | a name stands for one thing, on a line above | 3.4 | Every_Use_Defined, Name_Given_Twice, `unique: name` in Type |
+| a name shows whether it is a block's or a part's | 3.4 | Type_Name and Part_Name, as which every name is read |
 | a path leads to a part that is there | 3.9 | Every_Part_Is_There, Path_Through_Another_Type |
 | a line uses only values already made | 3.4, 3.6 | Own_Path, Own_Name_Alone, List_In_Its_Own_Loop, Previous_Out_Of_Place, Each_Out_Of_Place, Part_Of_Its_Own_Type |
 | a value is made only from values | 3.4 | Type_For_A_Value, Order_For_A_Value |
@@ -1062,8 +1065,8 @@ Proof. The first item of each comes before all the rest, so it is the same item 
 both lists. What is left has the same items again, in order, each once, and is shorter. So both run out
 together.
 
-Both proofs use an order in which two different texts never tie. Numbers have one. Alphabetical is not
-one yet (OPEN.md 7.18).
+Both proofs use an order in which one of any two different texts comes first, and what comes after a
+second text comes after the first as well. Numbers have such an order (4.7), and so do names (4.8).
 
 #### A claim that is accepted holds
 
@@ -1269,6 +1272,62 @@ b is left over. One time fewer would leave b or more, and one time more would be
 | 7. dividing | with no `in:` line nothing is left over, so x is y, added `x / y` times. y is 1 or more, so each time counts up as far as adding 1 does, or further, and 1 added `x / y` times is `x / y` |
 
 With a point they hold in the same way, with every number counted in its last place.
+
+### 4.8 Alphabetical, from the characters (the person, 23 December)
+
+Which of two texts comes first is settled at the first place where they differ: the one with the earlier
+character there comes first, or the one that has ended. language_new.etale says so in Comes_First.
+
+```
+Has_An_Earlier_Character:
+  earlier*: Text
+  later*: Text
+  alike: Any_Characters
+  difference: Two_In_Order
+  early_rest: Any_Characters
+  late_rest: Any_Characters
+    where: earlier is [alike, difference.early, early_rest]
+    where: later is [alike, difference.late, late_rest]
+```
+
+Osaka comes before Oslo: `alike` is Os, and then an a comes before an l. Oslo comes before Oslo S, since it
+ends first.
+
+Alphabetical writes both names in capitals and asks this of them. Where they are the same in capitals, it asks
+it of the names as they are: OSLO, Oslo and oslo are one name in capitals, and then the capital comes first.
+`Alphabetical(earlier: a, later: b)` says that a comes before b.
+
+Characters_In_Order holds every character, once, by its code (3.5), but each small letter stands right after its
+capital. So a space and the digits come before any letter. `[`, `_` and the four others whose codes lie between
+Z and a come after the letters (Claude's reading, to change at review).
+
+#### A text has one text in capitals
+
+Proof. Each of its characters is a small letter or is not. A small letter stands right after just one capital in
+Letters_In_Order, and becomes that one. Any other character stays as it is.
+
+#### Of two different texts, just one comes first
+
+Proof. Go along both while their characters are the same. Texts end, so this comes to an end, and there the two
+do not both end, since they are different. If one ends there, it comes first, by Ends_First. If neither does, each has
+another character there, and Characters_In_Order holds each character once, so just one of the two characters
+stands before the other. No other place can settle it: before that place the two texts have the same characters,
+and `alike` holds everything up to the first place where they do not.
+
+A text never comes before itself, since it has no such place.
+
+In Alphabetical order: if the two are different in capitals, just one comes first there. If they are the same in
+capitals, neither comes first there, and just one comes first as they are.
+
+#### What comes after a second text comes after the first
+
+If one text comes before a second, and the second before a third, then the first comes before the third.
+
+Proof. Take the first place where the three are not all the same, with the end of a text counted as earlier than
+any character. Up to there they are alike. At that place the first is no later than the second, and the second no
+later than the third, and they are not all the same. So the first is earlier than the third.
+
+In Alphabetical order, do this in capitals, or, where all three are the same in capitals, as they are.
 
 ## Sources
 

@@ -35,12 +35,93 @@ Ascii_21_To_27: "\021" | "\022" | "\023" | "\024" | "\025" | "\026" | "\ESC"
 Ascii_28_To_127: "\028" | "\029" | "\030" | "\031" | "\DEL"
 
 Control_Character: Ascii_0_To_6 | Ascii_7_To_13 | Ascii_14_To_20 | Ascii_21_To_27 | Ascii_28_To_127
-Printable_Character: Letter | Digit | Mark | Underscore | Space | Quote | Backslash
+Named_Character: Space | Underscore | Quote | Backslash
+Printable_Character: Letter | Digit | Mark | Named_Character
 Character: Printable_Character | Control_Character
 Restricted_Ascii: Printable_Character | "\TAB" | Newline | "\CR"
 
 Text: [Character]
   count: 1..
+
+Codes_0_To_16: "\NUL\001\002\003\004\005\006\007\008\TAB\n\011\012\CR\014\015\016"
+Codes_17_To_31: "\017\018\019\020\021\022\023\024\025\026\ESC\028\029\030\031"
+Codes_32_To_47: " !\"#$%&'()*+,-./"
+Digits_In_Order: "0123456789"
+Codes_58_To_64: ":;<=>?@"
+Letters_In_Order: "AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz"
+Codes_91_To_127: "[\\]^_`{|}~\DEL"
+
+Before_The_Letters: [Codes_0_To_16, Codes_17_To_31, Codes_32_To_47, Digits_In_Order, Codes_58_To_64]
+Characters_In_Order: [Before_The_Letters, Letters_In_Order, Codes_91_To_127]
+
+Any_Characters: [Character]
+  count: 0..
+
+Two_In_Order:
+  order: Characters_In_Order
+  lower: Any_Characters
+  early: Character
+  between: Any_Characters
+  late: Character
+  higher: Any_Characters
+    where: order is [lower, early, between, late, higher]
+
+Has_An_Earlier_Character:
+  earlier*: Text
+  later*: Text
+  alike: Any_Characters
+  difference: Two_In_Order
+  early_rest: Any_Characters
+  late_rest: Any_Characters
+    where: earlier is [alike, difference.early, early_rest]
+    where: later is [alike, difference.late, late_rest]
+
+Ends_First:
+  earlier*: Text
+  later*: Text
+  rest: Text
+    where: later is [earlier, rest]
+
+Comes_First: Has_An_Earlier_Character | Ends_First
+
+Small_To_Capital:
+  lower: Any_Characters
+  new: Capital_Letter
+  old: Small_Letter
+  higher: Any_Characters
+    where: Letters_In_Order is [lower, new, old, higher]
+
+Kept_Character:
+  old: Capital_Letter | Digit | Mark | Named_Character | Control_Character
+  new: old
+
+To_A_Capital: Small_To_Capital | Kept_Character
+
+In_Capitals:
+  written*: Text
+  characters: [To_A_Capital]
+    count: 1..
+  capitals: Text
+    where: written is [characters.old]
+    where: capitals is [characters.new]
+
+Earlier_In_Capitals:
+  earlier*: Text
+  later*: Text
+  early: In_Capitals(written: earlier)
+  late: In_Capitals(written: later)
+  order: Comes_First(earlier: early.capitals, later: late.capitals)
+
+Same_In_Capitals:
+  earlier*: Text
+  later*: Text
+  early: In_Capitals(written: earlier)
+  late: In_Capitals
+    where: late.written is later
+    where: late.capitals is early.capitals
+  order: Comes_First(earlier: earlier, later: later)
+
+Alphabetical: Earlier_In_Capitals | Same_In_Capitals
 
 Number_Digits: [Digit]
   count: 1..
@@ -51,7 +132,6 @@ Negative_Number: ["-", Unsigned_Number]
 Number: Unsigned_Number | Negative_Number
 
 Zero: "0"
-Digits_In_Order: "0123456789"
 First_Digit: "1" | "2" | "3" | "4" | Digit_5_To_9
 
 Digits: [Digit]
@@ -192,7 +272,8 @@ Name_Character: Letter_Or_Digit | Underscored_Character
 Name_Characters: [Name_Character]
   count: 0..
 
-Name: [Letter, Name_Characters]
+Type_Name: [Capital_Letter, Name_Characters]
+Part_Name: [Small_Letter, Name_Characters]
 
 Second_Text_Name: ["text", Underscored_Character, Name_Characters]
 Text_Name: "text" | Second_Text_Name
@@ -211,19 +292,25 @@ Reserved_Word: Claim_Word | Limit_Word | Fact_Name | List_Operation | Iterative_
 Built_In_Type_Name: "Letter" | "Digit" | "Newline" | "Quote" | "Backslash" | "Restricted_Ascii"
 Built_In_Name: Built_In_Type_Name | "Character" | "Text" | "Alphabetical"
 
-Written_Name:
-  name: Name
+Written_Type:
+  name: Type_Name
+  text: [name]
+
+Written_Part:
+  name: Part_Name
   impossible: name in Reserved_Word
   text: [name]
 
+Written_Name: Written_Type | Written_Part
+
 Owner_Name:
-  name: Name
+  name: Type_Name | Part_Name
   impossible: name in Reserved_Word
   text: [name]
 
 Path:
   owner: Owner_Name | Item_Word
-  field: Name
+  field: Part_Name
   text: [owner, ".", field]
 
 Named_Value: Written_Name | Item_Word | Path
@@ -270,7 +357,7 @@ Calculation:
   right: Named_Value
   text: [left, operation, right]
 
-Choice_Item: Written_Name | Number | Quoted_Text
+Choice_Item: Written_Type | Number | Quoted_Text
 
 Further_Choice:
   item: Choice_Item
@@ -290,7 +377,7 @@ Plain_Fact:
   right: Value
   text: [left, sign, right]
 
-Group: Choice | Range | Bracketed_List | Written_Name
+Group: Choice | Range | Bracketed_List | Written_Type
 
 In_Fact:
   value: Value
@@ -301,10 +388,10 @@ Fact: Plain_Fact | In_Fact
 
 Type_Filter: In_Fact
   where: each.value is "each"
-  where: each.group in Written_Name | Choice
+  where: each.group in Written_Type | Choice
 
 Input:
-  field: Name
+  field: Part_Name
   value: Named_Value
   text: [field, ": ", value]
 
@@ -314,7 +401,7 @@ Further_Input:
   text: [", ", input]
 
 Call:
-  type: Written_Name
+  type: Written_Type
   input: Input
   more_inputs: [Further_Input]
     count: 0..2
@@ -342,15 +429,15 @@ Where_Limit:
 Definition_Limit: Count_Limit | Length_Limit | Compared_Limit | Where_Limit
 
 Unique_Limit:
-  field: Name
+  field: Part_Name
   text: ["unique: ", field]
 
 Further_Field:
-  field: Name
+  field: Part_Name
   text: [".", field]
 
 Order_Limit:
-  field: Name
+  field: Part_Name
   further_field: [Further_Field]
     count: 0..1
   text: ["ordered_by: ", field, further_field]
@@ -384,7 +471,7 @@ Under_Item: List_Limit | Length_Limit | In_Limit | Loop_Limit | Claim_Step
 Star: "*"
 
 Field:
-  name: Name
+  name: Part_Name
   star: [Star]
     count: 0..1
   definition: Definition
@@ -415,15 +502,13 @@ Item_Body: Field | Text_Line | Impossible_Fact | Claimed_Fact
 Indent: [Space, Space]
 
 Name_Line:
-  name: Name
-  impossible: name in Reserved_Word
+  name: Type_Name
   text: [name, ":"]
     text_length: 1..100
 
 Definition_Line:
-  name: Name
+  name: Type_Name
   definition: Definition
-  impossible: name in Reserved_Word
   text: [name, ": ", definition]
     text_length: 1..100
 
@@ -521,7 +606,7 @@ Etale_File:
   text: [block, later_blocks]
 
 Name_Given_Twice:
-  line: Name_Line | Definition_Line | Field | Text_Line
+  line: Name_Line | Definition_Line
   line_above: Name_Line | Definition_Line
     where: line_above.start_line < line.start_line
   impossible: line_above.name is line.name
@@ -542,7 +627,7 @@ Name_Use:
     where: each.start_line < Name_Use.use_line
   own_type: [block]
     where: each in Type
-  fields_above: [own_type.named_lines]
+  fields_above: [own_type.fields]
     where: each.name is Name_Use.use_name
     where: each.start_line < Name_Use.use_line
 
@@ -652,7 +737,7 @@ Followed_Filter:
   type_filter: Type_Filter
     where: type_filter.start_line > item.start_line
     where: type_filter.end_line <= item.end_line
-  name: Written_Name
+  name: Written_Type
     where: name.start_line is type_filter.start_line
   line: item.body
   start_line: item.start_line
@@ -769,12 +854,6 @@ Every_Part_Is_There:
   part_looked_up: Part_Looked_Up
   claim: part_looked_up in Part_There | Line_Number_There
 
-Call_To_A_Part:
-  name_use: Same_Block_Use
-  call: Call
-    where: call.start_line is name_use.use_line
-  impossible: call.type is name_use.use
-
 Made_By_A_Call:
   call: Call
   place: Field | Definition_Line | First_Limit | Then_Limit
@@ -788,7 +867,7 @@ Made_By_A_Call:
   start_line: call.start_line
 
 Named_Part: Field
-  where: each.definition in Written_Name | Choice
+  where: each.definition in Written_Type | Choice
 
 Cited_By_A_Call:
   claim_step: Claim_Step
@@ -834,8 +913,10 @@ Where_Under_A_Part:
     where: [item.lists].count is 0
   start_line: limit.start_line
 
+Made_Value: Written_Part | Path | List_With_Operation | Calculation | Call
+
 Worked_Out_Field: Field
-  where: each.definition in Path | Bracketed_List | List_With_Operation | Calculation | Call
+  where: each.definition in Made_Value | Bracketed_List
 
 Not_A_Filter: Loop_Limit | Claim_Step | Where_Under_A_Part
 Not_A_Part: Worked_Out_Field | Text_Line | Impossible_Fact | Claimed_Fact
@@ -853,7 +934,7 @@ Previous_Out_Of_Place:
   impossible: place.start_line is word.start_line
 
 Own_Name_Alone:
-  own_name: Written_Name
+  own_name: Written_Type
   block: Type | Limited_Definition
     where: block.start_line < own_name.start_line
     where: block.end_line >= own_name.end_line
@@ -942,8 +1023,6 @@ Part_Source:
   definition: part.definition
   first_entry: read_line.first_entry
   further_entries: read_line.further_entries
-  copied: [own_type.fields]
-    where: each.name is Part_Source.definition
   start_line: part.start_line
 
 First_Read_Part: Part_Source
@@ -953,7 +1032,7 @@ Further_Read_Part: Part_Source
   where: each.part_name in [each.further_entries]
 
 Worked_Out_Part: Part_Source
-  where: each.definition in Path | List_With_Operation | Calculation | Call | Number | Quoted_Text
+  where: each.definition in Made_Value | Number | Quoted_Text
 
 Used_List_Part: Part_Source
   where: each.definition in Bracketed_List
@@ -962,14 +1041,11 @@ Used_List_Part: Part_Source
 Loop_Part: Part_Source
   where: each.limits in Ending_Loop
 
-Copied_Part: Part_Source
-  where: [each.copied].count in 1..
-
 Read_Part: First_Read_Part | Further_Read_Part
 
 Every_Part_Has_A_Source:
   part_source: Part_Source
-  claim: part_source in Read_Part | Worked_Out_Part | Used_List_Part | Loop_Part | Copied_Part
+  claim: part_source in Read_Part | Worked_Out_Part | Used_List_Part | Loop_Part
 
 Star_Nobody_Gives:
   part_source: Read_Part
@@ -986,7 +1062,7 @@ Star_Nobody_Gives:
 
 Star_In_A_Text:
   line: Text_Line | Text_Definition
-  name: Written_Name
+  name: Written_Type
     where: name.start_line is line.start_line
   given: Block_Given
     where: given.name is name.name
@@ -1065,8 +1141,8 @@ Several_Values: Definition_Line
 
 Second_Name:
   line: Definition_Line
-    where: line.definition in Written_Name
-  first_name: Written_Name
+    where: line.definition in Written_Type
+  first_name: Written_Type
     where: first_name.start_line is line.start_line
   type_above: Type | Several_Values | Second_Name
     where: type_above.name is first_name.name
@@ -1076,12 +1152,12 @@ Second_Name:
 
 Beside_A_Sign:
   place: Calculation | Plain_Fact
-  name: Written_Name
+  name: Written_Type
     where: name.start_line is place.start_line
 
 Given_Or_Looked_For:
   place: Input | In_Fact
-  name: Written_Name
+  name: Written_Type
     where: name is place.value
     where: name.start_line is place.start_line
 
@@ -1095,7 +1171,7 @@ In_A_Used_List:
   list: Bracketed_List | Further_Bracket_Entry
   place: Used_In_A_Part | List_With_Operation | Fact
     where: place.start_line is list.start_line
-  name: Written_Name
+  name: Written_Type
     where: name is list.entry
     where: name.start_line is list.start_line
 
@@ -1108,11 +1184,6 @@ Type_For_A_Value:
   type_above: Type | Several_Values | Second_Name
     where: type_above.name is name.name
   impossible: type_above.start_line < use_line
-
-Order_For_A_Value:
-  value_asked_for: Value_Asked_For
-  name: value_asked_for.name
-  impossible: name.name is "Alphabetical"
 
 Under_A_Line:
   line: Under_Item_Line
@@ -1176,7 +1247,7 @@ Of_A_Range: Under_A_Name
   where: each.limit in Length_Limit
 
 Of_A_Case: Under_A_Name
-  where: each.definition in Written_Name
+  where: each.definition in Written_Type
   where: each.limit in Where_Limit
 
 Every_Limit_Has_Its_Place:
@@ -1193,15 +1264,7 @@ Counted_List:
   entry: list.entry
   more_entries: list.more_entries
   impossible: [more_entries].count in 1..
-  impossible: entry in Path | Quoted_Text
-
-Counted_Part:
-  counted_list: Counted_List
-  entry: counted_list.entry
-  name_use: Same_Block_Use
-    where: name_use.use is entry
-  use: name_use.use
-  impossible: use.start_line is entry.start_line
+  impossible: entry in Path | Quoted_Text | Written_Part
 
 Path_In_A_Text:
   path: Path

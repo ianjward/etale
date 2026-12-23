@@ -372,6 +372,16 @@ A name is used only below its definition:
   refused at 62.
 - trip: `first: Legs(from: start, network: network)`: refused at 34.
 - binary_conversion: Result_Not_Bigger moved below the claim that cites it: refused at 34.
+- dates: `copy: text_european` in Written_Date, a text's name where a part belongs: refused at 25.
+
+The name of a type starts with a capital letter, and the name of a part with a small one. A file with
+another name does not read, so it is refused where reading got furthest:
+
+- train: Time's part minutes_since_midnight named Minutes_Per_Hour, as the constant above it is:
+  refused at 13.
+- train: `train_kind: "fast" | "slow"`, a type with a small letter: refused at 50.
+- train: `impossible: kind in line` in Train, a part where `in` asks for a type: refused at 63.
+- xor: `ab_c: ab(left: ab.out, right: c)`, a call to a part: refused at 29.
 
 No name is given twice:
 
@@ -380,8 +390,6 @@ No name is given twice:
   at 24.
 - train: a second Hour, `Hour: 1..12`, below Minute: refused at 9.
 - timetable: `Hours_Per_Day: 12` on the line below `Hours_Per_Day: 24`: refused at 3.
-- train: Time's part minutes_since_midnight named Minutes_Per_Hour, as the constant above it is:
-  refused at 13.
 - timetable: `Digit: 5`, a built-in name, below `Hours_Per_Day: 24`: refused at 3, also when the
   file has a type named Etale_File, as the language file does.
 
@@ -419,8 +427,8 @@ A path names a part that every value there has, and so do the names on `unique:`
 - binary_conversion: `[number_to_convert.left_over]`, a part of a number: refused at 18.
 - timetable: `unique: line` under the stops: refused at 65.
 - timetable: `ordered_by: due.hours`: refused at 66.
-- language_new.etale: `fields_above: [block.named_lines]` in Name_Use, where only a block that is
-  a Type has them: refused at that line.
+- language_new.etale: `fields_above: [block.fields]` in Name_Use, where only a block that is a Type
+  has them: refused at that line.
 
 A call names a type, and gives each of its starred parts by name, once, and no other. A step's
 call gives the parts of its claim in the same way:
@@ -432,7 +440,6 @@ call gives the parts of its claim in the same way:
 - trip: `then: Station_Name(from: previous.to, network: network)`, a one-line definition: refused
   at 35.
 - xor: `ab: Xor(left: a, left: b)`: refused at 28.
-- xor: `ab_c: ab(left: ab.out, right: c)`, a call to a part: refused at 29.
 - binary_conversion: `step: Result_Not_Bigger(divided_by: before)`: refused at 44.
 - binary_conversion: `step: Next_Division_Fits(binary: binary)` under the last claim: refused at
   52.
@@ -481,6 +488,7 @@ A line stands only where it means something (LANGUAGE.md 3.3; 23 December):
 - bank_account: `count: 2` or `where: balance_after >= 0` under `balance_after`, a calculation: refused
   at 8.
 - train: `in: 0..60` under a stop's `delay_minutes`, which is read and not worked out: refused at 35.
+- train: `copy: hour` in Time with `where: copy < 12` under it, a copy being worked out: refused at 13.
 - train: `where: each in Late_Stop` under `stops: [Stop]`, below its count: refused at 59. A second
   `count:` there: refused at 57.
 - train: a `step:` under Train's `impossible:`: refused at 64.
@@ -491,7 +499,8 @@ A line stands only where it means something (LANGUAGE.md 3.3; 23 December):
 - binary_conversion: `first_two: [divisions]` with `count: 2`, a part where a type's name belongs:
   refused at 20.
 - train: `due.hour`, a path, on Stop's `text:` line: refused at 35.
-- bank_account: `balance_before*: 5`, a star on a number: refused at 5.
+- bank_account: `balance_before*: 5`, a star on a number: refused at 5. binary_conversion:
+  `divided_by*: number`, a star on a copy: refused at 6.
 - train: `text: [stop]`, or a star on `stop`, in the claim Every_Stop_Has_A_Kind: refused at 46.
 - xor: Xor_Associativity's `claim:` twice: refused at 24.
 
@@ -511,7 +520,7 @@ A type's own name never stands alone on its own lines, but for an earlier item o
 - train: `where: each in Late_Stop` under `Late_Stop: Stop`: refused at 41.
 - train: `where: each is Train` in a filter: refused at 62.
 - binary_conversion: `step: Result_Not_Bigger(division: division)` in that claim: refused at 28.
-- language_new.etale: `impossible: name in Written_Name` in Written_Name: refused at that line.
+- language_new.etale: `impossible: name in Written_Part` in Written_Part: refused at that line.
 
 `each` stands only in a filter or under a one-line definition, and `previous` only in a loop's
 `then:` and `until:` lines:
@@ -535,6 +544,7 @@ furthest:
 - train: the same part named `text_minutes`, as only a text may be: refused at 13.
 - train: `max: 10 | 30 | 60` in place of Max_Delay_Minutes: refused at 51.
 - train: `where: each.delay_minutes > last.max_delay_minutes`: refused at 62.
+- train: `hours_as_minutes: count * Minutes_Per_Hour`: refused at 12.
 - train: `stop in On_Time_Stop | Late_Stop | last`: refused at 48.
 - dates: `claim:` in place of `February_2023:`: refused at 44.
 
@@ -589,3 +599,16 @@ LANGUAGE.md 4.7. Each change to language_new.etale below is noticed:
 - Number_With_Zeros with `number is [counted, zeros]`: 007 is no number, and 70 is also 7.
 - Number_With_A_Point with `digits.number is [after_point, before_point]`: 19.99 is 9919 hundredths.
 - Number_With_A_Minus with no minus on `counted`: -5 is 5.
+
+### Order (23 December)
+
+checks/etale-checks.py compares Characters_In_Order with the characters sorted by their codes, a small letter right after
+its capital, and runs Alphabetical from its own lines on every two of 11 texts, such as Oslo, OSLO, Oslo S and Track 5.
+That finds a line changed by mistake, and proves nothing: the proofs are in LANGUAGE.md 4.8. Each change to
+language_new.etale below is noticed:
+
+- `SsRr` in place of `RrSs` in Letters_In_Order, or `oO` in place of `Oo`.
+- Ends_First with `earlier is [later, rest]`: OSLO S comes before OSLO.
+- Alphabetical without Same_In_Capitals: OSLO and Oslo tie.
+- Same_In_Capitals without its line on the two texts in capitals: OSLO comes before Osaka.
+- Small_To_Capital with `old` and `new` in each other's place: a gets B in place of A.

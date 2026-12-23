@@ -47,9 +47,10 @@ The project's aims, and where each one stands:
   texts are read and the seams between their parts (3 December), that no part has a bare range
   (11 December), one scheme for every line (14 and 15 December), cases as named types and the
   base of four signs that every form is short for (21 December), which facts have an opposite
-  (22 December), that everything is made from the characters, numbers too, by counting up from their
-  digits, and that what holds is proved and not tested (23 December, LANGUAGE.md 4.1, 4.6 and 4.7), and
-  the route: a small engine written by hand in assembly on the stage0-posix seed. The language is in
+  (22 December), that everything is made from the characters, numbers by counting up from their digits
+  and Alphabetical order too, that a type's name starts with a capital letter and a part's with a small
+  one, and that what holds is proved and not tested (23 December, LANGUAGE.md 3.4, 4.1 and 4.6 to 4.8),
+  and the route: a small engine written by hand in assembly on the stage0-posix seed. The language is in
   LANGUAGE.md, the route in ENGINE.md.
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
@@ -94,9 +95,9 @@ stage goes into OPEN.md, not into the work at hand.
 - [x] 1. The core: what is given, the base's four signs, and what each means (LANGUAGE.md 4.1). Done
   21 December, and again 23 December, when the person had everything built from the characters, with a
   text as a list of them. That undid how the rules on names said "the same piece", and gave three
-  number rules of claims a condition (3.8). Numbers are built from digits since that day too (4.7), which
-  undid nothing. Its meaning in Etale itself waits for phase 4 of the engine, whose proof needs it
-  (Claude's choice, to change at review).
+  number rules of claims a condition (3.8). Since that day numbers are built from digits (4.7) and
+  Alphabetical order from the characters (4.8), which undid nothing. Its meaning in Etale itself waits
+  for phase 4 of the engine, whose proof needs it (Claude's choice, to change at review).
 - [x] 2. Geometric: the table of what every form is short for, and of the facts that have an
   opposite (LANGUAGE.md 4.3). Done 22 December: every row is geometric, and the person read the
   table and said it is fine. No form enters, and no fact is turned round, without its row. Square brackets
@@ -109,8 +110,9 @@ stage goes into OPEN.md, not into the work at hand.
 - [x] 4. Reading: language_new.etale reads every form, and each example in exactly one way (done
   17 December, ahead of stages 1 to 3, and again on 21 December, when the person made cases named
   types). Characters, escapes and layout are frozen unless a row of stage 2 needs them changed.
-  Named types undid the checks on case tables in language.etale, and their tests. What stages 1, 3
-  and 5 changed in it since undoes nothing: what should read still does.
+  Named types undid the checks on case tables in language.etale, and their tests. Since 23 December a
+  name's first letter counts (3.4), in place of two rules on names. What stages 1, 3 and 5 changed in it
+  since undoes nothing: what should read still does.
 - [ ] 5. Checks: five things to prove of every file that Etale accepts (the person, 23 December: proofs
   and not tests). Done when each has its proof in LANGUAGE.md 4.6, and language_new.etale has every
   rule that the proofs use:

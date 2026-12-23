@@ -73,7 +73,8 @@ Each was a place where two decided things disagree, or a form was missing. All a
   takes them as `check FILE TYPE TEXT print NAME` (26 November, 5.6), so the test list's
   printed line runs; what the engine in assembly takes is still open.
 - How a call is given from outside, so that binary_conversion's 6 can be a test: it has only
-  a starred part and no text.
+  a starred part and no text. Suggested by Claude: as a file writes it,
+  `Binary_Conversion(number_to_convert: 6)`.
 - The test list's shape is written in plain words in section 6. Claude's suggestion, not
   chosen: write it as an Etale type, so the engine checks the list as well. Its lines have
   three shapes, so it needs a choice of record types read from a text, which no example uses.
@@ -314,9 +315,9 @@ With the base (LANGUAGE.md 4.1):
     A minus on b changes nothing there. With a point, `/` and `%` count both numbers in the same place first,
     so 7.5 / 2.5 is 75 / 25.
   - Rounding, as LANGUAGE.md 4.7 says it for 13 / 3.
-- Alphabetical is still built in (LANGUAGE.md 3.6). It can be written in language_new.etale now that `is`
-  takes square brackets: two names begin alike, and then one has an earlier letter or ends. Suggested:
-  write it once the tie of 7.18 is settled. Then nothing is built in but the characters.
+- Settled (23 December): Alphabetical is a type in language_new.etale (LANGUAGE.md 4.8), so nothing is
+  built in but the characters. Claude's reading, to change at review: `[`, `_` and the four other
+  characters whose codes lie between Z and a come after the letters.
 
 ### 7.14 Found on 22 December
 
@@ -405,10 +406,8 @@ Trying to prove what the checks were only tested for (LANGUAGE.md 4.6) found tha
 nowhere in more than ten ways, that `is` had two meanings, and that two number rules were false. Those
 are mended. These are for the person:
 
-- Two different names can tie in Alphabetical order: a capital and a small letter count the same, so
-  Oslo and OSLO tie, and an index with both is in order either way. Two proofs in LANGUAGE.md 4.6
-  need an order that never ties. Suggested: where two names differ only in capitals, the one with a
-  capital at the first such place comes first.
+- Settled (the person, 23 December): where two names differ only in capitals, the capital comes first,
+  as in OSLO, Oslo, oslo. So two different names never tie, which two proofs in LANGUAGE.md 4.6 need.
 - A loop with `until:` whose `count:` has no top, as in programs/programs_log.etale, may never end.
   Only the step budget stops it. Suggested: such a loop needs a top, as binary_conversion's `1..64`
   is, or later a proof that it ends. The types for numbers have no such loop: a fact there says how long a
@@ -418,13 +417,11 @@ are mended. These are for the person:
   for the base, in which a name is defined only as a name, a quoted text, a choice or square brackets,
   and a fact is only `is` or `in`. Then a form that says "not" could not be added, since there would
   be nothing for it to be short for.
-- Every file writes the names of its types with a capital letter and the names of its parts with a
-  small one, but no rule says so. Suggested: make it a rule. A reader could then tell `[Stop]` from
-  `[stops]` and `copy: hour` from `hour: Hour` at sight, and so could the checks, which would get
-  shorter.
-- A claim whose `where:` facts no value can have, such as a train that is both fast and slow, holds and
-  says nothing, whatever its name promises. Suggested: refuse it, as a named type that keeps no value is
-  refused (LANGUAGE.md 3.9).
+- Settled (the person, 23 December): a type's name starts with a capital letter and a part's name with a
+  small one (LANGUAGE.md 3.4). Files that got past the checks before and are refused now: `kind in line`,
+  with a part after `in`; a star on a copy, `divided_by*: number`; and a `where:` line under a copy.
+- Settled before (25 November, LANGUAGE.md 3.9): a claim whose `where:` facts no value can have, such as
+  a train that is both fast and slow, is refused. Nothing checks it yet.
 - May a claim say that there is something? Geometric logic has "whenever this, then there is that".
   Etale's `claim:` can end in an or, `stop in Late_Stop | Very_Late_Stop`, but it can say "there is"
   only of the items of a list, by a count. The rules on claims need it at every step: whenever there is
@@ -440,6 +437,13 @@ are mended. These are for the person:
   Reason would be a choice of types, one for each kind of step in LANGUAGE.md 4.6. Without it, each kind
   is looked for by lists and counts, as First_Block_Use looks for a name, which is longer and hides what
   is meant.
+- Another way for order not to matter. LANGUAGE.md 4.6 lets in only one of the orders of a list, with
+  `unique:` and `ordered_by:`. Geometric logic can also say that two lists are the same whenever each has
+  the items of the other (S. Vickers, Issues of logic, algebra and topology in ontology, 2008, section
+  5.1: https://sjvickers.github.io/Ontology.pdf). Then a set is no longer a text, and each type that uses
+  one has to show that it cannot tell the orders apart. Keeping the order costs nothing in what rules can
+  say: on a text whose places are in order, rules with no "not" decide all that can be decided in
+  polynomial time (Papadimitriou, 1985; proved in the appendix of https://arxiv.org/pdf/1907.09820).
 - Settled (the person, 23 December): numbers from digits came before these rules (7.13). Claude had said
   that the seven number rules of 3.8 would then become claims that a step cites. Tried, that is worse: in
   binary_conversion.etale the step `division.number_without_left_over <= division.number` would be a line
