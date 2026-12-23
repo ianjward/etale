@@ -300,12 +300,23 @@ With the base (LANGUAGE.md 4.1):
   instead, which go when language_new.etale takes its place.
 - Settled (the person, 22 December): a name given twice is refused, since a name is one thing
   wherever it is used (LANGUAGE.md 3.4).
-- Numbers from digits (the person's "everything is derived from the text", 23 December, which Claude
-  takes to mean numbers too). LANGUAGE.md 4.7 says how, in words. Still to be worked out: numbers
-  below 0, numbers with places, and how it is written in Etale's own forms, since no form takes a
-  text apart into its last character and the ones before it. Until then `+`, `<` and the rest are
-  facts the engine gives.
-- `is` between two texts is given by the engine too, for the same reason (LANGUAGE.md 3.6).
+- Settled (the person, 23 December): numbers are built from digits, by counting up (LANGUAGE.md 4.7).
+  The person chose it over four other ways, each tried on a copy: a number as a text of as many 1s, or
+  of another mark, with its digits as a short way to write it; numbers compared and added column by
+  column, as on paper, tried only for `<`; and numbers given by the engine, with only the step from a digit
+  to its number written. With 1s it is about 40 lines shorter, but `"11"` would be two as 1s and eleven as
+  digits.
+- Left of it, so far only in words, and wanted once the checks on values need them. Suggested by Claude:
+  - `*` with a number below 0: multiply without the minuses, and the product is below 0 when just one of
+    the two is. With a point: multiply without the points, and the product has as many places as both
+    together.
+  - `/` with a number below 0: as for `*`. `a % b` with an a below 0: add b to it until it is not below 0.
+    A minus on b changes nothing there. With a point, `/` and `%` count both numbers in the same place first,
+    so 7.5 / 2.5 is 75 / 25.
+  - Rounding, as LANGUAGE.md 4.7 says it for 13 / 3.
+- Alphabetical is still built in (LANGUAGE.md 3.6). It can be written in language_new.etale now that `is`
+  takes square brackets: two names begin alike, and then one has an earlier letter or ends. Suggested:
+  write it once the tie of 7.18 is settled. Then nothing is built in but the characters.
 
 ### 7.14 Found on 22 December
 
@@ -400,7 +411,8 @@ are mended. These are for the person:
   capital at the first such place comes first.
 - A loop with `until:` whose `count:` has no top, as in programs/programs_log.etale, may never end.
   Only the step budget stops it. Suggested: such a loop needs a top, as binary_conversion's `1..64`
-  is, or later a proof that it ends.
+  is, or later a proof that it ends. The types for numbers have no such loop: a fact there says how long a
+  list is, and LANGUAGE.md 4.7 proves that there is one that long.
 - What each form is short for is a table in English (LANGUAGE.md 4.3), so that a form is geometric is
   still somebody's word. Suggested: write it in Etale, beside the form, and have it fit a small type
   for the base, in which a name is defined only as a name, a quoted text, a choice or square brackets,
@@ -428,9 +440,11 @@ are mended. These are for the person:
   Reason would be a choice of types, one for each kind of step in LANGUAGE.md 4.6. Without it, each kind
   is looked for by lists and counts, as First_Block_Use looks for a name, which is longer and hides what
   is meant.
-- Which comes first: these rules, or numbers from digits (7.13)? Built from digits, the seven number rules
-  of 3.8 become claims that a step cites, and only definitions, lists and citations are left as kinds of
-  step. Suggested: numbers first.
+- Settled (the person, 23 December): numbers from digits came before these rules (7.13). Claude had said
+  that the seven number rules of 3.8 would then become claims that a step cites. Tried, that is worse: in
+  binary_conversion.etale the step `division.number_without_left_over <= division.number` would be a line
+  of 114 characters, past the limit of 100, that no longer shows the fact. So they stay kinds of step, each
+  with its proof in LANGUAGE.md 4.7.
 
 ## 8. Later
 

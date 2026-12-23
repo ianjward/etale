@@ -21,9 +21,11 @@ says, and never the file itself: a file that could say so would let itself off a
    value. language_new.etale does not ask this yet, so the kinds of step are written out here, from LANGUAGE.md 3.8.
 5. Rows: every form a file uses has a row in LANGUAGE.md's table of what each form is short for, and that
    row says it is geometric. A type added to language_new.etale is reported until ROWS or HOLDERS names it.
+6. Numbers: the types for numbers in language_new.etale, run from their own lines, give what plain arithmetic
+   gives for small numbers. That finds a line changed by mistake, and proves nothing (LANGUAGE.md 4.7 does).
 Each mistake listed at the end of tests/README.md is made too, and has to be refused at its line, by the rule
 it is listed under in RULE_MISTAKES. Each rule needs a mistake that nothing else refuses, so that with the rule's
-line left out the file gets through. A rule without one is reported. All of it takes about a minute.
+line left out the file gets through. A rule without one is reported. All of it takes about a minute and a half.
 """
 import functools, glob, itertools, multiprocessing, os, re, sys
 from fractions import Fraction
@@ -265,6 +267,7 @@ class File:
         if not isinstance(value, dict): return self.sayings.setdefault(("list",) + tuple(map(self.says, value)) if isinstance(value, list) else str(value) if isinstance(value, str) else value, len(self.sayings))
         if id(value) not in self.said_by: self.said_by[id(value)] = value, self.sayings.setdefault(value[" says"] if " says" in value else ("made", value[" type"]) + tuple(self.says(part) for head, part in value.items() if head != " type"), len(self.sayings))
         return self.said_by[id(value)][1]
+    def written(self, value): return "".join(map(self.written, value)) if isinstance(value, list) else self.part(value, " says") if isinstance(value, dict) else str(value)
     def piece(self, value):
         """a number for each piece of the text, wherever it stands, and for each value made from pieces"""
         if isinstance(value, int): return self.pieces.setdefault(value, len(self.pieces))
@@ -277,6 +280,7 @@ class File:
             span = re.fullmatch(r"(\d+)\.\.(\d*)", right)
             if span: return int(span[1]) <= value and (not span[2] or value <= int(span[2]))
             return self.says(value) in map(self.says, self.term(right, made, each, owner)) if right.startswith("[") else any(self.in_type(value, word) for word in split(right, " | "))
+        if sign == "is" and re.fullmatch(r"\[.*\]", right): return self.written(value) == "".join(self.written(self.term(piece if piece.startswith('"') else f"[{piece}]", made, each, owner)) for piece in split(right[1:-1], ", "))
         other = self.term(right, made, each, owner)
         return self.says(value) == self.says(other) if sign == "is" else value < other if sign == "<" else value <= other if sign == "<=" else value > other if sign == ">" else value >= other
     # the rules
@@ -716,6 +720,7 @@ def rows_used(types, text, read):
         elif name == "Path": row = "the number of the line" if words.endswith((".start_line", ".end_line")) else "a path"
         elif name == "Field" and re.search(rf"(?<![\w.]){next(lines[at][:-1] for at in range(line - 1, -1, -1) if lines[at][:1].isalpha())}(?!\w)", words): row = "an earlier item by its number"
         elif name == "Field": row = "a type's parts" if re.fullmatch(r"\w+\*?: ([A-Z]\w*|\[[A-Z]\w*\])", words) else "a one-line name"
+        elif name in ("Plain_Fact", "Bracketed_List") and re.search(r" is \[[^]]*\]$", lines[line - 1]): row = "square brackets after `is`"
         elif name == "Bracketed_List": row = "a list used" if re.match(r"\[[a-z]", words) and not re.match(r"\s*text\w*:", lines[line - 1]) else "followed by"
         elif name == "In_Fact": row = "`in` a list" if split(words, " in ")[1].startswith("[") else "`in` a choice"
         elif name == "Plain_Fact": row = "a count of 0" if words.endswith(".count is 0") else "`is`" if len(split(words, " is ")) == 2 else "`not_divisible_by`" if " not_divisible_by " in words else "a calculation"
@@ -723,6 +728,114 @@ def rows_used(types, text, read):
         else: row = ROWS.get(name)
         used.setdefault(line, set()).add(row or f"no row for {name}")
     return used
+
+# ---------------------------------------------------------------- 6. numbers
+
+class Fitting:
+    """every value of a type that fits what is given, worked out from the type's own lines, as the types for numbers in language_new.etale are. A
+    part is the text that a fact settles, or a piece of a text that a fact cuts, or else any text of its type that is no longer than `longest`.
+    A list has at most `most` items. What is settled is chosen first, and what has to be guessed last"""
+    def __init__(self, types, longest, most): self.types, self.longest, self.most, self.found = types, longest, most, {}
+    def is_text(self, word):
+        """whether a quoted text or a type has only texts, and no parts"""
+        line = '"' if word.startswith('"') else self.types[word].get("line", ""); return line[:1] in ("[", '"') if " | " not in line else all(map(self.is_text, split(line, " | ")))
+    def texts(self, word):
+        """every text of a type that has only texts, up to the longest"""
+        if word.startswith('"'): return [unquote(word)]
+        line, limits = self.types[word]["line"], dict(self.types[word]["limits"]); join = lambda found, word: [start + end for start in found for end in self.texts(word) if len(start + end) <= self.longest]
+        if not line.startswith("["): return [text for one in split(line, " | ") for text in self.texts(one)]
+        words, found, every, count = split(line[1:-1], ", "), [""], [], 0
+        if "count" not in limits: return functools.reduce(join, words, found)
+        low, high = bounds(limits["count"])
+        while found: every += found if count >= low else []; found = join(found, words[0]) if count != high else []; count += 1
+        return every
+    # what the words of a fact stand for, and what the facts say of a part
+    def part(self, word, made):
+        """a list of what a word stands for: a quoted text, a part, what each item of a list has, or a list's count or its last item"""
+        listed = re.fullmatch(r"\[(.*)\]\.(count|last)", word)
+        if listed: found = self.part(listed[1], made); return [str(len(found))] if listed[2] == "count" else found[-1:]
+        if word.startswith('"'): return [unquote(word)]
+        first, *names = word.split("."); values = flat([made[first]]) if first in made else self.texts(first)
+        for name in names: values = flat([value[name] for value in values])
+        return values
+    def known(self, words, made): return all(word.startswith('"') or word in self.types or re.match(r"\[?(\w+)", word)[1] in made for word in words)
+    def joined(self, words, made): return "".join(text for word in words for text in self.part(word, made))
+    def settled(self, word, facts, made):
+        """the text that a fact settles, where all else in the fact is known; None where no text can be right, and False where no fact settles it"""
+        for left, pieces in facts:
+            if left == word and self.known(pieces, made): return self.joined(pieces, made)
+            at = pieces.index(word) if pieces.count(word) == 1 else None
+            if at is not None and self.known([left] + pieces[:at] + pieces[at + 1:], made):
+                whole, before, after = self.joined([left], made), self.joined(pieces[:at], made), self.joined(pieces[at + 1:], made)
+                return whole[len(before):len(whole) - len(after)] if whole.startswith(before) and whole[len(before):].endswith(after) else None
+        return False
+    def fits(self, facts, made, unfinished=" "):
+        """whether each known text starts with the pieces found so far, and is all of them once they are all found"""
+        for left, pieces in facts:
+            if not self.known([left], made) or left.startswith("[" + unfinished): continue
+            whole, start, at = self.joined([left], made), "", 0
+            while at < len(pieces) and self.known([pieces[at]], made) and not pieces[at].startswith("[" + unfinished):
+                start += self.joined([pieces[at]], made); at += 1
+                if pieces[at - 1].split(".")[0] == unfinished: at = len(pieces) + 1
+            if start != whole if at == len(pieces) else not whole.startswith(start): return False
+        return True
+    # the values of a type
+    def values(self, name, **given):
+        key = name, tuple(sorted(given.items())); a_type = self.types[name]
+        if key not in self.found and "line" in a_type: self.found[key] = self.texts(name) if self.is_text(name) else [value for word in split(a_type["line"], " | ") for value in self.values(word, **given)]
+        if key not in self.found:
+            facts = [(left, split(right[1:-1], ", ") if right.endswith("]") else [right]) for _, _, limits in a_type["items"] for word, fact in limits if word == "where" for left, _, right in [fact_parts(fact)]]
+            self.found[key] = list(self.chosen([(head.rstrip("*"), definition, dict(limits)) for head, definition, limits in a_type["items"]], facts, given))
+        return self.found[key]
+    def chosen(self, items, facts, made):
+        if not items: yield made; return
+        ranked = [self.ways(*item, facts, made) for item in items]; at = min(range(len(items)), key=lambda at: ranked[at][0]); head = items[at][0]
+        for value in ranked[at][1]():
+            if self.fits(facts, {**made, head: value}): yield from self.chosen(items[:at] + items[at + 1:], facts, {**made, head: value})
+    def ways(self, head, definition, limits, facts, made):
+        """how much of a guess it is to choose a part now, from 0 for none to 9 for not yet, and what gives its values"""
+        call, words = call_parts(definition), split(definition, " | "); inputs = lambda call, made: {part: self.joined([word], made) for part, word in call[1].items()}
+        cuts = [(left, pieces[:at]) for left, pieces in facts for at, piece in enumerate(pieces) if piece.split(".")[0] == head and self.known([left], made)]; follows = any(self.known(before, made) for _, before in cuts)
+        if "count" in limits: return 9 if "first" in limits and not self.known(call_parts(limits["first"])[1].values(), made) else 3 if follows else 6, lambda: self.lists(head, definition[1:-1], limits, facts, made)
+        if call: return 1 if self.known(call[1].values(), made) else 9, lambda: self.values(call[0], **inputs(call, made))
+        if not all(word in self.types for word in words): return 0 if self.known([definition], made) else 9, lambda: [text for text in self.part(definition, made) if made.get(head, text) == text]
+        if head in made: return 0, lambda: [made[head]]
+        if not all(map(self.is_text, words)):
+            settled = lambda name: {part: text for part in self.names(name) for text in [self.settled(f"{head}.{part}", facts, made)] if text is not False}
+            others = [word for left, pieces in facts if any(word.startswith(head + ".") for word in [left] + pieces) for word in [left] + pieces if not word.startswith(head + ".")]
+            return 1 if others and self.known(others, made) else 7, lambda: [value for name in words for given in [settled(name)] if None not in given.values() for value in self.values(name, **given)]
+        reads = lambda found: [text for text in found if any(len(text) in Reader(self.types, text).name(name, 0) for name in words)]; text = self.settled(head, facts, made)
+        if text is not False: return 0, lambda: reads([] if text is None else [text])
+        if cuts: whole = self.joined([cuts[0][0]], made); return 2 if follows else 4, lambda: reads(sorted({whole[start:end] for start in range(len(whole) + 1) for end in range(start, len(whole) + 1)}))
+        return 5 if words == ["Digit"] else 8, lambda: [text for name in words for text in self.texts(name)]
+    def names(self, name): a_type = self.types[name]; return parts_of(a_type) if "items" in a_type else {part: 0 for word in split(a_type["line"], " | ") for part in self.names(word)}
+    def lists(self, head, item, limits, facts, made):
+        low, high = bounds(limits["count"]); found, count = [[]], 0
+        while found and count <= (self.most if high is None else high):
+            if count >= low: yield from found
+            longer = []
+            for one in found:
+                line = limits.get("then" if one else "first"); scope = {**made, "previous": one[-1]} if one else made; name, inputs = call_parts(line) if line else (item, {})
+                longer += [one + [value] for value in self.values(name, **{part: self.joined([word], scope) for part, word in inputs.items()}) if self.fits(facts, {**made, head: one + [value]}, head)]
+            found = longer; count += 1
+
+def numbers_wrong(types, enough):
+    """what the types for numbers give where plain arithmetic gives something else, tried on small numbers until there is enough. It finds a line
+    that was changed by mistake, and proves nothing: the proofs are in LANGUAGE.md 4.7"""
+    counted = lambda text: {"counted": str(int(text.replace(".", "")))}; pairs = lambda left, right: [(a, b) for a in left for b in right]; fitting, wrong = Fitting(types, 1, 12), []
+    tried = [("One_More", [({"number": str(a)}, {"next": str(a + 1)}) for a in (*range(-30, 131), -1000, -999, 999, 1999)]),
+             ("Counting", [({"low": str(a), "high": str(b)}, {"high": str(b)} if a <= b else None) for a, b in pairs(range(-3, 4), range(-3, 4))]),
+             ("Addition", [({"left": str(a), "right": str(b)}, {"total": str(a + b)}) for a, b in pairs(range(-12, 12), range(7))]),
+             ("Multiplication", [({"left": str(a), "right": str(b)}, {"total": str(a * b)}) for a, b in pairs(range(6), range(6))]),
+             ("Division", [({"number": str(a), "divided_by": str(b)}, {"result": str(a // b), "left_over": str(a % b)} if b else None) for a, b in pairs(range(10), range(6))]),
+             ("Number_With_Zeros", [({"number": text}, counted(text)) for text in ("0", "00", "007", "30", "0100")]),
+             ("Number_With_A_Point", [({"number": text}, counted(text)) for text in ("0.0", "0.5", "1.50", "19.99")]),
+             ("Number_With_A_Minus", [({"number": text}, counted(text)) for text in ("-1", "-007", "-0.50")] + [({"number": "-0"}, None)])]
+    for name, given, right in ((name, given, right) for name, asked in tried for given, right in asked):
+        found = [{part: value[part] for part in right or given} for value in fitting.values(name, **given)]
+        if found != [right] * (right is not None): wrong.append(f"{name}, " + ", ".join(f"{part} {text}" for part, text in given.items()) + f": {found[:2]}")
+        if len(wrong) == enough: break
+    return wrong
 
 # ---------------------------------------------------------------- the mistakes listed at the end of tests/README.md
 # When an example or language_new.etale changes, the lines below may shift, here and in tests/README.md.
@@ -902,6 +1015,20 @@ CLAIM_MISTAKES = [
     ("binary_conversion", 51, swap("  division: Division(number: binary.number_to_convert, divided_by: Base)\n", "  division: Division(number: binary.number_to_convert, divided_by: One)\n")),
 ]
 
+NUMBER_MISTAKES = [
+    ("two digits out of order", swap("0123456789", "0123465789")),
+    ("9s that stay 9s", swap("next is [front, new_digit, ends.new]", "next is [front, new_digit, ends.old]")),
+    ("a 0 too many after 99", swap('next is ["1", ends.new]', 'next is ["1", "0", ends.new]')),
+    ("numbers below 0 that go down", lambda text: swap('next is ["-", above.number]', 'next is ["-", above.next]')(swap('number is ["-", above.next]', 'number is ["-", above.number]')(text))),
+    ("nothing after -1", swap(" | Below_Zero_Goes_Up | Up_To_Zero", " | Below_Zero_Goes_Up")),
+    ("a total not counted as far as the right side", swap("    where: [up_to_total.numbers].count is [up_to_right.numbers].count\n", "")),
+    ("one addition too many", swap("first: Addition(left: Zero, right: left)", "first: Addition(left: left, right: left)")),
+    ("as much left over as it was divided by", swap("up_to_divisor.low is one_more.next", "up_to_divisor.low is left_over")),
+    ("zeros behind a number", swap("number is [zeros, counted]", "number is [counted, zeros]")),
+    ("the two sides of a point swapped", swap("digits.number is [before_point, after_point]", "digits.number is [after_point, before_point]")),
+    ("a minus sign lost", swap('counted: Number_Below_Zero\n    where: counted is ["-", above.counted]', "counted: Whole_Number\n    where: counted is above.counted")),
+]
+
 # a file to be accepted: types that share names, a block named as a part above it, lists filtered by type, a call given a line
 # number, and a claim that is cited
 ACCEPTED = '''Size: 1..9
@@ -1045,6 +1172,8 @@ def main(repo, *files):
         for name, line, change in UNREAD_MISTAKES: found = refusals(grammar, change(example(name))); say(found == [(line, NOT_READ)], f"a mistake in {name}, not to read at {line}:", shown(found))
         missing = [rule for rule in rule_lines(grammar) if rule not in only]
         say(not missing, "rules of language_new.etale with no mistake here that nothing else refuses:", missing or "none", "of", len(rule_lines(grammar)))
+        wrong = numbers_wrong(grammar, 5); say(not wrong, "the types for numbers, run from their own lines:", wrong or "what plain arithmetic gives")
+        for (what, _), wrong in zip(NUMBER_MISTAKES, side_by_side(lambda number: numbers_wrong(load(NUMBER_MISTAKES[number][1](language)), 1), len(NUMBER_MISTAKES))): say(wrong, f"a mistake in the types for numbers, {what}, to be noticed:", wrong or "nowhere")
         say(not Claims(ACCEPTED).refused, "the claims in the file made to be right:", Claims(ACCEPTED).refused or "hold")
         for name, line, change in CLAIM_MISTAKES:
             found = Claims(change(example(name))).refused; say(found[:1] and {at for at, _ in found} == {line}, f"a mistake in a claim of {name}, to be refused at {line}:", found)

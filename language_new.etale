@@ -42,6 +42,136 @@ Restricted_Ascii: Printable_Character | "\TAB" | Newline | "\CR"
 Text: [Character]
   count: 1..
 
+Number_Digits: [Digit]
+  count: 1..
+
+Decimal_Number: [Number_Digits, ".", Number_Digits]
+Unsigned_Number: Number_Digits | Decimal_Number
+Negative_Number: ["-", Unsigned_Number]
+Number: Unsigned_Number | Negative_Number
+
+Zero: "0"
+Digits_In_Order: "0123456789"
+First_Digit: "1" | "2" | "3" | "4" | Digit_5_To_9
+
+Digits: [Digit]
+  count: 0..
+
+Positive_Number: [First_Digit, Digits]
+Whole_Number: Zero | Positive_Number
+Number_Below_Zero: ["-", Positive_Number]
+Counted_Number: Whole_Number | Number_Below_Zero
+
+Nine_To_Zero:
+  old: "9"
+  new: "0"
+
+Digit_Goes_Up:
+  number*: Whole_Number
+  front: Digits
+  old_digit: Digit
+  new_digit: Digit
+  ends: [Nine_To_Zero]
+    count: 0..
+  lower_digits: Digits
+  higher_digits: Digits
+    where: Digits_In_Order is [lower_digits, old_digit, new_digit, higher_digits]
+  next: Whole_Number
+    where: number is [front, old_digit, ends.old]
+    where: next is [front, new_digit, ends.new]
+
+All_Nines:
+  number*: Whole_Number
+  ends: [Nine_To_Zero]
+    count: 1..
+  next: Whole_Number
+    where: number is [ends.old]
+    where: next is ["1", ends.new]
+
+Below_Zero_Goes_Up:
+  number*: Number_Below_Zero
+  above: Digit_Goes_Up | All_Nines
+    where: number is ["-", above.next]
+  next: Number_Below_Zero
+    where: next is ["-", above.number]
+
+Up_To_Zero:
+  number*: Number_Below_Zero
+    where: number is "-1"
+  next: Zero
+
+One_More: Digit_Goes_Up | All_Nines | Below_Zero_Goes_Up | Up_To_Zero
+
+Counting:
+  low: Counted_Number
+  numbers: [One_More]
+    count: 1..
+    first: One_More(number: low)
+    then: One_More(number: previous.next)
+  high: [numbers.number].last
+
+Addition:
+  left*: Counted_Number
+  right*: Whole_Number
+  up_to_right: Counting
+    where: up_to_right.low is Zero
+    where: up_to_right.high is right
+  up_to_total: Counting
+    where: up_to_total.low is left
+    where: [up_to_total.numbers].count is [up_to_right.numbers].count
+  total: up_to_total.high
+
+Multiplication:
+  left*: Whole_Number
+  right*: Whole_Number
+  up_to_right: Counting
+    where: up_to_right.low is Zero
+    where: up_to_right.high is right
+  additions: [Addition]
+    count: 1..
+    first: Addition(left: Zero, right: left)
+    then: Addition(left: previous.total, right: left)
+  total: Whole_Number
+    where: [additions].count is [up_to_right.numbers].count
+    where: total is [additions.left].last
+
+Division:
+  number*: Whole_Number
+  divided_by*: Whole_Number
+  result: Whole_Number
+  product: Multiplication(left: divided_by, right: result)
+  up_to_number: Addition
+    where: up_to_number.left is product.total
+    where: up_to_number.total is number
+  left_over: up_to_number.right
+  one_more: One_More(number: left_over)
+  up_to_divisor: Counting
+    where: up_to_divisor.low is one_more.next
+    where: up_to_divisor.high is divided_by
+
+Number_With_Zeros:
+  zeros: [Zero]
+    count: 0..
+  counted: Whole_Number
+  number: Number_Digits
+    where: number is [zeros, counted]
+
+Number_With_A_Point:
+  before_point: Number_Digits
+  after_point: Number_Digits
+  digits: Number_With_Zeros
+    where: digits.number is [before_point, after_point]
+  number: Decimal_Number
+    where: number is [before_point, ".", after_point]
+  counted: digits.counted
+
+Number_With_A_Minus:
+  above: Number_With_Zeros | Number_With_A_Point
+  number: Negative_Number
+    where: number is ["-", above.number]
+  counted: Number_Below_Zero
+    where: counted is ["-", above.counted]
+
 Ascii_Name: "NUL" | "TAB" | "CR" | "ESC" | "DEL"
 Ascii_1_To_7: "001" | "002" | "003" | "004" | "005" | "006" | "007"
 Ascii_8_To_17: "008" | "011" | "012" | "014" | "015" | "016" | "017"
@@ -97,14 +227,6 @@ Path:
   text: [owner, ".", field]
 
 Named_Value: Written_Name | Item_Word | Path
-
-Number_Digits: [Digit]
-  count: 1..
-
-Decimal_Number: [Number_Digits, ".", Number_Digits]
-Unsigned_Number: Number_Digits | Decimal_Number
-Negative_Number: ["-", Unsigned_Number]
-Number: Unsigned_Number | Negative_Number
 
 Closed_Range:
   low: Number

@@ -161,6 +161,11 @@ filter or out of one, starts with the name of another type. A filter keeps an it
 fact holds and leaves it out where the fact's opposite does, so it takes only a fact that has an
 opposite in 4.3's table (the person, 22 December).
 
+Square brackets after `is` say that the text on its left is these pieces, one after another, as they
+do on a `text:` line (the person, 23 December): `where: number is [before_point, ".", after_point]`.
+A list among them gives all its items, and a path what each item gives, as `ends.new` does in
+`next is [front, new_digit, ends.new]`. So one line puts a text together, or takes a known one apart.
+
 Text positions: a field; a text in quotes; `Letter`, `Digit` or `Newline`; a type that is
 only a text; a field that is a list, by its name. A list inside a text is named first, as a
 type of its own with its count: `Sku_Letters: [Letter]` with `count: 3` under it, then
@@ -172,7 +177,8 @@ the first item where it holds. A loop whose count runs out before that is refuse
 22 December): a number of 65 binary digits has no Binary_Conversion, whose divisions have
 `count: 1..64`. The file itself is not refused for it, since only a given number shows how many
 items the loop needs (Claude's reading, to change at review). A list read from a text has no
-`until:`: the text ends it.
+`until:`: the text ends it. Nor has a loop whose length a fact settles, as in language_new.etale's
+Counting, where a fact says how high it goes or how many numbers it has (4.7).
 
 Numbers: a minus right before a number belongs to it. A value read from a text has exactly
 its range's places. A worked-out value that needs places has an `in:` line and rounds to its
@@ -282,8 +288,9 @@ text, and a number has one width in every text it is in (15 December).
   `,` between a call's inputs and between items in square brackets, `"`,
   `*` after a starred field's name, `+ - * / %`, `< <= > >=`, a minus before a number, and a
   point in a decimal.
-- Alphabetical is built in (chosen 25 November) and written in language.etale, since no form
-  reaches the character at each place of a name. Two names compare at the first place where
+- Alphabetical is built in (chosen 25 November) and written in language.etale. Square brackets after
+  `is` reach the character at each place of a name, so language_new.etale could say it, but does not
+  yet (OPEN.md 7.13). Two names compare at the first place where
   they differ. A space comes before any letter. Letters go from A to Z, a capital and a small
   letter counting the same. A name that is the start of a longer one comes first, so Oslo
   comes before Oslo S. Two names can tie, as Oslo and OSLO do (open, OPEN.md 7.18).
@@ -350,7 +357,7 @@ text, and a number has one width in every text it is in (15 December).
   - one built-in fact about what a given or a step above says of fixed values:
     `stop.delay_minutes in 10..120` from `stop.delay_minutes is 30`, and a range inside a
     range;
-  - one number rule, for numbers that are not fixed (chosen 2 December):
+  - one number rule, for numbers that are not fixed (chosen 2 December; each is proved in 4.7):
     1. same value: from `a is b`, `a <= b`, and any fact about `b` holds for `a`. A claim's part
        that is another by a second name, as `size: box.size`, says `size is box.size`;
     2. chain: from `a <= b` and `b <= c`, `a <= c`;
@@ -437,7 +444,8 @@ How the code is written (the forms parts of language.etale, 5.7):
   version 1 has. A quoted text may be compared with such a text, but not with another quoted
   text, and a choice of quoted texts, such as a train's kind, is in no order. A fixed value
   is a number, a quoted text or a constant; a field, a path and a list vary. A list is never
-  one value: it is not added or compared, and has no `in:`.
+  one value: it is not added or compared, and has no `in:`. Square brackets after `is` are one text,
+  and not a list (3.3).
 - No raw numbers in calculations: a number in a calculation is a named constant.
 - No bare ranges on parts (decided 11 December): a part, starred or read from a text, never has
   a range written on it, as in `year: 0..9999`; the range is a named type, as in `year: Year`
@@ -664,8 +672,8 @@ A piece is any run of a text's characters, so it is a text too. It has two sides
 A value that is worked out was made and not read, so it says something but stands nowhere. An Etale
 file is a text as well, and Etale's own rules read it as any other.
 
-Not yet true: numbers are to come from digits too, but for now the engine gives the facts about
-them, such as 2 < 10 (4.7).
+Numbers come from digits, and so from characters too (4.7). The engine works them out at once, as a
+shortcut to be proved.
 
 Four signs build everything else:
 
@@ -761,7 +769,7 @@ The other signs add nothing either:
 | `..` as in `0..9` | short for `\|` |
 | `" "` | short for a fixed run: `"late"` is `["l", "a", "t", "e"]` |
 | `,` | inside `( )`, and; inside `[ ]`, the next one |
-| `+ - * / %` and `< <= > >=` | the facts about numbers |
+| `+ - * / %` and `< <= > >=` | counting up (4.7) |
 
 Two things are the same when their parts are the same, name by name. Two lists are the same
 when their last items are the same and their shorter lists are the same. No sign says "not".
@@ -798,7 +806,8 @@ True and false are both here, but neither is a word in Etale (the person asked, 
   True or False.
 
 So the base adds nothing to geometric logic. It leaves one thing out: geometric logic allows
-any "or" with no end, and the base has only two, a list and a range of numbers with no top.
+any "or" with no end, and the base has only one, a list. A range with no top comes from it: `1..` is every
+number that counting up from 1 gets to (4.7).
 
 ### 4.3 Every form and what it is short for (the person read it and said it is fine, 22 December)
 
@@ -815,6 +824,7 @@ the rows are in English (OPEN.md 7.18).
 | a one-line name, `Minutes_Per_Hour: 60`, and a worked-out value | `:`, a name for what is on its right | yes |
 | a path, `train.kind` | `:`, a part's name used from outside its type; every value there has the part (3.9) | yes |
 | `is` | what two things say is the same | yes |
+| square brackets after `is`, `number is [zeros, counted]` | the text is these parts, each starting at the place where the one before it ends | yes |
 | a range, `0..9999` | `\|`: 0, or 1, and so on | yes |
 | a choice, `A \| B` | `\|` | yes |
 | `in` a choice, a range or a type | the same as one of these | yes |
@@ -838,7 +848,7 @@ the rows are in English (OPEN.md 7.18).
 | `until:` | the loop ends at the first item where the fact holds, and at each item before that the fact's opposite holds; if its count runs out first, it makes up nothing | yes |
 | `.count`, `.sum`, `.min`, `.max`, `.first`, `.last` | parts of the list type, each a running value read at the last item | yes |
 | a count of 0, `[matching_links].count is 0` | a fact about a number: a list is finished before it is counted, so it has one count, and that is 0 when it has no items | yes |
-| a calculation, `%`, a comparison, `divisible_by` | facts about numbers, which the engine gives | yes |
+| a calculation, `%`, a comparison, `divisible_by` | counting up, as the table in 4.7 says for each | yes |
 | `not_divisible_by` | `\|` of the possible remainders | yes |
 | `in: 0.0..120.0` | facts about numbers: the value rounded to as many places as the range shows, so 4.333 is 4.3, and inside the range; a value exactly halfway goes to the even digit, so 3.25 is 3.2 | yes |
 | `impossible:` | parts that make up nothing; so every value of the type has the opposite of its fact, which reading may use (3.7) | yes |
@@ -868,8 +878,8 @@ no row here cannot be turned round (the person, 22 December).
 - An opposite can be a plain fact because what it is about is finished: a number, or a text or a
   list that has ended. So a value always has the fact or its opposite, never both and never
   neither. A "not" that only means "nothing found yet" has no row, since more could be found.
-- "And" turns into "or", and "or" into "and", so only the facts at the bottom need the engine:
-  which of two numbers is less, which character a place holds, and where a text ends.
+- "And" turns into "or", and "or" into "and", so only the facts at the bottom are left: which character
+  a place holds, and where a text ends. Which of two numbers is less comes from these (4.7).
 - A named type's opposite comes from its own facts, not from the named types beside it. Those may
   overlap, and then a filter would both keep and leave out the same item. So a filter needs no
   claim such as Every_Stop_Has_A_Kind.
@@ -880,7 +890,7 @@ The rules are written in a small part of Etale itself (chosen 25 November), usin
 the examples already use: a type with its parts, `where:` lines on a part or under a type's
 name, a choice, `impossible:`, and `claim:` (18 December). A field worked out by cases was one
 of them until 21 December, and language.etale still uses it. The facts the engine gives itself,
-its atoms, are a value's field, a character at a place, and the facts about numbers.
+its atoms, are a value's field, a character at a place and, as a shortcut, the facts about numbers (4.7).
 
 Two things differ from version 1 files. First, a type's values are every match among the facts
 the engine holds, not texts read from outside: an unstarred part is matched among those facts,
@@ -920,7 +930,8 @@ claim fail. A type that is not only a choice, as `Block: Type | Limited_Definiti
 Definition_Group` is, must sit in such a chain. Being reachable from a claim's input is not
 enough, since every type of the grammar is reachable from the file. A claim that carries out
 no rule here justifies nothing, and nor does one no test makes fail, such as
-`claim: entry is entry`. For now the check reports breaks in the chain and does not refuse:
+`claim: entry is entry`. The types for numbers are no rules: their reason is the table in 4.7, which says
+what each sign is short for. For now the check reports breaks in the chain and does not refuse:
 most types are waiting for checks not yet written. Open: whether the types that only carry
 a separator, such as Further_Input and Ended_Under_Item_Line, count as choices or stay
 reported until a form for separated lists replaces them.
@@ -971,7 +982,8 @@ to an end, which can only be a piece of the text or a text written in the file. 
 characters.
 
 The only one that fits is `out` in xor.etale, once `left` and `right` are given: the type's facts name the
-values that settle it. In Etale's own checks a part is looked for among the pieces of the file, so it is
+values that settle it. So is a text that a `where:` line puts together after `is`, as the types for numbers do
+(4.7). In Etale's own checks a part is looked for among the pieces of the file, so it is
 one of them. A claim's parts are left out, since a claim is about any value.
 
 | The proof uses | The rule | What carries it out in language_new.etale |
@@ -1005,7 +1017,8 @@ step needs is done before it.
 4. `[A]` with a `count:`. A list is one A, or a shorter list and one more A, so this is steps 2 and 3.
 5. A type with `where:` lines. A text fails it when it fails the type above, or when one of the facts
    has its opposite: that is the table of opposites in 4.3, whose rows lead to the characters at a
-   place, to where a text ends, to numbers, and to types and lists that are done.
+   place, to where a text ends, to types and lists that are done, and to numbers, where counting up from
+   one of two gets to the other (4.7).
 
 So an opposite is always something found, and never "nothing was found". Every step is made of or, and,
 the same, "there is a place", and a list, and geometric logic has all of these. So whatever is made in
@@ -1015,7 +1028,8 @@ not be true.
 
 It leaves out one form: a loop with `until:` whose `count:` has no top, as in
 programs/programs_log.etale. Its items are made and not read, so no end of a text stops it, and nothing
-here shows that it ends. The step budget stops it (3.10; OPEN.md 7.18).
+here shows that it ends. The step budget stops it (3.10; OPEN.md 7.18). The lists in the types for numbers are
+made too, with no top, but there a fact says how long each one is, and 4.7 proves that there is one that long.
 
 #### Order
 
@@ -1023,7 +1037,7 @@ Order is where things stand (4.1), so a line has to do with order only if it ask
 
 | Asks where something stands | Asks only what something says |
 |---|---|
-| square brackets on a type's line, a `text:` line or a list's own line | `\|`, `..` and a quoted text |
+| square brackets on a type's line, a `text:` line or a list's own line, or after `is` | `\|`, `..` and a quoted text |
 | `.first`, `.last` and `ordered_by:` | `is`, `in` and `unique:` |
 | `first:`, `then:`, `until:` and `previous` | `.count`, `.sum`, `.min`, `.max` and `text_length:` |
 | `start_line` and `end_line` | a calculation, `<` and the others like it, `compared_by:` |
@@ -1119,7 +1133,7 @@ Proof.
 | a line under another stands where its row fits | 3.3 | Every_Line_Has_Its_Place, Every_Limit_Has_Its_Place, Limits_By_Kind, Counted_List, Counted_Part |
 | a star, a claim and a text's brackets have what their rows ask for | 3.3, 3.8 | Starred_Part, Claim_In_Another_Type, Path_In_A_Text, Entry_With_No_Text |
 | a name, `each` and `previous` say something where they stand | 3.4, 3.6 | the rules of the first proof |
-| arithmetic, a comparison, `in` and a list word get what they can work on | 3.9 | nothing yet: values, stage 5 |
+| arithmetic, a comparison, `in`, a list word and square brackets after `is` get what they can work on | 3.9 | nothing yet: values, stage 5 |
 | a claim that is accepted holds | 3.8 | the proof above |
 
 So nobody is asked to keep to the rules: a text fits, or it is refused. Two things no language can stop.
@@ -1128,40 +1142,133 @@ language file whose checksums they know. And someone may put a strong name on a 
 `Safe_Program: Text` is a correct line, and only reading it shows that it promises nothing. So files have
 to stay easy to read.
 
-### 4.7 Numbers, from digits (23 December; not yet written in Etale)
+### 4.7 Numbers, from digits (the person, 23 December)
 
-The engine gives the facts about numbers for now. They are to follow from the characters, as all else
-does. A number is a text of digits, zeros in front left off, and one fact is enough, which number is one
-more:
+A number is a text of digits, and one fact is enough: which number is one more. The rest is counting up (the
+person chose counting; OPEN.md 7.13 has the other ways). language_new.etale says it in the types from Zero to
+Number_With_A_Minus. They are told the order of the digits, `Digits_In_Order: "0123456789"`, and that a 9 goes
+back to 0.
 
-- 128 and 129: the last digit goes up.
-- 129 and 130: a last 9 becomes 0, and the digits before it go one up.
-- 99 and 100: with no digits before it, a 1 goes in front.
+One more, from One_More:
 
-The rest are lists that go up one at a time:
+- 128 and 129: the last digit goes up, to the one after it in Digits_In_Order.
+- 129 and 130: the 9s at the end become 0s, and the digit before them goes up.
+- 99 and 100: with no digit before the 9s, a 1 goes in front.
+- -5 and -4: the same as 4 and 5, the other way round. After -1 comes 0.
 
-- `a <= b`: counting up from a gets to b.
-- `.count`: 0, then one more for each item.
-- `a + b`: from a, one more, b times. `a * b`: from 0, add a, b times.
-- `a - b`: the number that b has to be added to, to give a.
-- `a / b` and `a % b`: how many times b goes into a, and what is left over, which is always 0 or more
-  (Claude's reading for a b below 0, to change at review).
+```
+Digit_Goes_Up:
+  number*: Whole_Number
+  front: Digits
+  old_digit: Digit
+  new_digit: Digit
+  ends: [Nine_To_Zero]
+    count: 0..
+  lower_digits: Digits
+  higher_digits: Digits
+    where: Digits_In_Order is [lower_digits, old_digit, new_digit, higher_digits]
+  next: Whole_Number
+    where: number is [front, old_digit, ends.old]
+    where: next is [front, new_digit, ends.new]
+```
 
-The engine goes on doing its arithmetic at once, as a shortcut to be proved (ENGINE.md 5.4). Still to be
-worked out: one more for numbers below 0 and for numbers with places, where 19.99 is 1999 hundredths, and
-how all of this is written in Etale's own forms (OPEN.md 7.13).
+In 129 the front is 1, the 2 goes up to 3, and `ends` is one 9 that becomes a 0.
 
-The seven number rules that a claim's steps use (3.8) follow from this:
+A Counting is the numbers from a low one up to a high one, each one more than the one before it. That is what
+the signs are short for:
+
+| Form | What it is short for |
+|---|---|
+| `a <= b` | there is a Counting whose low is a and whose high is b |
+| `a < b` | there is one from one more than a up to b |
+| `a + b` | from a, count as many numbers as from 0 to b (Addition): 9 + 3 is 9, 10, 11, 12, as many as 0, 1, 2, 3 |
+| `a - b` | the number that b has to be added to, to give a |
+| `a * b` | from 0, add a, b times (Multiplication): 4 * 3 goes 0, 4, 8, 12, as many as 0, 1, 2, 3 |
+| `a % b` | what is left over when b has gone into a as many times as it can, so less than b (Division) |
+| `a / b` | how many times b goes into a, with nothing left over (Division) |
+| `a divisible_by b` | nothing is left over |
+| `.count` and `.sum` | from 0, one more for each item, or each item added |
+| `.min` and `.max` | the item that is no more, or no less, than any other |
+
+A `/` that may leave something over has an `in:` line (3.9), which says how many places the answer has. With one
+place, 13 / 3 is 130 tenths divided by 3: 43 tenths, with 1 left over. That is less than half of 3, so the
+answer stays 4.3. With more than half left over it is one tenth more, and with just half the even one of the two.
+
+None of this goes round in a circle. `count: 0..` and `count: 1..` in these types say only whether a list may be
+empty, and two lists have the same count when their items pair off, first with first. Neither needs a number.
+
+How a number is written does not change which number it is:
+
+- 007 is 7, with the zeros in front left off (Number_With_Zeros). A `text_length:` asks for such zeros.
+- 19.99 is 1999 hundredths, so one more is one more in the last place (Number_With_A_Point). Two numbers are
+  added or compared with as many places each: 20 is first written 20.00.
+- -0.50 is -50 hundredths (Number_With_A_Minus), and -0 is no number (Claude's reading, to change at review).
+
+Adding a number below 0 is taking away the same number without its minus, and taking one away is adding it. That,
+`*`, `/` and `%` below 0 or with a point, and the rounding of an `in:` line are so far only in words
+(OPEN.md 7.13).
+
+Nobody writes these lists, and the engine does not make them. It does its arithmetic at once, as a shortcut to be
+proved (ENGINE.md 5.4).
+
+#### Every number has one next number, and one before it
+
+Proof. Cut a whole number before the 9s at its end, if there are any. The digit before that cut is not a 9, so just
+one digit comes after it in Digits_In_Order, and with that digit in its place and 0s for the 9s it is the next
+number. With no digit before the 9s, the next number is a 1 and as many 0s.
+
+The other way, cut a whole number other than 0 before the 0s at its end, if there are any. The digit before that
+cut is not a 0, so just one digit comes before it in Digits_In_Order, and with that digit in its place and 9s for
+the 0s it is the number before. Where that puts a 0 in front of 9s, the 0 is left off: 99 comes before 100.
+
+Below 0 the two change places: -5 comes before -4 because 4 comes before 5. And -1 comes before 0.
+
+#### Counting up from 0 gets to every whole number, and to none twice
+
+Proof. To none twice: if it did, the numbers just before would be one number as well, and so on back to the 0 at the
+start, so 0 would come after a whole number too. But a number that comes after a whole number has a digit that went
+up, or a 1 in front, so it is not 0.
+
+To every one: go back from the number, one at a time. Each step back leaves fewer digits, as from 100 to 99, or as
+many, and then the first digit that changes has gone down, as from 130 to 129. So no number comes twice on the way
+back. There are only so many numbers with as many digits or fewer, so going back ends, and it ends at 0, the one
+whole number with no whole number before it. Counting up from 0 is the same way forward.
+
+#### Of two different numbers, counting up from one gets to the other, and never back
+
+Proof. Counting up from 0 gets to one of two whole numbers first, and counting on from that one gets to the other.
+Getting back would be getting to a number twice. Below 0 it is the same the other way round, and from -1 counting
+goes on to 0.
+
+So of `a < b`, `a is b` and `b < a` just one holds, and it is something found, as the table of opposites in 4.3
+needs.
+
+#### Each sign gives one number
+
+Proof. `a + b`: counting up from 0 gets to b, so there is one list of the numbers from 0 to b. Every number has one
+next number, so one list as long starts at a, and its last number is the total. `a - b`: every number has one before
+it, so one list as long ends at a, and its first number is the answer. `a * b`: there are as many additions as
+numbers from 0 to b. The first starts from 0, each later one from the total of the one before, and the last one
+from the answer.
+
+`a / b` and `a % b`, for a b of 1 or more: add b to 0 again and again. Each time counts up by 1 or more, and counting
+up from 0 gets to a, so after some time it is past a. The last total that is not past a is the product, and less than
+b is left over. One time fewer would leave b or more, and one time more would be past a, so nothing else fits. An
+`in:` line then keeps the answer or takes the next one up, by what is left over.
+
+#### The seven number rules of 3.8
 
 | Rule | Proof |
 |---|---|
 | 1. same value | they are one number, so what one says the other says |
-| 2. chain | count up from a to b, and then from b to c |
-| 3. range | each number of a range is its low end, or one more than a number in it |
-| 4. remainder | what is left over is 0 or more |
-| 5. taking away | from `x - y`, one more, y times, gets to x |
-| 6. a number less its own remainder | it is the divisor, added none or more times |
-| 7. dividing | x is `x / y`, added y times, and y is 1 or more |
+| 2. chain | count up from a to b, and then on to c |
+| 3. range | a range is its low end, and numbers that counting up from there gets to |
+| 4. remainder | what is left over is a Whole_Number, and counting up from 0 gets to all of those |
+| 5. taking away | counting up from `x - y` gets to x, by what `-` is short for |
+| 6. a number less its own remainder | it is the product in Division, a Whole_Number |
+| 7. dividing | with no `in:` line nothing is left over, so x is y, added `x / y` times. y is 1 or more, so each time counts up as far as adding 1 does, or further, and 1 added `x / y` times is `x / y` |
+
+With a point they hold in the same way, with every number counted in its last place.
 
 ## Sources
 

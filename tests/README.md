@@ -571,3 +571,21 @@ example with one change, made as above, and is refused at the line given:
 - binary_conversion: `until: previous.result is 1`, so that the second half's `before.result > 0` is not
   what the loop gives: refused at the claim of Divisions_Fit, 51. The same with another base in the first
   half's call.
+
+### Numbers (23 December)
+
+checks/etale-checks.py runs the types for numbers in language_new.etale from their own lines, on small numbers, and
+compares them with plain arithmetic. That finds a line changed by mistake, and proves nothing: the proofs are in
+LANGUAGE.md 4.7. Each change to language_new.etale below is noticed:
+
+- `Digits_In_Order: "0123465789"`: 6 comes after 4.
+- Digit_Goes_Up with `next is [front, new_digit, ends.old]`: 139 comes after 129.
+- All_Nines with `next is ["1", "0", ends.new]`: 1000 comes after 99.
+- Below_Zero_Goes_Up with `above.number` and `above.next` in each other's place: -6 comes after -5.
+- One_More without Up_To_Zero: nothing comes after -1.
+- Addition without its line on the two counts: 9 + 3 is any number from 9 up.
+- Multiplication with `first: Addition(left: left, right: left)`: 4 * 2 is 12.
+- Division with `up_to_divisor.low is left_over`: 6 / 3 is 2, and also 1 with 3 left over.
+- Number_With_Zeros with `number is [counted, zeros]`: 007 is no number, and 70 is also 7.
+- Number_With_A_Point with `digits.number is [after_point, before_point]`: 19.99 is 9919 hundredths.
+- Number_With_A_Minus with no minus on `counted`: -5 is 5.

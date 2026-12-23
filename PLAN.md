@@ -47,9 +47,10 @@ The project's aims, and where each one stands:
   texts are read and the seams between their parts (3 December), that no part has a bare range
   (11 December), one scheme for every line (14 and 15 December), cases as named types and the
   base of four signs that every form is short for (21 December), which facts have an opposite
-  (22 December), that everything is made from the characters and that what holds is proved and not
-  tested (23 December, LANGUAGE.md 4.1 and 4.6), and the route: a small engine written by hand in
-  assembly on the stage0-posix seed. The language is in LANGUAGE.md, the route in ENGINE.md.
+  (22 December), that everything is made from the characters, numbers too, by counting up from their
+  digits, and that what holds is proved and not tested (23 December, LANGUAGE.md 4.1, 4.6 and 4.7), and
+  the route: a small engine written by hand in assembly on the stage0-posix seed. The language is in
+  LANGUAGE.md, the route in ENGINE.md.
 - Built: the corpus (phase 0, done 25 November): the examples, and in tests/ every text and
   mistake of section 6 with the test list. The test engine (phase 1, done 26 November, 5.6):
   it reads the examples in the forms of 15 December, and runs rules written in the core's
@@ -93,12 +94,13 @@ stage goes into OPEN.md, not into the work at hand.
 - [x] 1. The core: what is given, the base's four signs, and what each means (LANGUAGE.md 4.1). Done
   21 December, and again 23 December, when the person had everything built from the characters, with a
   text as a list of them. That undid how the rules on names said "the same piece", and gave three
-  number rules of claims a condition (3.8). Numbers are not built from digits yet (4.7). Its meaning in
-  Etale itself waits for phase 4 of the engine, whose proof needs it (Claude's choice, to change at
-  review).
+  number rules of claims a condition (3.8). Numbers are built from digits since that day too (4.7), which
+  undid nothing. Its meaning in Etale itself waits for phase 4 of the engine, whose proof needs it
+  (Claude's choice, to change at review).
 - [x] 2. Geometric: the table of what every form is short for, and of the facts that have an
   opposite (LANGUAGE.md 4.3). Done 22 December: every row is geometric, and the person read the
-  table and said it is fine. No form enters, and no fact is turned round, without its row. That all
+  table and said it is fine. No form enters, and no fact is turned round, without its row. Square brackets
+  after `is` came in on 23 December, with a row (LANGUAGE.md 3.3), and undid nothing. That all
   made in the base is geometric is proved (4.6); that a form is short for what its row says is still
   read (OPEN.md 7.18).
 - [x] 3. The forms: version 1's forms are the table's rows, and the eight examples use only
@@ -161,7 +163,8 @@ What stages 5 and 6 must cover, carried over from language.etale's catch-up:
 - The text checks of 3.9 not yet made: a type with exactly the same texts as another, and a
   printed text that does not read back in exactly one way.
 - Values: the value checks of 3.9; a worked-out value rounded to its places, and
-  arithmetic on values with places (both need a decision on how such values are kept);
+  arithmetic on values with places (LANGUAGE.md 4.7 counts such a value in its last place; what it has
+  only in words is in OPEN.md 7.13);
   `.sum`, `.min`, `.max`, `.first` and `.last` on lists read from a text; and `in` a range named
   by a constant, such as `month in Months`, taken as arithmetic.
 - Reading misreads a `digits` of 1,000 or more, and caps every number at 1,000 digits

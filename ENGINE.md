@@ -87,7 +87,9 @@ stays small enough to read in full.
    the step budget (3.10): a check that runs out stops with exit value 3, never a wrong
    verdict.
 7. Numbers: comparing, adding, multiplying, the remainder and `divisible_by`, on whole
-   numbers of any size. These are atoms, since arithmetic as rules would be far too slow.
+   numbers of any size. language_new.etale says what each of these is, from digits (LANGUAGE.md
+   4.7). The engine works them out at once, since running that would be far too slow, and phase 6
+   proves that both give the same.
 8. Verdicts: accepted, with the result's printed text on standard output; or every refusal
    on the error output (3.9); then the exit value (3.10).
 
@@ -153,7 +155,7 @@ Input_Text were added on 26 November for phase 2, answering 7.4):
   a file, its definitions).
 - Quoted_Character, one for each character of a quoted word, between its quotes: word, place,
   value, code, next. A rule needs these to read a quoted text such as `" > "` from an input
-  text, since no form takes a text apart.
+  text, since no form took a text apart until `is` took square brackets (LANGUAGE.md 3.3).
 - Input_Text, one for the text being read: type (the name of the type it is read as), printed_as
   (the name of the text it is printed with: "text" unless the command line names another,
   such as "european"), length (its characters). The last character is the one whose place is
