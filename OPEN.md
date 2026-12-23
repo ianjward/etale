@@ -160,24 +160,21 @@ Each is Claude's reading, made so that the claims could be checked; to change at
   given (3.8), and Next_Division_Fits writes `before.quotient > 0` for
   `until previous.quotient is 0`. The rules take `>` as the opposite of `is`, as that
   example does; `>=` as the opposite of `<`, `>` of `<=`, `<=` of `>` and `<` of `>=`; and
-  `divisible_by` and `not_divisible_by` as each other's. `> 0` is the opposite of `is 0`
-  only for values that are never below 0, as a quotient is here, and nothing checks that
-  yet. LANGUAGE.md 4.3 has it in full since 22 December: less, or more.
+  `divisible_by` and `not_divisible_by` as each other's. LANGUAGE.md 4.3 has it in full since
+  22 December: the opposite of `is` is less, or more. So from 23 December `> 0` is enough only
+  where the next item is made from that number and asks for one that is not below 0 (3.8).
 - What a half may have. In a half, the parts other than the one standing for `previous`
   have no given lines, so a half cannot prove less than the whole claim needs, and the
   half's part named like the whole claim's (`binary`) is taken to be of the same type.
 - A citation of a claim shown by induction is allowed, since it is proved; one of a claim
   tried on values is refused (3.8).
 - A claim with no steps is either tried on every value or shown by induction, and is
-  refused otherwise; a claim tried on every value may not have given lines yet.
+  refused otherwise.
 - A fact in a claim that starts with a name that is none of the claim's parts or fields,
   such as `Stop.status`, does not follow.
-- Where the claims can still miss: a claim tried on every value whose types use forms the
-  trying does not work out yet (lists, and texts, which a claim's tries do not read) is not
-  refused, though from 3 December `in` facts and calculations are worked out for every
-  instance, a claim's tries too (5.7 item 25); a whole claim whose claim names a third part has
-  halves that are not decided; two choices are the same only when written at one place;
-  and a path through a list in a claim's fact is taken as one value.
+- Where the rules of language.etale can still miss: a claim tried on every value whose types have
+  lists or texts in them is not refused. checks/etale-checks.py, which checks claims in any file since
+  23 December, refuses it, since it can not be tried.
 
 ### 7.8 Found with lazy reading and seams (3 December)
 
@@ -413,6 +410,27 @@ are mended. These are for the person:
   small one, but no rule says so. Suggested: make it a rule. A reader could then tell `[Stop]` from
   `[stops]` and `copy: hour` from `hour: Hour` at sight, and so could the checks, which would get
   shorter.
+- A claim whose `where:` facts no value can have, such as a train that is both fast and slow, holds and
+  says nothing, whatever its name promises. Suggested: refuse it, as a named type that keeps no value is
+  refused (LANGUAGE.md 3.9).
+- May a claim say that there is something? Geometric logic has "whenever this, then there is that".
+  Etale's `claim:` can end in an or, `stop in Late_Stop | Very_Late_Stop`, but it can say "there is"
+  only of the items of a list, by a count. The rules on claims need it at every step: whenever there is
+  a step, there is a reason for it. Suggested: a `claim:` line may end in a call, which reads as it does
+  elsewhere, "a Reason whose step is this one":
+
+  ```
+  Every_Step_Follows:
+    step: Fact_Step
+    claim: Reason(step: step)
+  ```
+
+  Reason would be a choice of types, one for each kind of step in LANGUAGE.md 4.6. Without it, each kind
+  is looked for by lists and counts, as First_Block_Use looks for a name, which is longer and hides what
+  is meant.
+- Which comes first: these rules, or numbers from digits (7.13)? Built from digits, the seven number rules
+  of 3.8 become claims that a step cites, and only definitions, lists and citations are left as kinds of
+  step. Suggested: numbers first.
 
 ## 8. Later
 

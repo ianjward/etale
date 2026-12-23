@@ -538,26 +538,36 @@ furthest:
 - train: `stop in On_Time_Stop | Late_Stop | last`: refused at 48.
 - dates: `claim:` in place of `February_2023:`: refused at 44.
 
-### Cases as named types (21 December)
+### Claims (21 and 23 December)
 
-Run on a throwaway runner, the examples as they are now give the answers their case tables
-gave: on 809,400 dates, 11,304 trains, 174,240 of the timetable's stops (whether each arrives
-at night or by day) and the 4 pairs of bits, none differs, and every claim in them holds. Each
-mistake below is an example with one change, made as above, and is refused at the line given:
+checks/etale-checks.py asks of any file what LANGUAGE.md 3.8 asks of its claims. Each mistake below is an
+example with one change, made as above, and is refused at the line given:
 
 - train: Late_Stop with `each.delay_minutes in 3..9`, so a stop 2 minutes late has no kind:
   refused at the claim of Every_Stop_Has_A_Kind, 48, with `delay_minutes 2`.
 - train: Very_Late_Stop with `each.delay_minutes in 121..130`, which no stop has: refused at
   its line, 43.
-- train: either refund claim with any one of its steps left out: something then does not
-  follow.
+- train: `step: stop in Late_Stop` in Very_Late_Refund: refused at 77. The same for a step there that
+  cites Every_Stop_Has_A_Kind, which is tried on every value and not proved by steps.
+- train: Very_Late_Refund without its three steps, which can be neither tried nor shown by halves:
+  refused at its claim, 76. Without `train.kind is "fast"`: refused at its claim, 75.
+- train and binary_conversion: any one step left out: something then does not follow.
 - timetable: Day_Stop with `each.arrives > Day_Starts`, so a stop that arrives as the day
-  starts is neither: refused at the claim of Every_Stop_Is_Night_Or_Day, 56, with
-  `arrives 360`.
+  starts is neither: refused at the claim of Every_Stop_Is_Night_Or_Day, 56.
 - dates: Leap_Day without its `each.year in Leap_Year`, so 2023-02-29 would be a date: refused
   at the claim of February_2023, 47, with `day 29`.
 - xor: Only_Right with `each.out is 0`: refused at the claim of Xor_Associativity, 32, with
-  `a 1, b 0, c 1` and `a 1, b 1, c 1`.
+  `a 1, b 0, c 1`.
 - xor: Only_Right left out of Xor, so no Xor has left 0 and right 1: refused at `ab`, 28.
 - xor: Only_Left without its `each.right is 0`, so two Xors have left 1 and right 1: refused at
   `ab`, 27.
+- binary_conversion: `claim: division.result < division.number` in Result_Not_Bigger: refused at 22.
+- binary_conversion: `Positive_Number: 0..`, so that no step gives `division.number >= 1`: refused at 23.
+- binary_conversion: `step: division.left_over >= 1`: refused at 24.
+- binary_conversion: `in: 0..` under `left_over`, or under `result`, which would round it: refused at the
+  step that rests on it, 27 or 29.
+- binary_conversion: Next_Division_Fits without `before.number <= binary.number_to_convert`: refused at
+  its claim, 41.
+- binary_conversion: `until: previous.result is 1`, so that the second half's `before.result > 0` is not
+  what the loop gives: refused at the claim of Divisions_Fit, 51. The same with another base in the first
+  half's call.

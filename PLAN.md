@@ -117,8 +117,8 @@ stage goes into OPEN.md, not into the work at hand.
   2. every value that a line works out is there, and there is only one (values and named types);
   3. every fact holds or its opposite does, and both are plain facts (done);
   4. a text reads in at most one way, and what is printed reads back the same (texts);
-  5. a claim that is accepted holds (claims and their steps: next, since a false claim is accepted
-     until then).
+  5. a claim that is accepted holds (proved; the Python in checks/ asks it of any file, and the rules in
+     language_new.etale wait for the person, OPEN.md 7.18).
 - [ ] 6. The swap: language_new.etale takes language.etale's place, the tests catch up, and
   the full corpus gives section 6's verdicts.
 - [ ] 7. The engine: phases 3 to 7 of ENGINE.md, from the seed to the proof.
@@ -164,7 +164,6 @@ What stages 5 and 6 must cover, carried over from language.etale's catch-up:
   arithmetic on values with places (both need a decision on how such values are kept);
   `.sum`, `.min`, `.max`, `.first` and `.last` on lists read from a text; and `in` a range named
   by a constant, such as `month in Months`, taken as arithmetic.
-- Claims: the places where they can still miss, in 7.7.
 - Reading misreads a `digits` of 1,000 or more, and caps every number at 1,000 digits
   without saying so (found 15 December, OPEN.md 7.12); a `text_length:` needs the same fix
   when reading moves to it.

@@ -16,15 +16,17 @@ says, and never the file itself: a file that could say so would let itself off a
    values a file was read as. A type with a part of its own type is run again and again, until nothing new
    appears. A path to a part that a value does not have stops the run. One more file, ACCEPTED, is made to be
    right where the examples are plain: types that share the names of parts, and a list filtered by type.
-4. Claims: those on named types are tried on every value of the parts they look at.
-5. Steps: each step of train.etale's two refund claims follows from the ones above it.
-6. Rows: every form a file uses has a row in LANGUAGE.md's table of what each form is short for, and that
+4. Claims: in any file but language_new.etale, whose own claims are the rules above, each step follows from the facts
+   above it, a claim about every item of a loop has its two halves, and any other claim with no steps holds for every
+   value. language_new.etale does not ask this yet, so the kinds of step are written out here, from LANGUAGE.md 3.8.
+5. Rows: every form a file uses has a row in LANGUAGE.md's table of what each form is short for, and that
    row says it is geometric. A type added to language_new.etale is reported until ROWS or HOLDERS names it.
 Each mistake listed at the end of tests/README.md is made too, and has to be refused at its line, by the rule
 it is listed under in RULE_MISTAKES. Each rule needs a mistake that nothing else refuses, so that with the rule's
-line left out the file gets through. A rule without one is reported. All of it takes a minute or two.
+line left out the file gets through. A rule without one is reported. All of it takes about a minute.
 """
-import functools, glob, itertools, os, re, sys
+import functools, glob, itertools, multiprocessing, os, re, sys
+from fractions import Fraction
 
 sys.setrecursionlimit(100000)
 NUMBER = r"-?\d+(?:\.\d+)?"
@@ -160,7 +162,7 @@ class Text(str): pass
 @functools.lru_cache(None)
 def fact_parts(fact):
     """a fact as its left side, its sign and its right side"""
-    sign = next(sign for sign in ("is", "<", "<=", ">", ">=", "in") if len(split(fact, f" {sign} ")) == 2)
+    sign = next(sign for sign in ("is", "<", "<=", ">", ">=", "in", "divisible_by", "not_divisible_by") if len(split(fact, f" {sign} ")) == 2)
     left, right = split(fact, f" {sign} "); return left, sign, right
 
 @functools.lru_cache(None)
@@ -355,146 +357,337 @@ def reads_text(types, name):
     if "items" in a_type: return any(head == "text" for head, _, _ in a_type["items"])
     return not all(word in types and not reads_text(types, word) for word in split(a_type["line"], " | "))
 
-# ---------------------------------------------------------------- 4. claims on named types
+# ---------------------------------------------------------------- 4. claims
 
-class Values:
-    """makes values of an example's types, and says which types a value is in, from the file's own lines"""
-    def __init__(self, text): self.types, self.world, self.tests, self.recipes = load(text), {"values": self}, {}, {}
-    def value(self, word, owner=None):
-        if re.fullmatch(NUMBER, word) or word == "each": return word
-        if word.startswith('"'): return repr(unquote(word))
-        listed = re.fullmatch(r"\[([\w.]+)\]\.(\w+)", word)
-        if listed:
-            inner = self.value(listed[1], owner)
-            return {"count": f"len({inner})", "first": f"{inner}[0]", "last": f"{inner}[-1]", "max": f"max({inner})", "sum": f"sum({inner})"}[listed[2]]
-        if word in self.types: return self.worked_out(self.types[word]["line"])
-        first, _, second = word.partition(".")
-        if not second: return f"made[{word!r}]"
-        return f"each[{second!r}]" if first == "each" else f"made[{second!r}]" if first == owner else f"made[{first!r}][{second!r}]"
-    def worked_out(self, definition, owner=None):
-        calculation = re.fullmatch(r"([\w.]+) ([-+*/%]) ([\w.]+)", definition)
-        if not calculation: return self.value(definition, owner)
-        left, sign, right = calculation.groups()
-        return f"({self.value(left, owner)} {'//' if sign == '/' else sign} {self.value(right, owner)})"
-    def one_of(self, group, item, owner=None):
-        if group.startswith("["): return f"({item} in {self.value(group[1:-1], owner)})"
-        tests = []
-        for word in split(group, " | "):
-            span = re.fullmatch(rf"({NUMBER})\.\.({NUMBER})?", word)
-            tests.append(f"({span[1]} <= {item}" + (f" <= {span[2]})" if span[2] else ")") if span
-                         else f"values.holds({word!r}, {item})" if word in self.types else f"({item} == {self.value(word, owner)})")
-        return "(" + " or ".join(tests) + ")"
-    def facts(self, facts, owner=None):
-        tests = ["True"]
-        for fact in facts:
-            sign = next(sign for sign in (" not_divisible_by ", " divisible_by ", " is ", " <= ", " >= ", " < ", " > ", " in ") if len(split(fact, sign)) == 2)
-            left, right = split(fact, sign); left = self.value(left, owner)
-            tests.append(self.one_of(right, left, owner) if sign == " in " else
-                         {" is ": "({} == {})", " divisible_by ": "({} % {} == 0)", " not_divisible_by ": "({} % {} != 0)"}.get(sign, "({}" + sign + "{})").format(left, self.value(right, owner)))
-        return " and ".join(tests)
-    def holds(self, name, value):
-        if name not in self.tests:
-            a_type = self.types[name]; test = f"isinstance(each, dict) and each['type'] == {name!r}"
-            if "line" in a_type: test = self.one_of(a_type["line"], "each") + " and " + self.facts([fact for head, fact in a_type["limits"] if head == "where"])
-            self.tests[name] = eval("lambda each: " + test, self.world)
-        return self.tests[name](value)
-    def make(self, name, **parts):
-        """a value with its given parts and its worked-out ones, or None where an impossible: line holds"""
-        if name not in self.recipes:
-            self.recipes[name] = recipe = []
-            for head, definition, limits in self.types[name]["items"]:
-                head = head.rstrip("*"); code = None
-                if head == "impossible": code = self.facts(split(definition, ", "), name)
-                elif head.startswith("text") or head == "claim" or "count" in dict(limits): continue
-                elif re.fullmatch(r"\[[a-z][\w.]*\]", definition):
-                    code = f"[each for each in {self.value(definition[1:-1], name)} if {self.facts([fact for word, fact in limits if word == 'where'], name)}]"
-                elif re.search(r" [-+*/%] |^[a-z]\w*\.\w+$|^\[.*\]\.\w+$", definition): code = self.worked_out(definition, name)
-                if code: recipe.append((head, eval("lambda made: " + code, self.world)))
-        made = dict(parts, type=name)
-        for head, work_out in self.recipes[name]:
-            if head == "impossible":
-                if work_out(made): return None
-            else: made[head] = work_out(made)
-        return made
+def line_numbers(text):
+    """the line of each type, of each item in it and of each line under an item, by their places in what load gives"""
+    numbers, name, item, under = {}, None, -1, -1
+    for number, line in enumerate(text.split("\n"), 1):
+        depth = (len(line) - len(line.lstrip())) // 2
+        if not line.strip(): continue
+        if depth == 0: name, item = split(line, ":")[0], -1; numbers[name] = number
+        elif depth == 1: item, under = item + 1, -1; numbers[name, item] = number
+        else: under += 1; numbers[name, item, under] = number
+    return numbers
 
-def line_of(text, name, start):
-    lines = text.split("\n"); return next(at for at in range(lines.index(name + ":"), len(lines)) if lines[at].strip().startswith(start)) + 1
+def renamed(words, names):
+    """a fact or a call with other names for some parts, but not in a quoted text, after a dot or before a colon"""
+    pieces = re.split(r'("(?:[^"\\]|\\.)*")', words)
+    return "".join(piece if piece.startswith('"') else re.sub(r"(?<![\w.])([A-Za-z]\w*)(?![\w:])", lambda name: names.get(name[1], name[1]), piece) for piece in pieces)
 
-def every_stop(text, claim_type, stops):
-    """the claim that every stop is one of some named types: "holds", or its line and the values that break it"""
-    values = Values(text); claim = next(definition for head, definition, _ in values.types[claim_type]["items"] if head == "claim")
-    broken = sorted({shown for shown, stop in stops(values) if not any(values.holds(kind, stop) for kind in claim.split(" in ")[1].split(" | "))})
-    return (line_of(text, claim_type, "claim:"), broken) if broken else "holds"
+@functools.lru_cache(None)
+def range_ends(words):
+    """the two ends of a range, the second None where it is open, or None for anything else"""
+    found = re.fullmatch(rf"({NUMBER})\.\.({NUMBER})?", words); return found and (exactly(found[1]), exactly(found[2]) if found[2] else None)
 
-def stop_kinds(text): return every_stop(text, "Every_Stop_Has_A_Kind", lambda values: ((minutes, {"type": "Stop", "delay_minutes": minutes}) for minutes in range(121)))
+@functools.lru_cache(None)
+def call_parts(definition):
+    """the type that a call names and what it gives, by name, or None for anything but a call"""
+    found = re.fullmatch(r"(\w+)\((.*)\)", definition); return found and (found[1], dict(split(one, ": ") for one in split(found[2], ", ")))
 
-def night_or_day(text):
-    def stops(values):
-        for hour, minute in itertools.product(range(24), range(60)):
-            due = values.make("Time", hour=hour, minute=minute)
-            for minutes in range(121): stop = values.make("Stop", station="Oslo", due=due, delay_minutes=minutes); yield stop["arrives"], stop
-    return every_stop(text, "Every_Stop_Is_Night_Or_Day", stops)
+@functools.lru_cache(None)
+def calculation(definition): found = re.fullmatch(r"([\w.]+) ([-+*/%]) ([\w.]+)", definition); return found and found.groups()
 
-def february(text):
-    values = Values(text); dates = [values.make("Written_Date", year=2023, month=2, day=day) for day in range(1, 32)]
-    broken = [date["day"] for date in dates if values.holds("Date", date) and not values.holds("February_Date", date)]
-    return (line_of(text, "February_2023", "claim:"), broken) if broken else "holds"
+def exactly(number):
+    """a number as it is written, or a fraction, and a whole number where it is one"""
+    number = Fraction(number); return number.numerator if number.denominator == 1 else number
 
-def xor(text):
-    values, broken, calls = Values(text), [], []
-    every = [values.make("Three_Bits", left=left, right=right, out=out) for left, right, out in itertools.product((0, 1), repeat=3)]
-    every = [one for one in every if values.holds("Xor", one)]
-    for a, b, c in itertools.product((0, 1), repeat=3):
-        made = {"a": a, "b": b, "c": c}
-        for head, definition, _ in values.types["Xor_Associativity"]["items"]:
-            call = re.fullmatch(r"Xor\(left: (\S+), right: (\S+)\)", definition)
-            if not call: continue
-            left, right = (eval("lambda made: " + values.value(word, "Xor_Associativity"))(made) for word in call.groups())
-            found = [one for one in every if (one["left"], one["right"]) == (left, right)]
-            if len(found) != 1: calls.append((line_of(text, "Xor_Associativity", head + ":"), f"left {left}, right {right}: {len(found)} values")); break
-            made[head] = found[0]
-        else:
-            if made["ab_c"]["out"] != made["a_bc"]["out"]: broken.append((a, b, c))
-    if calls: return min(calls)
-    return (line_of(text, "Xor_Associativity", "claim:"), broken) if broken else "holds"
+def worked_out(left, sign, right): return exactly(left + right if sign == "+" else left - right if sign == "-" else left * right if sign == "*" else Fraction(left) / right if sign == "/" else left % abs(right))
 
-def keeps_a_stop(text, name):
-    values = Values(text)
-    return "holds" if any(values.holds(name, {"type": "Stop", "delay_minutes": minutes}) for minutes in range(121)) else (1 + text.split("\n").index(name + ": Stop"), "no value")
+OPPOSITES = {"<": ">=", ">": "<=", "<=": ">", ">=": "<", "divisible_by": "not_divisible_by", "not_divisible_by": "divisible_by"}
 
-# ---------------------------------------------------------------- 5. steps
+class Claims:
+    """the claims of a file, checked as LANGUAGE.md 3.8 says: each step follows from the facts above it by one kind of step, a claim about every
+    item of a loop has its two halves, and any other claim with no steps holds for every value. LANGUAGE.md 4.6 proves each kind of step"""
+    def __init__(self, text):
+        self.types, self.lines, self.refused, self.proved, self.tried, self.at_fault = load(text), line_numbers(text), [], set(), set(), set()
+        for name, a_type in self.types.items():
+            if a_type.get("line") in self.types and Trial(self, name).keeps_nothing(): self.refuse(name, why="it keeps no value")
+            for at, (head, claim, steps) in enumerate(a_type.get("items", ())):
+                if head == "claim" and self.rests_on(name) & self.at_fault: self.at_fault.add(name)
+                elif head == "claim": self.check(name, at, claim, [step for _, step in steps])
+    def rests_on(self, name, found=None):
+        """every type that a type's lines name, or that theirs do, but not the claims that its steps cite"""
+        found = set() if found is None else found; found.add(name); a_type = self.types[name]
+        lines = [a_type["line"]] + [fact for _, fact in a_type["limits"]] if "line" in a_type else [words for _, definition, limits in a_type["items"] for words in [definition] + [fact for _, fact in limits]]
+        for word in re.findall(r"[A-Za-z]\w*", " ".join(lines)):
+            if word in self.types and word not in found and not self.claim_of(word): self.rests_on(word, found)
+        return found
+    def refuse(self, *place, why): self.at_fault.add(place[0]); self.refused.append((self.lines[place if len(place) > 1 else place[0]], why))
+    def check(self, name, at, claim, steps):
+        """one claim. What rests on a refused type or claim is not refused again"""
+        known = self.givens(name); loop = self.loop_of(name) if not steps else None
+        if loop: return self.halves(name, at, claim, *loop)
+        if not steps:
+            try: broken = Trial(self, name).counterexample(claim)
+            except CannotTry as reason: return self.refuse(name, at, why=f"it can be neither tried on every value nor shown by its halves: {reason}")
+            except NotOneValue as call: return self.refuse(name, call.args[0], why=call.args[1])
+            return self.refuse(name, at, why=f"it fails for {broken}") if broken else self.tried.add(name)
+        for number, step in enumerate(steps):
+            cited = call_parts(step)
+            if cited and cited[0] in self.at_fault: return self.at_fault.add(name)
+            step = self.what_it_gives(name, known, *cited) if cited else step if self.follows(name, known, step) else None
+            if not step: return self.refuse(name, at, number, why="this step does not follow")
+            known.append(step)
+        if self.follows(name, known, claim): self.proved.add(name)
+        else: self.refuse(name, at, why="it does not follow from its steps")
 
-def step_rule(types, kinds, facts, goal):
-    """the rule that gives a step from the facts above it, or None"""
-    def given(fact):
-        left, _, right = fact.partition(" in ")
-        return fact in facts or " | " in right and any(f"{left} in {word}" in facts for word in right.split(" | "))
-    left, _, right = goal.partition(" in ")
-    if right in types and "line" in types[right]:
-        needs = [f"{left} in {types[right]['line']}"] + [fact.replace("each", left) for head, fact in types[right]["limits"] if head == "where"]
-        if all(map(given, needs)): return f"{right}, from its parts to the whole"
-    listed = re.fullmatch(r"\[(\w+)\.(\w+)\]", right)
-    if listed:
-        definition, limits = parts_of(types[kinds[listed[1]]])[listed[2]]
-        if re.fullmatch(r"\[[a-z]\w*\]", definition):
-            needs = [f"{left} in [{listed[1]}.{definition[1:-1]}]"] + [fact.replace(kinds[listed[1]] + ".", listed[1] + ".").replace("each", left) for head, fact in limits if head == "where"]
-            if all(map(given, needs)): return f"{listed[2]}, from its parts to the whole"
-        if f"{left} is {right}.first" in facts: return "the first item is in the list"
-    if left.endswith("].count") and right == "1.." and any(fact.endswith(" in " + left[:-6]) for fact in facts): return "a list with an item in it has a count of 1 or more"
-    span = re.fullmatch(r"(\d+)\.\.(\d+)", right)
-    if span and any(int(span[1]) <= int(number) <= int(span[2]) for fact in facts for number in re.findall(rf"^{re.escape(left)} is (\d+)$", fact)): return "a number in a range"
+    # what a file says of a claim's parts
+    def parts(self, name): return parts_of(self.types[name])
+    def givens(self, name):
+        """the where: facts of its parts, and for a part that is another by a second name, that it is"""
+        parts = self.parts(name).items()
+        return [fact for _, (definition, limits) in parts if not definition.startswith("[") for word, fact in limits if word == "where"] + [f"{part} is {definition}" for part, (definition, _) in parts if re.fullmatch(r"[a-z]\w*(\.\w+)?", definition)]
+    def records(self, definition):
+        """the types with parts that a type's name or a call leads to"""
+        name = definition.split("(")[0]; a_type = self.types.get(name, {"line": ""})
+        return {name} if "items" in a_type else set().union(*(self.records(word) for word in split(a_type["line"], " | ") if word in self.types))
+    def defined(self, name, path):
+        """what stands after the colon where the part that a path names is defined, the lines under it, and the type it is in"""
+        owner, _, field = path.partition("."); parts = self.parts(name)
+        if owner not in parts or not field: return parts.get(owner, ("", [])) + (name,)
+        records = self.records(parts[owner][0])
+        return self.parts(min(records)).get(field, ("", [])) + (min(records),) if len(records) == 1 else ("", [], name)
+    def type_name(self, name, path): return self.defined(name, path)[0].split("(")[0]
+    def fixed_ends(self, definition): return range_ends(self.types.get(definition, {}).get("line", ""))
+    def number(self, word):
+        """a number, or the number that a one-line name stands for"""
+        while word in self.types and "line" in self.types[word]: word = self.types[word]["line"]
+        return exactly(word) if re.fullmatch(NUMBER, word) else None
 
-def steps(text, claim_type, left_out=None):
-    types = load(text); kinds, facts, rules = {}, set(), []
-    for head, definition, limits in types[claim_type]["items"]:
-        if head != "claim": kinds[head] = definition; facts |= {f"{head} in {definition}"} | {fact for word, fact in limits if word == "where"}; continue
-        for number, goal in enumerate([fact for word, fact in limits if word == "step"] + [definition]):
-            if number == left_out: continue
-            rules.append((goal, step_rule(types, kinds, facts, goal)))
-            if rules[-1][1]: facts.add(goal)
-    return rules
+    # the kinds of step
+    def meaning(self, name, left, right):
+        """the facts that say the same as `left in right`, where right is a one-line name, or a list that keeps some items of another"""
+        a_type = self.types.get(right, {}); line = a_type.get("line", " | "); listed = re.fullmatch(r"\[(?:(\w+)\.)?\w+\]", right)
+        if len(split(line, " | ")) == 1 and not line.startswith("["): return [f"{left} in {line}"] + [renamed(fact, {"each": left}) for word, fact in a_type["limits"] if word == "where"]
+        definition, limits, record = self.defined(name, right[1:-1]) if listed else ("", [], name); kept = re.fullmatch(r"\[([a-z]\w*)\]", definition)
+        if not kept or "count" in dict(limits): return []
+        owner = listed[1] + "." if listed[1] else ""
+        return [f"{left} in [{owner}{kept[1]}]"] + [renamed(fact.replace(record + ".", owner), {"each": left}) for word, fact in limits if word == "where"]
+    def met(self, name, known, fact):
+        """whether a fact is known, or says only that a part is of its own type, or that it is one of several, with one of them known"""
+        left, sign, right = fact_parts(fact); words = split(right, " | ")
+        return fact in known or sign == "in" and (self.type_name(name, left) == right if len(words) == 1 else any(self.met(name, known, f"{left} in {word}") for word in words))
+    def follows(self, name, known, goal):
+        """whether a fact follows from the ones known by one of the kinds of step"""
+        left, sign, right = fact_parts(goal); owner, _, field = left.partition("."); known_parts = list(map(fact_parts, known)); span = range_ends(right)
+        line = self.types.get(right, {}).get("line", right); words = split(line, " | "); whole = self.meaning(name, left, right) if sign == "in" else []
+        # a definition, from its parts to the whole, or from the whole to a part; and a call
+        if whole and all(self.met(name, known, fact) for fact in whole): return True
+        if sign == "in" and len(words) > 1 and any(self.met(name, known, f"{left} in {word}") for word in words): return True
+        wholes = [(thing, group) for thing, is_in, group in known_parts if is_in == "in"] + [(path, self.type_name(name, path)) for path in {left, owner}]
+        if any(goal in self.meaning(name, *one) for one in wholes): return True
+        call = call_parts(self.defined(name, owner)[0])
+        if call and sign == "is" and call[1].get(field) == right: return True
+        # fixed values: a number in a range, one of a choice, a range in a range
+        same = [other for thing, is_same, other in known_parts if thing == left and is_same == "is"]; inside = lambda low, high: low is not None and span[0] <= low and (span[1] is None or high is not None and high <= span[1])
+        if sign == "in" and any(other in words or span and inside(self.number(other), self.number(other)) for other in same): return True
+        if span and any(inside(*range_ends(group)) for thing, is_in, group in known_parts if thing == left and is_in == "in" and range_ends(group)): return True
+        # lists: the first and the last item, and the count of a list that something is in
+        if sign == "in" and any(f"{left} is {right}.{place}" in known for place in ("first", "last")): return True
+        if left.endswith("].count") and (sign, right) == ("in", "1..") and any(is_in == "in" and group == left[:-6] for _, is_in, group in known_parts): return True
+        # numbers: the same value, a chain, the low end of a range, a remainder, taking away, a number less its own remainder, dividing
+        if any(sign == "<=" and other == right or f"{other} {sign} {right}" in known for other in same): return True
+        if sign == "<=" and any(thing == left and is_less == "<=" and f"{other} <= {right}" in known for thing, is_less, other in known_parts): return True
+        at_least = lambda path, low: any(thing == path and is_more == ">=" and self.number(other) is not None and self.number(other) >= low for thing, is_more, other in known_parts)
+        definition, limits, record = self.defined(name, left); ends = self.fixed_ends(definition); number = self.number(right); first, operation, second = calculation(definition) or ("", "", "")
+        if sign == ">=" and (ends and number == ends[0] or operation == "%" and number == 0): return True
+        if not operation or "in" in dict(limits): return False
+        prefix = owner + "." if field else ""; taken, under = self.parts(record).get(second, ("", []))
+        if sign == "<=" and right == prefix + first: return at_least(prefix + second, 0) if operation == "-" else operation == "/" and at_least(prefix + first, 0) and at_least(prefix + second, 1)
+        return sign == ">=" and number == 0 and operation == "-" and (calculation(taken) or "")[:2] == (first, "%") and "in" not in dict(under) and at_least(prefix + first, 1)
+    def what_it_gives(self, name, known, cited, inputs):
+        """the fact that a step gives by citing a claim, or None where that claim is not proved, does not hold of what the call gives, or makes a
+        part of its own with a call, since for some values there may be no such part, and then it says nothing of them"""
+        if cited not in self.proved: return None
+        parts = self.parts(cited); second_names = {part: definition for part, (definition, _) in parts.items() if re.fullmatch(r"[a-z]\w*(\.\w+)?", definition)}
+        if set(parts) - set(inputs) - set(second_names) or not all(self.met(name, known, f"{value} in {parts[part][0]}") for part, value in inputs.items()): return None
+        claim, *givens = [renamed(renamed(fact, second_names), inputs) for fact in [self.claim_of(cited)] + [fact for _, limits in parts.values() for word, fact in limits if word == "where"]]
+        return claim if all(self.met(name, known, fact) for fact in givens) else None
+    def claim_of(self, name): return next((claim for head, claim, _ in self.types[name].get("items", ()) if head == "claim"), None)
 
-# ---------------------------------------------------------------- 6. rows
+    # a claim about every item of a loop
+    def loop_of(self, name):
+        """the part that is any item of a loop, the part whose loop it is, and the loop's lines"""
+        for part, (_, limits) in self.parts(name).items() if "items" in self.types[name] else ():
+            for word, fact in limits:
+                listed = re.fullmatch(rf"{part} in \[(\w+)\.(\w+)\]", fact) if word == "where" else None
+                loop = dict(self.defined(name, f"{listed[1]}.{listed[2]}")[1]) if listed else {}
+                if "first" in loop: return part, listed[1], loop
+    def halves(self, name, at, claim, item, whole, loop):
+        """shown by a claim about the first item, and one about the item after any other that has it"""
+        parts = self.parts(name); own = {part: f"{whole}.{part}" for part in self.parts(min(self.records(parts[whole][0])))}; first = after = None
+        for half in list(self.types)[:list(self.types).index(name)]:
+            if self.claim_of(half) != claim: continue
+            there, givens = self.parts(half), self.givens(half); others = set(there) - {item, whole}
+            if there.get(whole, ("",))[0] != parts[whole][0] or item not in there or len(others) > 1: continue
+            before = min(others, default=None); names = {**own, "previous": before}
+            if not before and not givens and there[item][0] == renamed(loop["first"], own): first = half
+            if before and there[before][0] == parts[item][0] and there[item][0] == renamed(loop["then"], names) and set(givens) <= {renamed(claim, {item: before}), *self.not_ended(loop, names)}: after = half
+        if not first or not after or set(parts) != {item, whole}: self.refuse(name, at, why="no claim above shows it for the " + ("item after another" if first else "first item"))
+        elif {first, after} & self.at_fault: self.at_fault.add(name)
+        else: self.proved.add(name)
+    def not_ended(self, loop, names):
+        """what holds of an item that has another after it: the opposite of the until: fact. The opposite of `is` is less or more. One of the two is
+        enough only where the other can not be, because the next item is made from that number and asks for one that is not less, or not more"""
+        if "until" not in loop: return []
+        left, sign, right = fact_parts(renamed(loop["until"], names)); made, inputs = call_parts(renamed(loop["then"], names)); number = self.number(right)
+        if sign != "is": return [f"{left} {OPPOSITES[sign]} {right}"] if sign in OPPOSITES else []
+        asked = [self.fixed_ends(self.parts(record)[part][0]) for record in self.records(made) for part, value in inputs.items() if value == left and number is not None]
+        return [f"{left} > {right}" for ends in asked if ends and ends[0] >= number] + [f"{left} < {right}" for ends in asked if ends and ends[1] is not None and ends[1] <= number]
+
+class CannotTry(Exception): """a part whose values are too many to try, or a form that the trying does not work out"""
+class NotOneValue(Exception): """a call that finds no value, or more than one: its place in the claim, and what it found"""
+
+class Numbers:
+    """the numbers that a part may still be, evenly apart from the lowest to the highest, or with no highest"""
+    def __init__(self, path, low, high, apart): self.path, self.low, self.high, self.apart = path, low, high, apart
+    def many(self): return None if self.high is None else (self.high - self.low) // self.apart + 1
+
+class Made:
+    """a number made from one of those by multiplying and adding, so that it is known as soon as that one is"""
+    def __init__(self, numbers, times=1, more=0): self.numbers, self.times, self.more = numbers, times, more
+
+class Trial:
+    """a claim worked out for every value of its parts. A part is chosen only when a fact asks for it. A number that is compared with a fixed one is
+    only put below, at or above it, since all the numbers that no fact tells apart give the same answer. Two numbers that are not fixed yet can
+    not be put together, so then one of them is tried number by number"""
+    def __init__(self, claims, name): self.claims, self.types, self.name, self.trail = claims, claims.types, name, []
+    def every(self, work):
+        """what the work gives, again and again, each time with other choices, until every way through it has been taken"""
+        self.trail = []
+        while True:
+            self.at, self.chosen, self.whole, self.records, self.conditions = 0, {}, {" type": self.name, " path": ""}, [], []; yield work()
+            while self.trail and len(self.trail[-1]) == 1: self.trail.pop()
+            if not self.trail: return
+            self.trail[-1] = self.trail[-1][1:]
+    def choose(self, options):
+        if self.at == len(self.trail): self.trail.append(options)
+        self.at += 1; return self.trail[self.at - 1][0]
+    def counterexample(self, claim):
+        """the first values for which the claim fails, though its where: facts hold, or None. A call that does not find one value comes first"""
+        givens = [fact for _, limits in self.claims.parts(self.name).values() for word, fact in limits if word == "where"]
+        def fits(): return all(self.holds(fact, self.whole) for fact in givens) and self.all_fit(self.whole)
+        def work():
+            try: return not self.holds(claim, self.whole) and fits() and self.shown()
+            except NotOneValue as call: failed = call.args
+            try: return fits() and failed
+            except NotOneValue: return failed
+        found = [one for one in self.every(work) if one]; calls = [one for one in found if isinstance(one, tuple)]
+        if calls: raise NotOneValue(*min(calls))
+        return found[0] if found else None
+    def keeps_nothing(self):
+        """whether a case has no value at all, as far as that can be tried"""
+        def work(): return self.is_one_of(self.any_of(self.name, self.name), self.name) and self.all_fit()
+        try: return not any(self.every(work))
+        except (CannotTry, NotOneValue): return False
+    def shown(self): return ", ".join(f"{path} {value.low if isinstance(value, Numbers) else value}" for path, value in self.chosen.items()) or "every value"
+    def all_fit(self, *records):
+        """whether every value chosen is one of its type, by the type's impossible: lines, and by the case or the part it was chosen for"""
+        self.records.extend(records)
+        return all(condition() for condition in self.conditions) and all(not self.holds(fact, record) for record in self.records for head, fact, _ in self.types[record[" type"]]["items"] if head == "impossible")
+    def any_of(self, definition, path):
+        """any value of a type, a range or a choice"""
+        words, ends, a_type = split(definition, " | "), range_ends(definition), self.types.get(definition, {"line": "["})
+        if ends and ends[1] is not None and ends[1] < ends[0]: raise CannotTry(f"{path} has no value")
+        if ends: self.chosen[path] = Numbers(path, *ends, exactly(Fraction(1, 10 ** max(len(end.partition(".")[2]) for end in definition.split("..") if end)))); return Made(self.chosen[path])
+        if all(word.startswith('"') or re.fullmatch(NUMBER, word) for word in words): word = self.choose(words); self.chosen[path] = unquote(word) if word.startswith('"') else exactly(word); return self.chosen[path]
+        if "items" in a_type: self.records.append({" type": definition, " path": path}); return self.records[-1]
+        bases = self.claims.records(definition)
+        if a_type["line"].startswith("[") or len(bases) > 1: raise CannotTry(f"{path} can be too many texts, or of several types")
+        value = self.any_of(*bases, path) if bases else self.any_of(a_type["line"], path); self.conditions.append(lambda: self.is_one_of(value, definition)); return value
+    def part(self, record, name):
+        if name in record: return record[name]
+        definition, limits = self.claims.parts(record[" type"])[name]; path = f"{record[' path']}.{name}".lstrip("."); made = calculation(definition)
+        if definition.startswith("[") or "in" in dict(limits): raise CannotTry(f"{path} is a list, or is rounded")
+        if made: value = self.calculated(self.value(made[0], record), made[1], self.value(made[2], record))
+        elif call_parts(definition): value = self.called(record, name, path, *call_parts(definition))
+        elif re.fullmatch(rf'[a-z]\w*(\.\w+)?|{NUMBER}|"(?:[^"\\]|\\.)*"', definition): value = self.value(definition, record)
+        else: value = self.any_of(definition, path)
+        record[name] = value; return value
+    def called(self, record, name, path, made, inputs):
+        """the value that a call makes. One of a type with no text: has to be the only one that fits what the call gives"""
+        base = min(self.claims.records(made)); parts = self.claims.parts(base); value = {" type": base, " path": path}
+        for part, word in inputs.items():
+            value[part] = self.value(word, record)
+            self.conditions.append(lambda part=part: isinstance(value[part], dict) or self.is_one_of(value[part], parts[part][0]))
+        still_open = [part for part, (definition, _) in parts.items() if part not in inputs and re.match(r'[A-Z"\d]', definition) and not call_parts(definition) and not calculation(definition)]
+        if not still_open or any(head == "text" for head, _, _ in self.types[base]["items"]): self.records.append(value); self.conditions.append(lambda: self.is_one_of(value, made)); return value
+        value.update({part: self.fixed(value[part]) for part in inputs}); inner = Trial(self.claims, self.name)
+        def work(): one = dict(value); return inner.is_one_of(one, made) and inner.all_fit(one) and {part: inner.fixed(inner.part(one, part)) for part in still_open}
+        found = [dict(one) for one in {tuple(one.items()) for one in inner.every(work) if one}]
+        if len(found) != 1: raise NotOneValue(next(at for at, item in enumerate(self.types[record[" type"]]["items"]) if item[0].rstrip("*") == name), f"the call finds {len(found)} values for " + ", ".join(f"{part} {value[part]}" for part in inputs))
+        value.update(found[0]); return value
+    def value(self, word, record, each=None):
+        if re.fullmatch(NUMBER, word): return exactly(word)
+        if word.startswith('"'): return unquote(word)
+        if word.startswith("["): raise CannotTry(f"it asks about the list {word}")
+        first, _, second = word.partition("."); line = self.types.get(first, {}).get("line")
+        value = each if first == "each" else record if record and first == record[" type"] else self.part(record, first) if line is None else self.value(line, None) if not calculation(line) else self.calculated(self.value(calculation(line)[0], None), calculation(line)[1], self.value(calculation(line)[2], None))
+        return self.part(value, second) if second else value
+    # numbers that are not fixed yet
+    def fixed(self, value):
+        """one number, each in turn, where several are still open"""
+        if not isinstance(value, Made): return value
+        numbers = value.numbers; many = numbers.many()
+        if many is None or many > 100000: raise CannotTry(f"{numbers.path} has too many values to try one by one")
+        if many > 1: numbers.low = numbers.high = numbers.low + numbers.apart * self.choose(range(many))
+        return exactly(numbers.low * value.times + value.more)
+    def calculated(self, left, sign, right):
+        if isinstance(left, Made) and isinstance(right, Made):
+            if (left.numbers.many() or 100001) < (right.numbers.many() or 100001): left = self.fixed(left)
+            else: right = self.fixed(right)
+        if sign in "/%" and (isinstance(right, Made) or right == 0): right = self.fixed(right)
+        if sign in "/%" and right == 0: raise CannotTry("it divides by 0")
+        if isinstance(left, Made) and sign == "%":
+            ends = [end * left.times + left.more for end in (left.numbers.low, left.numbers.high) if end is not None]
+            if len(ends) == 1: raise CannotTry(f"{left.numbers.path} has too many values to try one by one")
+            turns = range(int(min(ends) // abs(right)), int(max(ends) // abs(right)) + 1); turn = self.choose(turns) if len(turns) > 1 else turns[0]; start = turn * abs(right)
+            if self.order(left, start) < 0 or self.order(left, start + abs(right)) >= 0: return self.fixed(left) % abs(right)
+            return Made(left.numbers, left.times, left.more - start)
+        if isinstance(right, Made) and sign in "+-*": left, right, turned = right, left, sign == "-"
+        else: turned = False
+        if not isinstance(left, Made): return worked_out(left, sign, right)
+        times = -1 if turned else 1
+        if sign in "+-": return Made(left.numbers, left.times * times, left.more * times + (-right if sign == "-" and not turned else right))
+        times = right if sign == "*" else Fraction(1) / right
+        return Made(left.numbers, left.times * times, left.more * times) if times else 0
+    def order(self, left, right):
+        """-1, 0 or 1, as left is less than right, the same, or more"""
+        if isinstance(right, Made) and not isinstance(left, Made): return -self.order(right, left)
+        right = self.fixed(right)
+        if not isinstance(left, Made): return (left > right) - (left < right)
+        numbers = left.numbers; at = Fraction(right - left.more) / left.times; turned = 1 if left.times > 0 else -1; there = (at - numbers.low) % numbers.apart == 0
+        sides = [-1] * (numbers.low < at) + [0] * (there and numbers.low <= at and (numbers.high is None or at <= numbers.high)) + [1] * (numbers.high is None or numbers.high > at)
+        side = self.choose(sides) if len(sides) > 1 else sides[0]; steps = (at - numbers.low) // numbers.apart
+        if side == 0: numbers.low = numbers.high = exactly(at)
+        if side == -1 and (numbers.high is None or numbers.high >= at): numbers.high = numbers.low + numbers.apart * (steps - there)
+        if side == 1 and numbers.low <= at: numbers.low += numbers.apart * (steps + 1)
+        return side * turned
+    # facts
+    def is_one_of(self, value, word):
+        words, ends, a_type = split(word, " | "), range_ends(word), self.types.get(word)
+        if len(words) > 1: return any(self.is_one_of(value, one) for one in words)
+        if ends: return self.order(value, ends[0]) >= 0 and (ends[1] is None or self.order(value, ends[1]) <= 0)
+        if not a_type: return self.same(value, self.value(word, None))
+        if "items" in a_type: return isinstance(value, dict) and value[" type"] == word
+        if a_type["line"].startswith("["):
+            if not isinstance(value, str): raise CannotTry("it asks for the text of a value")
+            return len(value) in Reader(self.types, value).name(word, 0)
+        return self.is_one_of(value, a_type["line"]) and all(self.holds(fact, None, value) for head, fact in a_type["limits"] if head == "where")
+    def same(self, left, right):
+        if left is right or isinstance(left, str) or isinstance(right, str): return left == right
+        if isinstance(left, dict) or isinstance(right, dict): raise CannotTry("it compares two values that have parts")
+        return self.order(left, right) == 0
+    def holds(self, fact, record, each=None):
+        left, sign, right = fact_parts(fact); value = self.value(left, record, each)
+        if sign == "in": return self.is_one_of(value, right)
+        other = self.value(right, record, each)
+        if sign == "is": return self.same(value, other)
+        if "divisible" in sign: return (self.fixed(value) % self.fixed(other) == 0) == (sign == "divisible_by")
+        order = self.order(value, other); return order < 0 if sign == "<" else order <= 0 if sign == "<=" else order > 0 if sign == ">" else order >= 0
+
+# ---------------------------------------------------------------- 5. rows
 
 # the row of LANGUAGE.md 4.3, by how it starts, for each type of language_new.etale that is a form
 ROWS = {"Definition_Line": "a one-line name", "Name_Line": "a type's parts", "Star": "a type's parts", "Number": "a one-line name", "Range": "a range", "Choice": "a choice", "Quoted_Text": "followed by",
@@ -688,13 +881,25 @@ RULE_MISTAKES = [
 ]
 UNREAD_MISTAKES = [("timetable", 27, swap("compared_by: Alphabetical", "compared_by: Numerical"))]
 CLAIM_MISTAKES = [
-    ("train", 48, stop_kinds, swap("each.delay_minutes in 2..9", "each.delay_minutes in 3..9")),
-    ("train", 43, lambda text: keeps_a_stop(text, "Very_Late_Stop"), swap("Very_Late_Stop: Stop\n  where: each.delay_minutes in 10..120", "Very_Late_Stop: Stop\n  where: each.delay_minutes in 121..130")),
-    ("timetable", 56, night_or_day, swap("each.arrives >= Day_Starts", "each.arrives > Day_Starts")),
-    ("dates", 47, february, swap("  where: each.year in Leap_Year\n", "")),
-    ("xor", 32, xor, swap("  where: each.right is 1\n  where: each.out is 1\n", "  where: each.right is 1\n  where: each.out is 0\n")),
-    ("xor", 28, xor, swap("Same_Bits | Only_Left | Only_Right", "Same_Bits | Only_Left")),
-    ("xor", 27, xor, swap("  where: each.right is 0\n", "")),
+    ("train", 48, swap("each.delay_minutes in 2..9", "each.delay_minutes in 3..9")),
+    ("train", 43, swap("Very_Late_Stop: Stop\n  where: each.delay_minutes in 10..120", "Very_Late_Stop: Stop\n  where: each.delay_minutes in 121..130")),
+    ("train", 77, swap("step: stop in Very_Late_Stop\n    step: stop in [train.late_stops]\n    step: [train.late_stops].count in 1..\n\n", "step: stop in Late_Stop\n    step: stop in [train.late_stops]\n    step: [train.late_stops].count in 1..\n\n")),
+    ("train", 77, swap("    step: stop in Very_Late_Stop\n    step: stop in [train.late_stops]\n    step: [train.late_stops].count in 1..\n\n", "    step: Every_Stop_Has_A_Kind(stop: stop)\n    step: stop in [train.late_stops]\n    step: [train.late_stops].count in 1..\n\n")),
+    ("train", 76, swap("    step: stop in Very_Late_Stop\n    step: stop in [train.late_stops]\n    step: [train.late_stops].count in 1..\n\n", "\n")),
+    ("train", 75, swap('    where: train.kind is "fast"\n  stop: Stop\n    where: stop in [train.stops]\n', "  stop: Stop\n    where: stop in [train.stops]\n")),
+    ("timetable", 56, swap("each.arrives >= Day_Starts", "each.arrives > Day_Starts")),
+    ("dates", 47, swap("  where: each.year in Leap_Year\n", "")),
+    ("xor", 32, swap("  where: each.right is 1\n  where: each.out is 1\n", "  where: each.right is 1\n  where: each.out is 0\n")),
+    ("xor", 28, swap("Same_Bits | Only_Left | Only_Right", "Same_Bits | Only_Left")),
+    ("xor", 27, swap("  where: each.right is 0\n", "")),
+    ("binary_conversion", 22, swap("claim: division.result <= division.number\n", "claim: division.result < division.number\n")),
+    ("binary_conversion", 23, swap("Positive_Number: 1..", "Positive_Number: 0..")),
+    ("binary_conversion", 24, swap("division.left_over >= 0", "division.left_over >= 1")),
+    ("binary_conversion", 27, swap("  left_over: number % divided_by\n", "  left_over: number % divided_by\n    in: 0..\n")),
+    ("binary_conversion", 29, swap("  result: number_without_left_over / divided_by\n", "  result: number_without_left_over / divided_by\n    in: 0..\n")),
+    ("binary_conversion", 41, swap("    where: before.number <= binary.number_to_convert\n", "")),
+    ("binary_conversion", 51, swap("until: previous.result is 0", "until: previous.result is 1")),
+    ("binary_conversion", 51, swap("  division: Division(number: binary.number_to_convert, divided_by: Base)\n", "  division: Division(number: binary.number_to_convert, divided_by: One)\n")),
 ]
 
 # a file to be accepted: types that share names, a block named as a part above it, lists filtered by type, a call given a line
@@ -802,6 +1007,13 @@ def only_by(language, rule, text, found):
     """whether nothing but this rule refuses a file. Where the file does not read, that is whether it reads with the rule's line left out"""
     return ways(without(language, rule), text) > 0 if found[0][1] == NOT_READ else all(by == rule for _, by in found)
 
+def side_by_side(work, many):
+    """what some work gives for each number below many, in order, done by all the cores where the system can split a program in two"""
+    global WORK; WORK = work
+    if "fork" not in multiprocessing.get_all_start_methods(): yield from map(work, range(many)); return
+    with multiprocessing.get_context("fork").Pool() as cores: yield from cores.imap(work_on, range(many))
+def work_on(number): return WORK(number)
+
 def main(repo, *files):
     grammar_file = os.path.join(repo, "language_new.etale"); language = open(grammar_file).read(); grammar = load(language); failed = 0
     of_the_language = files[:1] == ("--language",); files = files[of_the_language:]
@@ -811,6 +1023,7 @@ def main(repo, *files):
     for path in files or [path for folder in ("examples", "programs") for path in sorted(glob.glob(os.path.join(repo, folder, "*.etale")))] + [grammar_file]:
         text = open(path).read(); count = ways(grammar, text); wrong = layout(text); is_language = of_the_language or os.path.samefile(path, grammar_file)
         file = File(grammar, text, is_language) if count == 1 else None; broken = shown(file.refusals() if file else refusals(grammar, text)); used = rows_used(grammar, text, file.read) if file else {}
+        if not broken and not is_language: broken = Claims(text).refused
         for line in used: seen.setdefault(os.path.basename(os.path.dirname(path)) == "examples", set()).update(used[line])
         bare = [line for line, words in enumerate(text.split("\n"), 1) if words and count == 1 and not any(name.startswith(row) and good == "yes" for row in used.get(line, ()) for name, good in rows)]
         no_row = sorted({row for line in used for row in used[line] if not any(name.startswith(row) for name, _ in rows)})
@@ -823,20 +1036,21 @@ def main(repo, *files):
         example = lambda name: language if name == "language_new" else open(os.path.join(repo, "examples", name + ".etale")).read()
         found = shown(refusals(grammar, ACCEPTED)); say(not found, "the file made to be right | refused:", found or "nowhere")
         only = set()
-        for rule, name, line, change in RULE_MISTAKES:
-            text = change(example(name)); line = line if isinstance(line, int) else 1 + text.split("\n").index(line); found = refusals(grammar, text, name == "language_new")
-            if rule not in only and found and only_by(language, rule, text, found): only.add(rule)
+        def make(number):
+            rule, name, line, change = RULE_MISTAKES[number]; text = change(example(name)); found = refusals(grammar, text, name == "language_new")
+            return rule, name, line if isinstance(line, int) else 1 + text.split("\n").index(line), found, bool(found) and only_by(language, rule, text, found)
+        for rule, name, line, found, alone in side_by_side(make, len(RULE_MISTAKES)):
+            if alone: only.add(rule)
             say({at for at, _ in found} == {line} and (found[0][1] == NOT_READ or any(by[0] == rule[0] for _, by in found)), f"a mistake in {name}, to be refused at {line} by {rule[0]}, {rule[1]}:", shown(found))
         for name, line, change in UNREAD_MISTAKES: found = refusals(grammar, change(example(name))); say(found == [(line, NOT_READ)], f"a mistake in {name}, not to read at {line}:", shown(found))
         missing = [rule for rule in rule_lines(grammar) if rule not in only]
         say(not missing, "rules of language_new.etale with no mistake here that nothing else refuses:", missing or "none", "of", len(rule_lines(grammar)))
-        for name, claim in (("train", stop_kinds), ("timetable", night_or_day), ("dates", february), ("xor", xor)): say(claim(example(name)) == "holds", f"the claim in {name}:", claim(example(name)))
-        for name, line, claim, change in CLAIM_MISTAKES:
-            found = claim(change(example(name))); say(found[0] == line, f"a mistake in {name}, to be refused at {line}:", found)
-        for claim_type in ("Very_Late_Refund", "Late_Start_Refund"):
-            text = example("train"); rules = steps(text, claim_type)
-            say(all(rule for goal, rule in rules), claim_type, "| every step follows")
-            say(all(any(not rule for goal, rule in steps(text, claim_type, number)) for number in range(len(rules) - 1)), claim_type, "| with any one step left out, something does not follow")
+        say(not Claims(ACCEPTED).refused, "the claims in the file made to be right:", Claims(ACCEPTED).refused or "hold")
+        for name, line, change in CLAIM_MISTAKES:
+            found = Claims(change(example(name))).refused; say(found[:1] and {at for at, _ in found} == {line}, f"a mistake in a claim of {name}, to be refused at {line}:", found)
+        for name in ("train", "binary_conversion"):
+            text = example(name); steps = [line for line in text.split("\n") if line.startswith("    step: ")]; idle = [at for at, line in enumerate(text.split("\n"), 1) if line in steps and not Claims("\n".join(text.split("\n")[:at - 1] + text.split("\n")[at:])).refused]
+            say(not idle, f"steps of {name} that nothing rests on:", idle or "none", "of", len(steps))
     print("every check passed" if not failed else f"{failed} went wrong"); return 1 if failed else 0
 
 if __name__ == "__main__":

@@ -62,10 +62,10 @@ one colon outside a call's brackets and its quoted texts.
 
 In a type:
 
-- A field, `name: definition`. A starred field, `name*: definition`, is given by whoever
-  makes the type with a call, so its definition is a type's name or a choice, and never something
-  worked out. A part, starred or read from a text, never has a bare range: it is
-  `year: Year`, not `year: 0..9999` (3.9). A part that is a list names its item type in square brackets, with its
+- A field, `name: definition`. A starred field, `name*: definition`, is given by whoever makes the
+  type with a call, so its definition is a type's name or a choice, and never something worked out.
+  A part, starred or read from a text, never has a bare range: it is `year: Year`, not
+  `year: 0..9999` (3.9). A part that is a list names its item type in square brackets, with its
   count on a line under it: `stops: [Stop]` with `count: 1..`.
 - `impossible:` and one fact, as in `impossible: most_delay > max_delay_minutes`. Each line
   stands alone. What is impossible only when two facts hold together is said with named types,
@@ -351,7 +351,8 @@ text, and a number has one width in every text it is in (15 December).
     `stop.delay_minutes in 10..120` from `stop.delay_minutes is 30`, and a range inside a
     range;
   - one number rule, for numbers that are not fixed (chosen 2 December):
-    1. same value: from `a is b`, `a <= b`, and any fact about `b` holds for `a`;
+    1. same value: from `a is b`, `a <= b`, and any fact about `b` holds for `a`. A claim's part
+       that is another by a second name, as `size: box.size`, says `size is box.size`;
     2. chain: from `a <= b` and `b <= c`, `a <= c`;
     3. range: a field is at least the low end of its range, so `division.divided_by >= 1`
        from `divided_by*: Positive_Number` with `Positive_Number: 1..`;
@@ -360,13 +361,13 @@ text, and a number has one width in every text it is in (15 December).
     6. a number less its own remainder is 0 or more, when the number is 1 or more;
     7. dividing: `x / y` is no more than `x` when `x` is 0 or more and `y` is 1 or more.
 
-    Rules 5 to 7 read a field's calculation, and the field has no `in:` line, since such a line
-    rounds: 0.6 divided by 1, with `in: 0..10` under it, is 1, which is more than 0.6 (found
-    23 December, when the rules were proved, 4.7). Result_Not_Bigger's third step,
-    `division.number_without_left_over <= division.number`, uses
-    `number_without_left_over: number - left_over` with its second step,
-    `division.left_over >= 0`. These are the rules the examples use; one is added when an
-    example needs it, as the list rules are;
+    Rules 5 to 7 read a field's calculation, and neither the field nor the remainder that rule 6 reads
+    has an `in:` line, since such a line rounds: 0.6 divided by 1, with `in: 0..10` under it, is 1,
+    which is more than 0.6 (found 23 December, when the rules were proved, 4.7). Result_Not_Bigger's
+    third step, `division.number_without_left_over <= division.number`, uses
+    `number_without_left_over: number - left_over` with its second step, `division.left_over >= 0`.
+    These are the rules the examples use; one is added when an example needs it, as the list rules
+    are;
   - one list rule: an item is in a filter when it is in the list and the `where:` fact holds;
     a list's first and last items are in it; a list with an item in it has a count of 1 or
     more;
@@ -388,20 +389,21 @@ text, and a number has one width in every text it is in (15 December).
 - A claim with no steps is tried on every value of the parts it reads, as Xor_Associativity is
   on its three bits, Every_Stop_Has_A_Kind on a stop's delay and not its station's name, and
   February_2023 on the days (Claude's reading, 21 December, to change at review). This is also
-  how a file says that its cases leave no gap, as Every_Stop_Has_A_Kind does.
-- Induction (chosen 2 December): a claim about every item of a list built with `first:` and
-  `then:` is shown the way the list is made. The list is the smallest one its two lines can
-  make (3.7), so a fact holds for every item when the item the `first:` line makes has it,
-  and the item the `then:` line makes has it whenever the item before it does. Each half is
-  an ordinary claim above the whole one, with the loop's own call as a worked-out field:
-  First_Division_Fits makes the `first:` line's division, and Next_Division_Fits makes the
-  `then:` line's from a part `before`, which stands for `previous` (a file cannot name a part
-  `previous`). That part has the claim as a `where:` fact, and may also have the opposite of
-  the `until:` fact, here `before.result > 0`, since the loop makes a next item only while
-  `until:` does not hold. The whole claim, Divisions_Fit, has a part narrowed to the list,
-  `where: division in [binary.divisions]`, and no steps: the engine finds its two halves by
-  their calls, which are the loop's two lines in the claim's names. No new word and no new
-  form.
+  how a file says that its cases leave no gap, as Every_Stop_Has_A_Kind does. All the numbers that
+  no fact tells apart give the same answer, so they are tried as one (4.6).
+- Induction (chosen 2 December): a claim about every item of a list built with `first:` and `then:`
+  is shown the way the list is made. The list is the smallest one its two lines can make (3.7), so a
+  fact holds for every item when the item the `first:` line makes has it, and the item the `then:`
+  line makes has it whenever the item before it does. Each half is an ordinary claim above the whole
+  one, with the loop's own call as a worked-out field: First_Division_Fits makes the `first:` line's
+  division, and Next_Division_Fits makes the `then:` line's from a part `before`, which stands for
+  `previous` (a file cannot name a part `previous`). That part has the claim as a `where:` fact, and
+  may also have the opposite of the `until:` fact, here `before.result > 0`, since the loop makes a
+  next item only while `until:` does not hold. The opposite of `is 0` is less or more (4.3), and one
+  of the two is enough here only because the next item is made from that number and asks for a
+  Positive_Number. The whole claim, Divisions_Fit, has a part narrowed to the list,
+  `where: division in [binary.divisions]`, and no steps: the engine finds its two halves by their
+  calls, which are the loop's two lines in the claim's names. No new word and no new form.
 - A step may cite another claim by its name, inside a proof only, never as its last step
   (chosen 2 December). Only claims in the same file, and only proved ones, not claims tried
   on some values. Defining names before use rules out claims proving each other in a circle, and a
@@ -412,7 +414,8 @@ text, and a number has one width in every text it is in (15 December).
   Next_Division_Fits works out its `division` (Claude's reading, 22 December, to change at
   review). The engine checks that the cited claim's `where:` lines hold for those values, and
   its claim then holds for them: a fact about every Division is proved once, then used where it
-  is needed.
+  is needed. A claim that makes one of its parts with a call is not cited: for some values there may
+  be no such part, and then the claim says nothing of them (found 23 December, with the proof in 4.6).
 - No proof search: someone writes the steps, or the engine tries every value.
 
 ### 3.9 Checks (decided 25 November)
@@ -1048,6 +1051,44 @@ together.
 Both proofs use an order in which two different texts never tie. Numbers have one. Alphabetical is not
 one yet (OPEN.md 7.18).
 
+#### A claim that is accepted holds
+
+For all values that fit a claim's parts and their `where:` facts, the fact on its `claim:` line holds.
+
+Proof. A claim is accepted in one of three ways (3.8).
+
+With steps. Go down them. Each follows from the `where:` facts and the steps above it by one kind of step,
+and each kind gives only what holds, so every step holds, and the claim, which follows by one more:
+
+| Kind of step | Why what it gives holds |
+|---|---|
+| a definition, from its parts to the whole, as `stop in Very_Late_Stop` | the definition says that a Stop with those facts is a Very_Late_Stop, and asks nothing more. A filter says the same of an item of its list, and a choice of each thing it names |
+| a definition, from the whole to a part | the same definition, read the other way |
+| a call, as `division.number is before.result` | the call made the value with that part |
+| fixed values | a number is in a range when it is not below the one end or above the other, and both ends stand in the file |
+| the first or the last item of a list is in it, and a list with something in it has a count of 1 or more | that is what a list is (4.1) |
+| the seven number rules | 4.7 |
+| a cited claim | it stands above, so it is proved already, for all values that fit it. The step gives each of its parts a value of the part's type, its `where:` facts hold of them, and it has no other part, so these values fit it |
+
+With no steps, tried on every value. The fact reads some of the parts, and is worked out for every value
+that those can have. The other parts change nothing. Two numbers on the same side of every number that they
+are compared with give the same answer to each fact, so one is tried for both.
+
+About every item of a loop. The loop's list is its first item, or a shorter list and one more item, made
+from the last one before it. The first half shows the fact for the first item, and the second for an item
+made from any item that has it, with nothing more taken as given than what holds whenever the loop makes
+another item. So go along the list: the first item has it, then the second, and so on to the last.
+
+A claim never rests on itself, since a name is used only below its definition (3.4).
+
+A claim whose `where:` facts no value can have holds as well, and says nothing (OPEN.md 7.18).
+
+| The proof uses | The rule | What carries it out |
+|---|---|---|
+| each step, and the claim, follows by one of the kinds | 3.8 | nothing yet in language_new.etale; until then checks/etale-checks.py, for any file |
+| a claim with no steps is tried on every value, or has both its halves | 3.8 | the engine, and until then checks/etale-checks.py |
+| a claim has no text, no star and one `claim:` line | 3.8 | Claim_In_Another_Type |
+
 #### No way around
 
 Whatever a writer puts in a file, if Etale accepts it, then what it says is made from characters with the
@@ -1079,7 +1120,7 @@ Proof.
 | a star, a claim and a text's brackets have what their rows ask for | 3.3, 3.8 | Starred_Part, Claim_In_Another_Type, Path_In_A_Text, Entry_With_No_Text |
 | a name, `each` and `previous` say something where they stand | 3.4, 3.6 | the rules of the first proof |
 | arithmetic, a comparison, `in` and a list word get what they can work on | 3.9 | nothing yet: values, stage 5 |
-| what is under `claim:` holds | 3.8 | nothing yet: claims, stage 5 |
+| a claim that is accepted holds | 3.8 | the proof above |
 
 So nobody is asked to keep to the rules: a text fits, or it is refused. Two things no language can stop.
 Someone may run a changed checker, so whoever relies on a file checks it themselves, with an engine and a
