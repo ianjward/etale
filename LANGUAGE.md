@@ -500,14 +500,16 @@ How the code is written (the forms parts of language.etale, 5.7):
 
 Values (the values parts, using induction for claims about whole lists):
 
-- A divisor that might be 0.
+- A divisor that might be 0. It has to be above 0, since dividing by a number below 0 is so far only in words
+  (OPEN.md 7.13; Claude's reading, 23 December, to change at review). 4.6 says what counts as a reason.
 - A list word that needs an item, `.first`, `.last`, `.min` or `.max`, where the list might be
   empty. A list with `count: 0..` is either empty or has `count: 1..`, so the word may be used
   only where the list is known to have an item: by its declared count, as `most_delay` in
   timetable.etale with `stops` counted `1..`; by another fact of the same part or named type,
   `[each.late_stops].count in 1..`; or by a claim step above it (agreed 17 December). The same
-  holds for a divisor that is a list's count.
-- A quotient that might not be exact and has no `in:` line.
+  holds for a divisor that is a list's count. 4.6 lists the reasons, and one is added when a file needs it.
+- A quotient that might not be exact and has no `in:` line. It is exact when it divides a number less what is
+  left over of it by the same divisor, as in binary_conversion.etale.
 - A value that might not fit its range. A type's own `where:` lines are facts about every value of
   it, so the bank account's `previous.balance_after`, which every Transaction keeps at 0 or more,
   fits `balance_before*: Balance` with `Balance: 0..` (chosen 25 November).
@@ -993,7 +995,8 @@ In a file that Etale accepts, every value comes from the text being read, or fro
 file.
 
 Proof. A line gives the value, so look at what can stand after the line's colon. language_new.etale has
-the whole list, `Definition: Value | Range | Choice | Calculation | Call`, and it comes to four cases:
+the whole list, `Part_Definition: Value | Choice | Calculation | Call`, with a range too for a one-line name, and
+it comes to four cases:
 
 | After the colon | Where the value comes from |
 |---|---|
@@ -1028,6 +1031,73 @@ one of them. A claim's parts are left out, since a claim is about any value.
 
 So the last row is still to be carried out, and OPEN.md 7.15 lists two small gaps in the rows on paths
 and on values already made.
+
+#### Every line that works something out gives one value
+
+In a file that Etale accepts, a line that works something out gives one value, whatever the values above it
+are.
+
+Proof. Go down the lines. A line uses only values that are already made, and a path leads to a part that is
+there (the first proof). So what is left is that each form gets what it can work on:
+
+| After the colon | Why it gives one value |
+|---|---|
+| a value's name or a path | it is the value that it names. Outside square brackets a path starts at one value, and not at a list |
+| a list used, or lists joined | what the items give, one after another, which may be nothing |
+| `.count` | a list ends, so it has one count |
+| `.sum` | its items are numbers, and numbers add up to one number (4.7) |
+| `.first`, `.last` | the list has an item |
+| `.min`, `.max` | the list has an item, and its items are all numbers, or all texts in an order: of any two different ones, one comes first (4.7, 4.8) |
+| `+`, `-`, `*` | each side is one number (4.7) |
+| `%` | each side is one number, and the right one is above 0 (4.7) |
+| `/` | the same, and the quotient has an end: an `in:` line rounds it, or what is divided is a number less what is left over of it, which is some number of times the right side |
+| a call | the type has just one value for what the call gives it |
+
+A fact asks the same of its two sides, so it holds or its opposite does: `<` and the others like it get two
+numbers, or two texts in an order; `divisible_by` and `in` a range get numbers; and square brackets after `is`
+hold only what has a text.
+
+Two of these need a reason, since they are not to be seen from the types alone. A reason is found going up the
+lines, so it comes to an end.
+
+A list has an item when one of these holds:
+
+- its `count:` starts at 1 or more, or the type's own `where:` line says so, as `[uses].count in 1..` does;
+- it keeps all of its lists, and one of them is one value or has an item, as in `[shelf, more_shelves]`;
+- beside it, in the same named type or under the same line, a `where:` line says so: `[each.states_above].count in
+  1..`.
+
+A path in square brackets gives an item when what stands before the dot is one value or has an item, and every
+part that it leads to gives one.
+
+A number is above 0 when the least it can be is. The least is:
+
+- for a type of numbers, the smallest that is written: 1 for `1..`, and 10 for `10 | 30 | 60`;
+- 0 for a count, and for what `%` leaves over; 1 for the count of a list that has an item, and for the number of a
+  line;
+- for a sum, the least of one side and the least of the other; for a product the same, where both are 0 or more
+  (4.7).
+
+| The proof uses | The rule | What carries it out in language_new.etale |
+|---|---|---|
+| what a sign or a list word works on is there | 3.9 | Every_Value_Holds_Something |
+| arithmetic, a range, `.sum` and `in:` get numbers | 3.9 | Every_Number_Asked_For_Is_One |
+| a comparison, `.min`, `.max` and `ordered_by:` get numbers, or texts in an order | 3.9 | Every_Comparison_Has_An_Order |
+| one value where one is asked for, and not a list | 3.3, 3.9 | No_List_For_One_Value |
+| square brackets after `is` hold what has a text | 3.3 | Every_Piece_Has_A_Text |
+| a list asked for an item has one | 3.9 | Every_List_Asked_For_An_Item_Has_One |
+| a divisor is above 0 | 3.9 | Every_Divisor_Is_Above_0 |
+| a quotient has an end | 3.9 | Every_Quotient_Has_An_End |
+| what a call gives fits what the type's stars ask for | 3.9 | nothing yet: values, stage 5 |
+| a call to a choice of named types finds just one | 3.9 | nothing yet, but in a claim that is tried on every value |
+
+In Etale's own file a number is kept as it is written, as a text of the type Number (4.7), and the rules count
+such a text as a number there. That a value with an `in:` line also fits its range is not checked yet: it is one
+number all the same.
+
+No proof uses two of the rules on values; they are for whoever reads a file (3.9). No_Two_Wrapping_Values_Compared
+refuses a comparison that has an answer, but seldom the one that was meant: ten past midnight is less than ten to
+midnight. No_More_Than_Three_Stars keeps a call short.
 
 #### Nothing needs a "not"
 
@@ -1146,10 +1216,11 @@ Proof.
    as:
 
    ```
-   Definition: Value | Range | Choice | Calculation | Call
+   Part_Definition: Value | Choice | Calculation | Call
+   Definition: Part_Definition | Range
    ```
 
-   So `not: kind is "fast"` does not fit, since it defines a name as a fact. It is refused as 25:99 is
+   The first is for a part, whose range has to have a name of its own (3.9). So `not: kind is "fast"` does not fit, since it defines a name as a fact. It is refused as 25:99 is
    refused as a Time. `not: Train_Kind` does fit: it is a part that is only called not.
 3. Each thing on the lists is short for the four signs, as its row in 4.3 says, where the row fits: a
    `count:` says something of a list, and nothing of a sum. So a line is refused where it would mean
@@ -1163,7 +1234,7 @@ Proof.
 | a line under another stands where its row fits | 3.3 | Every_Line_Has_Its_Place, Every_Limit_Has_Its_Place, Every_Loop_Is_Whole, Every_Counted_List_Is_Of_A_Type |
 | a star, a claim and a text's brackets have what their rows ask for | 3.3, 3.8 | Starred_Part, Every_Claim_Has_Its_Own_Type, Every_Entry_Of_A_Text, Every_Entry_Has_A_Text |
 | a name, `each` and `previous` say something where they stand | 3.4, 3.6 | the rules of the first proof |
-| arithmetic, a comparison, `in`, a list word and square brackets after `is` get what they can work on | 3.9 | nothing yet: values, stage 5 |
+| arithmetic, a comparison, `in`, a list word and square brackets after `is` get what they can work on | 3.9 | the rules of the proof on one value |
 | a claim that is accepted holds | 3.8 | the proof above |
 
 So nobody is asked to keep to the rules: a text fits, or it is refused. Two things no language can stop.

@@ -431,6 +431,19 @@ are mended. These are for the person:
   of 114 characters, past the limit of 100, that no longer shows the fact. So they stay kinds of step, each
   with its proof in LANGUAGE.md 4.7.
 
+### 7.19 Found on 23 December, with the rules on values
+
+- Until then nothing checked a value but its name: 28 wrong files, such as a station plus a number, an average of no
+  stops and a day of 0 hours as a divisor, all got past the rules. 25 of them are refused now (LANGUAGE.md 4.6), and
+  the other three are about calls, which come next.
+- Claude's readings, to change at review:
+  - A divisor has to be above 0, and not only other than 0 (LANGUAGE.md 3.9).
+  - A reason that LANGUAGE.md 4.6 does not list has to be written as a `where:` line of the type. So
+    `total / count_of_late_stops` asks for `where: [late_stops].count in 1..` in the type, or in a named type.
+  - `.min` and `.max` give an item of the list, so the smallest of some stations is a station.
+- Left out on purpose: the difference of two numbers has no least number that the rules know, since that would
+  need the most that the other one can be. A type that divides by one says what holds of it.
+
 ## 8. Later
 
 Nothing here is in version 1. "After the GUI" waits until the GUI works; "later" has no time

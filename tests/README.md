@@ -479,8 +479,8 @@ Every value has a source (23 December):
   for `Leg` on Trip's `text:` line: at 36.
 - trip: `first: Leg(from: Station_Name, network: network)`, a type where a value belongs: refused at 34.
   The same through a second name, `Place: Station_Name`: at 36. With `Alphabetical`: at 34.
-- train: `stops: [Stop]` with no `count:`: refused at 57. In Every_Stop_Has_A_Kind, `every_stop: [Stop]` with
-  a `where:` line and no count, which only one of Etale's own rules may have: at 48.
+- timetable: `trains: [Train]` with no `count:`: refused at 76. train: `every_stop: [Stop]` in
+  Every_Stop_Has_A_Kind, with a `where:` line and no count, which only one of Etale's own rules may have: at 48.
 - language_new.etale: `every_field: [Field]` in a type with a star, or in one with a `text:`: refused at that
   line.
 - train: `others: [stops, Stop]` and `others: [Stop].count` in Train: refused at 63, and so are
@@ -513,6 +513,49 @@ A line stands only where it means something (LANGUAGE.md 3.3; 23 December):
 - train: `text: [stop]`, or a star on `stop`, in the claim Every_Stop_Has_A_Kind: refused at 46.
 - xor: Xor_Associativity's `claim:` twice: refused at 24.
 
+Each sign and each list word gets what it can work on (LANGUAGE.md 3.9 and 4.6; 23 December):
+
+- timetable: `due_plus_delay: due.minutes_since_midnight + station` or `due + delay_minutes`: refused at 44.
+  `[stops.station].sum`: at 68, and so is `in: 0..5` under `[stops.station].first`.
+- dates: `where: date divisible_by 2`: refused at 47. train: `where: each.due in 2..9` or
+  `where: each.station in 2..9`: at 41.
+- timetable: `where: [stops] <= max_delay_minutes`, a list with no word after it: refused at 72.
+- timetable: `where: each.due < Day_Starts`, `where: each.station < Day_Starts` or
+  `where: each.delay_minutes < "6"`: refused at 49. `ordered_by: due`: at 66. Station_Name with no
+  `compared_by:`: at 80, where the index is ordered by it.
+- train: `most: [stops.station].max` in Train, where no order is given: refused at 63. The same for
+  `where: "a" < "b"` and `where: kind < "slow"` there.
+- timetable: `where: each.arrives < each.delay_minutes`, since `arrives` wraps: refused at 49.
+  `ordered_by: arrives`: at 66.
+- timetable: `average_delay: total_delay / stops.delay_minutes`, a path that starts at a list, or a divisor that
+  holds the list `[stops.delay_minutes]`: refused at 70. The same through `delays: [stops.delay_minutes]`: at 71.
+- trip: `first: Leg(from: start, network: network.links)`, a list given to a call: refused at 34.
+- xor: a type with four starred parts above Xor_Associativity: refused at 24.
+- language_new.etale: `where: number is [front, old_digit, ends]`, where an item of `ends` has no text: refused at
+  that line.
+- dates: `year: 0..9999` in Written_Date, a range with no name of its own: does not read at 20. bank_account:
+  `balance_before*: 0..`: at 5.
+- xor: `in: 0..1` under the call `ab: Xor(left: a, right: b)`: refused at 29.
+
+A list that is asked for an item has one, a divisor is above 0, and a quotient has an end:
+
+- train: `[late_stops].last` or `[late_stops.delay_minutes].min` in Train, where no stop may be late: refused at
+  63. `[too_late_stops].last` with `where: [late_stops].count in 1..` below it, which is about another list: at 63.
+  Through a copy of the list, `copied_stops: late_stops`: at 64.
+- train: `where: [each.late_stops].last in Very_Late_Stop` in Refund_Train under `where: [each.late_stops].count in
+  0..`: refused at 69, and in a named type with no other line: at 67. `[each.too_late_stops].last` beside
+  `where: [each.late_stops].count in 1..`: at 69.
+- bank_account: `[transactions].last`, where `count: 0..` lets the list be empty: refused at 19. timetable:
+  `[indexed_stops.station].first`, the first of those that a filter keeps: at 89.
+- timetable: `Hours_Per_Day: 0`, a day that is 24 hours less 60, `due_plus_delay % delay_minutes`, or
+  `Minutes_Per_Day % due_plus_delay`: refused at 45. A divisor that is `due.hour * delay_minutes`: at 46.
+- dates: `where: each divisible_by 0`: refused at 11. decimals: `line_total: units % price`: at 16. bank_account:
+  `left_over: balance_before % amount`: at 7. train: `max_delay_minutes % late_count`, with a count that may be 0: at 64.
+- timetable: `average_delay: total_delay / stop_count` with no `in:`: refused at 70.
+- binary_conversion: `result: number / divided_by`, `number_without_left_over / number`, or the quotient as it is with
+  `left_over: divided_by % number` or `divided_by - left_over` above it: refused at 9. With `in: 0..` under
+  `left_over`, which rounds it: at 10.
+
 A type's own name stands before a dot only in a filter, for a part whose lines are all above, and
 no list is used on its own lines:
 
@@ -538,7 +581,7 @@ A type's own name never stands alone on its own lines, but for an earlier item o
 - dates: `where: each.year is 2023` under `date: Date`: refused at 46.
 - train: `where: each in Train` as the first line under `stop: Stop` in Very_Late_Refund: refused
   at 74.
-- timetable: `most_delay: [each.delay_minutes].max`: refused at 69.
+- decimals: `line_total: each * price`: refused at 16.
 - trip: `first: Leg(from: previous.to, network: network)`: refused at 34.
 - trip: `where: previous.from is Leg.from`: refused at 24.
 

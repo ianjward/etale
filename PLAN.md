@@ -120,7 +120,9 @@ stage goes into OPEN.md, not into the work at hand.
   rule that the proofs use:
   1. every line means something, and every value comes from the text (names and lines: done, but for a
      call that has to find exactly one value);
-  2. every value that a line works out is there, and there is only one (values and named types);
+  2. every value that a line works out is there, and there is only one (what a sign, a list word and square
+     brackets work on: done, 23 December; next, that what a call gives fits what the stars ask for, as a
+     Transaction's `previous.balance_after` has to be 0 or more, and that a call to named types finds just one);
   3. every fact holds or its opposite does, and both are plain facts (done);
   4. a text reads in at most one way, and what is printed reads back the same (texts);
   5. a claim that is accepted holds (proved; the Python in checks/ asks it of any file, and the rules in
@@ -252,8 +254,8 @@ How work is done:
   the file for its topic.
 - Tests: the test engine refuses every example in the new forms, so no session builds it or
   runs the old tests until language_new.etale takes language.etale's place (agreed
-  21 December). Until then, run `python3 -I checks/etale-checks.py .`, about two
-  minutes. A rule and its mistakes there change in one commit.
+  21 December). Until then, run `python3 -I checks/etale-checks.py .`, about two and
+  a half minutes. A rule and its mistakes there change in one commit.
 - The claude.ai project holds a copy of this file and of the examples, uploaded from the
   repo's files whenever they change, never retyped, and the last session's handoff,
   claude/etale-handoff.md, which only points into the repo and is replaced by the next one.
