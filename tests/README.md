@@ -346,21 +346,23 @@ The corpus takes about 3,730 seconds of one core, run as two halves side by side
 28 minutes; dates.etale takes about 20 seconds, train.etale 24 and timetable.etale 20, and
 reading timetable.txt about 155, since every member of a choice is now tried.
 
-### language_new.etale's checks on names (17 December, run again on 21, 22 and 23 December)
+### language_new.etale's checks on names (17 December, run again on 21 to 24 December)
 
 Run by checks/etale-checks.py, language_new.etale refuses each of these at the line given, by the
-rule named above it. Each is an example with one change, which that script makes until the tests
-move to change files. Every rule has one here that no other rule refuses. They show that each rule
-fires, and no more than that: that the rules are enough is proved (LANGUAGE.md 4.6).
+rule named above it. Each is an example with one change, or the script's own file ACCEPTED with one, which that
+script makes until the tests move to change files. Every rule has one here that no other rule refuses. They show
+that each rule fires, and no more than that: that the rules are enough is proved (LANGUAGE.md 4.6). The script asks
+every rule of every line, so what rests on a refused line is refused there too, where an engine passes over it
+(LANGUAGE.md 3.9).
 
 A name is used only below its definition:
 
 - xor: `ab_c` written on the line above `ab`, which it uses: refused at 28.
 - xor: `ab: Xor(left: a, right: left)`, `left` being a field of Three_Bits: refused at 28.
-- xor: `a: Bits`, a name defined nowhere: refused at 25.
+- xor: `a: Bits`, a name defined nowhere: refused at 25, and so are the calls that give `a`, at 28 and 31.
 - bank_account: `balance_after: balance_after + amount`, a field used on its own line:
   refused at 7.
-- bank_account: Starting_Balance moved below Bank_Account: refused at 12.
+- bank_account: Starting_Balance moved below Bank_Account: refused at 12, and so is the call at 15.
 - timetable: `Day_Start_Hour: 6` moved below `Day_Starts`: refused at 4.
 - dates: Leap_Year moved below Date, though Leap_Day uses it: refused at 36.
 - dates: `text: [year, "-", month, "-", day, days]`: refused at 23.
@@ -421,7 +423,8 @@ A path names a part that every value there has, and so do the names on `unique:`
 - train: `late_lines: [late_stops.start_line]` under the late stops, and then
   `late_stations: [late_lines.station]`, where a line number has no parts: refused at 62.
 - train: `large_places: [stops.station]` with `where: each in "Oslo" | "Bergen"` above the train's own
-  `where:` line, and then `sizes: [large_places.size]`, where a text has no parts: refused at 65.
+  `where:` line, and then `where: [large_places.size].count is 0`, where a text has no parts: refused at 65.
+  Also when the rules are made to pass over such a filter, so that they find nothing that it keeps.
 - xor: `where: each.start_line is 1` in Only_Right, where an Xor has no text and so stands on no
   line: refused at 19.
 - binary_conversion: `[number_to_convert.left_over]`, a part of a number: refused at 18.
@@ -473,8 +476,8 @@ Every value has a source (23 December):
 - trip: `last_leg: Leg(from: start, network: network)` in Trip, whose text would stand nowhere:
   refused at 36.
 - trip: `more_legs: [Leg]`, a loop that ends at an `until:`, for the same reason: refused at 36.
-- trip: `First_Leg: Leg(from: Newline, network: Newline)` above Trip, for the same reason: refused at
-  29. With `network` left out too, at the same line.
+- bank_account: `First_Payment: Transaction(balance_before: Nothing)` above Bank_Account, with `Nothing: 0`, for the
+  same reason: refused at 13. trip: `First_Leg: Leg(from: Newline)` above Trip, with `network` left out too: at 29.
 - trip: `Two_Legs: [Leg, Leg]` above Trip, where no call gives a Leg its stars: refused at 29. The same
   for `Leg` on Trip's `text:` line: at 36.
 - trip: `first: Leg(from: Station_Name, network: network)`, a type where a value belongs: refused at 34.
@@ -491,7 +494,9 @@ A line stands only where it means something (LANGUAGE.md 3.3; 23 December):
 
 - bank_account: `count: 2` or `where: balance_after >= 0` under `balance_after`, a calculation: refused
   at 8.
-- train: `in: 0..60` under a stop's `delay_minutes`, which is read and not worked out: refused at 35.
+- train: `in: 0..60` under a stop's `delay_minutes`, which is read and not worked out: refused at 35. The same
+  under a call, `ab: Xor(left: a, right: b)` in xor: at 29; and under a list word in timetable, `[stops.station].first`
+  or `[stops.delay_minutes].max`: at 68 and 70. Only a calculation has an `in:` line.
 - train: `copy: hour` in Time with `where: copy < 12` under it, a copy being worked out: refused at 13.
 - train: `where: each in Late_Stop` under `stops: [Stop]`, below its count: refused at 59. A second
   `count:` there: refused at 57.
@@ -508,7 +513,7 @@ A line stands only where it means something (LANGUAGE.md 3.3; 23 December):
 - binary_conversion: `first_two: [divisions]` with `count: 2`, a part where a type's name belongs:
   refused at 20.
 - train: `due.hour`, a path, on Stop's `text:` line: refused at 35.
-- bank_account: `balance_before*: 5`, a star on a number: refused at 5. binary_conversion:
+- xor: `five*: 5` in a type above Xor_Associativity, a star on a number: refused at 25. binary_conversion:
   `divided_by*: number`, a star on a copy: refused at 6.
 - train: `text: [stop]`, or a star on `stop`, in the claim Every_Stop_Has_A_Kind: refused at 46.
 - xor: Xor_Associativity's `claim:` twice: refused at 24.
@@ -516,7 +521,7 @@ A line stands only where it means something (LANGUAGE.md 3.3; 23 December):
 Each sign and each list word gets what it can work on (LANGUAGE.md 3.9 and 4.6; 23 December):
 
 - timetable: `due_plus_delay: due.minutes_since_midnight + station` or `due + delay_minutes`: refused at 44.
-  `[stops.station].sum`: at 68, and so is `in: 0..5` under `[stops.station].first`.
+  `[stops.station].sum`: at 68.
 - dates: `where: date divisible_by 2`: refused at 47. train: `where: each.due in 2..9` or
   `where: each.station in 2..9`: at 41.
 - timetable: `where: [stops] <= max_delay_minutes`, a list with no word after it: refused at 72.
@@ -528,14 +533,14 @@ Each sign and each list word gets what it can work on (LANGUAGE.md 3.9 and 4.6; 
 - timetable: `where: each.arrives < each.delay_minutes`, since `arrives` wraps: refused at 49.
   `ordered_by: arrives`: at 66.
 - timetable: `average_delay: total_delay / stops.delay_minutes`, a path that starts at a list, or a divisor that
-  holds the list `[stops.delay_minutes]`: refused at 70. The same through `delays: [stops.delay_minutes]`: at 71.
+  holds the list `[stops.delay_minutes]`: refused at 70. The same through `delays: [stops.delay_minutes]`, on either
+  side: at 71.
 - trip: `first: Leg(from: start, network: network.links)`, a list given to a call: refused at 34.
 - xor: a type with four starred parts above Xor_Associativity: refused at 24.
 - language_new.etale: `where: number is [front, old_digit, ends]`, where an item of `ends` has no text: refused at
   that line.
 - dates: `year: 0..9999` in Written_Date, a range with no name of its own: does not read at 20. bank_account:
   `balance_before*: 0..`: at 5.
-- xor: `in: 0..1` under the call `ab: Xor(left: a, right: b)`: refused at 29.
 
 A list that is asked for an item has one, a divisor is above 0, and a quotient has an end:
 
@@ -554,7 +559,33 @@ A list that is asked for an item has one, a divisor is above 0, and a quotient h
 - timetable: `average_delay: total_delay / stop_count` with no `in:`: refused at 70.
 - binary_conversion: `result: number / divided_by`, `number_without_left_over / number`, or the quotient as it is with
   `left_over: divided_by % number` or `divided_by - left_over` above it: refused at 9. With `in: 0..` under
-  `left_over`, which rounds it: at 10.
+  `left_over`, which rounds it: at 10. Where the number taken away is not what is left over, nothing says that the
+  result is 0 or more, so the call that gives it is refused too, at 16 or 17.
+- ACCEPTED: `where: order.total >= 0` in place of `> 0`, where `order.total` is a divisor: refused at 213.
+- train: `Delay_Minutes: 120..0`, `count: 5..2`, `text_length: 2..1` or `where: each.delay_minutes in 9..2`, ranges that
+  hold no number: refused at 29, 58, 4 and 41.
+- timetable: `arrives: delay_minutes % Minutes_Per_Day`, which never wraps, since a delay is at most 120: refused at 45.
+
+A value fits the star that a call gives it to:
+
+- trip: `first: Leg(from: network, network: network)`, a network for a station: refused at 34.
+- bank_account: Transaction without its `where:` line, so its balance may be below 0: refused at 17. With
+  `where: amount >= -5` instead: at 18. With `Amount: -1000.00..1000.00`, so the balance has a point: at 18.
+- bank_account: `Starting_Balance: -5..1000000`: refused at 17.
+- binary_conversion: `until: previous.result is 1`, or `until: previous.left_over is 0`, so the next number may be 0:
+  refused at 16. `where: before.result >= 0` in place of `> 0`: at 41.
+- ACCEPTED: `total`, a sum of prices, with no `where:` line, or with one for a wider range: refused at 189. The same sum
+  where a percent is asked for: at 190.
+- ACCEPTED: `Small_Percent: 0..99`, so with 2 more it may be 101, or 0.5 more in place of 2: refused at 192.
+- ACCEPTED: `less` without `where: less >= 0` or without `where: less <= 100`: refused at 199.
+- ACCEPTED: `in: 0.0..100.0` or `in: 0..` where a whole number up to 100 is asked for: refused at 202. `in:` with three
+  places where two are asked for: at 211.
+- ACCEPTED: a count of lines without `where: order.line_count <= 9`: refused at 212.
+- ACCEPTED: `free_line: Order_Line`, any line for a Free_Line: refused at 222; for a star that asks for a Free_Line or
+  another named type of a line: at 225.
+- ACCEPTED: a digit for a letter: refused at 223. `where: line.percent in 0..9`, so there may be none where at least one
+  is asked for: at 224.
+- language_new.etale: `left: left.value` where Least_From_Both_Sides asks for a number: refused at that line.
 
 A type's own name stands before a dot only in a filter, for a part whose lines are all above, and
 no list is used on its own lines:
@@ -565,7 +596,7 @@ no list is used on its own lines:
   down: refused at 60.
 - trip: Leg's part `to` below matching_links, whose line `where: each.to is Leg.to` uses it: refused
   at 24.
-- binary_conversion: `until: [divisions].count is 5` under divisions: refused at 17.
+- binary_conversion: `until: [divisions].count is 5` under divisions, with 0 allowed as a number to divide: refused at 18.
 
 A type's own name never stands alone on its own lines, but for an earlier item of its own list:
 
@@ -601,10 +632,11 @@ read, so it is refused where reading got furthest:
 - train: `stop in On_Time_Stop | Late_Stop | last`: refused at 48.
 - dates: `claim:` in place of `February_2023:`: refused at 44.
 
-### Claims (21 and 23 December)
+### Claims, and calls to a choice (21 to 24 December)
 
-checks/etale-checks.py asks of any file what LANGUAGE.md 3.8 asks of its claims. Each mistake below is an
-example with one change, made as above, and is refused at the line given:
+checks/etale-checks.py asks of any file what LANGUAGE.md 3.8 asks of its claims, and tries a call to a choice of named
+types for every value that its stars may have (LANGUAGE.md 3.9). Each mistake below is made as above, and is refused
+at the line given:
 
 - train: Late_Stop with `each.delay_minutes in 3..9`, so a stop 2 minutes late has no kind:
   refused at the claim of Every_Stop_Has_A_Kind, 48, with `delay_minutes 2`.
@@ -624,6 +656,8 @@ example with one change, made as above, and is refused at the line given:
 - xor: Only_Right left out of Xor, so no Xor has left 0 and right 1: refused at `ab`, 28.
 - xor: Only_Left without its `each.right is 0`, so two Xors have left 1 and right 1: refused at
   `ab`, 27.
+- xor: `ab: Three_Bits(left: a, right: b)`, where nothing says what `out` is: refused at 28.
+- ACCEPTED: a fee for less than 50 percent and one for more than 50, or two for 50: refused at the call, 241.
 - binary_conversion: `claim: division.result < division.number` in Result_Not_Bigger: refused at 22.
 - binary_conversion: `Positive_Number: 0..`, so that no step gives `division.number >= 1`: refused at 23.
 - binary_conversion: `step: division.left_over >= 1`: refused at 24.

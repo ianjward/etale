@@ -108,9 +108,11 @@ Under a field or a one-line definition, a word, a colon and one entry:
   compare, as `Station_Name: [Letter, Name_Characters]` with `compared_by: Alphabetical`
   (chosen 15 December, so `ordered_by:` only ever asks that a list be in order). Alphabetical
   is the only order (3.6), so a line with another does not read.
-- `in:` and a range, under a worked-out value that needs places:
+- `in:` and a range, under a calculation that needs places:
   `average_delay: total_delay / stop_count` with `in: 0.0..120.0` under it. The value rounds
-  to the range's places, and the engine checks that it stays in the range (15 December).
+  to the range's places, and the engine checks that it stays in the range (15 December). Only a
+  calculation gives a number places that it did not have, so nothing else has an `in:` line
+  (Claude's reading, 24 December, to change at review).
 - `text_length:` and a number or a range: how many characters a text takes, not counting a
   newline at its end. Every text is a list of characters, so any type has a length: the line
   goes under a type that is only a text, or under the `text:` line of a type with parts, as in
@@ -122,7 +124,7 @@ Under a field or a one-line definition, a word, a colon and one entry:
 - Which line each may sit under, as the examples use them: `count:` only under a list declared;
   `where:` only in a type, or under a list used, a part, or a type's name in a one-line definition,
   never under a value worked out; `unique:` and `ordered_by:` only under a list, declared or used;
-  `compared_by:` only under a type that is only a text; `in:` only under a value worked out;
+  `compared_by:` only under a type that is only a text; `in:` only under a calculation;
   `text_length:` only under a type that is only a text, a number's range or a `text:` line; a loop
   only under a list declared; and `step:` only under `claim:`. A list has one `count:`. Anywhere else
   such a line would mean nothing, so it is refused (4.6).
@@ -344,11 +346,16 @@ text, and a number has one width in every text it is in (15 December).
   value it has, so where it finds none it says nothing. With a count it does:
 
   ```
-  Every_Path_Leads_To_Something:
-    part_use: Path_Use | Item_Path_Use | Limit_Use | Further_Limit_Use
+  Path_Followed:
+    part_use: Any_Part_Use
     found: [Part_Looked_Up]
-      where: each.part_use is Every_Path_Leads_To_Something.part_use
-    claim: [found].count in 1..
+      where: each.part_use is Path_Followed.part_use
+    there: [found]
+      where: each in Part_There | Line_Number_There
+
+  Leads_To_A_Part: Path_Followed
+    where: [each.found].count in 1..
+    where: [each.there].count is [each.found].count
   ```
 
   A file ends, so its pieces are a list that ends, and so are the ways to choose a type's parts from
@@ -510,14 +517,18 @@ Values (the values parts, using induction for claims about whole lists):
   holds for a divisor that is a list's count. 4.6 lists the reasons, and one is added when a file needs it.
 - A quotient that might not be exact and has no `in:` line. It is exact when it divides a number less what is
   left over of it by the same divisor, as in binary_conversion.etale.
-- A value that might not fit its range. A type's own `where:` lines are facts about every value of
-  it, so the bank account's `previous.balance_after`, which every Transaction keeps at 0 or more,
-  fits `balance_before*: Balance` with `Balance: 0..` (chosen 25 November).
-- A `where:` line of a type that never refuses, since every value has its fact anyway.
+- A value that might not fit the star that a call gives it to: a network where a station is asked for, a
+  Stop where a Late_Stop is, or a number that might be outside the star's range. A type's own `where:`
+  lines are facts about every value of it, so the bank account's `previous.balance_after`, which every
+  Transaction keeps at 0 or more, fits `balance_before*: Balance` with `Balance: 0..` (chosen
+  25 November). 4.6 lists the reasons, and one is added when a file needs it.
+- A worked-out value that might be outside its `in:` range. No rule asks this yet, and the text is refused
+  instead (OPEN.md 7.11).
+- A `where:` line of a type that never refuses, since every value has its fact anyway. No rule asks this yet either.
 - A `%` that never wraps.
 - A type no value can have: whatever it reads from a text or is given by a call, its ranges,
   `where:` lines leave nothing. This covers a text shape no text can
-  match, a type no call could make, a named type that keeps no value, and a claim whose
+  match, a range such as `9..2`, a type no call could make, a named type that keeps no value, and a claim whose
   `where:` lines leave nothing, which would otherwise pass whatever it claims (chosen
   25 November).
 
@@ -525,7 +536,10 @@ Named types for cases (from 21 December, in place of the checks on case tables; 
 readings, to change at review):
 
 - A call to a choice of named types that finds no value, or more than one.
-  `Xor(left: a, right: b)` is the one Xor whose left is a and whose right is b.
+  `Xor(left: a, right: b)` is the one Xor whose left is a and whose right is b. The type answers for every
+  value that its stars may have, also for one that no call gives it yet, and is tried on all of them, as a
+  claim with no steps is (3.8); where they are too many to try, it is refused. So is a type with a part that
+  nothing gives, as the `out` of Three_Bits (Claude's readings, 24 December, to change at review).
 - Gaps and overlaps are not refused by themselves. The engine used to check that a case table
   gave every value exactly one answer. Named types may leave values out, as Refund_Train does
   on purpose, and may share some. Where every value must have one, a claim says so, as
@@ -585,7 +599,7 @@ Which line a refusal names (Claude's defaults, set with the test list on 25 Nove
 change at review):
 
 - A named type that keeps no value: its line. A call that finds no value, or more than one: the
-  call's line (Claude's readings, 21 December).
+  first line that calls that type (Claude's readings, 21 and 24 December).
 - A claim step that does not follow, or that calls a claim whose `where:` lines do not hold
   for what it gives: the step's line. The steps below it and the claim rest on it, so they
   are not checked.
@@ -625,7 +639,7 @@ change at review):
   claim with a `text:`, a star or a second `claim:`: the type's line (23 December).
 - A value that arithmetic or a comparison cannot use, and a path whose first name is not a
   record: the line it is used on, a calculation's, a fact's, a list use's or an
-  `ordered_by:` line. `in:` on a value that is not a number, or on a list: that line
+  `ordered_by:` line. `in:` under anything but a calculation: that line
   (30 November; `in:` from 15 December).
 - A refused text names two lines: the line of the Etale file that refused it (a part's line,
   for its range; a list's `count:` line; a `unique:` or `ordered_by:` line; a type's own
@@ -1021,16 +1035,15 @@ one of them. A claim's parts are left out, since a claim is about any value.
 |---|---|---|
 | a name stands for one thing, on a line above | 3.3, 3.4 | Every_Use_Defined, `unique: name` in Etale_File and in Type, No_Bare_Part_In_A_Filter |
 | a name shows whether it is a block's or a part's | 3.4 | Type_Name and Part_Name, as which every name is read |
-| a path leads to a part that is there | 3.9 | Every_Path_Leads_To_Something, Every_Part_Is_There, Every_Type_Before_A_Dot_Is_Around_It |
+| a path leads to a part that is there | 3.9 | Every_Path_Leads_To_A_Part, Every_Type_Before_A_Dot_Is_Around_It |
 | a line uses only values already made | 3.4, 3.6 | Every_Own_Path_Names_A_Part_Above, Every_Own_Path_Is_In_A_Filter, Every_Own_Name_Is_A_Parts_Type, Every_Own_Part_Is_Found_Further_Up, No_Loop_Uses_Its_Own_List, Every_Word_In_Its_Place |
 | a value is made only from values | 3.4 | No_Type_For_A_Value |
 | a type's name is read, has a star, or fits only one | 3.4 | Every_Part_Has_A_Source, Every_Part_Is_Read_Once, Every_Entry_Has_A_Text, No_Called_Part_Has_A_Text, No_Called_Name_Has_A_Text, No_Ending_Loop_Has_A_Text |
 | a call names a value for each star, once | 3.3 | Every_Part_Asked_For_Is_Given, Every_Input_Is_Asked_For, `unique: field` in Call |
 | a value with a star is made only by a call | 3.4 | No_Star_Without_A_Loop, No_Star_In_A_Text, Every_Loop_Is_Whole, Every_Loop_Makes_Its_Items |
-| only one fits | 3.9, a call to a choice of named types | nothing yet: named types, stage 5 |
+| only one fits | 3.9, a call to a choice of named types | the engine, and until then checks/etale-checks.py, for any file |
 
-So the last row is still to be carried out, and OPEN.md 7.15 lists two small gaps in the rows on paths
-and on values already made.
+OPEN.md 7.15 lists two small gaps in the rows on paths and on values already made.
 
 #### Every line that works something out gives one value
 
@@ -1051,14 +1064,15 @@ there (the first proof). So what is left is that each form gets what it can work
 | `+`, `-`, `*` | each side is one number (4.7) |
 | `%` | each side is one number, and the right one is above 0 (4.7) |
 | `/` | the same, and the quotient has an end: an `in:` line rounds it, or what is divided is a number less what is left over of it, which is some number of times the right side |
-| a call | the type has just one value for what the call gives it |
+| a call | each star gets a value that fits it, and the type has just one value for what its stars get |
 
 A fact asks the same of its two sides, so it holds or its opposite does: `<` and the others like it get two
 numbers, or two texts in an order; `divisible_by` and `in` a range get numbers; and square brackets after `is`
 hold only what has a text.
 
-Two of these need a reason, since they are not to be seen from the types alone. A reason is found going up the
-lines, so it comes to an end.
+Some of these need a reason, since they are not to be seen from the types alone. A reason is found going up the
+lines, so it comes to an end. It may be a `where:` line: what one says of a part can be asked as soon as that part is
+made, and a value that fails it goes no further. An `in:` line asks the same: that the value is inside its range.
 
 A list has an item when one of these holds:
 
@@ -1070,13 +1084,45 @@ A list has an item when one of these holds:
 A path in square brackets gives an item when what stands before the dot is one value or has an item, and every
 part that it leads to gives one.
 
-A number is above 0 when the least it can be is. The least is:
+What a number can be at least and at most, and when it is whole:
 
-- for a type of numbers, the smallest that is written: 1 for `1..`, and 10 for `10 | 30 | 60`;
-- 0 for a count, and for what `%` leaves over; 1 for the count of a list that has an item, and for the number of a
-  line;
-- for a sum, the least of one side and the least of the other; for a product the same, where both are 0 or more
-  (4.7).
+| The number | At least | At most | Whole |
+|---|---|---|---|
+| of a type of numbers: `1..`, `10 \| 30 \| 60` | the smallest that is written | the largest, unless the range has no high end | when none that is written has a point |
+| a calculation with an `in:` line | the range's low end | its high end | when neither end has a point |
+| that a `where:` line keeps in a range or compares with a number: `less in 0..100`, `balance_after >= 0` | what it says | what it says | in a range, when neither end has a point |
+| a count | 0, and 1 where the list has an item | | always |
+| the number of a line | 1 | | always |
+| `a + b` | the least of both, added | the most of both, added | when both are |
+| `a * b` | the least of both, multiplied, where neither can be below 0 | | when both are |
+| `a / b` | 0, where a cannot be below 0, since b is above 0 | | when both are, since it has an end |
+| `a % b` | 0 | | when both are |
+| `a - b` | 0, where b is what is left over of a, and a cannot be below 0 | | when both are |
+
+An empty place says that no reason is known (4.7 proves the others). A `where:` line counts where it stands in the
+type that uses the number, and says it of that very name or path. A type's own counts for every value of the type,
+so also for `previous.balance_after` in Bank_Account. Of a calculation with an `in:` line only the range counts,
+since a value may round to less than it was.
+
+A number is above 0 when the least it can be is, or when a `where:` line says that it is, as `price > 0`.
+
+A value fits a star when one of these holds:
+
+- the part that it comes from is defined as the star is, as `free_line: Free_Line` for `line*: Free_Line`;
+- everything that it can be stands in the star's type, and no `where:` line narrows that type. So a Late_Stop fits
+  `stop*: Stop`, and a Stop does not fit `stop*: Late_Stop`;
+- it is a number that an `in:` line or a `where:` line puts in the very range that the star asks for;
+- it is a whole number, at least the low end of the star's range, and at most the high end. A whole number that is
+  at least 0 and is not 0 is at least 1. A `where:` line with `> 0` says that it is not 0, and so does a loop's
+  `until: previous.result is 0`, on the `then:` line, since there is a next item only where the last one was not 0.
+
+Values are made one after another, so when a call gives one, all that it is made from fits already, and the reasons
+hold.
+
+A type has just one value for what its stars get when nothing else in it is open: its other parts are worked out,
+or read from the text. Its own `where:` lines may still refuse the text. A choice of named types, and a type with a
+part that nothing gives, as the `out` of Three_Bits, are tried on every value that their stars may have, and have to
+have one value for each.
 
 | The proof uses | The rule | What carries it out in language_new.etale |
 |---|---|---|
@@ -1088,16 +1134,16 @@ A number is above 0 when the least it can be is. The least is:
 | a list asked for an item has one | 3.9 | Every_List_Asked_For_An_Item_Has_One |
 | a divisor is above 0 | 3.9 | Every_Divisor_Is_Above_0 |
 | a quotient has an end | 3.9 | Every_Quotient_Has_An_End |
-| what a call gives fits what the type's stars ask for | 3.9 | nothing yet: values, stage 5 |
-| a call to a choice of named types finds just one | 3.9 | nothing yet, but in a claim that is tried on every value |
+| what a call gives fits what the type's stars ask for | 3.9 | Every_Star_Is_Given_What_It_Asks_For |
+| a call to a choice of named types finds just one | 3.9 | the engine, and until then checks/etale-checks.py, for any file |
 
 In Etale's own file a number is kept as it is written, as a text of the type Number (4.7), and the rules count
-such a text as a number there. That a value with an `in:` line also fits its range is not checked yet: it is one
-number all the same.
+such a text as a number there.
 
-No proof uses two of the rules on values; they are for whoever reads a file (3.9). No_Two_Wrapping_Values_Compared
+No proof uses four of the rules on values; they are for whoever reads a file (3.9). No_Two_Wrapping_Values_Compared
 refuses a comparison that has an answer, but seldom the one that was meant: ten past midnight is less than ten to
-midnight. No_More_Than_Three_Stars keeps a call short.
+midnight. Every_Remainder_Can_Wrap refuses a `%` that changes nothing, and Every_Range_Holds_A_Number a range such as
+`9..2`. No_More_Than_Three_Stars keeps a call short.
 
 #### Nothing needs a "not"
 
@@ -1356,6 +1402,16 @@ from the answer.
 up from 0 gets to a, so after some time it is past a. The last total that is not past a is the product, and less than
 b is left over. One time fewer would leave b or more, and one time more would be past a, so nothing else fits. An
 `in:` line then keeps the answer or takes the next one up, by what is left over.
+
+#### More on both sides gives no less
+
+Let a be no more than c, and b no more than d. Then `a + b` is no more than `c + d`. And `a * b` is no more than
+`c * d`, where a and b are not below 0.
+
+Proof. That a is no more than c says that counting up from a gets to c. Count one further from each: the first still
+gets to the second. Do so for as many numbers as b asks, and `a + b` is no more than `c + b`; and counting on from
+there gets to `c + d`, since counting up from b gets to d. `a * b` is a added b times, and `c * d` is c added d times.
+Each time as much is added or more, and it is done as often or more, with nothing below 0 among what is added.
 
 #### The seven number rules of 3.8
 

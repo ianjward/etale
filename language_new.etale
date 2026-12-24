@@ -726,16 +726,22 @@ Followed_List:
   start_line: line.start_line
   name_line: name.start_line
 
-Followed_Filter:
+Filtered_List:
   item: Item
     where: [item.lists].count in 1..
   type_filter: Type_Filter
     where: type_filter.start_line > item.start_line
     where: type_filter.end_line <= item.end_line
-  name: Written_Type
-    where: name.start_line is type_filter.start_line
   line: item.body
   start_line: item.start_line
+  filter_line: type_filter.start_line
+
+Followed_Filter:
+  filtered: Filtered_List
+  name: Written_Type
+    where: name.start_line is filtered.filter_line
+  line: filtered.line
+  start_line: filtered.start_line
   name_line: name.start_line
 
 Followed_Entry:
@@ -749,8 +755,11 @@ Followed_Entry:
 Text_Definition: Definition_Line
   where: each.definition in Bracketed_List
 
+Built_In_Line: Definition_Line
+  where: each.start_line is 0
+
 Holds_Itself:
-  line: Type | Etale_File | Text_Definition
+  line: Type | Etale_File | Text_Definition | Built_In_Line
   start_line: line.start_line
   line_number: line.start_line
   end: line
@@ -774,6 +783,15 @@ Holds_A_Word:
   line_number: line.start_line
   end: word
 
+Holds_A_Kept_Word:
+  filtered: Filtered_List
+  word: Number | Quoted_Text
+    where: word.start_line is filtered.filter_line
+  line: filtered.line
+  start_line: filtered.start_line
+  line_number: word.start_line
+  end: word
+
 Holds:
   followed: Followed_Name | Followed_Call | Followed_List | Followed_Filter | Followed_Entry
   use: Bare_Use | Path_Use
@@ -786,7 +804,7 @@ Holds:
   given: Name_Given
     where: given.name is use.part_name
     where: given.scope is owner.end
-  next: Holds_Itself | Holds_A_Word | Holds
+  next: Holds_Itself | Holds_A_Word | Holds_A_Kept_Word | Holds
     where: next.line is given.line
     where: next.start_line is given.start_line
     where: next.line_number < use.line_number
@@ -795,7 +813,7 @@ Holds:
   line_number: use.line_number
   end: next.end
 
-What_It_Holds: Holds_Itself | Holds_A_Word | Holds
+What_It_Holds: Holds_Itself | Holds_A_Word | Holds_A_Kept_Word | Holds
 
 Item_Path_Use:
   name: Path
@@ -858,15 +876,20 @@ Line_Number_There: Part_Looked_Up
   where: each.part_name in "start_line" | "end_line"
   where: [each.types_with_no_text].count is 0
 
-Every_Part_Is_There:
-  part_looked_up: Part_Looked_Up
-  claim: part_looked_up in Part_There | Line_Number_There
-
-Every_Path_Leads_To_Something:
+Path_Followed:
   part_use: Any_Part_Use
   found: [Part_Looked_Up]
-    where: each.part_use is Every_Path_Leads_To_Something.part_use
-  claim: [found].count in 1..
+    where: each.part_use is Path_Followed.part_use
+  there: [found]
+    where: each in Part_There | Line_Number_There
+
+Leads_To_A_Part: Path_Followed
+  where: [each.found].count in 1..
+  where: [each.there].count is [each.found].count
+
+Every_Path_Leads_To_A_Part:
+  path_followed: Path_Followed
+  claim: path_followed in Leads_To_A_Part
 
 Made_By_A_Call:
   call: Call
@@ -916,8 +939,8 @@ Every_Part_Asked_For_Is_Given:
 
 Made_Value: Written_Part | Path | List_With_Operation | Calculation | Call
 
-Worked_Out_Number: Field
-  where: each.definition in Written_Part | Path | List_With_Operation | Calculation
+Calculated_Part: Field
+  where: each.definition in Calculation
 
 Under_A_Line:
   line: Under_Item_Line
@@ -1242,8 +1265,8 @@ Of_A_Part: Under_A_Line
   where: each.body in Named_Part
   where: each.limit in Where_Limit
 
-Of_A_Value: Under_A_Line
-  where: each.body in Worked_Out_Number
+Of_A_Calculation: Under_A_Line
+  where: each.body in Calculated_Part
   where: each.limit in In_Limit
 
 Of_A_Text: Under_A_Line
@@ -1257,7 +1280,7 @@ Of_A_Claim: Under_A_Line
 Every_Line_Has_Its_Place:
   under: Under_A_Line
     where: under.limit in List_Limit | Length_Limit | In_Limit | Claim_Step
-  claim: under in Of_A_List | Of_A_Used_List | Of_A_Part | Of_A_Value | Of_A_Text | Of_A_Claim
+  claim: under in Of_A_List | Of_A_Used_List | Of_A_Part | Of_A_Calculation | Of_A_Text | Of_A_Claim
 
 Under_A_Name:
   line: Definition_Limit_Line
@@ -1341,6 +1364,8 @@ Path_Looked_Up:
     where: line.start_line in [parts.start_line]
   start_line: line.start_line
 
+Looked_Up: Name_Looked_Up | Path_Looked_Up
+
 Item_Looked_Up:
   value: Item_Word
   holder: Item | Limited_Definition
@@ -1365,7 +1390,7 @@ Own_Number_Line:
     where: line.name in "Number_Digits" | "Decimal_Number" | "Negative_Number"
 
 Held_Further_Up:
-  looked_up: Name_Looked_Up | Path_Looked_Up | Item_Looked_Up | Item_Taken
+  looked_up: Looked_Up | Item_Looked_Up | Item_Taken
   held: What_It_Holds
     where: held.line is looked_up.line
     where: held.start_line is looked_up.start_line
@@ -1412,14 +1437,14 @@ Ordered_List: List_With_Operation
   where: each.operation in "min" | "max"
 
 Rounded_Part:
-  of_a_value: Of_A_Value
-  item: of_a_value.item
-  part: Field
-    where: part.start_line is item.start_line
-  values: part.values
-  start_line: part.start_line
+  under: Of_A_Calculation
+  item: under.item
+  limit: In_Limit
+    where: limit.start_line is under.start_line
+  range: limit.range
+  start_line: item.start_line
 
-Number_Place: Calculation | Divided_Fact | Range_Fact | Added_List | Rounded_Part
+Number_Place: Calculation | Divided_Fact | Range_Fact | Added_List
 Compared_Place: Compared_Fact | Ordered_List | Order_Limit
 
 Value_Used:
@@ -1434,6 +1459,10 @@ Value_Used:
   ends: [held.end]
   written: [ends]
     where: each in Number
+
+Every_Range_Holds_A_Number:
+  range: Closed_Range
+  claim: range.low <= range.high
 
 Every_Value_Holds_Something:
   value_used: Value_Used
@@ -1520,7 +1549,7 @@ Listed:
 
 Copied_List:
   part: Field
-  looked_up: Name_Looked_Up | Path_Looked_Up
+  looked_up: Looked_Up
     where: looked_up.value is part.definition
     where: looked_up.use_line is part.start_line
   original: Listed | Copied_List
@@ -1532,11 +1561,11 @@ Copied_List:
 Held_List: Listed | Copied_List
 
 One_Value_Here:
-  place: Calculation | Divided_Fact | Range_Fact | Compared_Fact | Rounded_Part | Input
+  place: Calculation | Divided_Fact | Range_Fact | Compared_Fact | Input
   value: Value
     where: value in [place.values]
     where: value.start_line is place.start_line
-  looked_up: Name_Looked_Up | Path_Looked_Up
+  looked_up: Looked_Up
     where: looked_up.value is value
     where: looked_up.use_line is place.start_line
 
@@ -1663,7 +1692,7 @@ Kept_Whole:
 Filled_Part: Filled_By_Itself | Kept_Whole
 
 Leads_To_A_Filled_Part:
-  looked_up: Name_Looked_Up | Path_Looked_Up
+  looked_up: Looked_Up
   filled: Filled_Part
     where: filled.part is looked_up.line
     where: filled.start_line is looked_up.start_line
@@ -1720,109 +1749,6 @@ Every_List_Asked_For_An_Item_Has_One:
     where: each.value in [Every_List_Asked_For_An_Item_Has_One.values]
   claim: [filled].count in 1..
 
-Least_Written:
-  value_used: Value_Used
-    where: [value_used.written].count is [value_used.held].count
-  written: value_used.written
-  value: value_used.value
-  use_line: value_used.use_line
-  number: [written].min
-  where: [written].count in 1..
-
-One_End:
-  value_used: Value_Used
-    where: [value_used.held].count is 1
-  ends: value_used.ends
-  value: value_used.value
-  use_line: value_used.use_line
-  end_lines: [ends.start_line]
-
-Least_Not_Below_0:
-  one_end: One_End
-  value: one_end.value
-  use_line: one_end.use_line
-  ends: [one_end.ends]
-    where: each in " % " | "count"
-  number: 0
-  where: [ends].count is 1
-
-Least_Of_A_Filled_List:
-  one_end: One_End
-  value: one_end.value
-  use_line: one_end.use_line
-  counted: List_With_Operation
-    where: counted.start_line in [one_end.end_lines]
-    where: counted.operation is "count"
-  entry: Filled_Entry
-    where: entry.value in [counted.values]
-    where: entry.use_line is counted.start_line
-  number: 1
-
-Least_Of_A_Line_Number:
-  one_end: One_End
-  value: one_end.value
-  use_line: one_end.use_line
-  ends: [one_end.ends]
-    where: each in Line_Number_Path
-  number: 1
-  where: [ends].count is 1
-
-Least_By_Itself: Least_Written | Least_Not_Below_0 | Least_Of_A_Filled_List | Least_Of_A_Line_Number
-
-Added_Sign: " + "
-Multiplied_Sign: " * "
-
-Added_Up:
-  sign*: Added_Sign
-  left*: Number
-  right*: Number
-  number: left + right
-
-Multiplied:
-  sign*: Multiplied_Sign
-  left*: Number
-    where: left >= 0
-  right*: Number
-    where: right >= 0
-  number: left * right
-
-Worked_Out_Least: Added_Up | Multiplied
-
-Least_Worked_Out:
-  one_end: One_End
-  use_line: one_end.use_line
-  value: one_end.value
-  calculation: Calculation
-    where: calculation.start_line in [one_end.end_lines]
-  left: Least_By_Itself | Least_Worked_Out
-    where: left.value is calculation.left
-    where: left.use_line is calculation.start_line
-    where: left.use_line < use_line
-  right: Least_By_Itself | Least_Worked_Out
-    where: right.value is calculation.right
-    where: right.use_line is calculation.start_line
-    where: right.use_line < use_line
-  worked_out: Worked_Out_Least(sign: calculation.operation, left: left.number, right: right.number)
-  number: worked_out.number
-
-Least: Least_By_Itself | Least_Worked_Out
-
-Dividing_Calculation: Calculation
-  where: each.operation in " / " | " % "
-
-Divisor:
-  place: Dividing_Calculation | Divided_Fact
-  value: place.right
-  use_line: place.start_line
-  least: [Least]
-    where: each.value is Divisor.value
-    where: each.use_line is Divisor.use_line
-    where: each.number > 0
-
-Every_Divisor_Is_Above_0:
-  divisor: Divisor
-  claim: [divisor.least].count in 1..
-
 Plain_Calculation:
   own_type: Type
   item: Item
@@ -1839,19 +1765,254 @@ Plain_Calculation:
   right: calculation.right
   start_line: item.start_line
 
-Exact_Quotient:
-  quotient: Plain_Calculation
-    where: quotient.operation is " / "
+Without_What_Is_Left_Over:
   less: Plain_Calculation
-    where: less.own_type is quotient.own_type
     where: less.operation is " - "
-    where: less.name is quotient.left
   left_over: Plain_Calculation
-    where: left_over.own_type is quotient.own_type
+    where: left_over.own_type is less.own_type
     where: left_over.operation is " % "
     where: left_over.name is less.right
     where: left_over.left is less.left
-    where: left_over.right is quotient.right
+  own_type: less.own_type
+  name: less.name
+  left: less.left
+  divided_by: left_over.right
+  start_line: less.start_line
+
+One_End:
+  value_used: Value_Used
+  ends: value_used.ends
+  value: value_used.value
+  use_line: value_used.use_line
+  end: [ends].first
+  end_line: end.start_line
+  on_one_line: [ends]
+    where: each.start_line is One_End.end_line
+  where: [ends].count in 1..
+  where: [on_one_line].count is [ends].count
+
+Rounded_Into_A_Range:
+  one_end: One_End
+  rounded: Rounded_Part
+    where: rounded.start_line is one_end.end_line
+  range: rounded.range
+  value: one_end.value
+  use_line: one_end.use_line
+
+Not_Rounded:
+  one_end: One_End
+  calculation: Calculation
+    where: calculation.start_line is one_end.end_line
+  value: one_end.value
+  use_line: one_end.use_line
+  left: calculation.left
+  operation: calculation.operation
+  right: calculation.right
+  line_number: calculation.start_line
+  rounded: [Rounded_Part]
+    where: each.start_line is Not_Rounded.line_number
+  where: [rounded].count is 0
+
+Kept_Part:
+  line: Own_Line
+  fact: Range_Fact | Compared_Fact
+    where: fact.start_line is line.start_line
+  kept: [fact.values].first
+  own_type: Type
+    where: own_type.start_line < line.start_line
+    where: own_type.end_line >= line.start_line
+  part: Field
+    where: part.name is kept
+    where: part.start_line > own_type.start_line
+    where: part.start_line <= own_type.end_line
+  start_line: part.start_line
+  fact_line: line.start_line
+
+Kept_By_Its_Type:
+  kept_part: Kept_Part
+  looked_up: Looked_Up
+    where: looked_up.start_line is kept_part.start_line
+  value: looked_up.value
+  use_line: looked_up.use_line
+  start_line: looked_up.start_line
+  paths: [Path_Looked_Up]
+    where: each.value is Kept_By_Its_Type.value
+    where: each.use_line is Kept_By_Its_Type.use_line
+  same_part: [paths]
+    where: each.start_line is Kept_By_Its_Type.start_line
+  fact_line: kept_part.fact_line
+  where: [same_part].count is [paths].count
+
+Kept_Here:
+  line: Own_Line | Of_A_Part
+  fact: Range_Fact | Compared_Fact
+    where: fact.start_line is line.start_line
+  kept: [fact.values].first
+  own_type: Type
+    where: own_type.start_line < line.start_line
+    where: own_type.end_line >= line.start_line
+  value: Named_Value
+    where: value is kept
+    where: value.start_line > own_type.start_line
+    where: value.start_line <= own_type.end_line
+  use_line: value.start_line
+  fact_line: line.start_line
+
+Kept_Value: Kept_By_Its_Type | Kept_Here
+
+Kept_By_A_Comparison:
+  kept_value: Kept_Value
+  fact: Compared_Fact
+    where: fact.start_line is kept_value.fact_line
+  number: Number
+    where: number.start_line is fact.start_line
+  sign: fact.sign
+  value: kept_value.value
+  use_line: kept_value.use_line
+
+Kept_In_A_Range:
+  kept_value: Kept_Value
+  range: Range
+    where: range.start_line is kept_value.fact_line
+  value: kept_value.value
+  use_line: kept_value.use_line
+
+Range_Of_A_Value: Kept_In_A_Range | Rounded_Into_A_Range
+
+Least_Written:
+  value_used: Value_Used
+    where: [value_used.written].count is [value_used.held].count
+  written: value_used.written
+  value: value_used.value
+  use_line: value_used.use_line
+  number: [written].min
+  where: [written].count in 1..
+
+Least_Compared: Kept_By_A_Comparison
+  where: each.sign in " > " | " >= "
+
+Least_In_A_Range:
+  range_of_a_value: Range_Of_A_Value
+  range: range_of_a_value.range
+  value: range_of_a_value.value
+  use_line: range_of_a_value.use_line
+  number: range.low
+
+Least_Not_Below_0:
+  one_end: One_End
+    where: one_end.end in " % " | "count"
+  value: one_end.value
+  use_line: one_end.use_line
+  number: 0
+
+Least_Of_A_Filled_List:
+  one_end: One_End
+  counted: List_With_Operation
+    where: counted.start_line is one_end.end_line
+    where: counted.operation is "count"
+  entry: Filled_Entry
+    where: entry.value in [counted.values]
+    where: entry.use_line is counted.start_line
+  value: one_end.value
+  use_line: one_end.use_line
+  number: 1
+
+Least_Of_A_Line_Number:
+  one_end: One_End
+    where: one_end.end in Line_Number_Path
+  value: one_end.value
+  use_line: one_end.use_line
+  number: 1
+
+Least_Of_A_Count: Least_Not_Below_0 | Least_Of_A_Filled_List | Least_Of_A_Line_Number
+Least_Known: Least_Written | Least_Compared | Least_In_A_Range | Least_Of_A_Count
+
+Least_Without_What_Is_Left_Over:
+  one_end: One_End
+  less: Without_What_Is_Left_Over
+    where: less.start_line is one_end.end_line
+  left: Least_Known
+    where: left.value is less.left
+    where: left.use_line is less.start_line
+    where: left.number >= 0
+  value: one_end.value
+  use_line: one_end.use_line
+  number: 0
+
+Least_By_Itself: Least_Known | Least_Without_What_Is_Left_Over
+
+Added_Up:
+  sign*: Calculation_Sign
+    where: sign is " + "
+  left*: Number
+  right*: Number
+  number: left + right
+
+Multiplied:
+  sign*: Calculation_Sign
+    where: sign is " * "
+  left*: Number
+    where: left >= 0
+  right*: Number
+    where: right >= 0
+  number: left * right
+
+Divided_Up:
+  sign*: Calculation_Sign
+    where: sign is " / "
+  left*: Number
+    where: left >= 0
+  right*: Number
+  number: 0
+
+Least_From_Both_Sides: Added_Up | Multiplied | Divided_Up
+
+Least_Worked_Out:
+  worked_out: Not_Rounded
+  value: worked_out.value
+  use_line: worked_out.use_line
+  left: Least_By_Itself | Least_Worked_Out
+    where: left.value is worked_out.left
+    where: left.use_line is worked_out.line_number
+    where: left.use_line < use_line
+  right: Least_By_Itself | Least_Worked_Out
+    where: right.value is worked_out.right
+    where: right.use_line is worked_out.line_number
+    where: right.use_line < use_line
+  least: Least_From_Both_Sides(sign: worked_out.operation, left: left.number, right: right.number)
+  number: least.number
+
+Least: Least_By_Itself | Least_Worked_Out
+
+Above_0: Kept_By_A_Comparison
+  where: each.sign is " > "
+  where: each.number is "0"
+
+Dividing_Calculation: Calculation
+  where: each.operation in " / " | " % "
+
+Divisor:
+  place: Dividing_Calculation | Divided_Fact
+  value: place.right
+  use_line: place.start_line
+  least: [Least]
+    where: each.value is Divisor.value
+    where: each.use_line is Divisor.use_line
+    where: each.number > 0
+  above_0: [Above_0]
+    where: each.value is Divisor.value
+    where: each.use_line is Divisor.use_line
+
+Every_Divisor_Is_Above_0:
+  divisor: Divisor
+  claim: [divisor.least, divisor.above_0].count in 1..
+
+Exact_Quotient:
+  quotient: Plain_Calculation
+  exact: Without_What_Is_Left_Over
+    where: exact.own_type is quotient.own_type
+    where: exact.name is quotient.left
+    where: exact.divided_by is quotient.right
   start_line: quotient.start_line
 
 Every_Quotient_Has_An_End:
@@ -1863,3 +2024,279 @@ Every_Quotient_Has_An_End:
   rounded: [Rounded_Part]
     where: each.start_line is Every_Quotient_Has_An_End.use_line
   claim: [exact, rounded].count in 1..
+
+Most_Written:
+  value_used: Value_Used
+    where: [value_used.written].count is [value_used.held].count
+  written: value_used.written
+  lines: [written.start_line]
+  open_ranges: [Open_Range]
+    where: each.start_line in [Most_Written.lines]
+  value: value_used.value
+  use_line: value_used.use_line
+  number: [written].max
+  where: [written].count in 1..
+  where: [open_ranges].count is 0
+
+Most_Compared: Kept_By_A_Comparison
+  where: each.sign in " < " | " <= "
+
+Most_In_A_Range:
+  range_of_a_value: Range_Of_A_Value
+  range: Closed_Range
+    where: range is range_of_a_value.range
+  value: range_of_a_value.value
+  use_line: range_of_a_value.use_line
+  number: range.high
+
+Most_By_Itself: Most_Written | Most_Compared | Most_In_A_Range
+
+Most_Added_Up:
+  worked_out: Not_Rounded
+    where: worked_out.operation is " + "
+  value: worked_out.value
+  use_line: worked_out.use_line
+  left: Most_By_Itself | Most_Added_Up
+    where: left.value is worked_out.left
+    where: left.use_line is worked_out.line_number
+    where: left.use_line < use_line
+  right: Most_By_Itself | Most_Added_Up
+    where: right.value is worked_out.right
+    where: right.use_line is worked_out.line_number
+    where: right.use_line < use_line
+  number: left.number + right.number
+
+Most: Most_By_Itself | Most_Added_Up
+
+Never_Wraps:
+  calculation: Calculation
+  least: Least
+    where: least.value is calculation.left
+    where: least.use_line is calculation.start_line
+    where: least.number >= 0
+  most: Most
+    where: most.value is calculation.left
+    where: most.use_line is calculation.start_line
+  divisor: Least
+    where: divisor.value is calculation.right
+    where: divisor.use_line is calculation.start_line
+    where: divisor.number > most.number
+  start_line: calculation.start_line
+
+Every_Remainder_Can_Wrap:
+  calculation: Calculation
+    where: calculation.operation is " % "
+  use_line: calculation.start_line
+  never_wraps: [Never_Wraps]
+    where: each.start_line is Every_Remainder_Can_Wrap.use_line
+  claim: [never_wraps].count is 0
+
+Whole_Written:
+  value_used: Value_Used
+  whole: [value_used.written]
+    where: each in Counted_Number
+  value: value_used.value
+  use_line: value_used.use_line
+  where: [whole].count is [value_used.held].count
+
+Whole_Counted:
+  one_end: One_End
+    where: one_end.end in "count" | Line_Number_Path
+  value: one_end.value
+  use_line: one_end.use_line
+
+Whole_Closed_Range: Closed_Range
+  where: each.low in Counted_Number
+  where: each.high in Counted_Number
+
+Whole_Open_Range: Open_Range
+  where: each.low in Counted_Number
+
+Whole_In_A_Range: Range_Of_A_Value
+  where: each.range in Whole_Closed_Range | Whole_Open_Range
+
+Whole_By_Itself: Whole_Written | Whole_Counted | Whole_In_A_Range
+
+Whole_Worked_Out:
+  worked_out: Not_Rounded
+  value: worked_out.value
+  use_line: worked_out.use_line
+  left: Whole_By_Itself | Whole_Worked_Out
+    where: left.value is worked_out.left
+    where: left.use_line is worked_out.line_number
+    where: left.use_line < use_line
+  right: Whole_By_Itself | Whole_Worked_Out
+    where: right.value is worked_out.right
+    where: right.use_line is worked_out.line_number
+    where: right.use_line < use_line
+
+Whole: Whole_By_Itself | Whole_Worked_Out
+
+Not_Ended_Yet:
+  item: Item
+  until_limit: Until_Limit
+    where: until_limit.start_line > item.start_line
+    where: until_limit.start_line <= item.end_line
+  then_limit: Then_Limit
+    where: then_limit.start_line > item.start_line
+    where: then_limit.start_line <= item.end_line
+  fact: Plain_Fact
+    where: fact.start_line is until_limit.start_line
+    where: fact.sign is " is "
+    where: fact.right is "0"
+  value: fact.left
+  use_line: then_limit.start_line
+
+Least_When_Whole:
+  not_0: Not_Ended_Yet | Above_0
+  value: not_0.value
+  use_line: not_0.use_line
+  least: Least
+    where: least.value is not_0.value
+    where: least.use_line is not_0.use_line
+    where: least.number >= 0
+  number: 1
+
+Narrowed_Name:
+  block: Limited_Definition
+  lines: block.lines
+  where_lines: [lines.limit]
+    where: each in Where_Limit
+  name: block.name
+  start_line: block.start_line
+  where: [where_lines].count in 1..
+
+Further_Narrowed_Name:
+  line: Definition_Line
+  word: Written_Type
+    where: word.start_line is line.start_line
+  narrowed: Narrowed_Name | Further_Narrowed_Name
+    where: narrowed.name is word
+    where: narrowed.start_line < line.start_line
+  name: line.name
+  start_line: line.start_line
+
+Any_Narrowed_Name: Narrowed_Name | Further_Narrowed_Name
+
+Star_Asked_For:
+  asking_call: Asking_Call
+  asked: asking_call.asked
+  star: Field
+    where: star.start_line in [asked.start_line]
+  held: What_It_Holds
+    where: held.start_line is star.start_line
+  name: star.name
+  definition: star.definition
+  line_number: star.start_line
+  names: [Written_Type]
+    where: each.start_line is Star_Asked_For.line_number
+  end: held.end
+  start_line: asking_call.start_line
+
+Given_For_A_Star:
+  input: Input
+  value_used: Value_Used
+    where: value_used.place is input
+    where: value_used.use_line is input.start_line
+  value: input.value
+  use_line: input.start_line
+  field: input.field
+  ends: value_used.ends
+  stars: [Star_Asked_For]
+    where: each.start_line is Given_For_A_Star.use_line
+    where: each.name is Given_For_A_Star.field
+  star_ends: [stars.end]
+  star_lines: [star_ends.start_line]
+  where: [stars].count in 1..
+
+Not_Narrowed:
+  given: Given_For_A_Star
+  stars: given.stars
+  names: [stars.names]
+  narrowed: [Any_Narrowed_Name]
+    where: each.name in [Not_Narrowed.names]
+  where: [narrowed].count is 0
+
+Of_Its_Type:
+  not_narrowed: Not_Narrowed
+  given: not_narrowed.given
+  ends: given.ends
+  star_ends: given.star_ends
+  star_lines: given.star_lines
+  fitting: [ends]
+    where: each in [Of_Its_Type.star_ends]
+    where: each.start_line in [Of_Its_Type.star_lines]
+  where: [fitting].count in 1..
+  where: [fitting].count is [ends].count
+
+Of_The_Same_Type:
+  given: Given_For_A_Star
+  value: given.value
+  use_line: given.use_line
+  stars: given.stars
+  definitions: [stars.definition]
+  meant: [Looked_Up]
+    where: each.value is Of_The_Same_Type.value
+    where: each.use_line is Of_The_Same_Type.use_line
+  parts: [meant.line]
+    where: each in Field
+  same: [parts]
+    where: each.definition in [Of_The_Same_Type.definitions]
+  where: [same].count in 1..
+  where: [same].count is [meant].count
+
+From_Its_Low_End:
+  not_narrowed: Not_Narrowed
+  given: not_narrowed.given
+  range: Range
+    where: range.start_line in [given.star_lines]
+  whole: Whole
+    where: whole.value is given.value
+    where: whole.use_line is given.use_line
+  least: Least | Least_When_Whole
+    where: least.value is given.value
+    where: least.use_line is given.use_line
+    where: least.number >= range.low
+
+With_No_High_End: From_Its_Low_End
+  where: each.range in Open_Range
+
+Up_To_Its_High_End:
+  from_its_low_end: From_Its_Low_End
+  given: from_its_low_end.given
+  range: Closed_Range
+    where: range is from_its_low_end.range
+  most: Most
+    where: most.value is given.value
+    where: most.use_line is given.use_line
+    where: most.number <= range.high
+
+In_The_Same_Range:
+  not_narrowed: Not_Narrowed
+  given: not_narrowed.given
+  range_of_a_value: Range_Of_A_Value
+    where: range_of_a_value.value is given.value
+    where: range_of_a_value.use_line is given.use_line
+  range: Range
+    where: range is range_of_a_value.range
+    where: range.start_line in [given.star_lines]
+
+Any_Number_Asked_For:
+  given: Given_For_A_Star
+  star_ends: given.star_ends
+  value_used: given.value_used
+  held: value_used.held
+  numbers: [held]
+    where: each in Number_Held
+  own_line: Own_Number_Line
+    where: own_line.line in [star_ends]
+  where: [numbers].count is [held].count
+
+In_Its_Range: With_No_High_End | Up_To_Its_High_End | In_The_Same_Range | Any_Number_Asked_For
+Fits_Its_Star: Of_Its_Type | Of_The_Same_Type | In_Its_Range
+
+Every_Star_Is_Given_What_It_Asks_For:
+  given: Given_For_A_Star
+  reasons: [Fits_Its_Star]
+    where: each.given is Every_Star_Is_Given_What_It_Asks_For.given
+  claim: [reasons].count in 1..

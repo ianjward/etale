@@ -19,6 +19,7 @@ says, and never the file itself: a file that could say so would let itself off a
 4. Claims: in any file but language_new.etale, whose own claims are the rules above, each step follows from the facts
    above it, a claim about every item of a loop has its two halves, and any other claim with no steps holds for every
    value. language_new.etale does not ask this yet, so the kinds of step are written out here, from LANGUAGE.md 3.8.
+   And a call to a choice of named types finds just one, for every value that the type's stars may have (4.6).
 5. Rows: every form a file uses has a row in LANGUAGE.md's table of what each form is short for, and that
    row says it is geometric. A type added to language_new.etale is reported until ROWS or HOLDERS names it.
 6. Numbers and order: the types for numbers in language_new.etale, run from their own lines, give what plain
@@ -26,7 +27,7 @@ says, and never the file itself: a file that could say so would let itself off a
    does. That finds a line changed by mistake, and proves nothing (LANGUAGE.md 4.7 and 4.8 do).
 Each mistake listed at the end of tests/README.md is made too, and has to be refused at its line, by the rule
 it is listed under in RULE_MISTAKES. Each rule needs a mistake that nothing else refuses, so that with the rule's
-line left out the file gets through. A rule without one is reported. All of it takes about two minutes.
+line left out the file gets through. A rule without one is reported. All of it takes about three minutes.
 """
 import functools, glob, itertools, multiprocessing, os, re, sys
 from fractions import Fraction
@@ -179,6 +180,11 @@ def numbered(value):
     """a number as it is, and one written in a file as the number that it says"""
     return exactly(value) if isinstance(value, str) else value
 
+def as_written(number):
+    """a number as a file writes it, 0.4 for 2/5"""
+    places = next(places for places in itertools.count() if number * 10 ** places % 1 == 0); digits = str(abs(int(number * 10 ** places))).rjust(places + 1, "0")
+    return "-" * (number < 0) + (digits[:-places] + "." + digits[-places:] if places else digits)
+
 def flat(values): return [item for value in values for item in (value if isinstance(value, list) else [value])]
 
 class NoItem(Exception): """a list word that asks for an item, on a list with none: so there is no such value"""
@@ -188,14 +194,14 @@ class File:
     has a value for each way to choose its parts from those values, and every rule is run from its own lines. A value
     is its parts by name, with the name of its type under " type", since a part may be named type, and its characters
     under " says" where it was read. `is` asks only what two things say (LANGUAGE.md 4.1). The built-in names
-    stand on a line 0 above every file but the language file, and each holds a text."""
+    stand on a line 0 above every file but the language file."""
     def __init__(self, types, text, is_language):
         self.types, self.text, self.reader, self.read, self.made, self.known, self.texts = types, text, reader(types, text), [], {}, {}, {}
         self.sayings, self.said_by, self.pieces, self.piece_of, self.by_part = {}, {}, {}, {}, {}
         self.file = self.build("Etale_File", 0, len(text))
         if not is_language:
             above = {"start_line": 0, "end_line": 0}; pairs = built_in_names(types); lines = [{" type": "Definition_Line", " says": f"{name}: {definition}", **above, "name": name, "definition": definition} for name, definition in pairs]
-            self.file.update(above, end_line=self.file["end_line"], name_lines=lines + self.file["name_lines"]); self.made["Quoted_Text"] = self.made.get("Quoted_Text", []) + [pairs[0][1]]
+            self.file.update(above, end_line=self.file["end_line"], name_lines=lines + self.file["name_lines"])
             self.made["Definition_Line"] = self.made.get("Definition_Line", []) + lines
             self.made["Definition_Group"] = self.made.get("Definition_Group", []) + [{" type": "Definition_Group", " says": "".join(line[" says"] + "\n" for line in lines), **above, "lines": lines, "name_lines": lines}]
     def line(self, at): return 1 + self.text.count("\n", 0, at)
@@ -280,7 +286,7 @@ class File:
         return self.by_part[definition, part]
     def in_type(self, value, name):
         """a text is in a type that reads all of it; any other value is in the type it was read as, and in a named type whose facts it has"""
-        if isinstance(value, (int, Fraction)): value = str(value)
+        if isinstance(value, (int, Fraction)): value = as_written(value)
         if name.startswith('"'): return self.says(value) == self.says(unquote(name))
         if isinstance(value, str):
             if (value, name) not in self.texts: self.texts[value, name] = len(value) in Reader(self.types, str(value)).name(name, 0)
@@ -296,7 +302,7 @@ class File:
     def written(self, value): return "".join(map(self.written, value)) if isinstance(value, list) else self.part(value, " says") if isinstance(value, dict) else str(value)
     def piece(self, value):
         """a number for each piece of the text, wherever it stands, and for each value made from pieces"""
-        if isinstance(value, int): return self.pieces.setdefault(value, len(self.pieces))
+        if isinstance(value, (int, Fraction)): return self.pieces.setdefault(value, len(self.pieces))
         if isinstance(value, list): return self.pieces.setdefault(("list",) + tuple(map(self.piece, value)), len(self.pieces))
         if id(value) not in self.piece_of: self.piece_of[id(value)] = value, self.pieces.setdefault(("made", value[" type"]) + tuple(self.piece(part) for head, part in value.items() if head != " type") if isinstance(value, dict) and " says" not in value else ("read", id(value)), len(self.pieces))
         return self.piece_of[id(value)][1]
@@ -452,12 +458,22 @@ class Claims:
     """the claims of a file, checked as LANGUAGE.md 3.8 says: each step follows from the facts above it by one kind of step, a claim about every
     item of a loop has its two halves, and any other claim with no steps holds for every value. LANGUAGE.md 4.6 proves each kind of step"""
     def __init__(self, text):
-        self.types, self.lines, self.refused, self.proved, self.tried, self.at_fault = load(text), line_numbers(text), [], set(), set(), set()
+        self.types, self.lines, self.refused, self.proved, self.tried, self.at_fault, self.called = load(text), line_numbers(text), [], set(), set(), set(), set()
         for name, a_type in self.types.items():
             if a_type.get("line") in self.types and Trial(self, name).keeps_nothing(): self.refuse(name, why="it keeps no value")
+            for place, made in self.calls(name):
+                if made in self.called or not self.records(made): continue
+                self.called.add(made); wrong = Trial(self, made).not_one_value()
+                if wrong: self.refuse(*place, why=wrong); self.at_fault.add(made)
             for at, (head, claim, steps) in enumerate(a_type.get("items", ())):
                 if head == "claim" and self.rests_on(name) & self.at_fault: self.at_fault.add(name)
                 elif head == "claim": self.check(name, at, claim, [step for _, step in steps])
+    def calls(self, name):
+        """each call that makes a value on a type's lines: its place, and the type that it names"""
+        a_type = self.types[name]
+        lines = [((name,), a_type["line"])] if "line" in a_type else [line for at, (_, definition, limits) in enumerate(a_type["items"])
+                 for line in [((name, at), definition)] + [((name, at, under), words) for under, (word, words) in enumerate(limits) if word in ("first", "then")]]
+        return [(place, call_parts(definition)[0]) for place, definition in lines if call_parts(definition)]
     def rests_on(self, name, found=None):
         """every type that a type's lines name, or that theirs do, but not the claims that its steps cite"""
         found = set() if found is None else found; found.add(name); a_type = self.types[name]
@@ -664,17 +680,43 @@ class Trial:
         elif re.fullmatch(rf'[a-z]\w*(\.\w+)?|{NUMBER}|"(?:[^"\\]|\\.)*"', definition): value = self.value(definition, record)
         else: value = self.any_of(definition, path)
         record[name] = value; return value
+    def still_open(self, base):
+        """the parts of a type with no text: that nothing gives, so that the facts have to leave just one value for them"""
+        if any(head == "text" for head, _, _ in self.types[base]["items"]): return []
+        return [head for head, definition, _ in self.types[base]["items"] if not head.endswith("*") and head not in ("where", "claim") and re.match(r'[A-Z"\d]', definition) and not call_parts(definition) and not calculation(definition)]
+    def that_fit(self, value, made):
+        """each way to choose the parts of a value that are still open, so that it is one of the type that a call names"""
+        inner = Trial(self.claims, self.name); still_open = self.still_open(value[" type"])
+        def work(): one = dict(value); return inner.is_one_of(one, made) and inner.all_fit(one) and {part: inner.fixed(inner.part(one, part)) for part in still_open}
+        return [dict(one) for one in {tuple(one.items()) for one in inner.every(work) if one}]
+    def not_one_value(self):
+        """for a type that a call names, the first values of its stars for which it has no value, or more than one, or why that can not be tried. A
+        call to one type with nothing left open always finds one: the type's own where: lines then only refuse a text"""
+        made = self.name; bases = sorted(self.claims.records(made)); stars = [{head[:-1]: definition for head, definition, _ in self.types[base]["items"] if head.endswith("*")} for base in bases]
+        if any(head == "text" for base in bases for head, _, _ in self.types[base]["items"]) or made == bases[0] and not self.still_open(made): return None
+        def work():
+            given, many = {}, 0
+            for base in bases:
+                one = {" type": base, " path": "", **given}
+                if self.still_open(base): one.update({part: self.fixed(self.part(one, part)) for part in stars[0]}); many += len(self.that_fit(one, made))
+                elif all(self.holds(fact, one) for fact in self.claims.own_facts(base)): many += self.is_one_of(one, made)
+                elif len(bases) == 1: return None
+                given.update({part: one[part] for part in stars[0] if part in one})
+            return self.all_fit() and many != 1 and (many, self.shown())
+        try:
+            if any(one != stars[0] for one in stars): raise CannotTry("its types ask for different things")
+            found = next((one for one in self.every(work) if one), None)
+        except CannotTry as reason: return f"a call to {made} can not be tried on every value of its stars: {reason}"
+        return found and f"a call to {made} finds {found[0]} values for {found[1]}"
     def called(self, record, name, path, made, inputs):
         """the value that a call makes. One of a type with no text: has to be the only one that fits what the call gives"""
-        base = min(self.claims.records(made)); parts = self.claims.parts(base); value = {" type": base, " path": path}
-        for part, word in inputs.items():
-            value[part] = self.value(word, record)
-            self.conditions.append(lambda part=part: isinstance(value[part], dict) or self.is_one_of(value[part], parts[part][0]))
-        still_open = [part for part, (definition, _) in parts.items() if part not in inputs and re.match(r'[A-Z"\d]', definition) and not call_parts(definition) and not calculation(definition)]
-        if not still_open or any(head == "text" for head, _, _ in self.types[base]["items"]): self.records.append(value); self.conditions.append(lambda: self.is_one_of(value, made)); return value
-        value.update({part: self.fixed(value[part]) for part in inputs}); inner = Trial(self.claims, self.name)
-        def work(): one = dict(value); return inner.is_one_of(one, made) and inner.all_fit(one) and {part: inner.fixed(inner.part(one, part)) for part in still_open}
-        found = [dict(one) for one in {tuple(one.items()) for one in inner.every(work) if one}]
+        values = {part: self.value(word, record) for part, word in inputs.items()}
+        for base in sorted(self.claims.records(made)):
+            parts = self.claims.parts(base); value = {" type": base, " path": path, **values}
+            if len(self.claims.records(made)) == 1 or all(self.holds(fact, value) for fact in self.claims.own_facts(base)): break
+        for part in inputs: self.conditions.append(lambda part=part: isinstance(value[part], dict) or self.is_one_of(value[part], parts[part][0]))
+        if not self.still_open(base): self.records.append(value); self.conditions.append(lambda: self.is_one_of(value, made)); return value
+        value.update({part: self.fixed(value[part]) for part in inputs}); found = self.that_fit(value, made)
         if len(found) != 1: raise NotOneValue(next(at for at, item in enumerate(self.types[record[" type"]]["items"]) if item[0].rstrip("*") == name), f"the call finds {len(found)} values for " + ", ".join(f"{part} {value[part]}" for part in inputs))
         value.update(found[0]); return value
     def value(self, word, record, each=None):
@@ -933,7 +975,7 @@ def move_below(start, after):
     return change
 
 # each rule of language_new.etale, as its type and its line, and the mistakes that break it: an example, the line refused, and the change
-USED_BELOW, PART_THERE = ("Every_Use_Defined", "claim: [name_use.given_above].count in 1.."), ("Every_Part_Is_There", "claim: part_looked_up in Part_There | Line_Number_There")
+USED_BELOW, PART_THERE = ("Every_Use_Defined", "claim: [name_use.given_above].count in 1.."), ("Every_Path_Leads_To_A_Part", "claim: path_followed in Leads_To_A_Part")
 PART_TWICE, BLOCK_TWICE, INPUT_TWICE = ("Type", "unique: name"), ("Etale_File", "unique: name"), ("Call", "unique: field")
 OTHER_TYPE, OWN_PART = ("Every_Type_Before_A_Dot_Is_Around_It", "claim: block.end_line >= path_use.line_number"), ("No_Bare_Part_In_A_Filter", "claim: [item.lists].count is 0")
 NO_CLAIM, NOT_ASKED = ("Cited_By_A_Call", "claim: [claims].count in 1.."), ("Every_Input_Is_Asked_For", "claim: [asked].count in 1..")
@@ -947,23 +989,24 @@ STAR_IN_A_TEXT, NO_TEXT = ("No_Star_In_A_Text", "claim: [types.starred].count is
 CALL_NOT_READ, NAMED_NOT_READ = (("No_Called_Part_Has_A_Text", "claim: [called_types.texts].count is 0"), ("No_Called_Name_Has_A_Text", "claim: [called_types.texts].count is 0"))
 LOOP_NOT_READ, OTHER_ITEMS = ("No_Ending_Loop_Has_A_Text", "claim: [types.texts].count is 0"), ("Every_Loop_Makes_Its_Items", "claim: call.type is list.entry")
 A_TYPE, STAR_ON_A_VALUE = ("No_Type_For_A_Value", "claim: value_asked_for in All_That_Fit"), ("Starred_Part", "claim: part in Named_Part")
-NO_PLACE, NO_LIMIT_PLACE = ("Every_Line_Has_Its_Place", "claim: under in Of_A_List | Of_A_Used_List | Of_A_Part | Of_A_Value | Of_A_Text | Of_A_Claim"), ("Every_Limit_Has_Its_Place", "claim: under in Of_A_Text_Type | Of_A_Range | Of_A_Case")
+NO_PLACE, NO_LIMIT_PLACE = ("Every_Line_Has_Its_Place", "claim: under in Of_A_List | Of_A_Used_List | Of_A_Part | Of_A_Calculation | Of_A_Text | Of_A_Claim"), ("Every_Limit_Has_Its_Place", "claim: under in Of_A_Text_Type | Of_A_Range | Of_A_Case")
 COUNTED, PATH_IN_TEXT = ("Every_Counted_List_Is_Of_A_Type", "claim: list in List_Of_A_Type"), ("Every_Entry_Of_A_Text", "claim: entry in Written_Name | Quoted_Text")
-LEADS_NOWHERE = "Every_Path_Leads_To_Something", "claim: [found].count in 1.."
 OWN_CLAIM_TYPE, RESERVED = ("Every_Claim_Has_Its_Own_Type", "claim: own_type in Claim_Type"), ("Part_Name", "where: [taken].count is 0")
 NOTHING_HELD, A_NUMBER = ("Every_Value_Holds_Something", "claim: [value_used.held].count in 1.."), ("Every_Number_Asked_For_Is_One", "claim: held in Number_Held")
 AN_ORDER, WRAPS = ("Every_Comparison_Has_An_Order", "claim: compared in Numbers_Compared | Texts_Compared"), ("No_Two_Wrapping_Values_Compared", "claim: wrapping_compared in Nothing_Wraps | One_Is_Fixed")
+EMPTY_RANGE, NO_WRAP = ("Every_Range_Holds_A_Number", "claim: range.low <= range.high"), ("Every_Remainder_Can_Wrap", "claim: [never_wraps].count is 0")
 A_LIST, FOUR_STARS = ("No_List_For_One_Value", "claim: [lists].count is 0"), ("No_More_Than_Three_Stars", "claim: [own_type.starred].count <= 3")
 NO_TEXT_IN_BRACKETS = "Every_Piece_Has_A_Text", "claim: [types_with_no_text].count is 0"
-NO_ITEM, DIVIDED_BY_0 = ("Every_List_Asked_For_An_Item_Has_One", "claim: [filled].count in 1.."), ("Every_Divisor_Is_Above_0", "claim: [divisor.least].count in 1..")
-NO_END = "Every_Quotient_Has_An_End", "claim: [exact, rounded].count in 1.."
+NO_ITEM, DIVIDED_BY_0 = ("Every_List_Asked_For_An_Item_Has_One", "claim: [filled].count in 1.."), ("Every_Divisor_Is_Above_0", "claim: [divisor.least, divisor.above_0].count in 1..")
+NO_END, NOT_ITS_STAR = ("Every_Quotient_Has_An_End", "claim: [exact, rounded].count in 1.."), ("Every_Star_Is_Given_What_It_Asks_For", "claim: [reasons].count in 1..")
 LEG_FIRST, LEG_THEN = "    first: Leg(from: start, network: network)\n", "    then: Leg(from: previous.to, network: network)\n"
+SIZE_OF_A_TEXT = swap("  where: [too_late_stops]", '  large_places: [stops.station]\n    where: each in "Oslo" | "Bergen"\n  where: [large_places.size].count is 0\n  where: [too_late_stops]')
 RULE_MISTAKES = [
     (USED_BELOW, "xor", 28, swap("  ab: Xor(left: a, right: b)\n  ab_c: Xor(left: ab.out, right: c)\n", "  ab_c: Xor(left: ab.out, right: c)\n  ab: Xor(left: a, right: b)\n")),
     (USED_BELOW, "xor", 28, swap("ab: Xor(left: a, right: b)", "ab: Xor(left: a, right: left)")),
-    (USED_BELOW, "xor", 25, swap("  a: Bit\n", "  a: Bits\n")),
+    (USED_BELOW, "xor", (25, 28, 31), swap("  a: Bit\n", "  a: Bits\n")),
     (USED_BELOW, "bank_account", 7, swap("balance_after: balance_before + amount", "balance_after: balance_after + amount")),
-    (USED_BELOW, "bank_account", 12, move_below("Starting_Balance", "Bank_Account")),
+    (USED_BELOW, "bank_account", (12, 15), move_below("Starting_Balance", "Bank_Account")),
     (USED_BELOW, "timetable", 4, swap("Day_Start_Hour: 6\nDay_Starts: Day_Start_Hour * Minutes_Per_Hour\n", "Day_Starts: Day_Start_Hour * Minutes_Per_Hour\nDay_Start_Hour: 6\n")),
     (USED_BELOW, "dates", 36, move_below("Leap_Year", "Date:")),
     (USED_BELOW, "dates", 23, swap('text: [year, "-", month, "-", day]', 'text: [year, "-", month, "-", day, days]')),
@@ -996,7 +1039,7 @@ RULE_MISTAKES = [
     (PART_THERE, "timetable", 65, swap("    unique: station\n    ordered_by: due", "    unique: line\n    ordered_by: due")),
     (PART_THERE, "timetable", 66, swap("ordered_by: due.minutes_since_midnight", "ordered_by: due.hours")),
     (PART_THERE, "language_new", "  given_above: [file.name_lines, block.fields]", swap("  given_above: [file.name_lines, own_type.fields]", "  given_above: [file.name_lines, block.fields]")),
-    (LEADS_NOWHERE, "train", 65, swap("  where: [too_late_stops]", '  large_places: [stops.station]\n    where: each in "Oslo" | "Bergen"\n  sizes: [large_places.size]\n  where: [too_late_stops]')),
+    (PART_THERE, "train", 65, SIZE_OF_A_TEXT),
     (LEFT_OUT, "trip", 34, swap("first: Leg(from: start, network: network)", "first: Leg(from: start)")),
     (NOT_ASKED, "trip", 34, swap("first: Leg(from: start, network: network)", "first: Leg(from: start, network: network, to: start)")),
     (NOT_ASKED, "trip", 35, swap("then: Leg(", "then: Station_Name(")),
@@ -1019,13 +1062,13 @@ RULE_MISTAKES = [
     (OWN_EARLY, "train", 60, swap("where: each in Late_Stop | Very_Late_Stop", "where: [Train.late_stops].count is 0")),
     (OWN_EARLY, "train", 60, swap("where: each in Late_Stop | Very_Late_Stop", "where: each in [Train.late_stops]")),
     (OWN_EARLY, "train", 60, swap("where: each in Late_Stop | Very_Late_Stop", "where: each in [Train.too_late_stops]")),
-    (OWN_LOOP, "binary_conversion", 17, swap("until: previous.result is 0", "until: [divisions].count is 5")),
+    (OWN_LOOP, "binary_conversion", 18, lambda text: swap("until: previous.result is 0", "until: [divisions].count is 5")(swap("  number*: Positive_Number\n", "  number*: Any_Number\n")(swap("Positive_Number: 1..\n", "Positive_Number: 1..\nAny_Number: 0..\n")(text)))),
     (OWN_EARLY, "trip", 24, lambda text: swap("    where: each.to is Leg.to\n", "    where: each.to is Leg.to\n  to: Station_Name\n")(swap("  network*: Network\n  to: Station_Name\n", "  network*: Network\n")(text))),
     (OWN_TYPE, "train", 35, lambda text: swap('" +", delay_minutes, Newline]', '" +", delay_minutes, Newline, next_stop]')(swap("  delay_minutes: Delay_Minutes\n", "  delay_minutes: Delay_Minutes\n  next_stop: Stop\n    where: next_stop.delay_minutes < delay_minutes\n")(text))),
     (OWN_TYPE, "binary_conversion", 7, swap("  divided_by*: Positive_Number\n", "  divided_by*: Positive_Number\n  before: Division\n    where: before.number < number\n")),
     (OWN_TYPE, "binary_conversion", 33, swap("First_Division_Fits:\n  binary: Binary_Conversion\n", "First_Division_Fits:\n  binary: Binary_Conversion\n  number: binary.number_to_convert\n  other: First_Division_Fits\n    where: other.number < number\n")),
-    (OWN_TYPE, "language_new", "  next: Holds_Itself | Holds_A_Word | Holds", swap("    where: next.line_number < use.line_number\n", "")),
-    (OWN_TYPE, "language_new", "  next: Holds_Itself | Holds_A_Word | Holds", swap("where: next.line_number < use.line_number", "where: next.line_number <= use.line_number")),
+    (OWN_TYPE, "language_new", "  next: Holds_Itself | Holds_A_Word | Holds_A_Kept_Word | Holds", swap("    where: next.line_number < use.line_number\n", "")),
+    (OWN_TYPE, "language_new", "  next: Holds_Itself | Holds_A_Word | Holds_A_Kept_Word | Holds", swap("where: next.line_number < use.line_number", "where: next.line_number <= use.line_number")),
     (NO_SOURCE, "train", 35, swap("  delay_minutes: Delay_Minutes\n", "  delay_minutes: Delay_Minutes\n  other: Station_Name\n")),
     (NO_SOURCE, "train", 34, swap('" +", delay_minutes, Newline]', '" +", Newline]')),
     (NO_SOURCE, "train", 57, swap(", max_delay_minutes, Newline, stops]", ", max_delay_minutes, Newline]")),
@@ -1052,7 +1095,7 @@ RULE_MISTAKES = [
     (A_TYPE, "trip", 34, swap("first: Leg(from: start", "first: Leg(from: Alphabetical")),
     (STAR_IN_A_TEXT, "trip", 29, swap("\nTrip:\n", "\nTwo_Legs: [Leg, Leg]\n\nTrip:\n")),
     (STAR_IN_A_TEXT, "trip", 36, swap("Newline, legs]", "Newline, legs, Leg]")),
-    (NAMED_NOT_READ, "trip", 29, swap("\nTrip:\n", "\nFirst_Leg: Leg(from: Newline, network: Newline)\n\nTrip:\n")),
+    (NAMED_NOT_READ, "bank_account", 13, swap("Starting_Balance: 0..1000000\n", "Starting_Balance: 0..1000000\nNothing: 0\nFirst_Payment: Transaction(balance_before: Nothing)\n")),
     (LEFT_OUT, "trip", 29, swap("\nTrip:\n", "\nFirst_Leg: Leg(from: Newline)\n\nTrip:\n")),
     (READ_TWICE, "trip", 10, swap('text: [from, " > ", to, Newline]', 'text: [from, " > ", to, " > ", from, Newline]')),
     (READ_TWICE, "trip", 11, swap('text: [from, " > ", to, Newline]', 'text: [from, " > ", to, " > ", to, Newline]')),
@@ -1075,7 +1118,7 @@ RULE_MISTAKES = [
     (COUNTED, "trip", 5, swap("Name_Characters: [Name_Character]", 'Name_Characters: ["a"]')),
     (COUNTED, "binary_conversion", 20, swap("[divisions.left_over]\n", "[divisions.left_over]\n  first_two: [divisions]\n    count: 2\n")),
     (PATH_IN_TEXT, "train", 35, swap('" +", delay_minutes, Newline]', '" +", delay_minutes, due.hour, Newline]')),
-    (STAR_ON_A_VALUE, "bank_account", 5, swap("  balance_before*: Balance\n", "  balance_before*: 5\n")),
+    (STAR_ON_A_VALUE, "xor", 25, swap("\nXor_Associativity:\n", "\nFive:\n  five*: 5\n\nXor_Associativity:\n")),
     (STAR_ON_A_VALUE, "binary_conversion", 6, swap("  divided_by*: Positive_Number\n", "  divided_by*: number\n")),
     (OWN_CLAIM_TYPE, "train", 46, swap("Late_Stop | Very_Late_Stop\n\nTrain_Kind", "Late_Stop | Very_Late_Stop\n  text: [stop]\n\nTrain_Kind")),
     (OWN_CLAIM_TYPE, "train", 46, swap("  stop: Stop\n  claim:", "  stop*: Stop\n  claim:")),
@@ -1087,7 +1130,6 @@ RULE_MISTAKES = [
     (A_NUMBER, "timetable", 44, swap("due.minutes_since_midnight + delay_minutes", "due.minutes_since_midnight + station")),
     (A_NUMBER, "timetable", 44, swap("due.minutes_since_midnight + delay_minutes", "due + delay_minutes")),
     (A_NUMBER, "timetable", 68, swap("[stops.delay_minutes].sum", "[stops.station].sum")),
-    (A_NUMBER, "timetable", 68, swap("  stop_count: [stops].count\n", "  first_place: [stops.station].first\n    in: 0..5\n  stop_count: [stops].count\n")),
     (A_NUMBER, "dates", 47, swap("where: date.month is 2", "where: date divisible_by 2")),
     (A_NUMBER, "train", 41, swap("where: each.delay_minutes in 2..9", "where: each.due in 2..9")),
     (A_NUMBER, "train", 41, swap("where: each.delay_minutes in 2..9", "where: each.station in 2..9")),
@@ -1104,10 +1146,13 @@ RULE_MISTAKES = [
     (WRAPS, "timetable", 66, swap("ordered_by: due.minutes_since_midnight", "ordered_by: arrives")),
     (A_LIST, "timetable", 70, swap("  stop_count: [stops].count\n", "  stop_count: [stops.delay_minutes]\n")),
     (A_LIST, "timetable", 71, swap("  average_delay: total_delay / stop_count\n", "  delays: [stops.delay_minutes]\n  average_delay: total_delay / delays\n")),
+    (A_LIST, "timetable", 71, swap("  average_delay: total_delay / stop_count\n", "  delays: [stops.delay_minutes]\n  average_delay: delays / stop_count\n")),
     (A_LIST, "timetable", 70, swap("total_delay / stop_count", "total_delay / stops.delay_minutes")),
     (A_LIST, "trip", 34, swap("first: Leg(from: start, network: network)", "first: Leg(from: start, network: network.links)")),
     (FOUR_STARS, "xor", 24, swap("\nXor_Associativity:\n", "\nFour_Bits:\n  first_bit*: Bit\n  second_bit*: Bit\n  third_bit*: Bit\n  fourth_bit*: Bit\n\nXor_Associativity:\n")),
     (NO_TEXT_IN_BRACKETS, "language_new", "    where: number is [front, old_digit, ends]", swap("where: number is [front, old_digit, ends.old]", "where: number is [front, old_digit, ends]")),
+    (NO_PLACE, "timetable", 68, swap("  stop_count: [stops].count\n", "  first_place: [stops.station].first\n    in: 0..5\n  stop_count: [stops].count\n")),
+    (NO_PLACE, "timetable", 70, swap("  most_delay: [stops.delay_minutes].max\n", "  most_delay: [stops.delay_minutes].max\n    in: 0..120\n")),
     (NO_PLACE, "xor", 29, swap("  ab: Xor(left: a, right: b)\n", "  ab: Xor(left: a, right: b)\n    in: 0..1\n")),
     (NO_ITEM, "train", 63, swap("  where: [too_late_stops]", "  last_late_stop: [late_stops].last\n  where: [too_late_stops]")),
     (NO_ITEM, "train", 63, swap("  where: [too_late_stops]", "  least_delay: [late_stops.delay_minutes].min\n  where: [too_late_stops]")),
@@ -1130,9 +1175,39 @@ RULE_MISTAKES = [
     (NO_END, "timetable", 70, swap("    in: 0.0..120.0\n", "")),
     (NO_END, "binary_conversion", 9, swap("result: number_without_left_over / divided_by", "result: number / divided_by")),
     (NO_END, "binary_conversion", 9, swap("number_without_left_over / divided_by", "number_without_left_over / number")),
-    (NO_END, "binary_conversion", 9, swap("left_over: number % divided_by", "left_over: divided_by % number")),
-    (NO_END, "binary_conversion", 9, swap("number_without_left_over: number - left_over", "number_without_left_over: divided_by - left_over")),
-    (NO_END, "binary_conversion", 10, swap("  left_over: number % divided_by\n", "  left_over: number % divided_by\n    in: 0..\n")),
+    (NO_END, "binary_conversion", (9, 16), swap("left_over: number % divided_by", "left_over: divided_by % number")),
+    (NO_END, "binary_conversion", (9, 16), swap("number_without_left_over: number - left_over", "number_without_left_over: divided_by - left_over")),
+    (NO_END, "binary_conversion", (10, 17), swap("  left_over: number % divided_by\n", "  left_over: number % divided_by\n    in: 0..\n")),
+    (EMPTY_RANGE, "train", 29, swap("Delay_Minutes: 0..120", "Delay_Minutes: 120..0")),
+    (EMPTY_RANGE, "train", 58, swap("    count: 1..\n", "    count: 5..2\n")),
+    (EMPTY_RANGE, "train", 4, swap("Hour: 0..23\n  text_length: 2\n", "Hour: 0..23\n  text_length: 2..1\n")),
+    (EMPTY_RANGE, "train", 41, swap("where: each.delay_minutes in 2..9", "where: each.delay_minutes in 9..2")),
+    (NO_WRAP, "timetable", 45, swap("due_plus_delay % Minutes_Per_Day", "delay_minutes % Minutes_Per_Day")),
+    (NOT_ITS_STAR, "trip", 34, swap("first: Leg(from: start, network: network)", "first: Leg(from: network, network: network)")),
+    (NOT_ITS_STAR, "bank_account", 17, swap("  where: balance_after >= 0\n", "")),
+    (NOT_ITS_STAR, "bank_account", 18, swap("  where: balance_after >= 0\n", "  where: amount >= -5\n")),
+    (NOT_ITS_STAR, "bank_account", 17, swap("Starting_Balance: 0..1000000", "Starting_Balance: -5..1000000")),
+    (NOT_ITS_STAR, "bank_account", 18, swap("Amount: -1000..1000", "Amount: -1000.00..1000.00")),
+    (NOT_ITS_STAR, "binary_conversion", 16, swap("until: previous.result is 0", "until: previous.result is 1")),
+    (NOT_ITS_STAR, "binary_conversion", 16, swap("until: previous.result is 0", "until: previous.left_over is 0")),
+    (NOT_ITS_STAR, "binary_conversion", 41, swap("    where: before.result > 0\n", "    where: before.result >= 0\n")),
+    (NOT_ITS_STAR, "accepted", 189, swap("  where: total in 0.00..9999.99\n", "")),
+    (NOT_ITS_STAR, "accepted", 189, swap("  where: total in 0.00..9999.99\n", "  where: total in 0.00..99999.99\n")),
+    (NOT_ITS_STAR, "accepted", 190, swap("Percent_Note(percent: most_percent)", "Percent_Note(percent: total)")),
+    (NOT_ITS_STAR, "accepted", 192, swap("Small_Percent: 0..40", "Small_Percent: 0..99")),
+    (NOT_ITS_STAR, "accepted", 192, swap("more_percent: most_percent + Two", "more_percent: most_percent + Half")),
+    (NOT_ITS_STAR, "accepted", 199, swap("  where: less >= 0\n", "")),
+    (NOT_ITS_STAR, "accepted", 199, swap("  where: less <= 100\n", "")),
+    (NOT_ITS_STAR, "accepted", 202, swap("    in: 0..100\n", "    in: 0.0..100.0\n")),
+    (NOT_ITS_STAR, "accepted", 202, swap("    in: 0..100\n", "    in: 0..\n")),
+    (NOT_ITS_STAR, "accepted", 211, swap("    in: 0.00..9999.99\n", "    in: 0.000..9999.999\n")),
+    (NOT_ITS_STAR, "accepted", 212, swap("  where: order.line_count <= 9\n", "")),
+    (NOT_ITS_STAR, "accepted", 222, swap("  free_line: Free_Line\n", "  free_line: Order_Line\n")),
+    (NOT_ITS_STAR, "accepted", 225, lambda text: swap("  free_line: Free_Line\n", "  free_line: Order_Line\n")(swap("Free_Note:\n  line*: Free_Line\n", "No_Percent: Order_Line\n  where: each.percent is 0\n\nFree_Note:\n  line*: Free_Line | No_Percent\n")(text))),
+    (NOT_ITS_STAR, "accepted", 223, swap("Order_Line:\n  letter: Letter\n", "Order_Line:\n  letter: Digit\n")),
+    (NOT_ITS_STAR, "accepted", 224, swap("    where: line.percent in 1..9\n", "    where: line.percent in 0..9\n")),
+    (NOT_ITS_STAR, "language_new", "  least: Least_From_Both_Sides(sign: worked_out.operation, left: left.value, right: right.number)", swap("(sign: worked_out.operation, left: left.number, right: right.number)", "(sign: worked_out.operation, left: left.value, right: right.number)")),
+    (DIVIDED_BY_0, "accepted", 213, swap("  where: order.total > 0\n", "  where: order.total >= 0\n")),
 ]
 UNREAD_MISTAKES = [
     ("dates", 20, swap("  year: Year\n", "  year: 0..9999\n")),
@@ -1158,6 +1233,9 @@ CLAIM_MISTAKES = [
     ("xor", 32, swap("  where: each.right is 1\n  where: each.out is 1\n", "  where: each.right is 1\n  where: each.out is 0\n")),
     ("xor", 28, swap("Same_Bits | Only_Left | Only_Right", "Same_Bits | Only_Left")),
     ("xor", 27, swap("  where: each.right is 0\n", "")),
+    ("xor", 28, swap("ab: Xor(left: a, right: b)", "ab: Three_Bits(left: a, right: b)")),
+    ("accepted", 241, swap("  where: percent >= 50\n", "  where: percent > 50\n")),
+    ("accepted", 241, swap("  where: percent < 50\n", "  where: percent <= 50\n")),
     ("binary_conversion", 22, swap("claim: division.result <= division.number\n", "claim: division.result < division.number\n")),
     ("binary_conversion", 23, swap("Positive_Number: 1..", "Positive_Number: 0..")),
     ("binary_conversion", 24, swap("division.left_over >= 0", "division.left_over >= 1")),
@@ -1338,6 +1416,103 @@ A_Box_On_A_Shelf_Has_A_Size:
   claim: box.size >= 1
     step: A_Box_Has_A_Size(box: box)
     step: box.size in 1..9
+
+Price: 0.00..99.99
+Sum_Of_Prices: 0.00..9999.99
+Percent: 0..100
+Small_Percent: 0..40
+How_Many: 1..
+Two: 2
+Half: 0.5
+
+Paid:
+  price*: Sum_Of_Prices
+  how_many*: How_Many
+  double: price * Two
+
+Percent_Note:
+  percent*: Percent
+  half: percent * Half
+    in: 0.0..50.0
+
+Letter_Note:
+  letter*: Letter
+  same_letter: letter
+
+Order_Line:
+  letter: Letter
+  price: Price
+  percent: Small_Percent
+  taken_off: price * percent
+  text: [letter, " ", price, " ", percent, "%", Newline]
+
+Free_Line: Order_Line
+  where: each.percent is 40
+
+Free_Note:
+  line*: Free_Line
+  letter: line.letter
+
+Order:
+  lines: [Order_Line]
+    count: 1..
+  line_count: [lines].count
+  total: [lines.price].sum
+  most_percent: [lines.percent].max
+  paid: Paid(price: total, how_many: line_count)
+  percent_note: Percent_Note(percent: most_percent)
+  more_percent: most_percent + Two
+  more_note: Percent_Note(percent: more_percent)
+  where: total in 0.00..9999.99
+  text: [lines]
+
+Order_Notes:
+  order: Order
+  less: order.most_percent - order.line_count
+  less_note: Percent_Note(percent: less)
+  share: order.most_percent / order.line_count
+    in: 0..100
+  share_note: Percent_Note(percent: share)
+  where: less >= 0
+  where: less <= 100
+  text: [order]
+
+Average_Price:
+  order: Order
+  half_price: order.total * Half
+    in: 0.00..9999.99
+  paid: Paid(price: half_price, how_many: Two)
+  whole_paid: Paid(price: order.line_count, how_many: Two)
+  left_over: Two % order.total
+  where: order.total > 0
+  where: order.line_count <= 9
+  text: [order]
+
+A_Free_Line_Has_A_Note:
+  line: Order_Line
+    where: line.percent in 1..9
+  free_line: Free_Line
+  free_note: Free_Note(line: free_line)
+  letter_note: Letter_Note(letter: line.letter)
+  paid: Paid(price: line.percent, how_many: line.percent)
+  claim: line.percent <= 9
+
+Small_Fee:
+  percent*: Percent
+  fee: percent * Two
+  where: percent < 50
+
+Large_Fee:
+  percent*: Percent
+  fee: percent + Two
+  where: percent >= 50
+
+Fee: Small_Fee | Large_Fee
+
+A_Fee_Is_No_Less:
+  percent: Percent
+  fee: Fee(percent: percent)
+  claim: fee.fee >= percent
 '''
 
 NOT_READ = "it does not read", ""
@@ -1387,16 +1562,18 @@ def main(repo, *files):
         unplaced = [name for name in list(grammar)[list(grammar).index("Written_Name"):] if name in read_by(grammar, "Etale_File") and name not in ROWS and name not in HOLDERS | BY_THE_LINE]
         say(not unplaced, "types of language_new.etale that are not yet given a row or said to hold others:", unplaced or "none")
         print("     rows no example uses:", [name for name, _ in rows if not any(name.startswith(row) for row in seen[True])] or "none")
-        example = lambda name: language if name == "language_new" else open(os.path.join(repo, "examples", name + ".etale")).read()
+        example = lambda name: language if name == "language_new" else ACCEPTED if name == "accepted" else open(os.path.join(repo, "examples", name + ".etale")).read()
         found = shown(refusals(grammar, ACCEPTED)); say(not found, "the file made to be right | refused:", found or "nowhere")
         only = set()
         def make(number):
             rule, name, line, change = RULE_MISTAKES[number]; text = change(example(name)); found = refusals(grammar, text, name == "language_new")
-            return rule, name, line if isinstance(line, int) else 1 + text.split("\n").index(line), found, bool(found) and only_by(language, rule, text, found)
+            return rule, name, line if isinstance(line, tuple) else (line if isinstance(line, int) else 1 + text.split("\n").index(line),), found, bool(found) and only_by(language, rule, text, found)
         for rule, name, line, found, alone in side_by_side(make, len(RULE_MISTAKES)):
             if alone: only.add(rule)
-            say({at for at, _ in found} == {line} and (found[0][1] == NOT_READ or any(by[0] == rule[0] for _, by in found)), f"a mistake in {name}, to be refused at {line} by {rule[0]}, {rule[1]}:", shown(found))
+            say({at for at, _ in found} == set(line) and (found[0][1] == NOT_READ or any(by[0] == rule[0] for _, by in found)), f"a mistake in {name}, to be refused at {line[0]} by {rule[0]}, {rule[1]}" + (f", and so where it is used, at {', '.join(map(str, line[1:]))}" if line[1:] else "") + ":", shown(found))
         for name, line, change in UNREAD_MISTAKES: found = refusals(grammar, change(example(name))); say(found == [(line, NOT_READ)], f"a mistake in {name}, not to read at {line}:", shown(found))
+        gap = load(language.replace("Holds_A_Word | Holds_A_Kept_Word | Holds", "Holds_A_Word | Holds")); found = refusals(gap, SIZE_OF_A_TEXT(example("train")))
+        say([by for _, by in found] == [PART_THERE], "a path through a form that the rules can not follow is refused, and not passed over:", shown(found))
         missing = [rule for rule in rule_lines(grammar) if rule not in only]
         say(not missing, "rules of language_new.etale with no mistake here that nothing else refuses:", missing or "none", "of", len(rule_lines(grammar)))
         for name, tried, mistakes, right in (("numbers", numbers_tried(), NUMBER_MISTAKES, "what plain arithmetic gives"), ("order", order_tried(), ORDER_MISTAKES, "what sorting by codes gives")):

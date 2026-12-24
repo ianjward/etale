@@ -254,9 +254,12 @@ Names that share values, on one head joined by `|`, are later work (section 8). 
 
 - Whether `text_length:` also fixes the width of a number with places, so a length of 7
   writes 12.5 as 0012.50. No example gives a number with places a `text_length:`.
-- Whether the engine can show that a worked-out value stays in its `in:` range when each
-  term's own range is not enough: `average_delay` stays in 0.0..120.0 only because its total
-  is at most 120 for each stop it counts.
+- Whether a file is refused when a worked-out value might fall outside its `in:` range (LANGUAGE.md 3.9). For now the
+  text is refused, as at a `where:` line, and no proof needs more. The rules could show that the value stays inside:
+  `average_delay` does because an average is between the least and the most of its items, and a product or a quotient
+  because of the least and the most of its two sides (LANGUAGE.md 4.6). Claude's estimate: about 125 lines more in
+  language_new.etale. Suggested: leave it, since whoever wants a text never refused there can write a range with no
+  high end.
 - The 245 fields of language.etale named with words that 3.6 reserves (7.12) would each start
   a line the way the head word does: `claim: Claim_Item` reads like a claim. They need other
   names before language.etale moves to the scheme.
@@ -351,9 +354,8 @@ With the table of opposites (LANGUAGE.md 4.3):
     might never end.
   - `start_line` and `end_line` of a number that was worked out, which starts on no line.
 - Settled (the person, 23 December): one of Etale's own rules may list everything in the file that fits a
-  type, `found: [Part_Looked_Up]`, and count it (LANGUAGE.md 3.7). So a path that leads nowhere is
-  refused, as `[fast_kinds.speed]` is where `fast_kinds` keeps the texts `"fast" | "slow"`: the walk finds
-  nothing that they hold, and the rule on paths said nothing of it before.
+  type, `found: [Part_Looked_Up]`, and count it (LANGUAGE.md 3.7). So a path is refused wherever the walk finds
+  nothing that it leads to, and a form that the walk leaves out can not get past the rule on paths.
 - Settled (the person, 23 December): a part may join lists, as
   `name_lines: [block.name_lines, later_blocks.name_lines]` does in Etale_File (LANGUAGE.md 3.3). A
   file's first block, a call's first input and the first entry in square brackets are each read apart
@@ -431,18 +433,28 @@ are mended. These are for the person:
   of 114 characters, past the limit of 100, that no longer shows the fact. So they stay kinds of step, each
   with its proof in LANGUAGE.md 4.7.
 
-### 7.19 Found on 23 December, with the rules on values
+### 7.19 Found on 23 and 24 December, with the rules on values
 
 - Until then nothing checked a value but its name: 28 wrong files, such as a station plus a number, an average of no
-  stops and a day of 0 hours as a divisor, all got past the rules. 25 of them are refused now (LANGUAGE.md 4.6), and
-  the other three are about calls, which come next.
+  stops, a day of 0 hours as a divisor and a network given where a station is asked for, all got past the rules. All
+  of them are refused now (LANGUAGE.md 4.6).
 - Claude's readings, to change at review:
   - A divisor has to be above 0, and not only other than 0 (LANGUAGE.md 3.9).
   - A reason that LANGUAGE.md 4.6 does not list has to be written as a `where:` line of the type. So
     `total / count_of_late_stops` asks for `where: [late_stops].count in 1..` in the type, or in a named type.
   - `.min` and `.max` give an item of the list, so the smallest of some stations is a station.
-- Left out on purpose: the difference of two numbers has no least number that the rules know, since that would
-  need the most that the other one can be. A type that divides by one says what holds of it.
+  - Only a calculation has an `in:` line. A copy, `shown: average_delay` with `in: 0..120` under it, was allowed before,
+    and is refused now, since nothing but a calculation gives a number places that it did not have.
+  - A call to a choice of named types is tried for every value that the type's stars may have, and not only for what
+    this call gives. So a gap is refused at the first line that calls the type. The types of such a choice may work out
+    their value each in its own way, with a `where:` line of its own that says when: a Small_Fee and a Large_Fee.
+- What the reasons leave out, so that a `where:` line has to say it, until a file needs one:
+  - A number with a point fits a star when it comes from the star's own type, or a line puts it in the star's very
+    range. So a price of 0.00..99.99 does not fit 0.00..9999.99 by itself: that takes a rule that counts places.
+  - A difference has a least number only where what is left over is taken away, and a sum of a list has none.
+  - A text of one type does not fit a star of another, also where each text of the one is a text of the other, as each
+    Letter is a Text.
+- Not checked yet, and used by no proof: a `where:` line of a type that never refuses (LANGUAGE.md 3.9).
 
 ## 8. Later
 
